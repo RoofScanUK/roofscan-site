@@ -217,6 +217,7 @@ details.ctr>summary:hover{background:#FAF8F2;}
       <div class="grid2">
         <section><div class="lbl"><span>Pay run: who you owe</span><span id="pr-n" class="small"></span></div><div class="box pad" id="payrun"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Trade accounts: automatic invoices (Stripe)</span></div><div class="box pad" id="trade-auto"><span class="muted small">Loading…</span></div></section>
+        <section><div class="lbl"><span>Client balances: automatic payment links (Stripe)</span></div><div class="box pad" id="balance-auto"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Trade accounts: monthly invoicing</span><span class="small"><input type="month" id="tm-month" class="dt" onchange="loadTradeMonth()" aria-label="Month to show"></span></div><div class="box pad" id="trade-month"><span class="muted small">Loading…</span></div></section>
       </div>
     </div>
@@ -299,7 +300,7 @@ async function load(){
   if(!localStorage.getItem(TK)){showLogin();return;}
   const r=await api('/owner/overview');if(!r.ok){if(r.status!==401)showLogin('Could not load. Try again.');return;}
   data=r.data;$('login').style.display='none';$('app').style.display='block';
-  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadTradeMonth();loadCovMap();loadStorm();loadSched();loadHealth();loadSeats();loadReviews();loadSuggestions();loadCal();loadOoo();loadPartners();
+  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadSched();loadHealth();loadSeats();loadReviews();loadSuggestions();loadCal();loadOoo();loadPartners();
   const c=data.counts;
   $('stats').innerHTML=[['Scans open',c.scansOpen],['Reports open',c.reportsOpen],['Scans claimed',c.scansClaimed],['Reports claimed',c.reportsClaimed]].map(x=>`<div class="metric"><div class="n">${x[1]}</div><div class="t">${x[0]}</div></div>`).join('');
   $('needs-n').textContent=data.needsYou.length?data.needsYou.length+' to sort':'';
@@ -886,6 +887,33 @@ async function tradePreview(btn){
   h+=left('Not finished yet: invoiced once Complete',p.notFinished,j=>j.status);
   h+=left('Left out, no Trade Account linked',p.noAccount);
   h+=left('Left out, account has no email',p.noEmail);
+  el.innerHTML=h;
+}
+// Client balances (30 Nov 2026): automatic Stripe balance links for finished one-off jobs (off until switched on) and a
+// preview that creates nothing. The client email itself is sent by the Airtable automation "BALANCE LINK email".
+async function loadBalanceAuto(){
+  const box=$('balance-auto'); const r=await api('/owner/balance-auto');
+  if(!r.ok){box.innerHTML='<span class="muted small">Could not load the balance link setting.</span>';return;}
+  const d=r.data, lr=d.lastRun;
+  box.innerHTML=`<div class="small" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:${d.on?'#E8F5EC':'#F3F4F6'};">Automatic balance links: <b>${d.on?'On':'Off'}</b>. ${d.on?'Every hour each finished one-off job with a balance gets one Stripe payment link in Payment Link (the Airtable automation emails it). Paid links set the job to Paid.':'No balance links are made by the Worker.'} <button class="btn text" onclick="balanceAutoToggle(${d.on?'false':'true'})">${d.on?'Turn off':'Turn on'}</button></div>`+
+    (lr?`<div class="small muted" style="margin-bottom:6px;">Last run: ${Number(lr.made)||0} link${lr.made===1?'':'s'} made${lr.errors&&lr.errors.length?`, <b style="color:var(--bad);">${lr.errors.length} failed</b>`:''}.</div>`:'')+
+    `<div class="small muted" style="margin-bottom:8px;">${Number(d.open)||0} balance link${d.open===1?'':'s'} waiting for payment.${d.webhookSet?'':' Stripe payment webhook not set up yet: payments are still picked up by the hourly check.'}</div>`+
+    `<button class="btn sec" onclick="balancePreview(this)">Preview</button><div id="balance-preview" style="margin-top:8px;"></div>`;
+}
+async function balanceAutoToggle(on){
+  if(!confirm(on?'Turn on automatic balance links? Switch Zap 2 off in Zapier first, or clients may get two links. Press Preview first to see which jobs get a link now.':'Turn off automatic balance links? Turn Zaps 2 and 3 back on if you want Zapier to take over again.')) return;
+  const r=await api('/owner/balance-auto','POST',{on});
+  if(!r.ok){alert('Could not change the setting.');return;}
+  loadBalanceAuto();
+}
+async function balancePreview(btn){
+  const el=$('balance-preview'); btn.disabled=true; el.innerHTML='<span class="muted small">Checking jobs…</span>';
+  const r=await api('/owner/balance-preview'); btn.disabled=false;
+  if(!r.ok){el.innerHTML='<span class="muted small">Could not build the preview.</span>';return;}
+  const p=r.data, gbp=v=>'£'+Number(v).toFixed(2);
+  let h='<div class="small" style="margin-bottom:6px;"><b>Preview only, nothing has been created.</b> Jobs that would get a balance link now:</div>';
+  h+=p.ready.length?p.ready.map(j=>`<div class="item"><div class="ch"><span class="name">${esc(j.ref||'Job')}</span><span class="chip">${gbp(j.balance)}</span></div><div class="muted small" style="margin-top:4px;">${esc(j.client)}, ${esc(j.address)}${j.state?' ('+esc(j.state)+')':''}</div></div>`).join(''):'<div class="small muted">No jobs need a balance link right now.</div>';
+  if(p.skipped.length) h+=`<div class="small" style="margin-top:8px;"><b>Left out (${p.skipped.length}):</b><br>${p.skipped.map(j=>esc(j.ref||'Job')+', '+esc(j.client)+' ('+esc(j.why)+')').join('<br>')}</div>`;
   el.innerHTML=h;
 }
 // Trade accounts: what each business has booked this month, ready to invoice at month end.
