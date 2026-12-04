@@ -1,10 +1,11 @@
 // ═══ RoofScan UK Service Worker — Offline + Push ═══
-const CACHE_NAME = 'roofscan-v7'; // bumped so old caches (including any saved API responses) are deleted
+const CACHE_NAME = 'roofscan-v8'; // v8 (4 Dec 2026): phone notifications. Bumped so old caches are deleted
 const APP_SHELL = [
   'hub.html',
   'owner.html',
   'reports.html',
   'airtable-api.js',
+  'push-notify.js',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png'
@@ -94,34 +95,44 @@ self.addEventListener('fetch', function(e) {
 });
 
 // ─── PUSH NOTIFICATIONS ─────────────────────────────────────────
+// 4 Dec 2026: messages come from the API Worker (Web Push). Every push must show a notification (iPhone switches
+// notifications off for sites that receive one without showing it), so a broken message still shows a plain one.
+// The page opened on tap is only ever one of our own pages (a path starting with a single /).
+function rsSafePath(u, fallback) {
+  return (typeof u === 'string' && /^\/(?!\/)[A-Za-z0-9_\-./?=&#%]*$/.test(u)) ? u : fallback;
+}
 self.addEventListener('push', function(e) {
   var data = {};
-  try { data = e.data ? e.data.json() : {}; } catch(err) { data = {title: 'RoofScan UK', body: e.data ? e.data.text() : 'New update'}; }
-
-  var title = data.title || 'RoofScan UK';
+  try { data = e.data ? e.data.json() : {}; } catch(err) { try { data = { body: e.data ? e.data.text() : '' }; } catch(x) { data = {}; } }
+  if (!data || typeof data !== 'object') data = {};
+  var title = String(data.title || 'RoofScan UK').slice(0, 80);
   var options = {
-    body: data.body || 'You have a new update',
+    body: String(data.body || 'You have a new update').slice(0, 300),
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',
-    data: { url: data.url || 'hub.html' },
+    data: { url: rsSafePath(data.url, '/jobs.html') },
     vibrate: [100, 50, 100]
   };
-
+  if (data.tag && typeof data.tag === 'string') { options.tag = data.tag.slice(0, 60); options.renotify = true; }
   e.waitUntil(self.registration.showNotification(title, options));
 });
 
-// Click on notification — open or focus the relevant page
+// Tap on a notification: focus an open RoofScan window on that page (or any RoofScan window), otherwise open the page.
 self.addEventListener('notificationclick', function(e) {
   e.notification.close();
-  var url = (e.notification.data && e.notification.data.url) || 'hub.html';
+  var path = rsSafePath(e.notification.data && e.notification.data.url, '/jobs.html');
+  var target = new URL(path, self.location.origin).href;
   e.waitUntil(
     clients.matchAll({type: 'window', includeUncontrolled: true}).then(function(clientList) {
+      var want = new URL(target).pathname, any = null;
       for (var i = 0; i < clientList.length; i++) {
-        if (clientList[i].url.indexOf(url) !== -1 && 'focus' in clientList[i]) {
-          return clientList[i].focus();
-        }
+        var c = clientList[i], p = '';
+        try { p = new URL(c.url).pathname; } catch(x) {}
+        if (p === want && 'focus' in c) return c.focus();
+        if (!any && 'focus' in c && c.url.indexOf(self.location.origin) === 0) any = c;
       }
-      if (clients.openWindow) return clients.openWindow(url);
+      if (any && 'navigate' in any) return any.focus().then(function(c) { return (c || any).navigate(target); }).catch(function() { return clients.openWindow(target); });
+      if (clients.openWindow) return clients.openWindow(target);
     })
   );
 });

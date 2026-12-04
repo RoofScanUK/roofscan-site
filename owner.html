@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111C33">
+<!-- Home screen app and phone notifications (4 Dec 2026) -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RoofScan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <title>RoofScan UK | Owner</title>
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -172,6 +179,7 @@ details.ctr>summary:hover{background:#FAF8F2;}
     <div class="metrics" id="stats"></div>
 
     <div class="panel" data-panel="today">
+      <div id="push-box" data-rs-push="admin" data-token-key="rs_owner_token"></div>
       <div id="allclear" class="box pad" style="display:none;"><b style="color:var(--navy);">All clear.</b> <span class="muted">Nothing is waiting for you right now.</span></div>
       <div class="grid2">
         <section data-today="reviews"><div class="lbl"><span>Reports waiting for approval</span><span id="rev-n"></span></div><div class="box" id="reviews"><div class="empty">Loading…</div></div></section>
@@ -287,7 +295,7 @@ async function api(p,m,b){const t=localStorage.getItem(TK);const r=await fetch(A
 function showLogin(msg){location.href='login.html?next=owner.html';return;$('app').style.display='none';$('login').style.display='block';const e=$('err');if(msg){e.textContent=msg;e.style.display='block';}else e.style.display='none';}
 async function sendCode(){email=$('email').value.trim().toLowerCase();await api('/owner/request-code','POST',{email});$('s1').style.display='none';$('s2').style.display='block';$('err').style.display='none';}
 async function verifyCode(){const r=await api('/owner/verify','POST',{email,code:$('otp').value.trim()});if(!r.ok){showLogin(r.data.error||'That code is not right.');return;}localStorage.setItem(TK,r.data.token);load();}
-async function logout(){try{await api('/owner/logout','POST',{});}catch(e){}localStorage.removeItem(TK);showLogin();}
+async function logout(){try{if(window.RSNotify)RSNotify.forget();}catch(e){}try{await api('/owner/logout','POST',{});}catch(e){}localStorage.removeItem(TK);showLogin();}
 function st(text,cls){return `<span class="st t-${cls}"><span class="dot d-${cls}"></span>${esc(text)}</span>`;}
 function dateState(d){
   if(!d) return st('Not on file','warn');
@@ -1097,5 +1105,6 @@ if((location.hash||'')==='#settings') loadSysHealth();
   document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();if(dlg.open)close();else open();}});
 })();
 </script>
+<script src="push-notify.js" defer></script>
 </body>
 </html>
