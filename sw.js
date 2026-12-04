@@ -128,7 +128,11 @@ self.addEventListener('notificationclick', function(e) {
       for (var i = 0; i < clientList.length; i++) {
         var c = clientList[i], p = '';
         try { p = new URL(c.url).pathname; } catch(x) {}
-        if (p === want && 'focus' in c) return c.focus();
+        // Same page already open: focus it, and move it to the job when the notification names one (jobs.html#job-<id>).
+        if (p === want && 'focus' in c) {
+          if (target.indexOf('#') > 0 && c.url !== target && 'navigate' in c) return c.focus().then(function(w) { return (w || c).navigate(target); }).catch(function() { return c.focus(); });
+          return c.focus();
+        }
         if (!any && 'focus' in c && c.url.indexOf(self.location.origin) === 0) any = c;
       }
       if (any && 'navigate' in any) return any.focus().then(function(c) { return (c || any).navigate(target); }).catch(function() { return clients.openWindow(target); });

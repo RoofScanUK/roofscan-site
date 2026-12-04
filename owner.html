@@ -183,6 +183,7 @@ details.ctr>summary:hover{background:#FAF8F2;}
       <div id="allclear" class="box pad" style="display:none;"><b style="color:var(--navy);">All clear.</b> <span class="muted">Nothing is waiting for you right now.</span></div>
       <div class="grid2">
         <section data-today="reviews"><div class="lbl"><span>Reports waiting for approval</span><span id="rev-n"></span></div><div class="box" id="reviews"><div class="empty">Loading…</div></div></section>
+        <section data-today="redo"><div class="lbl"><span>Photos being redone</span><span id="redo-n"></span></div><div class="box" id="redo"><div class="empty">Loading…</div></div></section>
         <section data-today="extras"><div class="lbl"><span>Extras to check before billing</span><span id="ex-n" class="small"></span></div><div class="box pad" id="extras"><span class="muted small">Loading…</span></div></section>
         <section data-today="sched"><div class="lbl"><span>Booking changes</span><span id="sched-n" class="small"></span></div><div class="box pad" id="sched"><span class="muted small">Loading…</span></div></section>
         <section data-today="partners"><div class="lbl"><span>Referral partners to approve</span><span id="partners-n" class="small"></span></div><div class="box" id="partners"><div class="empty">Loading…</div></div></section>
@@ -308,7 +309,7 @@ async function load(){
   if(!localStorage.getItem(TK)){showLogin();return;}
   const r=await api('/owner/overview');if(!r.ok){if(r.status!==401)showLogin('Could not load. Try again.');return;}
   data=r.data;$('login').style.display='none';$('app').style.display='block';
-  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadSched();loadHealth();loadSeats();loadReviews();loadSuggestions();loadCal();loadOoo();loadPartners();
+  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();
   const c=data.counts;
   $('stats').innerHTML=[['Scans open',c.scansOpen],['Reports open',c.reportsOpen],['Scans claimed',c.scansClaimed],['Reports claimed',c.reportsClaimed]].map(x=>`<div class="metric"><div class="n">${x[1]}</div><div class="t">${x[0]}</div></div>`).join('');
   $('needs-n').textContent=data.needsYou.length?data.needsYou.length+' to sort':'';
@@ -419,6 +420,7 @@ async function loadReviews(){
       ${safeUrl(j.thermalLink)?`<button class="btn sec" onclick="openReview(${i},'thermal')">Review thermal report</button>`:''}
       ${safeUrl(j.photosLink)?`<a class="btn sec" href="${safeUrl(j.photosLink)}" target="_blank" rel="noopener" style="text-decoration:none;">Open photos</a>`:''}
       <span class="grow"></span>
+      ${j.photoRedo?`<span class="chip warn">Photos being redone</span>`:`<button class="btn sec" onclick="redoTick(${i})">Photos need redoing</button>`}
       <button class="btn sec" onclick="reviewReport(${i},'changes')">Request changes</button>
       <button class="btn" onclick="reviewReport(${i},'approve')">Approve</button></div></div>`).join(''):'<div class="empty">Nothing waiting. Submitted reports appear here.</div>';
 }
@@ -456,6 +458,32 @@ async function reviewReport(i,action){
   else if(action==='approve'&&r.data.pdf===false){alert('Approved and published, but the PDF could not be made, so the client will get the Word file instead. Check that CLOUDCONVERT_API_KEY is set on the Worker and that CloudConvert has not hit its daily limit.');}
   if(openIdx===i)closeReview();
   loadReviews();
+}
+// ── (15) Photos need redoing (4 Dec 2026): tick from a report card, clear here. Ticks made in Airtable show here too. ──
+async function loadRedo(){
+  const r=await api('/owner/photo-redo');
+  if(!r.ok){$('redo').innerHTML='<div class="empty">Could not load.</div>';return;}
+  const list=r.data.jobs||[];window._redo=list;
+  $('redo-n').textContent=list.length?list.length+' open':'';
+  $('redo').innerHTML=list.length?list.map((j,i)=>`<div class="item"><div class="ch"><span class="name">${esc(j.client||j.address||'Job')}</span><span class="chip ${j.pilot?'':'warn'}">${j.pilot?(j.told?'Pilot told':'Pilot told within the hour'):'No pilot linked'}</span></div>
+    <dl class="kv"><dt>Property</dt><dd>${esc(j.address||'Not on file')}</dd><dt>Pilot</dt><dd>${esc(j.pilot||'None yet')}</dd><dt>What is needed</dt><dd style="white-space:pre-line;">${esc(j.note||'No note')}</dd></dl>
+    <div class="btnrow"><span class="grow"></span><button class="btn sec" onclick="redoClear(${i})">Clear (photos are fine)</button></div></div>`).join(''):'<div class="empty">No photos are being redone.</div>';
+  if(typeof refreshBadges==='function')refreshBadges();
+}
+async function redoTick(i){
+  const j=reviewList[i];if(!j)return;
+  const note=prompt('Photos need redoing. What is wrong? This goes to the pilot (you can leave it blank).');
+  if(note===null)return;
+  const r=await api('/owner/photo-redo','POST',{jobId:j.id,action:'tick',note:note.trim().slice(0,500)});
+  alert(r.ok?(r.data.message||'Marked.'):(r.data.error||'Could not save.'));
+  loadReviews();loadRedo();
+}
+async function redoClear(i){
+  const j=(window._redo||[])[i];if(!j)return;
+  if(!confirm('Clear "Photos need redoing" for this job? If it is marked again later, the pilot is told again.'))return;
+  const r=await api('/owner/photo-redo','POST',{jobId:j.id,action:'clear'});
+  if(!r.ok)alert(r.data.error||'Could not save.');
+  loadRedo();loadReviews();
 }
 async function loadSuggestions(){
   const r=await api('/owner/suggestions');
@@ -1038,7 +1066,7 @@ let _badgeT=null;
 function refreshBadges(){
   const healthTxt=($('health-n')&&$('health-n').textContent||'').trim();
   const healthBad=healthTxt&&!/All good/i.test(healthTxt)?1:0;
-  const counts={team:numIn('teamact-n'),reviews:numIn('rev-n'),extras:numIn('ex-n'),sched:numIn('sched-n'),needs:numIn('needs-n'),storm:numIn('storm-n'),suggest:numIn('sug-n'),partners:numIn('partners-n'),droneaudit:numIn('da-n'),health:healthBad};
+  const counts={team:numIn('teamact-n'),reviews:numIn('rev-n'),redo:numIn('redo-n'),extras:numIn('ex-n'),sched:numIn('sched-n'),needs:numIn('needs-n'),storm:numIn('storm-n'),suggest:numIn('sug-n'),partners:numIn('partners-n'),droneaudit:numIn('da-n'),health:healthBad};
   let total=0;
   document.querySelectorAll('[data-today]').forEach(sec=>{const n=counts[sec.dataset.today]||0; sec.style.display=n?'':'none'; total+=n;});
   $('allclear').style.display=total?'none':'';

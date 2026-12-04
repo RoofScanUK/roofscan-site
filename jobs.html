@@ -269,7 +269,7 @@ function applyLocal(a){
   } else if (a.type === 'complete' || a.type === 'standdown') {
     const j = board.mine.find(x => x.id === a.jobId);
     if (j) { if (a.kind === 'scan' || a.type === 'standdown') j.scanMine = false; if (a.kind === 'report') j.reportMine = false; }
-    board.mine = board.mine.filter(x => x.scanMine || x.reportMine);
+    board.mine = board.mine.filter(x => x.scanMine || x.reportMine || x.redoMine);
   }
   put(LS.board, board);
 }
@@ -433,7 +433,7 @@ function render(){
   if (!board || sliding) return;
   // The board refreshes itself every 2 minutes. Redrawing while someone is pasting a link would knock the cursor out of the box, so wait.
   const ae = document.activeElement;
-  if (ae && /^(plink|rlink|bank|tc)-/.test(ae.id || '')) return;
+  if (ae && /^(plink|rlink|bank|tc|redo)-/.test(ae.id || '')) return;
   $('login').style.display='none'; $('app').style.display='block';
   const m = board.me;
   $('who').textContent = m.name; $('who-sub').textContent = m.role;
@@ -496,7 +496,16 @@ function render(){
   $('calendar').innerHTML = calendarHtml(mineSorted);
   $('calendar').parentElement.style.display = canScan ? '' : 'none';
   if (flashId) { const el = document.getElementById('job-'+flashId); if (el) { el.classList.add('flash'); el.scrollIntoView({behavior:'smooth',block:'center'}); } flashId = null; }
+  hashJob();
 }
+// A notification can open this page at one job (jobs.html#job-<id>): scroll to it once it is on the screen.
+let hashDone = '';
+function hashJob(){
+  const m = String(location.hash || '').match(/^#job-(rec[A-Za-z0-9]{14})$/);
+  if (!m || hashDone === m[1]) return;
+  if (document.getElementById('job-' + m[1])) { hashDone = m[1]; setTimeout(() => goJob(m[1]), 120); }
+}
+window.addEventListener('hashchange', () => { hashDone = ''; hashJob(); });
 let calMonth = new Date(); calMonth.setDate(1); let flashId = null;
 function calNav(d){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+d, 1); render(); }
 function calendarHtml(jobs){
@@ -508,7 +517,7 @@ function calendarHtml(jobs){
   for (let i=0;i<lead;i++) h += '<div class="d off"></div>';
   for (let d=1; d<=days; d++){
     const key = `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const ev = jobs.filter(j => String(j.date||'').slice(0,10) === key).map(j => `<span class="ev ${j.scanMine?'scan':'rep'}" onclick="goJob('${j.id}')">${j.scanMine?'Scan':'Report'} · ${esc(j.pending?'syncing':(j.address||'').split(',')[0])}</span>`).join('');
+    const ev = jobs.filter(j => String(j.date||'').slice(0,10) === key).map(j => `<span class="ev ${j.scanMine||j.redoMine?'scan':'rep'}" onclick="goJob('${j.id}')">${j.scanMine?'Scan':(j.reportMine?'Report':'Photos')} · ${esc(j.pending?'syncing':(j.address||'').split(',')[0])}</span>`).join('');
     h += `<div class="d${key===todayKey?' today':''}"><span class="n">${d}</span>${ev}</div>`;
   }
   return h + '</div>';
@@ -568,16 +577,71 @@ document.addEventListener('keydown', e => { const b = e.target.classList && e.ta
 function claim(id, kind, both){ flashId = id; let droneId; if (kind === 'scan' && board) { const j = (board.scans || []).find(x => x.id === id); const d = j ? jobDrone(j) : null; if (d) droneId = d.id; } act({type:'claim', jobId:id, kind, both: !!both, droneId}); }
 
 function mineCard(j){
-  let html = `<div class="card mine" id="job-${j.id}"><span class="tag ${j.scanMine?'t-scan':'t-rep'}">${j.scanMine?'scan':'report'}</span>${tradeTags(j)}<div class="jt">${esc(j.client)}</div><div class="jm">${esc(j.address)}${j.phone?' · '+esc(j.phone):''}</div>${j.siteContact?`<div class="jm">Site contact: ${esc(j.siteContact)}</div>`:''}<div class="jm">${esc(fmtWhen(j))}</div>`;
+  const redoOnly = j.redoMine && !j.scanMine && !j.reportMine;
+  let html = `<div class="card mine" id="job-${j.id}"><span class="tag ${j.scanMine||redoOnly?'t-scan':'t-rep'}">${j.scanMine?'scan':(redoOnly?'photos again':'report')}</span>${tradeTags(j)}<div class="jt">${esc(j.client)}</div><div class="jm">${esc(j.address)}${j.phone?' · '+esc(j.phone):''}</div>${j.siteContact?`<div class="jm">Site contact: ${esc(j.siteContact)}</div>`:''}<div class="jm">${esc(fmtWhen(j))}</div>`;
   const myPay = j.scanMine ? j.scanPay : j.reportPay;
   if (j.scheduleNote && /moved|stood down/i.test(j.scheduleNote)) html += `<div class="jm" style="color:var(--am,#B26A00);">Latest change: ${esc(j.scheduleNote.replace(/^\S+ \S+ UTC /,''))}</div>`;
   if (myPay) html += `<div class="jm" style="color:var(--g);font-weight:600;">Your pay for this job: ${money(myPay)}${j.express?' · EXPRESS'+(j.reportMine?': the client gets it within 24 hours of paying the balance, write it as soon as you can':''):''}</div>`;
   if (j.scanReminder && j.scanMine) html += `<div class="banner b-amber" style="margin-top:8px;">Not marked done yet. If it auto-releases you miss out on up to ${money(j.scanAtRisk)}.</div>`;
   if (j.reportReminder && j.reportMine) html += `<div class="banner b-amber" style="margin-top:8px;">Report not marked done yet. If it auto-releases you miss out on up to ${money(j.reportAtRisk)}.</div>`;
   if (j.scanMine && (j.flexible || j.trade)) html += timePanel(j);
+  if (j.redoMine && !j.scanMine) html += redoPanel(j);
   if (j.scanMine) html += scanPanel(j);
   if (j.reportMine) html += reportPanel(j);
   return html + '</div>';
+}
+// ── (15) Photos need redoing (4 Dec 2026) ──
+// Pilot: the owner or the report writer asked for new photos on a job you flew. Upload them here, then press the button.
+function redoPanel(j){
+  const st = get(LS.checks, {})[j.id] || {};
+  return `<div style="margin-top:12px;border-top:1px solid var(--br);padding-top:10px;">
+  <div class="banner b-amber" style="margin:0 0 8px;white-space:pre-line;"><strong>Photos needed again.</strong> ${j.photoRedoNote ? esc(j.photoRedoNote) : 'Some photos need taking or uploading again. Contact RoofScan if you are not sure which.'}</div>
+  ${photoBox(j, st)}
+  <details style="margin:6px 0;" ${st.redolink ? 'open' : ''}><summary style="font-size:12px;color:var(--muted);cursor:pointer;">Shared the new photos in a folder instead? Paste the link</summary>
+    <input class="inp" id="redo-link-${j.id}" type="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/..." value="${esc(st.redolink||'')}" style="letter-spacing:0;width:100%;margin-top:6px;" oninput="setLink('${j.id}',this.value,'redolink')">
+  </details>
+  <div class="acts"><button class="btn" onclick="redoDone('${j.id}', this)">New photos uploaded</button></div>
+  <div class="muted" style="font-size:12px;">Press it once the new photos are uploaded. The report writer then carries on.</div></div>`;
+}
+// Report writer: ask the pilot for new photos (they get a notification), or clear it once the photos are fine.
+function redoWriterBox(j){
+  const st = get(LS.checks, {})[j.id] || {};
+  if (j.photoRedo) return `<div class="banner b-amber" style="margin:8px 0;white-space:pre-line;"><strong>New photos asked for.</strong> ${j.photoRedoNote ? esc(j.photoRedoNote) : '(no note)'}
+    <div style="margin-top:6px;"><button class="btn ghost" onclick="redoSet('${j.id}','clear',this)">Photos are fine now, clear it</button></div></div>`;
+  return `<details style="margin:8px 0;" ${st.redonote ? 'open' : ''}><summary style="font-size:12px;color:var(--muted);cursor:pointer;">Photos not good enough? Ask the pilot to redo them</summary>
+    <textarea class="inp" id="redo-note-${j.id}" maxlength="500" rows="3" placeholder="What is wrong, for example: rear slope blurred, no close-ups of the chimney" style="letter-spacing:0;width:100%;margin-top:6px;font-size:14px;" oninput="setLink('${j.id}',this.value,'redonote')">${esc(st.redonote||'')}</textarea>
+    <div class="acts"><button class="btn ghost" onclick="redoSet('${j.id}','tick',this)">Ask the pilot for new photos</button></div></details>`;
+}
+// Phones (Safari) keep the focus in the text box after a button tap, and render() waits while a box has focus, so let go of it first.
+const redoBlur = () => { const ae = document.activeElement; if (ae && /^redo-/.test(ae.id || '') && ae.blur) ae.blur(); };
+async function redoSet(id, action, btn){
+  redoBlur();
+  if (!navigator.onLine) { notice('You need signal for this. Try again when you are back online.', 'amber'); return; }
+  const st = get(LS.checks, {})[id] || {};
+  const note = action === 'tick' ? String(st.redonote || '').trim().slice(0, 500) : '';
+  if (action === 'tick' && !confirm(note ? 'Send the pilot this request for new photos?' : 'Send the pilot a request for new photos with no note? A short note saying what is wrong helps them.')) return;
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('/contractor/photo-redo', 'POST', { jobId:id, action, note });
+    if (!r.ok) { notice((r.data.error || 'That did not go through.') + ' [' + r.status + ']', 'amber'); if (btn) btn.disabled = false; return; }
+    if (action === 'tick') { const c = get(LS.checks, {}); if (c[id]) { delete c[id].redonote; put(LS.checks, c); } }
+    notice(r.data.message || (action === 'tick' ? 'Sent to the pilot.' : 'Cleared.'), 'green');
+  } catch(e) { if (e.message !== 'auth') notice('Could not send. Check your signal and try again.', 'amber'); if (btn) btn.disabled = false; return; }
+  await refresh(false);
+}
+async function redoDone(id, btn){
+  redoBlur();
+  if (!navigator.onLine) { notice('You need signal for this. Try again when you are back online.', 'amber'); return; }
+  const p = ph(id); if (p.busy) { notice('Wait for the photos to finish uploading first.', 'amber'); return; }
+  const st = get(LS.checks, {})[id] || {};
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('/contractor/photo-redo', 'POST', { jobId:id, action:'done', link: okLink(st.redolink) ? st.redolink : '' });
+    if (!r.ok) { notice((r.data.error || 'That did not go through.') + ' [' + r.status + ']', 'amber'); if (btn) btn.disabled = false; return; }
+    const c = get(LS.checks, {}); if (c[id]) { delete c[id].redolink; put(LS.checks, c); }
+    notice('Thanks. The new photos are with the report writer.', 'green');
+  } catch(e) { if (e.message !== 'auth') notice('Could not send. Check your signal and try again.', 'amber'); if (btn) btn.disabled = false; return; }
+  await refresh(false);
 }
 
 // ── On-site checklist (weather + airspace items are locked: they tick themselves from the live check) ──
@@ -1015,7 +1079,7 @@ function reportPanel(j){
   const photoLine = n ? `<div style="font-size:13px;margin:6px 0;">${n} photo${n===1?'':'s'} from the flyer will load into the generator automatically.</div>`
     : (link ? `<div style="font-size:13px;margin:6px 0;">The flyer shared the photos by link instead. Download them from the link, then drag them into the generator.</div>`
     : `<div class="banner b-amber">No photos were saved for this scan. Contact RoofScan before you start.</div>`);
-  return `<div style="margin-top:12px;border-top:1px solid var(--br);padding-top:10px;"><div class="jt" style="font-size:13px;">Report</div>${fb}${photoLine}
+  return `<div style="margin-top:12px;border-top:1px solid var(--br);padding-top:10px;"><div class="jt" style="font-size:13px;">Report</div>${fb}${photoLine}${redoWriterBox(j)}
   ${(() => {
     const sv = j.surveyType || 'Roof report', thermalOnly = sv === 'Thermal leak scan', both = sv === 'Report + thermal';
     const roofBtn = `<a class="btn" href="reports.html?job=${encodeURIComponent(j.id)}&as=writer" style="display:inline-block;text-decoration:none;">${both ? 'Open roof report' : 'Open report generator'}</a>`;
