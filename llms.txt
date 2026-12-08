@@ -22,7 +22,7 @@
 
 ## Main pages
 
-- [Home and instant price](https://roofscanuk.co.uk/): how it works, prices, booking
+- [Home and instant estimate](https://roofscanuk.co.uk/): how it works, prices, booking
 - [Sample report (PDF)](https://roofscanuk.co.uk/sample-report.pdf): a sample report with made up property details
 - [FAQs](https://roofscanuk.co.uk/faq.html): booking, payment, weather, the report
 - [Why trust RoofScan UK](https://roofscanuk.co.uk/trust.html): how pilots are checked and what the report contains

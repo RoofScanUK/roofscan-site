@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111C33">
 <title>Thermal leak scan quote | RoofScan UK</title>
-<meta name="description" content="Instant price for a drone thermal leak scan of your roof, flown after dark by a qualified thermal pilot. Book online with a £50 deposit.">
+<meta name="description" content="Instant estimate for a drone thermal leak scan of your roof, flown after dark by a qualified thermal pilot. Book online with a £50 deposit.">
 <link rel="canonical" href="https://roofscanuk.co.uk/thermal-quote.html">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <script src="https://js.stripe.com/v3/"></script>
@@ -68,11 +68,9 @@ a{color:#1E4080;}
 <div class="hdr">
   <p>RoofScan UK</p>
   <h1>Thermal leak scan</h1>
-  <div class="hdr-sub">A drone thermal survey of your roof, flown after dark, to find patterns consistent with trapped moisture, missing insulation and heat loss. Instant price, book online.</div>
+  <div class="hdr-sub">A drone thermal survey of your roof, flown after dark, to find patterns consistent with trapped moisture, missing insulation and heat loss. Instant estimate, final price confirmed after the flight, never more than the maximum shown. Book online.</div>
 </div>
 <main>
-  <div id="soon" class="card hidden"><h2>Not taking thermal bookings just now</h2><p class="sub" style="margin:6px 0 0;">Thermal leak scans are paused for the moment. For a roof condition report, <a href="index.html#book">get a roof report quote</a>, or email <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a> and we will tell you when thermal bookings reopen.</p></div>
-
   <div id="flow">
   <div class="steps" id="steps"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div id="offer-applied" role="status" style="display:none;background:#FFF4D6;border:1px solid #F2B640;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;color:#1C2B4A;margin-bottom:12px;"></div>
@@ -142,6 +140,7 @@ a{color:#1E4080;}
     <label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel">
     <label for="address">Property address</label><input id="address" autocomplete="street-address" placeholder="House number, street, town, postcode">
     <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px;"><input type="checkbox" id="optout" style="width:auto;margin-top:3px;"> <span>Don't email me about offers or storm alerts</span></label>
+    <p class="sub rs-priv" style="font-size:13px;margin:10px 0 0;">We use your details to give you your quote and deal with your booking. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>
     <div class="err" id="err4"></div>
     <div class="row"><button class="btn ghost" onclick="go(3)">Back</button><button class="btn" onclick="next(4)">See my price</button></div>
   </div>
@@ -185,7 +184,9 @@ a{color:#1E4080;}
       <div class="info" id="payEst"></div>
       <div id="card-element"></div>
       <div class="err" id="card-errors"></div>
-      <div class="info">By booking you agree to our <a href="terms.html" target="_blank">terms</a>, including section 7a on thermal scans. If we move the evening because of weather there is no charge; if you cancel with less than 48 hours' notice the deposit is kept.</div>
+      <div class="info">By booking you agree to our <a href="terms.html" target="_blank">terms</a>, including section 7a on thermal scans. If we move the evening because of weather there is no charge. You can change your date or cancel at no charge until 6pm (UK time) the evening before your flight, and home bookings have a 14 day right to cancel (see section 5).</div>
+      <div class="terms-row" id="earlyRow"><input type="checkbox" id="earlyOk" autocomplete="off" aria-describedby="earlyErr" onchange="earlyErr('')"><label for="earlyOk">I ask RoofScan UK to carry out my inspection within the 14 day cancellation period. If I cancel in that period I pay for any work already done, and once the flight and my report are complete I lose the right to cancel. See the <a href="terms.html#cancel" target="_blank" rel="noopener">cancellation terms</a>.</label></div>
+      <div class="err" id="earlyErr" role="alert"></div>
       <div class="terms-row"><input type="checkbox" id="termsOk" autocomplete="off" aria-describedby="termsErr" onchange="termsErr('')"><label for="termsOk">I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></label></div>
       <div class="err" id="termsErr" role="alert"></div>
       <div class="row"><button class="btn ghost" id="payBack" onclick="go(5)">Back</button><button class="btn" id="payBtn" onclick="pay()">Pay £50 deposit and book</button></div>
@@ -201,7 +202,7 @@ a{color:#1E4080;}
 
 <script>
 // Thermal leak scans are LIVE (13 Nov 2026, Takhy Ndiaye Marrero): a thermal pilot and a thermal report writer are approved.
-// Set back to false to show the "not taking bookings" card again (?preview=1 still opens the full flow for testing).
+// 8 Dec 2026: the old "not taking bookings" card and its switch were removed (thermal is live, so the page never says otherwise).
 // Postcodes are only offered where a thermal-approved pilot reaches (the Worker's /coverage?service=thermal).
 var THERMAL_LIVE = true;
 var API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
@@ -290,7 +291,6 @@ function applyOfferCode(){
 }
 document.addEventListener('DOMContentLoaded', checkOfferSource);
 function init(){
-  if(!THERMAL_LIVE && !/[?&]preview=1/.test(location.search)){ $('soon').classList.remove('hidden'); $('flow').classList.add('hidden'); return; }
   $('propChoices').innerHTML = PT.map(function(p){ return '<button type="button" class="choice" data-v="' + p.id + '" onclick="pick(\'prop\',this)"><b>' + p.label + '</b><small>' + p.desc + '</small></button>'; }).join('');
   $('pitchChoices').innerHTML = PITCH.map(function(p){ return '<button type="button" class="choice' + (p.id === st.pitch ? ' on' : '') + '" data-v="' + p.id + '" onclick="pick(\'pitch\',this)"><span style="display:block;line-height:0;margin-bottom:4px;">' + (PITCH_ICON[p.id] || '') + '</span><b>' + p.label + '</b><small>' + p.desc + '</small></button>'; }).join('');
   $('addons').innerHTML = AD.map(function(a){ return '<div class="ctr"><span>' + a.label + ' <small style="color:#6B7A8D;">+£' + a.unit + ' each</small></span><span><button type="button" onclick="count(\'' + a.id + '\',-1)">−</button><span class="n" id="n-' + a.id + '">0</span><button type="button" onclick="count(\'' + a.id + '\',1)">+</button></span></div>'; }).join('');
@@ -405,7 +405,7 @@ async function loadAddresses(pc, lat, lng){
     var r = await fetch(API + '/address-lookup?postcode=' + encodeURIComponent(pc) + '&lat=' + lat + '&lng=' + lng);
     var d = r.ok ? await r.json() : {}; st.addresses = d.addresses || [];
     if(!st.addresses.length) return;
-    $('addrSel').innerHTML = '<option value="">Pick your address from the list (for an exact price)</option>' + st.addresses.map(function(a, i){ return '<option value="' + i + '">' + esc(a.label) + '</option>'; }).join('') + '<option value="none">Not listed, use the postcode</option>';
+    $('addrSel').innerHTML = '<option value="">Pick your address from the list (for a closer estimate)</option>' + st.addresses.map(function(a, i){ return '<option value="' + i + '">' + esc(a.label) + '</option>'; }).join('') + '<option value="none">Not listed, use the postcode</option>';
     $('addrWrap').classList.remove('hidden');
   } catch(e) {}
 }
@@ -430,7 +430,8 @@ function tidyAddress(label, pc){
 function waitForm(pc, tw){
   var a = "'" + String(pc).replace(/[^A-Za-z0-9 ]/g, '') + "','" + String(tw).replace(/[^A-Za-z \-]/g, '') + "'";
   return '<div class="oa-row"><input id="waitEmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" aria-label="Email for updates" placeholder="you@email.com" onkeydown="if(event.key===\'Enter\'){event.preventDefault();joinWait(' + a + ');}">'
-    + '<button type="button" class="btn" id="waitBtn" onclick="joinWait(' + a + ')">Notify me</button></div><div class="err" id="waitErr" role="alert"></div>';
+    + '<button type="button" class="btn" id="waitBtn" onclick="joinWait(' + a + ')">Notify me</button></div><div class="err" id="waitErr" role="alert"></div>'
+    + '<div class="rs-priv" style="font-size:12px;line-height:1.5;margin-top:8px;">We use your email to tell you when we cover your area. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</div>';
 }
 async function joinWait(pc, tw){
   var em = ($('waitEmail') ? $('waitEmail').value : '').trim(), b = $('waitBtn');
@@ -500,7 +501,7 @@ async function loadPrice(){
     st.price = p; st.priceSrc = pa.src;
     $('areaLine').textContent = pa.src === 'manual' ? 'Priced from the footprint you entered, ' + p.area + ' m².' : pa.src === 'measured' ? 'Measured footprint about ' + p.area + ' m².' : 'Footprint estimated at about ' + p.area + ' m² from the property type (we could not measure it from the map).';
     $('exactWrap').classList.toggle('hidden', pa.src === 'measured');
-    $('exactMsg').textContent = pa.measuredHigh ? 'Our map measured ' + pa.measuredHigh + ' m², which is more than usual for this type of home (it often includes the houses next door), so we have priced a typical one for now. Enter the footprint of your house for an exact price.' : pa.src === 'manual' ? 'Change the footprint if you need to.' : 'Know the footprint of your house? Enter it for an exact price.';
+    $('exactMsg').textContent = pa.measuredHigh ? 'Our map measured ' + pa.measuredHigh + ' m², which is more than usual for this type of home (it often includes the houses next door), so we have priced a typical one for now. Enter the footprint of your house for a closer estimate.' : pa.src === 'manual' ? 'Change the footprint if you need to.' : 'Know the footprint of your house? Enter it for a closer estimate.';
     var L = p.launch && p.launch.off > 0 ? p.launch : null;
     $('launchBanner').classList.toggle('hidden', !L || !!(OFFER_SRC.src && OFFER_SRC.status && OFFER_SRC.status.code && OFFER_SRC.status.code.open)); renderOfferApplied();
     if(L) $('launchBanner').innerHTML = '<b>Launch offer: ' + Number(L.pct || 20) + '% off</b> home bookings made from 27 to 30 November 2026. Taken off automatically, one per household.';
@@ -549,8 +550,18 @@ function termsOk(){
   termsErr('Please tick the box to agree to the Terms & Conditions'); $('termsOk').focus();
   return false;
 }
+// 8 Dec 2026 (Takhy Ndiaye Marrero): thermal is always flown within 5 working days, so inside the 14 day cancellation period.
+// The client must ask us to start in that period (Terms section 5) as well as agree to the Terms.
+function earlyErr(msg){ $('earlyErr').textContent = msg || ''; }
+function earlyOk(){
+  if($('earlyOk').checked){ earlyErr(''); return true; }
+  earlyErr('Your scan is within 14 days of booking, so please tick the box to ask us to start in the cancellation period.');
+  return false;
+}
 async function pay(){
-  if(!termsOk()) return;
+  var eOk = earlyOk(), tOk = termsOk();
+  if(!eOk) $('earlyOk').focus();
+  if(!eOk || !tOk) return;
   if(!piSecret || !stripe){ $('card-errors').textContent = 'Payment is not ready yet. Wait a moment and try again.'; return; }
   var btn = $('payBtn'); btn.disabled = true; btn.textContent = 'Processing…';
   var contact = { name: $('name').value.trim(), email: $('email').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim() };
@@ -564,7 +575,7 @@ async function pay(){
     var withRoof = $('withRoof').checked;
     var r = await fetch(API + '/confirm-booking', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
       paymentIntentId: piId, flexible: true, surveyType: withRoof ? 'both' : 'thermal', propertyType: st.prop, addons: withRoof ? extrasToSend(priceArea()) : {},
-      postcode: st.postcode, roofAreaM2: priceArea().area, pitchType: st.pitch, offerSource: OFFER_SRC.src || undefined, offerCode: OFFER_SRC.src ? OFFER_SRC.code : undefined, contact: contact, thermalNotes: thermalNotes(), areaFlagged: false, termsAccepted: $('termsOk').checked }) });
+      postcode: st.postcode, roofAreaM2: priceArea().area, pitchType: st.pitch, offerSource: OFFER_SRC.src || undefined, offerCode: OFFER_SRC.src ? OFFER_SRC.code : undefined, contact: contact, thermalNotes: thermalNotes(), areaFlagged: false, termsAccepted: $('termsOk').checked, earlyStart: $('earlyOk').checked }) });
     var d = await r.json(); if(!r.ok){ var be = new Error(d.error || 'booking failed'); be.termsRequired = !!d.termsRequired; throw be; }
     var dl = d.deadline ? new Date(d.deadline + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }) : 'the next 5 working days';
     $('paySection').classList.add('hidden'); $('done').classList.remove('hidden');

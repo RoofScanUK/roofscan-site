@@ -130,7 +130,7 @@ h2.section-title{font-weight:700;}
     <div class="process-step"><div class="process-num">1</div><div class="process-text">A checked drone pilot photographs your whole roof. Every pilot&#x27;s CAA IDs and insurance are checked before they fly. No ladders, no scaffolding, nothing touched.</div></div>
     <div class="process-step"><div class="process-num">2</div><div class="process-text">A written report with clear photos and a rating of Satisfactory, Monitor or Repair Required for each part of the roof.</div></div>
     <div class="process-step"><div class="process-num">3</div><div class="process-text">Your report within 5 working days of your balance payment, or within 24 hours of it with Express (£99 extra).</div></div>
-    <div class="process-step"><div class="process-num">4</div><div class="process-text">From £255. Travel is free within 10 miles of your nearest pilot, then 90p a mile, and you see the full price before you book.</div></div>
+    <div class="process-step"><div class="process-num">4</div><div class="process-text">From £255. Travel is free within 10 miles of your nearest pilot, then 90p a mile, and you see an instant estimate before you book. The final price is confirmed after the flight and is never more than the maximum shown.</div></div>
   </div>
   <p style="font-size:12px;color:var(--mu);line-height:1.6;margin-top:6px;">How booking works: enter your postcode, see your price, pick a date and pay a £50 deposit. The pilot flies the roof, you pay the balance, and your report follows. We inspect and report only, and this is a visual drone inspection, not a structural survey.</p>
 
@@ -179,7 +179,8 @@ f.addEventListener('submit',async function(e){
       out.innerHTML='<b>Good news, a pilot covers '+esc(d.postcode||pc)+'.</b> '+(d.travel?'Travel for your address is &pound;'+Number(d.travel).toFixed(2)+'. ':'No travel charge for your address. ')+'<a href="'+book+'">See your price and book</a>';
     }else{
       out.innerHTML='<b>We don\'t have a pilot near '+esc(d.postcode||pc)+' yet.</b> We cover the south of England for now and are growing across the UK, and areas with the most requests come first. Leave your email and we\'ll tell you as soon as we can fly there.'
-        +'<div class="pc-row"><input id="pc-email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email"><button type="button" id="pc-join">Notify me</button></div>';
+        +'<div class="pc-row"><input id="pc-email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email"><button type="button" id="pc-join">Notify me</button></div>'
+        +'<div class="rs-priv" style="font-size:12px;line-height:1.5;margin-top:8px;">We use your email to tell you when we cover your area. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</div>';
       document.getElementById('pc-join').onclick=async function(){
         var em=document.getElementById('pc-email').value.trim();
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){document.getElementById('pc-email').focus();return;}
