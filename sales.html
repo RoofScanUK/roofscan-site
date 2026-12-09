@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111C33">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest-jobs.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<title>RoofScan UK | Sales Partner</title>
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<!-- Sales Partner (sales rep) page, 9 Dec 2026. Same login as flyers and writers (login.html). A rep sees only their own
+     leads, calls, answers and money (the Worker checks every request). Takhy Ndiaye Marrero's owner login sees every rep. -->
+<style>
+:root{--n:#12203B;--n2:#1C2B4A;--g:#C9A84C;--bg:#EEF0F4;--cd:#FFF;--br:#E1E5EC;--mu:#5B6B82;--gr:#1E7A45;--am:#A85F0A;--rd:#B3261E;--gbg:#E8F8EF;--abg:#FEF3E2;--rbg:#FDECEA;--bl:#1D4ED8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--n);min-height:100vh;font-size:15px;line-height:1.45;}
+a{color:var(--bl);}
+.bar{background:linear-gradient(135deg,var(--n),var(--n2));color:#fff;padding:0 16px;}
+.bar-in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:10px;flex-wrap:wrap;}
+.brand{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g);}
+.bar h1{color:#fff;font-size:20px;font-weight:800;margin-top:2px;}
+.bar .who{color:#B8C2D6;font-size:13px;}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 90px;}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--br);position:sticky;top:0;z-index:5;}
+.tabs button{flex:0 0 auto;border:1px solid var(--br);background:#fff;color:var(--n);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px;}
+.tabs button[aria-selected="true"]{background:var(--n);color:#fff;border-color:var(--n);}
+.card{background:var(--cd);border:1px solid var(--br);border-radius:12px;padding:14px;margin-bottom:12px;}
+.card h3{font-size:16px;font-weight:700;}
+.muted{color:var(--mu);font-size:13px;}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;background:var(--n);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;}
+.btn.sec{background:#fff;color:var(--n);border:1px solid var(--br);}
+.btn.call{background:var(--gr);}
+.btn.small{min-height:36px;padding:6px 10px;font-size:13px;}
+.btn:disabled{opacity:.55;cursor:default;}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#EEF2F7;color:var(--n);}
+.pill.hot{background:var(--rbg);color:var(--rd);} .pill.warm{background:var(--abg);color:var(--am);} .pill.ok{background:var(--gbg);color:var(--gr);}
+.pill.wait{background:var(--abg);color:var(--am);} .pill.paid{background:var(--gbg);color:var(--gr);} .pill.earned{background:#EAF0FF;color:var(--bl);}
+.warn{background:var(--abg);border:1px solid #F3C98B;color:#6B3D05;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600;}
+.err{background:var(--rbg);color:var(--rd);border-radius:9px;padding:10px 12px;margin:8px 0;font-weight:600;}
+.okmsg{background:var(--gbg);color:var(--gr);border-radius:9px;padding:10px 12px;margin:8px 0;font-weight:600;}
+.reason{margin:8px 0;padding:8px 10px;background:#F6F8FB;border-radius:8px;font-size:14px;}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin-top:6px;}
+.kv b{font-weight:600;color:var(--mu);}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px;}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid #C8D0DC;border-radius:9px;background:#fff;color:var(--n);}
+textarea{min-height:84px;resize:vertical;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--br);border-radius:999px;padding:8px 12px;font-weight:600;cursor:pointer;min-height:40px;background:#fff;}
+.chips input{width:18px;height:18px;}
+.chips label:has(input:checked){background:var(--n);color:#fff;border-color:var(--n);}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,18,35,.55);z-index:20;display:none;align-items:flex-end;justify-content:center;}
+.sheet-bg.open{display:flex;}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 24px;}
+@media(min-width:700px){.sheet-bg{align-items:center;}.sheet{border-radius:16px;}}
+.sheet h2{font-size:18px;margin-bottom:4px;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--br);vertical-align:top;}
+th{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;}
+.tablewrap{overflow-x:auto;}
+#reps-table{min-width:980px;}
+.red{color:var(--rd);font-weight:800;}
+.copybox{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;}
+.copybox input,.copybox textarea{flex:1 1 220px;min-width:0;}
+.script h2{font-size:18px;margin:18px 0 6px;}
+.script h3{font-size:15px;margin:12px 0 4px;}
+.script p,.script li{font-size:14px;margin:4px 0;}
+.script ul{padding-left:20px;}
+.script table td,.script table th{font-size:13px;}
+.empty{color:var(--mu);text-align:center;padding:24px 8px;}
+.foot{margin-top:24px;font-size:12px;color:var(--mu);}
+.nowrap{white-space:nowrap;}
+.hide{display:none!important;}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px;}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr;}}
+.stat{font-size:22px;font-weight:800;}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <div><div class="brand">RoofScan UK</div><h1 id="title">Sales Partner</h1><div class="who" id="who"></div></div>
+  <div class="row"><button class="btn sec small hide" id="logout-btn" type="button">Log out</button></div>
+</div></div>
+
+<div id="signin" class="wrap hide">
+  <div class="card"><h3>Please log in</h3><p class="muted" style="margin-top:6px;">Log in with your RoofScan email and the code we send you.</p>
+  <p style="margin-top:12px;"><a class="btn" href="login.html">Go to log in</a></p></div>
+</div>
+
+<!-- ═══ Rep view ═══ -->
+<div id="rep" class="hide">
+  <nav class="tabs" role="tablist" aria-label="Sales Partner pages">
+    <button type="button" role="tab" data-tab="leads" aria-selected="true">My leads</button>
+    <button type="button" role="tab" data-tab="follow" aria-selected="false">Follow-ups today</button>
+    <button type="button" role="tab" data-tab="code" aria-selected="false">My code and link</button>
+    <button type="button" role="tab" data-tab="money" aria-selected="false">My earnings</button>
+    <button type="button" role="tab" data-tab="script" aria-selected="false">Script and rules</button>
+  </nav>
+  <div class="wrap">
+    <div id="warn" class="warn hide" role="status"></div>
+    <div id="msg"></div>
+    <section data-panel="leads"><div id="leads"><p class="empty">Loading your leads...</p></div></section>
+    <section data-panel="follow" class="hide"><div id="follow"><p class="empty">Loading...</p></div></section>
+    <section data-panel="code" class="hide"><div id="code"></div></section>
+    <section data-panel="money" class="hide"><div id="money"><p class="empty">Loading...</p></div></section>
+    <section data-panel="script" class="hide"><div id="script" class="script"></div></section>
+    <p class="foot">Contact details are for calling only: they stay on this page and in Airtable, never in spreadsheets, notes apps or your phone's contacts.
+      Sales Partner privacy notice: being written; until it is ready, see our <a href="privacy.html">privacy policy</a>.</p>
+  </div>
+</div>
+
+<!-- ═══ Owner view ═══ -->
+<div id="owner" class="hide">
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+      <a href="owner.html" class="btn sec small">Back to the owner dashboard</a>
+      <div class="row"><button type="button" class="btn sec small" id="sweep-btn">Update money now</button><button type="button" class="btn small" id="reload-btn">Refresh</button></div>
+    </div>
+    <div id="omsg"></div>
+    <div class="card"><h3>Sales Partners</h3><p class="muted">Calls this week from Monday. Hot and warm: firms whose latest call was hot or warm. Money: commission, bounties and bonuses less clawbacks. Days since last call turn red at 21.</p>
+      <div class="tablewrap" style="margin-top:8px;"><table id="reps-table"><thead><tr><th>Sales Partner</th><th>Calls this week</th><th>Answered</th><th>Hot / warm</th><th>Firms signed</th><th>First paid job</th><th>Owed</th><th>Paid</th><th>Days since call</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div id="odetail"></div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sheet-bg" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><div id="sheet"></div></div></div>
+
+<script>
+(function(){
+var API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
+var REP_KEY = 'rs_rep_token', OWNER_KEY = 'rs_owner_token';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+function del(k){ try { localStorage.removeItem(k); } catch(e) {} }
+var mode = '', token = '';
+var params = new URLSearchParams(location.search);
+if (get(REP_KEY) && params.get('view') !== 'owner') { mode = 'rep'; token = get(REP_KEY); }
+else if (get(OWNER_KEY)) { mode = 'owner'; token = get(OWNER_KEY); }
+
+function api(method, path, body){
+  return fetch(API + path, { method: method, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
+    .then(function(r){
+      if (r.status === 401) { del(mode === 'rep' ? REP_KEY : OWNER_KEY); signedOut('Your session has ended. Please log in again.'); throw new Error('auth'); }
+      var ct = r.headers.get('content-type') || '';
+      if (ct.indexOf('json') < 0) return r.text().then(function(t){ if (!r.ok) throw new Error('Something went wrong. Please try again.'); return { text: t }; });
+      return r.json().then(function(d){ if (!r.ok) throw new Error((d && d.error) || 'Something went wrong. Please try again.'); return d; });
+    }, function(){ throw new Error('We could not reach RoofScan just now. Check your signal and try again.'); });
+}
+function signedOut(msg){
+  ['rep','owner'].forEach(function(id){ $(id).classList.add('hide'); });
+  $('logout-btn').classList.add('hide');
+  $('signin').classList.remove('hide');
+  if (msg) $('signin').querySelector('p').textContent = msg;
+}
+function flash(el, text, ok){ el.innerHTML = '<div class="' + (ok ? 'okmsg' : 'err') + '" role="status">' + esc(text) + '</div>'; if (ok) setTimeout(function(){ if (el.firstChild && el.firstChild.textContent === text) el.innerHTML = ''; }, 6000); }
+function day(iso){ if (!iso) return ''; var d = new Date(String(iso).length === 10 ? iso + 'T12:00:00Z' : iso); return d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'Europe/London' }); }
+function when(iso){ if (!iso) return ''; var d = new Date(iso); return d.toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/London' }); }
+function money(n){ var v = Number(n) || 0; return (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2); }
+function addDays(iso, n){ var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+function telHref(p){ return 'tel:' + String(p || '').replace(/[^0-9+]/g, ''); }
+function interestPill(i){ if (!i) return ''; var c = i === 'Hot' ? 'hot' : i === 'Warm' ? 'warm' : ''; return '<span class="pill ' + c + '">' + esc(i) + '</span>'; }
+
+// ── sheet (log a call, answers, owner panels) ──
+var lastFocus = null;
+function openSheet(html){ lastFocus = document.activeElement; $('sheet').innerHTML = html; var hd = $('sheet').querySelector('h2[id]'), dlg = $('sheet-bg').firstElementChild; if (hd) { dlg.setAttribute('aria-labelledby', hd.id); dlg.removeAttribute('aria-label'); } else { dlg.removeAttribute('aria-labelledby'); dlg.setAttribute('aria-label', 'Details'); } $('sheet-bg').classList.add('open'); $('sheet-bg').setAttribute('aria-hidden', 'false'); var f = $('sheet').querySelector('input,select,textarea,button'); if (f) try { f.focus(); } catch(e) {} }
+function closeSheet(){ $('sheet-bg').classList.remove('open'); $('sheet-bg').setAttribute('aria-hidden', 'true'); $('sheet').innerHTML = ''; if (lastFocus) try { lastFocus.focus(); } catch(e) {} }
+$('sheet-bg').addEventListener('click', function(e){ if (e.target === $('sheet-bg')) closeSheet(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('sheet-bg').classList.contains('open')) closeSheet(); });
+
+$('logout-btn').addEventListener('click', function(){
+  var t = token, m = mode;
+  fetch(API + (m === 'rep' ? '/rep/logout' : '/owner/logout'), { method:'POST', headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:'{}' }).catch(function(){})
+    .then(function(){ del(m === 'rep' ? REP_KEY : OWNER_KEY); location.href = 'login.html'; });
+});
+
+if (!mode) { signedOut(); return; }
+$('logout-btn').classList.remove('hide');
+
+/* ════════════════ REP ════════════════ */
+var ME = null, LEADS = [], TODAY = new Date().toLocaleDateString('en-CA', { timeZone:'Europe/London' });
+var OUTCOMES = ['Answered','Voicemail','No answer','Wrong number','Gatekeeper'], INTEREST = ['Hot','Warm','Cold','Not interested','Do not contact'];
+
+function showTab(name){
+  document.querySelectorAll('.tabs button').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
+  document.querySelectorAll('[data-panel]').forEach(function(p){ p.classList.toggle('hide', p.getAttribute('data-panel') !== name); });
+  try { sessionStorage.setItem('rs_rep_tab', name); } catch(e) {}
+  if (name === 'follow') loadFollow();
+  if (name === 'money') loadMoney();
+}
+function leadCard(l, follow){
+  var last = follow || l.last, h = '<div class="card" data-lead="' + esc(l.id || l.lead) + '">';
+  h += '<div class="row" style="justify-content:space-between;"><h3>' + esc(l.firm) + '</h3>' + (l.type ? '<span class="pill">' + esc(l.type) + '</span>' : '') + '</div>';
+  h += '<div class="kv">' + (l.area ? '<b>Area</b><span>' + esc(l.area) + '</span>' : '') + (l.contact ? '<b>Contact</b><span>' + esc(l.contact) + (l.role ? ', ' + esc(l.role) : '') + '</span>' : '') +
+    (l.lockUntil ? '<b>Yours until</b><span>' + esc(day(l.lockUntil)) + '</span>' : '') + '</div>';
+  if (l.reason) h += '<div class="reason"><b>Why call:</b> ' + esc(l.reason) + '</div>';
+  if (last) h += '<p class="muted" style="margin-top:6px;">Last call ' + esc(when(last.at)) + ': ' + esc(last.outcome) + (last.interest ? ', ' + esc(last.interest) : '') + (last.next ? '. Next: ' + esc(last.next) : '') + (last.follow ? ' (follow up ' + esc(day(last.follow)) + ')' : '') + '</p>';
+  h += '<div class="row" style="margin-top:10px;">';
+  if (l.phone) h += '<a class="btn call" href="' + esc(telHref(l.phone)) + '">Call ' + esc(l.phone) + '</a>';
+  h += '<button type="button" class="btn" data-act="log">Log a call</button><button type="button" class="btn sec" data-act="answers">Firm answers</button></div></div>';
+  return h;
+}
+function bindLeadButtons(root){
+  root.querySelectorAll('[data-act]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.closest('[data-lead]').getAttribute('data-lead'), l = LEADS.filter(function(x){ return x.id === id; })[0] || { id: id, firm: '' };
+      if (b.getAttribute('data-act') === 'log') logCall(l); else openAnswers(l, '');
+    });
+  });
+}
+function loadMe(){
+  return api('GET', '/rep/me').then(function(d){
+    ME = d; TODAY = d.today || TODAY;
+    $('who').textContent = d.name + (d.firmType ? ' · ' + d.firmType : '');
+    if (d.warn) { $('warn').textContent = 'No call logged for ' + d.daysSinceCall + ' days. Log a call soon: at ' + d.stopAt + ' days without a call your account is paused and your leads go back to the pool. Commission already earned is still paid.'; $('warn').classList.remove('hide'); }
+    else $('warn').classList.add('hide');
+    renderCode(); renderScript();
+  });
+}
+function loadLeads(){
+  return api('GET', '/rep/leads').then(function(d){
+    LEADS = d.leads || [];
+    $('leads').innerHTML = LEADS.length ? LEADS.map(function(l){ return leadCard(l); }).join('') : '<p class="empty">No leads held right now. Takhy Ndiaye Marrero assigns new ones.</p>';
+    bindLeadButtons($('leads'));
+  }).catch(function(e){ if (e.message !== 'auth') flash($('leads'), e.message); });
+}
+function loadFollow(){
+  return api('GET', '/rep/followups').then(function(d){
+    var due = d.due || [];
+    $('follow').innerHTML = due.length ? due.map(function(c){
+      var l = LEADS.filter(function(x){ return x.id === c.lead; })[0] || { id: c.lead, firm: c.firm, phone: c.phone, contact: c.contact };
+      return leadCard(l, c);
+    }).join('') : '<p class="empty">Nothing to follow up today.</p>';
+    bindLeadButtons($('follow'));
+  }).catch(function(e){ if (e.message !== 'auth') flash($('follow'), e.message); });
+}
+function chips(name, list, type, value){
+  return '<div class="chips" role="group">' + list.map(function(v, i){
+    var sel = Array.isArray(value) ? value.indexOf(v) >= 0 : value === v;
+    return '<label><input type="' + type + '" name="' + esc(name) + '" value="' + esc(v) + '"' + (sel ? ' checked' : '') + '> ' + esc(v) + '</label>';
+  }).join('') + '</div>';
+}
+function logCall(l){
+  var h = '<h2 id="call-title">Log a call</h2><p class="muted">' + esc(l.firm) + (l.phone ? ', ' + esc(l.phone) : '') + '. Date, time and your name are filled in for you.</p>';
+  h += '<form id="call-form" novalidate><label>Outcome</label>' + chips('outcome', OUTCOMES, 'radio', '');
+  h += '<label for="c-spoke">Who you spoke to</label><input type="text" id="c-spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">';
+  h += '<label for="c-role">Their role</label><input type="text" id="c-role" maxlength="80" autocomplete="off">';
+  h += '<label>Interest</label>' + chips('interest', INTEREST, 'radio', '');
+  h += '<p class="muted" style="margin-top:6px;">Do not contact: they asked not to be called. The whole firm is taken off every list today.</p>';
+  h += '<label for="c-next">Next step</label><input type="text" id="c-next" maxlength="200" autocomplete="off" placeholder="e.g. email sign-up link">';
+  h += '<label for="c-follow">Follow-up date</label><div class="row"><input type="date" id="c-follow" min="' + esc(TODAY) + '" style="flex:1 1 160px;">' +
+    '<button type="button" class="btn sec small" data-days="1">Tomorrow</button><button type="button" class="btn sec small" data-days="3">In 3 days</button><button type="button" class="btn sec small" data-days="7">Next week</button></div>';
+  h += '<label for="c-notes">Notes (what they said)</label><textarea id="c-notes" maxlength="3000"></textarea>';
+  h += '<div id="call-err"></div><div class="row" style="margin-top:14px;"><button type="submit" class="btn" id="call-save">Save call</button><button type="button" class="btn sec" id="call-cancel">Cancel</button></div></form>';
+  openSheet(h);
+  $('sheet').querySelectorAll('[data-days]').forEach(function(b){ b.addEventListener('click', function(){ $('c-follow').value = addDays(TODAY, Number(b.getAttribute('data-days'))); }); });
+  $('call-cancel').addEventListener('click', closeSheet);
+  $('call-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var o = $('sheet').querySelector('input[name=outcome]:checked'), it = $('sheet').querySelector('input[name=interest]:checked');
+    if (!o) return flash($('call-err'), 'Please choose the outcome of the call.');
+    var body = { lead: l.id, outcome: o.value, interest: it ? it.value : '', spoke: $('c-spoke').value, role: $('c-role').value, next: $('c-next').value, follow: $('c-follow').value, notes: $('c-notes').value };
+    if (body.interest === 'Do not contact' && !confirm('Mark ' + (l.firm || 'this firm') + ' Do Not Contact? It comes off every list today and must never be called again.')) return;
+    $('call-save').disabled = true; $('call-save').textContent = 'Saving...';
+    api('POST', '/rep/call', body).then(function(d){
+      closeSheet();
+      flash($('msg'), d.doNotContact ? 'Call saved. The firm is marked Do Not Contact (' + d.doNotContact + ' record' + (d.doNotContact === 1 ? '' : 's') + ').' : 'Call saved.', true);
+      loadMe(); loadLeads().then(function(){ if (!$('follow').closest('section').classList.contains('hide')) loadFollow(); });
+      if (d.answers) openAnswers(l, d.id);
+    }).catch(function(err){ if (err.message === 'auth') return; $('call-save').disabled = false; $('call-save').textContent = 'Save call'; flash($('call-err'), err.message); });
+  });
+}
+function openAnswers(l, callId){
+  openSheet('<p class="empty">Loading the answers form...</p>');
+  api('GET', '/rep/answers?lead=' + encodeURIComponent(l.id)).then(function(d){
+    var h = '<h2 id="ans-title">Firm answers: ' + esc(d.label) + '</h2><p class="muted">' + esc(d.firm || l.firm) + '. ' + (d.recordId ? 'Saved before: change anything that is new.' : 'Fill in what the decision maker told you.') + '</p><form id="ans-form" novalidate>';
+    d.fields.forEach(function(f){
+      var v = f.value, id = 'a-' + f.id;
+      if (f.kind === 's') h += '<label>' + esc(f.label) + '</label>' + chips(f.id, f.choices, 'radio', v == null ? '' : v);
+      else if (f.kind === 'm') h += '<label>' + esc(f.label) + '</label>' + chips(f.id, f.choices, 'checkbox', Array.isArray(v) ? v : []);
+      else if (f.kind === 'l') h += '<label for="' + id + '">' + esc(f.label) + '</label><textarea id="' + id + '" data-f="' + esc(f.id) + '" maxlength="3000">' + esc(v == null ? '' : v) + '</textarea>';
+      else h += '<label for="' + id + '">' + esc(f.label) + '</label><input type="' + (f.kind === 'n' ? 'number' : 'text') + '" ' + (f.kind === 'n' ? 'inputmode="decimal" min="0" step="any" ' : 'maxlength="200" ') + 'id="' + id + '" data-f="' + esc(f.id) + '" value="' + esc(v == null ? '' : v) + '">';
+    });
+    h += '<div id="ans-err"></div><div class="row" style="margin-top:14px;"><button type="submit" class="btn" id="ans-save">Save answers</button><button type="button" class="btn sec" id="ans-cancel">Close</button></div></form>';
+    openSheet(h);
+    $('ans-cancel').addEventListener('click', closeSheet);
+    $('ans-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var values = {};
+      d.fields.forEach(function(f){
+        if (f.kind === 's') { var c = $('sheet').querySelector('input[name="' + f.id + '"]:checked'); values[f.id] = c ? c.value : ''; }
+        else if (f.kind === 'm') values[f.id] = Array.prototype.map.call($('sheet').querySelectorAll('input[name="' + f.id + '"]:checked'), function(x){ return x.value; });
+        else { var el = $('sheet').querySelector('[data-f="' + f.id + '"]'); var t = el.value.trim(); values[f.id] = f.kind === 'n' ? (t === '' ? '' : Number(t)) : t; }
+      });
+      $('ans-save').disabled = true; $('ans-save').textContent = 'Saving...';
+      api('POST', '/rep/answers', { lead: l.id, call: callId || '', values: values }).then(function(r){
+        closeSheet(); flash($('msg'), r.updated ? 'Answers updated.' : 'Answers saved.', true);
+      }).catch(function(err){ if (err.message === 'auth') return; $('ans-save').disabled = false; $('ans-save').textContent = 'Save answers'; flash($('ans-err'), err.message); });
+    });
+  }).catch(function(err){ if (err.message === 'auth') return; openSheet('<h2 id="ansx-title">Firm answers</h2><div class="err">' + esc(err.message) + '</div><button type="button" class="btn sec" id="ansx-cancel">Close</button>'); $('ansx-cancel').addEventListener('click', closeSheet); });
+}
+
+// ── My code and link ── (what to send each firm type: from the approved training pack, 9 Dec 2026)
+var SEND = {
+  'Roofing Contractor': 'Roofers choose: trade account or referral. Email the sign-up link; it opens a page with both choices. If they want trade, also send the trade email below.',
+  'Main Contractor': 'Main contractors and builders: trade. Send the trade email below, and offer prices for two or three addresses.',
+  'Block Management': 'Block and property managers: trade or referral. Email the sign-up link (both choices on one page) and offer prices for two or three addresses.',
+  'Letting Agent': 'Letting agents: referral. Email the sign-up link. The firm fills it in itself; no contract or minimum.',
+  'Estate Agent': 'Estate agents: referral. Email the sign-up link. The firm fills it in itself.',
+  'Surveyor': 'Surveyors: trade or referral. Email the sign-up link (both choices on one page), or the trade email below if they want to book jobs themselves.',
+  'Solicitor': 'Solicitors: referral. Email the sign-up link. If they ask about their own rules on referral fees: "That\'s one for your compliance team, I\'ll get the details emailed to you", and tell Takhy Ndiaye Marrero.'
+};
+function repLink(){ return ME && ME.code ? 'https://roofscanuk.co.uk/join.html?type=' + encodeURIComponent(ME.joinType || 'trade') + '&rep=' + encodeURIComponent(ME.code) : ''; }
+function tradeEmail(){
+  var link = repLink();
+  return 'Subject: RoofScan UK trade account\n\nHi [name],\n\nThanks for your time on the phone today. Here is how a RoofScan UK trade account works:\n\n' +
+    '- You book drone roof reports and thermal scans for your own jobs in our trade portal.\n' +
+    '- Trade price is our standard price for that roof less 15 percent, from £250 for a roof report and £335 for a thermal scan. Roofs over 400 m² are quoted.\n' +
+    '- Reports in 5 working days from the flight, or next day for £99 extra (roof reports only).\n' +
+    '- One invoice at the end of each month, due within 14 days.\n\n' +
+    'To open an account, email info@roofscanuk.co.uk with your company name and the areas you work in, and mention my Sales Partner code ' + (ME && ME.code ? ME.code : '') + '.\n\n' +
+    'Or see both ways of working with us here: ' + link + '\n\nThanks,\n' + (ME ? ME.name : '') + '\nRoofScan UK\n07498 364197\ninfo@roofscanuk.co.uk';
+}
+function copyBtn(btn, text){
+  function ok(){ var o = btn.textContent; btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = o; }, 1800); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function(){ window.prompt('Copy this:', text); });
+  else window.prompt('Copy this:', text);
+}
+function renderCode(){
+  if (!ME) return;
+  var link = repLink();
+  var h = '<div class="card"><h3>My code</h3><p class="stat" style="margin-top:4px;" id="my-code">' + esc(ME.code || 'Not set yet') + '</p>' +
+    '<p class="muted">A firm counts as yours only if it signs up with your code AND you logged a call to it before it signed up. Log every call.</p></div>';
+  h += '<div class="card"><h3>My sign-up link</h3><p class="muted">Email this to the firm. It keeps your code even if they reload the page.</p><div class="copybox" style="margin-top:8px;"><input type="text" id="my-link" readonly value="' + esc(link) + '" aria-label="My sign-up link"><button type="button" class="btn" id="copy-link">Copy link</button></div></div>';
+  h += '<div class="card"><h3>Trade email wording</h3><p class="muted">For firms that want a trade account. Fill in their name. Copy info@roofscanuk.co.uk into every email until your company mailbox is set up.</p><div class="copybox" style="margin-top:8px;"><textarea id="trade-mail" readonly rows="14" aria-label="Trade email wording">' + esc(tradeEmail()) + '</textarea></div><p style="margin-top:8px;"><button type="button" class="btn" id="copy-mail">Copy email</button></p></div>';
+  h += '<div class="card"><h3>What to send each firm type</h3><ul class="script" style="padding-left:18px;">';
+  Object.keys(SEND).forEach(function(k){ h += '<li' + (k === ME.outreachType ? ' style="font-weight:700;"' : '') + '>' + esc(SEND[k]) + '</li>'; });
+  h += '</ul><p class="muted" style="margin-top:8px;">Your Action step is always to email the sign-up link (referral) or how the trade account works (trade). Never sign a firm on during the call.</p></div>';
+  $('code').innerHTML = h;
+  $('copy-link').addEventListener('click', function(){ copyBtn($('copy-link'), link); });
+  $('copy-mail').addEventListener('click', function(){ copyBtn($('copy-mail'), tradeEmail()); });
+}
+
+// ── My earnings ──
+function statusPill(s){ return '<span class="pill ' + (s === 'paid' ? 'paid' : s === 'awaiting payment' ? 'wait' : 'earned') + '">' + esc(s) + '</span>'; }
+function earningsHtml(d){
+  var items = d.items || [], firms = d.firms || [], st = d.statements || [];
+  var tot = function(f){ return items.filter(f).reduce(function(s, i){ return s + i.amount; }, 0); };
+  var h = '<div class="grid2"><div class="card"><p class="muted">Earned this month</p><p class="stat">' + money(tot(function(i){ return i.status === 'earned'; })) + '</p></div>' +
+    '<div class="card"><p class="muted">Awaiting payment</p><p class="stat">' + money(tot(function(i){ return i.status === 'awaiting payment'; })) + '</p></div>' +
+    '<div class="card"><p class="muted">Paid so far</p><p class="stat">' + money(tot(function(i){ return i.status === 'paid'; })) + '</p></div>' +
+    '<div class="card"><p class="muted">Firms signed / with a first paid job</p><p class="stat">' + firms.length + ' / ' + firms.filter(function(f){ return f.firstPaid; }).length + '</p></div></div>';
+  h += '<div class="card"><h3>Firms</h3>' + (firms.length ? '<div class="tablewrap"><table><thead><tr><th>Firm</th><th>Account</th><th>Signed</th><th>First paid job</th><th>Commission until</th><th>Paid jobs</th></tr></thead><tbody>' +
+    firms.map(function(f){ return '<tr><td>' + esc(f.name) + '</td><td>' + esc(f.kind) + '</td><td class="nowrap">' + esc(day(f.signed)) + '</td><td class="nowrap">' + esc(f.firstPaid ? day(f.firstPaid) : 'Not yet') + '</td><td class="nowrap">' + esc(f.commissionEnds ? day(f.commissionEnds) : '') + '</td><td>' + f.paidJobs + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    : '<p class="empty">No firms credited to you yet.</p>') + '</div>';
+  h += '<div class="card"><h3>Statements by month</h3>' + (st.length ? '<div class="tablewrap"><table><thead><tr><th>Month</th><th>Items</th><th>Total</th><th>Paid</th><th>Still owed</th></tr></thead><tbody>' +
+    st.map(function(m){ return '<tr><td>' + esc(new Date(m.month + '-15T12:00:00Z').toLocaleDateString('en-GB', { month:'long', year:'numeric' })) + '</td><td>' + m.count + '</td><td>' + money(m.total) + '</td><td>' + money(m.paid) + '</td><td>' + money(m.owed) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    : '<p class="empty">Nothing yet.</p>') + '<p class="muted" style="margin-top:6px;">Statements are checked by Takhy Ndiaye Marrero and paid monthly, by the 7th working day. Refunded or cancelled jobs come off the next statement.</p></div>';
+  h += '<div class="card"><h3>Every item</h3>' + (items.length ? '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Firm</th><th>Detail</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
+    items.slice().reverse().map(function(i){ return '<tr><td class="nowrap">' + esc(day(i.date)) + '</td><td>' + esc(i.kind) + '</td><td>' + esc(i.firm) + '</td><td>' + esc(i.detail) + '</td><td class="nowrap">' + money(i.amount) + '</td><td>' + statusPill(i.status) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    : '<p class="empty">Nothing yet. Commission is 10% of the inspection price of each paid job, for 12 months from a firm\'s first paid job.</p>') + '</div>';
+  return h;
+}
+function loadMoney(){
+  return api('GET', '/rep/earnings').then(function(d){ $('money').innerHTML = earningsHtml(d); }).catch(function(e){ if (e.message !== 'auth') flash($('money'), e.message); });
+}
+
+// ── Script and rules (read-only copy of the approved training pack, 9 Dec 2026) ──
+var PACK = {
+  A: '<h2>What we sell</h2><h3>What we do</h3><ul><li>Drone roof inspections with a written report and photos (condition ratings and a schedule of works).</li><li>Thermal leak scans: flown after dark in dry weather. A thermal report shows patterns that point to trapped moisture, heat loss or air leaks. It does not confirm a leak or show the cause; it shows where to check on site.</li><li>Roof report and thermal scan together: one visit, two reports.</li><li>No ladders or scaffold needed for the inspection. Nobody needs to be home.</li></ul>' +
+    '<h3>What we do not do</h3><ul><li>No repairs. No recommending repairers. No quotes for work.</li><li>No structural advice, no valuation advice, no advice about insurers, lenders or courts.</li><li>It is a visual, external inspection. It does not replace a RICS survey or a building inspection where one is required.</li></ul>' +
+    '<p><b>The key point:</b> we inspect and report only. We never do the repair, so the report is independent. Nobody is selling the customer a repair off the back of it.</p>' +
+    '<p><b>Where:</b> say we work across the UK. Jobs go to areas where a RoofScan pilot can fly; if unsure, take the postcodes and say we will confirm.</p>' +
+    '<h3>Trade prices</h3><p>Trade price = our home price for that roof less 15 percent, rounded to the nearest £5, never below £250 for a report or £335 for thermal. It depends on the roof\'s footprint and pitch. The trade portal shows the exact price for each job. Examples, pitched roof:</p>' +
+    '<div class="tablewrap"><table><thead><tr><th>Footprint</th><th>Example</th><th>Report</th><th>Thermal only</th><th>Both</th></tr></thead><tbody><tr><td>60 m²</td><td>terrace</td><td>£250</td><td>£345</td><td>£570</td></tr><tr><td>100 m²</td><td>semi</td><td>£345</td><td>£465</td><td>£729</td></tr><tr><td>150 m²</td><td>large detached</td><td>£460</td><td>£610</td><td>£963</td></tr><tr><td>250 m²</td><td>small block or shop</td><td>£655</td><td>£810</td><td>£1,318</td></tr><tr><td>400 m²</td><td>small commercial</td><td>£725</td><td>£810</td><td>£1,381</td></tr><tr><td>Over 400 m²</td><td colspan="4">quoted by Takhy Ndiaye Marrero: from £895 up to 1,000 m², £1,295 up to 2,000 m², £1,795 up to 3,000 m², bigger by quote</td></tr></tbody></table></div>' +
+    '<ul><li>Report and thermal together: 10 percent off the pair (already in the table). Flat roofs are a little cheaper, mixed roofs a little dearer.</li><li>Next-day report: plus £99, report within 24 hours of the flight. Roof reports only, not thermal only.</li><li>When we fly (trade): any time within 5 working days, or a set date at least 2 days ahead.</li><li>Home customers (referral): 72 hours\' notice, 48 with Express; report in 5 working days from when their balance is paid, or 24 hours with Express (+£99); £50 deposit at booking, balance after the flight once the final price is confirmed.</li><li>Volume: "We can look at it once we see what volume you bring." Never offer a number.</li><li>Weather: if it is not safe to fly, we move the date at no charge.</li></ul>' +
+    '<p><b>Home prices</b> (customers sent by a referral firm book and pay at the standard online price): the roof report minimum is £255. The price depends on the roof size and shape and is shown in full before booking.</p>' +
+    '<h3>How each account works</h3><ul><li><b>Trade account</b> (roofers, main contractors and builders, block and property managers, surveyors): the firm books inspections for its own jobs and pays on one invoice at the end of each month, due within 14 days, at the trade prices above. Trade jobs earn no referral fee.</li><li><b>Referral account</b> (letting agents, estate agents, solicitors, and roofers, block managers and surveyors who prefer it): the firm passes customers on with its own link or code; the customer books and pays RoofScan at the standard price. The firm gets a referral fee for every paid job: £50 or 10 percent of the report price, whichever is higher (travel and Express not counted). Fee goes to the firm, never to staff, paid monthly by bank transfer. The firm\'s duty to tell its clients about the fee is in the referral terms it agrees to at sign-up. Reps never raise it on calls. No contract and no minimum; either side can end it by email.</li></ul>' +
+    '<p><b>Fee examples:</b> a £350 home report earns the firm £50 (10 percent is only £35, so £50 applies). A £600 job earns £60.</p>' +
+    '<p><b>Sign-up:</b> referral firms fill in the form themselves (send your link from My code and link). A trade account is not a form: the firm emails info@roofscanuk.co.uk and Takhy Ndiaye Marrero sets it up; it then logs in to the trade portal. Normal checks run on every sign-up. You never sign a firm on yourself.</p>' +
+    '<p><b>Contact:</b> RoofScan UK, 07498 364197, info@roofscanuk.co.uk, roofscanuk.co.uk.</p>',
+  B: {
+    'Roofing Contractor': '<h2>Call script: roofers (trade or referral, their choice)</h2><h3>Attention</h3><p>"Hi, is that [name]? It\'s [your name] calling from RoofScan UK. How are you doing today?"</p><h3>Interest</h3><p>"I\'ll be quick. We work with roofing firms across the UK. Can I ask, when a customer gets two quotes that disagree, how do they decide who to believe?"</p><ul><li>"Out of ten quotes, roughly how many do you win?"</li><li>"How long does a survey take you before you can price a job?"</li></ul><h3>Pitch</h3><p>"We send a drone up and give you a roof report with photos, or a thermal scan flown after dark that shows where to look for hidden damp or heat loss, or both in one visit. Your lads stay on the tools on paying jobs while we\'re up there checking the roof. We don\'t do repairs, ever, so the report is independent. Roofers use it two ways. Some show it to the customer with their quote, because it backs up what they\'re saying. Others just pass the customer to us and the firm gets from at least £50 on every paid job."</p><ul><li>"Which sounds more like you: paying for reports on your own jobs, or passing customers to us?"</li></ul><h3>Desire (pick the one they chose)</h3><ul><li>Trade: "Say you had four small roofs a month. On terraced roofs that\'s about £250 each, so around £1,000 on one invoice at the end of the month, due in 14 days. And if a survey costs you half a day, that\'s two days a month back on the tools."</li><li>Resell: "Some roofers add a roof report or thermal scan to their own quotes and charge their customer for it. You set your own price, keep the difference, and your lads never go up. We can put your logo on the report too."</li><li>Referral: "Say you pass us ten customers a month. Your firm gets from at least £50 a job, or 10 percent on bigger jobs. That\'s up to £500 a month if they all book, and the customer pays us, not you."</li><li>"Is it yourself who\'d look after this, or someone else?"</li><li>"Any questions for me before I let you go?"</li></ul><h3>Action</h3><p>"I know I\'ve called out of the blue. I\'m not signing you up today. Can I email you the sign-up link so you can have a look? What\'s the best email?" (Email the link the same day. Log the call.)</p><h3>Referral</h3><p>"Before I go, do you know any other firms, maybe a builder or a managing agent you work with, who\'d find this useful?" (Write down the firm name and contact. Do not ring them until they come back to you as a checked lead.)</p>',
+    'Main Contractor': '<h2>Call script: main contractors and builders (trade)</h2><h3>Attention</h3><p>"Hi, is that [name]? It\'s [your name] from RoofScan UK. How are you today?"</p><h3>Interest</h3><p>"I\'ll keep it short. We work with contractors who price or sub out roof work. How do you check a roof now, before you price it or hand it over?"</p><ul><li>"What does that cost you in time and access?"</li><li>"Do your clients ask for anything in writing on roof condition?"</li><li>"Roughly how many roofs a month, and what size?"</li></ul><h3>Pitch</h3><p>"We fly a drone over the roof and send a roof report with photos, or a thermal scan flown after dark that shows where to look for hidden damp or heat loss, or both in one visit. Nobody goes up on the roof, and your team stays on the tools earning on paying jobs while we do the checking. We don\'t do repairs, so it\'s an independent record. You\'d have a trade account: one invoice at the end of the month, due in 14 days."</p><h3>Desire</h3><p>"Say six large detached roofs a month. That\'s about £460 each, so around £2,760 on one monthly invoice. What does it cost you now to get someone up there six times, with the access?" (Use their figure: "So that\'s [their cost] against £2,760, and you get a written report on every one.")</p><ul><li>Resell: "You can put our report or thermal scan into your own price for the client. You set your own price and keep the difference, and none of your team has to do the inspection. We can put your logo on the report too."</li><li>"Who signs off spend like this?"</li><li>"Any questions before I let you go?"</li></ul><h3>Action</h3><p>"I\'m not asking you to sign anything today. Can I email you how the trade account works? If you send two or three addresses, I\'ll get prices back for those roofs."</p><h3>Referral</h3><p>"Anyone else you work with who checks a lot of roofs, a roofer you sub to or a managing agent?"</p>',
+    'Block Management': '<h2>Call script: block and property managers (trade or referral)</h2><h3>Attention</h3><p>"Hi, is that [name]? It\'s [your name] calling from RoofScan UK. How are you today?"</p><h3>Interest</h3><p>"Quick one. We work with managing agents on roofs. When a leaseholder reports a leak, how do you find out what state the roof is in?"</p><ul><li>"How many blocks do you look after, and are the roofs mostly pitched or flat?"</li><li>"What does an access visit cost you?"</li><li>"Who asks you for roof reports: leaseholders, directors, surveyors?"</li></ul><h3>Pitch</h3><p>"We fly a drone and send a roof report with photos, or a thermal scan flown after dark that shows where to look for hidden damp or heat loss, or both in one visit, for each building. Nobody goes up on the roof, and your surveyors and maintenance team stay on their other work while we check. We don\'t do repairs, so the report is independent, which helps when you\'re explaining it to leaseholders. You can book them across the portfolio on one invoice at the end of each month, due in 14 days, or pass leaseholders to us and your firm gets from at least £50 per paid job."</p><h3>Desire</h3><ul><li>Trade: "Say twenty smaller blocks. At about £460 each, that\'s around £9,200 for the whole portfolio (bigger blocks over 400 m² are quoted, from £895), spread across the year on monthly invoices. Compare that with what one access visit costs you."</li><li>Resell: "Many managing agents recharge roof inspections to the service charge. You book at trade price, pass the report on, and set your own charge. We can put your logo on the report too."</li><li>Referral: "If ten leaseholders a month book through your link, your firm gets from at least £50 a job (10 percent on bigger jobs), so at least £500 a month."</li><li>"Which way round would work for you?"</li><li>"Any questions before I let you go?"</li></ul><h3>Action</h3><p>"I\'m not signing you up today. Can I email you the link? And if you send two or three addresses I\'ll get prices back by roof size."</p><h3>Referral</h3><p>"Do you know any other managing agents, or surveyors you work with, who might want this?"</p>',
+    'Letting Agent': '<h2>Call script: letting agents (referral)</h2><h3>Attention</h3><p>"Hi, is that [name]? It\'s [your name] from RoofScan UK. How are you today?"</p><h3>Interest</h3><p>"I\'ll be quick. We work with letting agents. When a tenant reports a leak or a damp patch, who do you send to look at the roof, and how long does that take?"</p><ul><li>"Do landlords ask you who should check their roof?"</li><li>"Roughly how many properties do you manage?"</li></ul><h3>Pitch</h3><p>"We fly a drone and send the landlord a roof report with photos, or a thermal scan flown after dark that shows where to look for hidden damp or heat loss, or both in one visit. Nobody from your office has to go out, and you earn while we do the checking. We don\'t do repairs, so nobody\'s trying to sell them work off the back of it. Your agency gets a referral link. Landlords book and pay us, and your firm gets from at least £50 on every paid job."</p><h3>Desire</h3><p>"Say you manage two hundred properties, and one landlord in ten books a report a year. That\'s twenty jobs from at least £50 each (10 percent on bigger jobs), so at least £1,000 a year to your firm, and fewer calls chasing roofers."</p><ul><li>"Is it yourself who\'d decide on this, or a director?"</li><li>"Any questions for me?"</li></ul><h3>Action</h3><p>"I\'m not signing you up on the phone. Can I email you the referral sign-up link? Your firm fills it in, and there\'s no contract or minimum."</p><h3>Referral</h3><p>"Do you know any other agents, or a block manager, who\'d find this useful?"</p>',
+    'Estate Agent': '<h2>Call script: estate agents (referral)</h2><h3>Attention</h3><p>"Hi, is that [name]? It\'s [your name] calling from RoofScan UK. How are you doing?"</p><h3>Interest</h3><p>"Quick question. How often does a sale slow down because a buyer\'s worried about the roof?"</p><ul><li>"When that happens, who do you send them to, and how long does it take?"</li><li>"Roughly how many sales a month do you agree?"</li></ul><h3>Pitch</h3><p>"We fly a drone over the roof and the buyer or seller gets a roof report with photos, or a thermal scan flown after dark that shows where to look for hidden damp or heat loss, or both in one visit, usually within 5 working days, or 24 hours with Express on a roof report. Nobody from your office has to go out, and you earn while we do the checking. We don\'t do repairs, so it\'s an independent view. Your agency gets a referral link and earns from at least £50 on every paid job."</p><h3>Desire</h3><p>"Say you agree forty sales a month, and one in twenty books a roof report. That\'s two a month from at least £50 each (10 percent on bigger jobs), so at least £100 a month, about £1,200 a year to your firm. And a sale that\'s stuck on a roof question has something in writing to move on."</p><ul><li>"Who would look after this at your branch?"</li><li>"Any questions before I let you go?"</li></ul><h3>Action</h3><p>"I\'m not signing you up today. Can I email you the sign-up link? Your firm fills it in itself."</p><h3>Referral</h3><p>"Do you know any other branches or agents who\'d want this?"</p>',
+    'Surveyor': '<h2>Call script: surveyors (trade or referral)</h2><h3>Attention</h3><p>"Hi, is that [name]? It\'s [your name] calling from RoofScan UK. How are you today?"</p><h3>Interest</h3><p>"I\'ll be brief. When you\'re on a survey and can\'t see the roof properly from the ground, what do you do?"</p><ul><li>"How often does that happen in a month?"</li><li>"Do clients ever ask you for a closer look at the roof?"</li></ul><h3>Pitch</h3><p>"We fly a drone and send a roof report with photos, or a thermal scan flown after dark that shows where to look for hidden damp or heat loss, or both in one visit. External and visual only, it doesn\'t replace your survey, but you stay on billable work while we\'re up there and nobody needs ladders. We don\'t do repairs, so it\'s independent. You can book them yourselves on a trade account, one invoice at the end of the month, due in 14 days, or pass clients to us and your firm gets from at least £50 per paid job."</p><h3>Desire</h3><ul><li>Trade: "Say ten terraced roofs a month at about £250. That\'s around £2,500 on one monthly invoice, due in 14 days, with photos you can use, so when you can\'t see the roof, you can still put a clear answer in your report."</li><li>Resell: "You can offer a drone roof report or thermal scan as an extra on your survey. You set your own price and keep the difference. We can put your logo on the report too."</li><li>Referral: "Five clients a month booking through your link is at least £250 a month to your firm, from at least £50 a job (10 percent on bigger jobs)."</li><li>"Which suits how you work?"</li><li>"Any questions for me?"</li></ul><h3>Action</h3><p>"I\'m not signing you up on the call. Can I email you the link so you can have a look?"</p><h3>Referral</h3><p>"Any other practices, or managing agents you work with, who might use this?"</p>',
+    'Solicitor': '<h2>Call script: solicitors (referral)</h2><h3>Attention</h3><p>"Hi, is that [name]? It\'s [your name] calling from RoofScan UK. How are you today?"</p><h3>Interest</h3><p>"Quick one. Do your conveyancing clients ever get stuck on a roof question, something in a survey they want looked at more closely?"</p><ul><li>"How many purchases a month does the team handle, roughly?"</li><li>"Who do you point them to at the moment?"</li></ul><h3>Pitch</h3><p>"We fly a drone and send the client a roof report with photos, or a thermal scan flown after dark that shows where to look for hidden damp or heat loss, or both in one visit. Visual and external only, and you earn a fee without anyone from your firm going out. We don\'t do repairs and we give no valuation advice, so it\'s independent. Your firm gets a referral link and earns from at least £50 on every paid job."</p><h3>Desire</h3><p>"Say thirty purchases a month, and one client in fifteen books a roof report. That\'s two a month from at least £50 each (10 percent on bigger jobs), about £1,200 a year or more to the firm."</p><ul><li>"Who\'d decide on this at the firm?"</li><li>"Any questions before I let you go?"</li></ul><h3>Action</h3><p>"I\'m not signing you up today. Can I email you the sign-up link?" (If they ask about their own professional rules on referral fees, say: "That\'s one for your compliance team, I\'ll get the details emailed to you.")</p><h3>Referral</h3><p>"Do you know any other firms, or estate agents you work with, who\'d find it useful?"</p>'
+  },
+  C: '<h2>Objection answers</h2><p>Keep it short. Agree, then ask a question.</p><div class="tablewrap"><table><thead><tr><th>They say</th><th>You say</th></tr></thead><tbody>' +
+    '<tr><td>"We already have a roofer."</td><td>"That\'s fine, we don\'t do repairs, so we\'re not after their work. We\'re just there for when you need something in writing about a roof."</td></tr>' +
+    '<tr><td>"How much?"</td><td>Trade: "It\'s 15 percent off our standard price, and it depends on the size of the roof. A roof report runs from £250 for a terrace up to about £725 for a roof covering 400 m². A thermal scan runs from £335 up to about £810. Anything bigger than that we quote, from £895. The trade portal shows the exact price for every job." Referral: "Nothing for your firm. Customers pay our standard price, from £255 for a home report, and your firm gets from at least £50 a job (10 percent on bigger jobs)."</td></tr>' +
+    '<tr><td>"Are you insured?"</td><td>"Yes, we are. If you\'d like the details, Takhy Ndiaye Marrero can send them over." (Log it and pass it to Takhy Ndiaye Marrero the same day. Say nothing else about what the insurance covers.)</td></tr>' +
+    '<tr><td>"Send me something."</td><td>"Happy to. What\'s the best email? And so I send the right thing: is it more the trade side or the referral side for you?" Then set a follow-up date.</td></tr>' +
+    '<tr><td>"Not interested."</td><td>"No problem. Would you like me to take you off our list?" If yes, or they ask not to be called again: Do Not Contact the same day. If no: thank them, log Cold or Not interested.</td></tr>' +
+    '<tr><td>"We do our own roof checks."</td><td>"Makes sense. What happens when it\'s a roof you can\'t see from the ground, or someone wants it in writing?"</td></tr>' +
+    '<tr><td>"Is this a sales call?"</td><td>"Yes, it is. I\'m [name], calling for RoofScan UK. We do drone roof inspections for firms like yours. Have you got two minutes, or is there a better time?"</td></tr>' +
+    '<tr><td>"Can you do it cheaper?"</td><td>"Prices are set, I can\'t change them. If you bring volume, I\'ll pass that on." (Never offer a discount.)</td></tr>' +
+    '<tr><td>"Will it find the leak?" / "Is my roof OK?"</td><td>"I can\'t give advice on the roof. The report shows what the drone sees, with photos. Thermal shows where to check, it doesn\'t confirm a leak."</td></tr>' +
+    '<tr><td>"Can we charge our client for it?"</td><td>"Yes. You set your own price and keep the difference." (Never suggest a price.)</td></tr>' +
+    '<tr><td>"Can it have our logo on?"</td><td>"Yes, we can put your logo on the report, and you can switch it on yourself in the trade portal."</td></tr>' +
+    '<tr><td>"Do we have to sign up to anything?"</td><td>"Referral has no contract and no minimum. For trade, it\'s a quick email to set it up, and you only pay for what you book."</td></tr></tbody></table></div>',
+  D: '<h2>Getting past reception</h2><ol style="padding-left:20px;"><li>Be straight: "Hi, it\'s [name] from RoofScan UK. Who looks after [roof repairs / maintenance / surveys / your referral partners] there?"</li><li>Get the name and the best time: "Thanks. And when\'s the best time to catch [name]?"</li><li>Ask for a direct number or email only if they offer it. Write it in the log.</li><li>Call back and ask by name: "Hi, could I speak to [name], please? It\'s [your name] from RoofScan UK."</li><li>If asked "What\'s it about?": "We do drone roof inspections and reports for [their type of firm]. I wanted a quick word with [name] to see if it\'s useful."</li><li>Never pretend you know the person, that they are expecting you, or that it is about an existing job.</li><li>If they say "we\'re not interested" on the person\'s behalf, thank them and log Gatekeeper. Try once more on another day. If they ask you not to call again, that is Do Not Contact.</li><li>Messages: leave your name, RoofScan UK and 07498 364197 (Takhy Ndiaye Marrero\'s number, so call-backs come to him until reps have company numbers). Never give your personal number.</li></ol>',
+  E: '<h2>Rules</h2><h3>Never say (not even as a joke)</h3><ul><li>"guarantee", "free", "cheapest". About pilots, say: "All our pilots are CAA-registered and CAA-qualified." Not "CAA approved". If asked "Are you insured?": "Yes, we are. If you\'d like the details, Takhy Ndiaye Marrero can send them over." Never describe what the insurance covers.</li><li>That a call is recorded. Calls are not recorded.</li><li>Repair advice, structural advice or valuation advice.</li><li>Any promise about insurers, lenders, mortgages, courts or what a report will find.</li><li>Any discount, special price, free inspection or price not on the sheet.</li><li>Say we work across the UK. If asked about a particular area, take the postcode and say we will confirm. Never promise a date in an area.</li></ul>' +
+    '<h3>Calling rules</h3><ul><li>Businesses only. Never call homeowners.</li><li>Only call leads from your list. Every number is TPS and CTPS checked before it reaches you. Do not call numbers you found yourself until they have gone back in for checking.</li><li>Your lead is yours for 30 days, then goes back to the pool.</li><li>If asked, give your name, say you are "calling for RoofScan UK", and give 07498 364197.</li><li>Anyone who says no, or asks not to be called: mark Do Not Contact the same day. Never call them again.</li><li>Contact details stay in Airtable (or this page) only. No spreadsheets, notes apps or personal phones\' contact lists.</li><li>Call weekdays 9:00 to 17:30 only. No calls on bank holidays.</li></ul>' +
+    '<h3>You never</h3><ul><li>Sign a firm on. The firm fills in the form itself and the normal checks run.</li><li>Take or handle money, card details or bank details.</li><li>Agree prices, dates, terms or anything that binds RoofScan UK.</li><li>Use the roofscanuk.com outreach mailboxes. Only your RoofScan company mailbox @roofscanuk.co.uk, once it is set up. Until then, copy info@roofscanuk.co.uk into every email to a firm or customer.</li><li>Use a personal email for RoofScan business. If a firm emails you elsewhere, forward it to the company mailbox, log it, and reply from the company mailbox.</li></ul>' +
+    '<h3>Replies</h3><ul><li>Reply to every firm and customer within 1 working day, even if only to say when you will have the answer or that Takhy Ndiaye Marrero will reply.</li><li>The company mailbox and this page belong to RoofScan and are checked by RoofScan to make sure firms and customers are answered and the rules are kept.</li></ul>' +
+    '<h3>Goes to Takhy Ndiaye Marrero the same day</h3><ul><li>Money: refunds, discounts, invoices, payment questions, volume pricing.</li><li>Complaints.</li><li>Anything legal, or a threat.</li><li>Insurance questions.</li><li>Email info@roofscanuk.co.uk with the firm, the person, what they said and the date.</li></ul>' +
+    '<p><b>Your Action step:</b> email the sign-up link (referral) or how the trade account works (trade). Never sign them on during the call.</p>',
+  F: '<h2>How to log every call</h2><p>Log every call, including no answers, straight after the call, with Log a call on the lead. Calls not logged do not count for credit, and a firm only counts as yours if you logged a call to it before it signed up.</p><p>When you have spoken to the decision maker, also fill in Firm answers for that firm: one record per firm, linked to the call. It opens for you after an answered call.</p>' +
+    '<ul><li><b>Hot:</b> wants the sign-up link and will look at it now, or has sent addresses.</li><li><b>Warm:</b> interested, needs to talk to someone or wants a call back.</li><li><b>Cold:</b> polite, no need right now.</li><li><b>Not interested:</b> said no, but did not ask to be removed.</li><li><b>Do not contact:</b> asked not to be called. Same day, no exceptions.</li></ul>'
+};
+function renderScript(){
+  var t = ME && ME.outreachType, keys = Object.keys(PACK.B);
+  var h = '<div class="card">' + (t && PACK.B[t] ? PACK.B[t] : keys.map(function(k){ return PACK.B[k]; }).join('')) + '<p class="muted" style="margin-top:8px;">Layout for every script: Attention, Interest, Pitch, Desire, Action, Referral. These are guides, not word-for-word. Ask, then stop talking and write down the answer. Calls are not recorded, so never say they are. Before you dial: check the lead\'s reason to call, and that it is not marked Do Not Contact.</p></div>';
+  h += '<div class="card">' + PACK.C + '</div><div class="card">' + PACK.D + '</div><div class="card">' + PACK.E + '</div><div class="card">' + PACK.F + '</div><div class="card">' + PACK.A + '</div>';
+  h += '<p class="muted">Read-only copy of the Sales Partner training pack approved by Takhy Ndiaye Marrero on 9 Dec 2026.</p>';
+  $('script').innerHTML = h;
+}
+
+function startRep(){
+  $('rep').classList.remove('hide');
+  document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); }); });
+  var tab = 'leads'; try { tab = sessionStorage.getItem('rs_rep_tab') || 'leads'; } catch(e) {}
+  loadMe().then(function(){ return loadLeads(); }).then(function(){ showTab(['leads','follow','code','money','script'].indexOf(tab) >= 0 ? tab : 'leads'); })
+    .catch(function(e){ if (e.message !== 'auth') flash($('msg'), e.message); });
+}
+
+/* ════════════════ OWNER ════════════════ */
+var REPS = [];
+function loadOwner(){
+  return api('GET', '/owner/reps').then(function(d){
+    REPS = d.reps || [];
+    var tb = $('reps-table').querySelector('tbody');
+    tb.innerHTML = REPS.length ? REPS.map(function(r){
+      var ds = r.daysSinceCall == null ? '' : '<span class="' + (r.daysSinceCall >= 21 ? 'red' : '') + '">' + r.daysSinceCall + '</span>';
+      return '<tr data-rep="' + esc(r.id) + '"><td><b>' + esc(r.name) + '</b><br><span class="muted">' + esc(r.code) + ' · ' + esc(r.firmType) + ' · ' + esc(r.status) + '</span></td><td>' + r.callsWeek + '</td><td>' + (r.answeredRate == null ? '' : r.answeredRate + '%') +
+        '</td><td>' + r.hot + ' / ' + r.warm + '</td><td>' + r.firmsSigned + '</td><td>' + r.firmsPaid + '</td><td class="nowrap">' + money(r.owed) + '</td><td class="nowrap">' + money(r.paid) + '</td><td>' + ds + '</td>' +
+        '<td><div class="row"><button type="button" class="btn sec small" data-o="calls">Calls</button><button type="button" class="btn sec small" data-o="money">Earnings</button><button type="button" class="btn sec small" data-o="assign">Assign leads</button>' +
+        '<button type="button" class="btn sec small" data-o="status">' + (r.status === 'Active' || r.status === 'Warned' ? 'Set Inactive' : 'Set Active') + '</button></div></td></tr>';
+    }).join('') : '<tr><td colspan="10" class="empty">No Sales Partners in Airtable yet.</td></tr>';
+    tb.querySelectorAll('[data-o]').forEach(function(b){ b.addEventListener('click', function(){ ownerAct(b.getAttribute('data-o'), b.closest('[data-rep]').getAttribute('data-rep')); }); });
+  }).catch(function(e){ if (e.message !== 'auth') flash($('omsg'), e.message); });
+}
+function repById(id){ return REPS.filter(function(r){ return r.id === id; })[0] || { id: id, name: '' }; }
+function callsTable(calls, showRep){
+  if (!calls.length) return '<p class="empty">No calls logged.</p>';
+  return '<div class="tablewrap"><table><thead><tr><th>When</th>' + (showRep ? '<th>Sales Partner</th>' : '') + '<th>Firm</th><th>Outcome</th><th>Spoke to</th><th>Interest</th><th>Next step</th><th>Follow up</th><th>Notes</th></tr></thead><tbody>' +
+    calls.map(function(c){ return '<tr><td class="nowrap">' + esc(when(c.at)) + '</td>' + (showRep ? '<td>' + esc(c.repName) + '</td>' : '') + '<td>' + (c.lead ? '<a href="#" data-firm="' + esc(c.lead) + '">' + esc(c.firm) + '</a>' : esc(c.firm)) + '</td><td>' + esc(c.outcome) + '</td><td>' + esc(c.spoke) + (c.role ? ', ' + esc(c.role) : '') + '</td><td>' + interestPill(c.interest) + '</td><td>' + esc(c.next) + '</td><td class="nowrap">' + esc(day(c.follow)) + '</td><td>' + esc(c.notes) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+}
+function bindFirmLinks(root){ root.querySelectorAll('[data-firm]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); showFirmCalls(a.getAttribute('data-firm'), a.textContent); }); }); }
+function showFirmCalls(lead, name){
+  $('odetail').innerHTML = '<div class="card"><p class="empty">Loading...</p></div>';
+  api('GET', '/owner/reps/calls?lead=' + encodeURIComponent(lead)).then(function(d){
+    $('odetail').innerHTML = '<div class="card"><h3>Every call to ' + esc(name) + '</h3>' + callsTable(d.calls || [], true) + '</div>'; bindFirmLinks($('odetail'));
+  }).catch(function(e){ if (e.message !== 'auth') flash($('odetail'), e.message); });
+}
+function ownerAct(what, id){
+  var r = repById(id);
+  if (what === 'calls') {
+    $('odetail').innerHTML = '<div class="card"><p class="empty">Loading...</p></div>';
+    api('GET', '/owner/reps/calls?rep=' + encodeURIComponent(id)).then(function(d){
+      $('odetail').innerHTML = '<div class="card"><h3>Calls by ' + esc(r.name) + '</h3><p class="muted">Click a firm to see every call to it, by any Sales Partner.</p>' + callsTable(d.calls || [], false) + '</div>'; bindFirmLinks($('odetail'));
+      $('odetail').scrollIntoView({ behavior:'smooth' });
+    }).catch(function(e){ if (e.message !== 'auth') flash($('odetail'), e.message); });
+  }
+  if (what === 'money') {
+    $('odetail').innerHTML = '<div class="card"><p class="empty">Loading...</p></div>';
+    api('GET', '/owner/reps/earnings?rep=' + encodeURIComponent(id)).then(function(d){
+      var months = (d.statements || []).map(function(m){ return m.month; }), cur = (d.today || '').slice(0,7);
+      if (months.indexOf(cur) < 0) months.unshift(cur);
+      var h = '<div class="card"><h3>Earnings: ' + esc(r.name) + '</h3><div class="row" style="margin-top:8px;"><label for="st-month" style="margin:0;">Statement month</label><select id="st-month" style="width:auto;">' + months.map(function(m){ return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="btn small" id="st-export">Export statement</button><button type="button" class="btn sec small" id="st-paid">Mark month paid</button></div><div id="st-msg"></div></div>' + earningsHtml(d);
+      $('odetail').innerHTML = h;
+      $('st-export').addEventListener('click', function(){
+        api('GET', '/owner/reps/statement?rep=' + encodeURIComponent(id) + '&month=' + encodeURIComponent($('st-month').value)).then(function(res){
+          var blob = new Blob([res.text], { type: 'text/csv' }), a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = 'statement-' + (r.name || 'rep').replace(/[^A-Za-z0-9]+/g, '-') + '-' + $('st-month').value + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+        }).catch(function(e){ if (e.message !== 'auth') flash($('st-msg'), e.message); });
+      });
+      $('st-paid').addEventListener('click', function(){
+        var m = $('st-month').value;
+        if (!confirm('Mark every unpaid item for ' + m + ' as paid to ' + r.name + '? Only do this after the bank transfer has gone.')) return;
+        api('POST', '/owner/reps/mark-paid', { rep: id, month: m }).then(function(x){ flash($('st-msg'), x.marked + ' item(s) marked paid.', true); loadOwner(); })
+          .catch(function(e){ if (e.message !== 'auth') flash($('st-msg'), e.message); });
+      });
+      $('odetail').scrollIntoView({ behavior:'smooth' });
+    }).catch(function(e){ if (e.message !== 'auth') flash($('odetail'), e.message); });
+  }
+  if (what === 'assign') {
+    $('odetail').innerHTML = '<div class="card"><h3>Assign leads to ' + esc(r.name) + '</h3><p class="muted">Only leads of their firm type that nobody holds, not Do Not Contact or Not Interested, with no outreach email scheduled. Each lead is theirs for 30 days.</p>' +
+      '<div class="row" style="margin-top:8px;"><input type="text" id="pool-q" placeholder="Search firm, area or contact" style="flex:1 1 200px;"><button type="button" class="btn sec small" id="pool-go">Search</button></div><div id="pool"></div></div>';
+    var run = function(){
+      $('pool').innerHTML = '<p class="empty">Loading...</p>';
+      api('GET', '/owner/reps/pool?rep=' + encodeURIComponent(id) + '&q=' + encodeURIComponent($('pool-q').value)).then(function(d){
+        var L = d.leads || [];
+        $('pool').innerHTML = (L.length ? '<div class="tablewrap"><table><thead><tr><th></th><th>Firm</th><th>Area</th><th>Contact</th><th>Status</th><th>Fit</th></tr></thead><tbody>' +
+          L.map(function(l){ return '<tr><td><input type="checkbox" value="' + esc(l.id) + '" aria-label="Assign ' + esc(l.firm) + '"></td><td>' + esc(l.firm) + '</td><td>' + esc(l.area) + '</td><td>' + esc(l.contact) + '</td><td>' + esc(l.status) + '</td><td>' + esc(l.fit) + '</td></tr>'; }).join('') +
+          '</tbody></table></div>' + (d.more ? '<p class="muted">Showing the first 300. Search to narrow it down.</p>' : '') + '<p style="margin-top:10px;"><button type="button" class="btn" id="pool-assign">Assign the ticked leads</button></p>' : '<p class="empty">No free ' + esc(d.type) + ' leads with a phone number.</p>') + '<div id="pool-msg"></div>';
+        var btn = $('pool-assign');
+        if (btn) btn.addEventListener('click', function(){
+          var ids = Array.prototype.map.call($('pool').querySelectorAll('input[type=checkbox]:checked'), function(x){ return x.value; });
+          if (!ids.length) return flash($('pool-msg'), 'Tick at least one lead.');
+          api('POST', '/owner/reps/assign', { rep: id, ids: ids }).then(function(x){
+            flash($('omsg'), x.assigned + ' lead(s) assigned to ' + r.name + ' until ' + day(x.until) + '.' + (x.refused.length ? ' Not assigned: ' + x.refused.join('; ') : ''), !x.refused.length);
+            run();
+          }).catch(function(e){ if (e.message !== 'auth') flash($('pool-msg'), e.message); });
+        });
+      }).catch(function(e){ if (e.message !== 'auth') flash($('pool'), e.message); });
+    };
+    $('pool-go').addEventListener('click', run); run();
+    $('odetail').scrollIntoView({ behavior:'smooth' });
+  }
+  if (what === 'status') {
+    var to = (r.status === 'Active' || r.status === 'Warned') ? 'Inactive' : 'Active';
+    if (!confirm(to === 'Inactive' ? 'Set ' + r.name + ' Inactive? Sign-in stops at once and their held leads go back to the pool. Commission already earned is still owed.' : 'Set ' + r.name + ' Active? They can sign in again.')) return;
+    api('POST', '/owner/reps/status', { rep: id, status: to }).then(function(x){ flash($('omsg'), r.name + ' is now ' + x.status + (x.released ? '. ' + x.released + ' lead(s) back in the pool.' : '.'), true); loadOwner(); })
+      .catch(function(e){ if (e.message !== 'auth') flash($('omsg'), e.message); });
+  }
+}
+function startOwner(){
+  $('owner').classList.remove('hide');
+  $('title').textContent = 'Sales Partners';
+  $('who').textContent = 'Owner view: every rep';
+  $('reload-btn').addEventListener('click', loadOwner);
+  $('sweep-btn').addEventListener('click', function(){
+    $('sweep-btn').disabled = true;
+    api('POST', '/owner/reps/sweep', {}).then(function(x){ flash($('omsg'), 'Money updated: ' + (x.money ? x.money.jobs : 0) + ' job(s), ' + (x.money ? x.money.firms : 0) + ' firm(s), ' + (x.codes || 0) + ' rep code(s) checked.', true); loadOwner(); })
+      .catch(function(e){ if (e.message !== 'auth') flash($('omsg'), e.message); }).then(function(){ $('sweep-btn').disabled = false; });
+  });
+  loadOwner();
+}
+if (mode === 'rep') startRep(); else startOwner();
+})();
+</script>
+<script src="token-renew.js" data-keys="rs_rep_token,rs_owner_token"></script>
+</body>
+</html>

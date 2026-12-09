@@ -91,7 +91,7 @@ footer a{color:var(--navy);}
   <section class="card" id="trade-card" hidden>
     <p style="margin-bottom:16px;" id="trade-intro">Roofing and main contractors can work with us in either of two ways.</p>
     <h2 class="legend" style="font-family:inherit;font-size:16px;margin-bottom:6px;">1. Pay for reports on a trade account</h2>
-    <p style="margin-bottom:14px;"><span id="trade-what">Book inspections for your customers and get one invoice at the end of each month.</span> To ask about a trade account, email <a href="mailto:info@roofscanuk.co.uk?subject=Trade%20account" style="color:var(--navy);font-weight:600;">info@roofscanuk.co.uk</a> with your company name and the areas you work in. Already have one? <a href="trade-portal.html" style="color:var(--navy);font-weight:600;">Open the trade portal</a>.</p>
+    <p style="margin-bottom:14px;"><span id="trade-what">Book inspections for your customers and get one invoice at the end of each month.</span> To ask about a trade account, email <a id="trade-mail" href="mailto:info@roofscanuk.co.uk?subject=Trade%20account" style="color:var(--navy);font-weight:600;">info@roofscanuk.co.uk</a> with your company name and the areas you work in. Already have one? <a href="trade-portal.html" style="color:var(--navy);font-weight:600;">Open the trade portal</a>.</p>
     <h2 class="legend" style="font-family:inherit;font-size:16px;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--line);" id="trade-ref-h">2. Refer customers and earn the referral fee</h2>
     <p style="margin-bottom:14px;"><span id="trade-ref-who">Send customers who want their roof checked</span> to us with your firm’s own referral link. They book and pay us directly. For every referred report that is paid in full, your firm receives £50, or 10% of the job on bigger jobs, whichever is higher, paid once a month. The fee is paid to your firm, never to individual staff.</p>
     <a class="btn" id="trade-ref-btn" href="join.html?type=roofer-referral" style="text-align:center;text-decoration:none;margin-bottom:16px;">Join the referral programme</a>
@@ -270,6 +270,20 @@ var $ = function(id){ return document.getElementById(id); };
 var raw = '';
 try { raw = new URLSearchParams(location.search).get('type') || ''; } catch(e) { raw = ''; }
 var key = resolve(raw);
+// Sales Partner code (9 Dec 2026): join.html?type=...&rep=CODE. Kept for this visit (sessionStorage), so it survives a reload
+// and the Change, chooser and trade card links, and sent with the sign-up (the Worker saves it as Rep Code Used).
+var REP_RE = /^[A-Z0-9][A-Z0-9-]{1,23}$/, REP = '';
+try {
+  var rq = String(new URLSearchParams(location.search).get('rep') || '').trim().toUpperCase();
+  if (REP_RE.test(rq)) { REP = rq; try { sessionStorage.setItem('rs_rep_code', rq); } catch(e) {} }
+  else { try { REP = String(sessionStorage.getItem('rs_rep_code') || ''); } catch(e) { REP = ''; } if (!REP_RE.test(REP)) REP = ''; }
+} catch(e) { REP = ''; }
+function withRep(href){ return REP && /^join\.html/.test(href) ? href + (href.indexOf('?') < 0 ? '?' : '&') + 'rep=' + encodeURIComponent(REP) : href; }
+if (REP) {
+  $('change-type').href = withRep('join.html');
+  $('trade-alt-link').href = withRep($('trade-alt-link').getAttribute('href'));
+  $('trade-mail').href = 'mailto:info@roofscanuk.co.uk?subject=' + encodeURIComponent('Trade account (Sales Partner code ' + REP + ')') + '&body=' + encodeURIComponent('Sales Partner code: ' + REP + '\n\nCompany name:\nAreas we work in:\n');
+}
 
 if (key === 'contractor') { location.replace('contractor-apply.html'); return; }
 
@@ -279,7 +293,7 @@ var ch = $('choices');
 var CARD = { 'block-manager-trade':['Block or property manager','A trade account, or refer clients and earn the fee'],
   'surveyor-trade':['Surveyor','A trade account, or refer clients and earn the fee'] };
 function addChoice(href, label, blurb){
-  var a = document.createElement('a'); a.className = 'choice'; a.href = href;
+  var a = document.createElement('a'); a.className = 'choice'; a.href = withRep(href);
   var b = document.createElement('b'); b.textContent = label; var s = document.createElement('span'); s.textContent = blurb;
   a.appendChild(b); a.appendChild(s); ch.appendChild(a);
 }
@@ -299,7 +313,7 @@ if (TRADE[key]) {
   if (C.intro) $('trade-intro').textContent = C.intro;
   if (C.what) $('trade-what').textContent = C.what;
   if (key !== 'trade') { $('trade-ref-h').textContent = '2. Refer clients and earn the referral fee'; $('trade-ref-who').textContent = 'Send clients who want their roof checked'; }
-  $('trade-ref-btn').href = 'join.html?type=' + C.ref;
+  $('trade-ref-btn').href = withRep('join.html?type=' + C.ref);
   show('trade-card');
   return;
 }
@@ -316,7 +330,7 @@ $('lede').textContent = T.lede;
 var ul = $('points'); T.points.forEach(function(p){ var li = document.createElement('li'); li.textContent = p; ul.appendChild(li); }); ul.hidden = false;
 $('type-label').textContent = T.label;
 if (T.tradeAlt) {
-  if (T.tradeAlt !== true) { $('trade-alt-q').textContent = 'Would you rather book and pay for inspections yourself, at trade prices with one invoice a month?'; $('trade-alt-link').href = 'join.html?type=' + T.tradeAlt; }
+  if (T.tradeAlt !== true) { $('trade-alt-q').textContent = 'Would you rather book and pay for inspections yourself, at trade prices with one invoice a month?'; $('trade-alt-link').href = withRep('join.html?type=' + T.tradeAlt); }
   $('trade-alt').hidden = false;
 }
 $('firm-label').textContent = T.firm;
@@ -383,6 +397,7 @@ $('join-form').addEventListener('submit', function(e){
     disclosureConfirmed: $('j-disc').checked === true,
     termsAccepted: $('j-terms').checked === true
   };
+  if (REP) payload.repCode = REP;
   T.extra.forEach(function(x){ payload[x.id] = $('x-' + x.id).value.trim(); });
   var ctl = ('AbortController' in window) ? new AbortController() : null;
   var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, TIMEOUT_MS);

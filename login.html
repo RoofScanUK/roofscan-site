@@ -186,7 +186,7 @@ async function checkTeam(email, token){
     });
     if(!res.ok) return null;
     var d = await res.json();
-    return d.role ? d : null;
+    return d.role ? d : (d.repInactive ? { role:null, repInactive:true } : null);
   } catch(e){ return null; }
 }
 
@@ -235,6 +235,8 @@ var _team = null;
 function goToPortal(which){
   if(which === 'owner'){ try{ localStorage.setItem('rs_owner_token', _team.token); }catch(e){} window.location.href = _next || 'owner.html'; return; }
   if(which === 'contractor'){ try{ localStorage.setItem('rs_ct_token', _team.token); }catch(e){} window.location.href = 'jobs.html'; return; }
+  // Sales Partners (9 Dec 2026): their own page in the same app.
+  if(which === 'rep'){ try{ localStorage.setItem('rs_rep_token', _team.token); }catch(e){} window.location.href = 'sales.html'; return; }
   DEST[which]();
 }
 
@@ -243,6 +245,7 @@ async function routeToAccount(email, token){
   _team = await checkTeam(email, token);
   if(_team && _team.role === 'owner'){ goToPortal('owner'); return; }
   if(_team && _team.role === 'contractor'){ goToPortal('contractor'); return; }
+  if(_team && _team.role === 'rep'){ goToPortal('rep'); return; }
 
   var results = await Promise.all([checkHomeowner(email, token), checkTrade(email, token), checkAgent(email, token)]);
   var found = [];
@@ -256,6 +259,11 @@ async function routeToAccount(email, token){
       return '<button class="choose-btn" onclick="goToPortal(\''+f.k+'\')">'+f.t+'<div class="d">'+f.d+'</div></button>';
     }).join('');
     showStep('login-step-choose');
+    return;
+  }
+  if(_team && _team.repInactive){
+    document.getElementById('notfound-msg').innerHTML = 'Your Sales Partner account is not active, so it cannot be opened just now.<br><br>Please <a href="mailto:info@roofscanuk.co.uk" style="color:var(--s);font-weight:600;">email us</a> if you think this is wrong.';
+    showStep('login-step-notfound');
     return;
   }
   document.getElementById('notfound-msg').innerHTML = 'We couldn\'t find an account for <strong>'+email.replace(/[<>&"]/g,'')+'</strong>.<br><br>Double check it\'s the exact email you used, or <a href="mailto:info@roofscanuk.co.uk" style="color:var(--s);font-weight:600;">contact us</a> for help.<br><br>New here? <a href="index.html#book" style="color:var(--s);font-weight:600;">Book an inspection →</a>';
