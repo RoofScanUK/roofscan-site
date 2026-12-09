@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="consent.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111C33">
+<title>Drone Roof Inspection and Written Report | RoofScan UK</title>
+<meta name="description" content="Drone roof inspections and written reports. Check your postcode and get your price online in about a minute.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoofScan UK">
+<meta property="og:title" content="Drone roof inspections and written reports. Without a ladder.">
+<meta property="og:description" content="Get your price online in about a minute. A written report you can hand to a roofer, a solicitor or your insurer.">
+<meta property="og:image" content="https://roofscanuk.co.uk/og-roof.jpg">
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<!--
+  Ad landing page, default angle (general homeowner). Built 9 Dec 2026 from the brief approved by Takhy Ndiaye Marrero
+  ("00 TO APPROVE/04 Website and code changes/2026-12-09 ad landing page brief, reviews plan and Meta pixel steps.md", Part 1).
+  - noindex, and left out of sitemap.xml and llms.txt on purpose.
+  - No menu. The only links: sample report, the estimate button, phone, email, privacy, terms, cookie choice.
+  - Every price, time and claim is copied from index.html (9 Dec 2026). If index.html changes, change this page too.
+  - No ad tag is loaded here: consent.js loads tags only after Accept. Tracking never includes a postcode or email.
+  - Reviews: switch SHOW_REVIEWS below to true ONLY when real reviews are given by Takhy Ndiaye Marrero.
+-->
+<style>
+:root{
+  --navy:#1C2B4A; --ink:#20262F; --paper:#FBFAF7; --line:#DEDACE; --muted:#5C6270;
+  --sun:#F2B640; --sun-2:#FFCF6B; --deep:#111C33; --g:#2FB36B;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;letter-spacing:-.01em;color:var(--navy);}
+a{color:inherit;}
+img{max-width:100%;}
+.w{max-width:1080px;margin:0 auto;padding:0 20px;}
+.sec{padding:72px 0;}
+.alt{background:#fff;}
+.h2{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;margin:0 0 16px;}
+.p{color:var(--muted);font-size:17px;line-height:1.7;margin:0 0 22px;max-width:56ch;}
+.link{color:var(--navy);font-weight:600;text-decoration:none;border-bottom:2px solid var(--sun);}
+
+/* Buttons (same look as the homepage) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;background:var(--sun);color:var(--deep);border:none;border-radius:999px;padding:6px 6px 6px 22px;font:inherit;font-size:15.5px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s;}
+.btn:hover{background:var(--sun-2);transform:translateY(-1px);}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;}
+.btn-i{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--deep);color:var(--sun);font-size:17px;}
+
+/* Top strip: not a menu */
+.top{background:var(--deep);border-bottom:1px solid rgba(255,255,255,.08);}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:18px;white-space:nowrap;}
+.brand img{height:26px;width:auto;}
+.call{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:14.5px;text-decoration:none;border-bottom:2px solid rgba(242,182,64,.7);white-space:nowrap;}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:56px 0 64px;background:
+  radial-gradient(60% 70% at 85% 30%,rgba(242,182,64,.20),transparent 60%),
+  radial-gradient(50% 60% at 10% 90%,rgba(60,110,200,.25),transparent 60%),
+  linear-gradient(180deg,#14213D 0%,#0D162A 100%);}
+.hero-in{max-width:680px;}
+.pill{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.85);margin-bottom:20px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--g);flex:none;}
+.h1{color:#fff;font-size:clamp(2rem,5.4vw,3.9rem);line-height:1.06;letter-spacing:-.025em;margin:0 0 16px;}
+.h1 em{font-style:italic;color:var(--sun);font-weight:500;}
+.lead{color:rgba(255,255,255,.75);font-size:clamp(16px,1.6vw,18.5px);line-height:1.6;max-width:52ch;margin:0 0 24px;}
+
+/* Postcode box */
+.pc{max-width:540px;}
+.pc-l{display:block;color:#fff;font-weight:700;font-size:15px;margin-bottom:10px;}
+.pc-row{display:flex;gap:8px;background:#fff;border-radius:999px;padding:6px;box-shadow:0 14px 40px -16px rgba(0,0,0,.45);}
+.pc-row input{flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;font-weight:600;color:var(--deep);padding:0 8px 0 18px;text-transform:uppercase;letter-spacing:.04em;}
+.pc-row input::placeholder{text-transform:none;letter-spacing:0;font-weight:500;color:#6B7486;}
+.pc-out{margin-top:12px;color:rgba(255,255,255,.92);font-size:15px;line-height:1.55;}
+.pc-out:empty{margin-top:0;}
+.pc-ok{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(47,179,107,.16);border:1px solid rgba(47,179,107,.55);border-radius:14px;padding:12px 14px;color:#fff;}
+.pc-ok b{color:#7EE2A8;}
+.pc-no{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;}
+.pc-wait{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.pc-wait input{flex:1 1 180px;min-width:0;min-height:44px;border:1px solid rgba(255,255,255,.35);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:16px;color:var(--deep);}
+.pc-err{color:#FFB4A6;font-size:14px;margin-top:8px;}
+.pc-priv{font-size:12.5px;line-height:1.5;margin-top:8px;color:rgba(255,255,255,.75);}
+.pc-priv a{color:#fff;}
+.ticks{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:26px 0 0;}
+.ticks li{position:relative;padding-left:24px;color:rgba(255,255,255,.78);font-size:14px;}
+.ticks li::before{content:"";position:absolute;left:0;top:3px;width:15px;height:15px;border-radius:50%;background:rgba(47,179,107,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%232FB36B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;}
+
+/* Sample report */
+.report{background:var(--deep);color:#fff;}
+.report .h2{color:#fff;}
+.report .p{color:rgba(255,255,255,.72);}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;}
+.checks{list-style:none;display:grid;gap:12px;margin:0 0 28px;}
+.checks li{position:relative;padding-left:34px;font-size:16px;color:rgba(255,255,255,.9);}
+.checks li::before{content:"\2713";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--sun);color:var(--deep);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.doc{display:block;max-width:360px;margin:0 auto;border-radius:14px;overflow:hidden;background:#fff;color:var(--navy);box-shadow:0 30px 70px -30px rgba(0,0,0,.8);}
+.doc img{display:block;width:100%;height:auto;}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;list-style:none;margin-top:36px;}
+.steps li{background:#fff;border:1px solid #ECE7DA;border-radius:20px;padding:26px 22px;}
+.steps b{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--deep);color:var(--sun);font-family:'Fraunces',serif;margin-bottom:14px;}
+.steps h3{font-size:19px;margin:0 0 8px;}
+.steps p{color:var(--muted);font-size:15px;line-height:1.65;}
+
+/* Prices */
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0 0;}
+.price{position:relative;background:#fff;border:1px solid #ECE7DA;border-radius:20px;padding:24px 20px;}
+.price-hot{background:var(--deep);border-color:transparent;}
+.price-hot .price-t{color:#fff} .price-hot .price-d{color:rgba(255,255,255,.7)} .price-hot .price-v{color:var(--sun)}
+.price-tag{position:absolute;top:-11px;left:20px;background:var(--sun);color:var(--deep);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;}
+.price-t{font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:var(--navy);}
+.price-d{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 18px;min-height:42px;}
+.price-v{font-family:'Fraunces',serif;font-weight:600;font-size:36px;color:var(--navy);line-height:1;}
+.price-v small{display:block;font-family:'Geist','Inter',sans-serif;font-size:12px;font-weight:600;color:#7A808C;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;}
+.note{color:#5C6270;font-size:14.5px;line-height:1.65;margin:20px 0 0;max-width:78ch;}
+.express{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#F6F3EA;border-radius:16px;padding:16px 20px;margin:18px 0 26px;font-size:15px;color:var(--navy);}
+.express b{font-family:'Fraunces',serif;font-size:21px;white-space:nowrap;}
+
+/* Trust */
+.creds{display:grid;gap:12px;}
+.cred{display:flex;align-items:center;gap:12px;background:#F6F3EA;border-radius:16px;padding:14px 16px;font-weight:600;color:var(--navy);font-size:15px;}
+.cred em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:#1E7A46;background:#E3F6EB;padding:4px 12px;border-radius:999px;white-space:nowrap;}
+.tick{width:30px;height:30px;border-radius:50%;background:var(--deep);color:var(--sun);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.founder{color:var(--muted);font-size:15px;line-height:1.7;margin-top:8px;max-width:56ch;}
+
+/* Quick answers */
+.qa{display:grid;gap:12px;margin-top:28px;max-width:820px;}
+.qa div{background:#fff;border:1px solid #ECE7DA;border-radius:16px;padding:18px 20px;}
+.qa h3{font-family:'Geist','Inter',sans-serif;font-size:16.5px;font-weight:700;margin:0 0 6px;letter-spacing:0;}
+.qa p{color:var(--muted);font-size:15px;line-height:1.65;}
+
+/* Final call */
+.cta{background:var(--deep);color:#fff;border-radius:28px;padding:56px 28px;text-align:center;}
+.cta .h2{color:#fff;}
+.cta .pc{margin:0 auto;text-align:left;}
+.cta .pc-line{color:rgba(255,255,255,.75);font-size:15.5px;margin:18px 0 0;text-align:center;}
+.contact{text-align:center;color:var(--muted);font-size:15.5px;line-height:1.7;margin:36px auto 0;max-width:62ch;}
+.contact a{color:var(--navy);font-weight:600;}
+
+/* Footer */
+.foot{border-top:1px solid var(--line);padding:28px 0 96px;font-size:14px;color:var(--muted);}
+.foot .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;}
+.foot b{color:var(--navy);font-family:'Fraunces',serif;font-size:16px;}
+.foot a,.foot button{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);background:none;border:none;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0;}
+
+@media (max-width:860px){
+  .two{grid-template-columns:1fr;gap:36px;}
+  .steps{grid-template-columns:1fr;}
+  .prices{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:560px){
+  .sec{padding:56px 0;}
+  .hero{padding:22px 0 44px;}
+  .pill{margin-bottom:14px;font-size:12px;}
+  .h1{font-size:2rem;margin-bottom:12px;}
+  .lead{font-size:16px;margin-bottom:18px;}
+  .pc-row{border-radius:18px;flex-direction:column;padding:8px;}
+  .pc-row input{min-height:44px;padding:8px 12px;text-align:center;}
+  .pc-row .btn{justify-content:center;}
+  .prices{grid-template-columns:1fr 1fr;gap:12px;}
+  .price{padding:20px 14px;}
+  .price-v{font-size:30px;}
+  .price-d{min-height:0;font-size:13px;}
+  .express{flex-direction:column;align-items:flex-start;}
+  .cta{padding:40px 16px;border-radius:22px;}
+  .brand span{display:none;}
+}
+@media (max-width:340px){
+  .w{padding:0 14px;}
+  .h1{font-size:1.8rem;}
+  .prices{grid-template-columns:1fr;}
+  .call{font-size:13.5px;}
+}
+/* Small, short phones (320 x 568): keep the headline and postcode button above the cookie banner */
+@media (max-width:360px) and (max-height:620px){
+  .pill{display:none;}
+  .hero{padding-top:16px;}
+  .lead{font-size:15px;line-height:1.5;margin-bottom:14px;}
+}
+#reviews[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+
+<!-- SECTION 0: top strip (not a menu, logo is not a link) -->
+<header class="top">
+  <div class="w">
+    <div class="brand"><img src="icons/roofscanuk-logo.png" width="636" height="512" alt="RoofScan UK"><span>RoofScan UK</span></div>
+    <a class="call" href="tel:07498364197">Call 07498 364197</a>
+  </div>
+</header>
+
+<main>
+<!-- SECTION 1: hero, postcode box first -->
+<section class="hero" id="top">
+  <div class="w"><div class="hero-in">
+    <div class="pill"><span class="dot"></span>Checked pilots · South of England, growing</div>
+    <h1 class="h1">Drone roof inspections and written reports. <em>Without a ladder.</em></h1>
+    <p class="lead">Get your price online in about a minute. A written report you can hand to a roofer, a solicitor or your insurer.</p>
+    <form class="pc" id="pc-form-1" onsubmit="event.preventDefault();adCheck(1);" novalidate>
+      <label for="pc-1" class="pc-l">Do we cover your area?</label>
+      <div class="pc-row">
+        <input id="pc-1" name="postcode" placeholder="Enter your postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="pc-out-1">
+        <button class="btn" type="submit" id="pc-btn-1">Check my area <span class="btn-i" aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div id="pc-out-1" class="pc-out" aria-live="polite"></div>
+    </form>
+    <ul class="ticks">
+      <li>Prices from £255</li><li>Report within 5 working days of payment</li><li>No scaffolding or ladders</li><li>Nobody needs to be home</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- SECTION 2: sample report -->
+<section class="sec report">
+  <div class="w two">
+    <div>
+      <h2 class="h2">A proper written assessment, not a folder of photos</h2>
+      <p class="p">Every inspection ends with a document you can forward to a contractor, solicitor or insurer, and keep for your records.</p>
+      <ul class="checks">
+        <li>Traffic-light rating for every part of the roof</li>
+        <li>Schedule of works with priorities</li>
+        <li>Clear photos of anything we flag</li>
+      </ul>
+      <a class="btn" href="sample-report.pdf" target="_blank" rel="noopener noreferrer">See a sample report <span class="btn-i" aria-hidden="true">&rarr;</span></a>
+    </div>
+    <div class="doc"><img src="sample-report-page-1.webp" width="720" height="1018" loading="lazy" alt="Page one of a RoofScan UK sample roof report"></div>
+  </div>
+</section>
+
+<!-- SECTION 3: how it works -->
+<section class="sec">
+  <div class="w">
+    <h2 class="h2">From price to report in three steps</h2>
+    <ol class="steps">
+      <li><b>1</b><h3>Get your price</h3><p>Tell us the address and a few details. You see the price straight away and pick a date. A £50 deposit secures it.</p></li>
+      <li><b>2</b><h3>We fly the roof</h3><p>A checked drone pilot photographs every slope, chimney, gutter and flashing. Usually under an hour, and you don't need to be in.</p></li>
+      <li><b>3</b><h3>Get your report</h3><p>A written PDF report with photos, a condition rating for each part and a schedule of anything that needs work.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- SECTION 4: price -->
+<section class="sec alt">
+  <div class="w">
+    <h2 class="h2">Clear pricing. No surprises.</h2>
+    <p class="p">Priced by your roof's measured area, plus any extra features. You see an instant estimate online before you book, with a £50 deposit to secure the date. The final price is confirmed after the flight and is never more than the maximum shown.</p>
+    <div class="prices" aria-label="Prices for a standard pitched roof">
+      <div class="price"><div class="price-t">Terraced</div><div class="price-d">Mid or end terrace, about 45m² footprint</div><div class="price-v"><small>from</small>£255</div></div>
+      <div class="price price-hot"><div class="price-tag">Most common</div><div class="price-t">Semi-detached</div><div class="price-d">About 65m² footprint</div><div class="price-v"><small>from</small>£296</div></div>
+      <div class="price"><div class="price-t">Detached</div><div class="price-d">About 100m² footprint</div><div class="price-v"><small>from</small>£406</div></div>
+      <div class="price"><div class="price-t">Large detached</div><div class="price-d">5+ beds or a large footprint, 160m²+</div><div class="price-v"><small>from</small>£563</div></div>
+    </div>
+    <p class="note">Based on a standard pitched roof. Every inspection starts from £255, priced by the footprint of the house (we add the slope of the roof ourselves). Flat roofs cost a little less and mixed roofs a little more. Add-ons such as chimney stacks, extensions, dormers and outbuildings are only charged if your property has them. Mileage is measured from the nearest RoofScan pilot to your property and added to your price automatically, so you see it before you book.</p>
+    <div class="express"><span><strong>Express:</strong> inspection from 48 hours' notice, report within 24 hours of your balance payment</span><b>+£99</b></div>
+    <button type="button" class="btn" onclick="toBox()">Check my postcode <span class="btn-i" aria-hidden="true">&rarr;</span></button>
+  </div>
+</section>
+
+<!-- SECTION 5: why trust us (no reviews, live claims only) -->
+<section class="sec">
+  <div class="w two">
+    <div>
+      <h2 class="h2">Checked pilots, independent reports</h2>
+      <p class="p">We inspect and report. We don't carry out repairs, so our report has no reason to find work that isn't there.</p>
+      <p class="founder">RoofScan UK is run by Takhy Ndiaye Marrero, who brings hands-on construction experience and a background in property.</p>
+    </div>
+    <div class="creds">
+      <div class="cred"><span class="tick" aria-hidden="true">&#10003;</span>Pilot CAA Operator ID<em>Checked</em></div>
+      <div class="cred"><span class="tick" aria-hidden="true">&#10003;</span>Pilot CAA Flyer ID<em>Checked</em></div>
+      <div class="cred"><span class="tick" aria-hidden="true">&#10003;</span>Pilot insurance<em>Checked</em></div>
+      <div class="cred"><span class="tick" aria-hidden="true">&#10003;</span>Report delivery<em>5 working days</em></div>
+      <div class="cred"><span class="tick" aria-hidden="true">&#10003;</span>Nobody needs to be home</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: reviews. Hidden until real reviews exist (SHOW_REVIEWS in the script below). Never add placeholder text. -->
+<section class="sec alt" id="reviews" hidden>
+  <div class="w">
+    <h2 class="h2">What clients say</h2>
+    <div id="reviews-list"></div>
+  </div>
+</section>
+
+<!-- SECTION 7: quick answers -->
+<section class="sec alt">
+  <div class="w">
+    <h2 class="h2">Quick answers</h2>
+    <div class="qa">
+      <div><h3>Do I need to be home?</h3><p>No. Nobody needs to be home. Most inspections take under an hour.</p></div>
+      <div><h3>What if I need to change the date?</h3><p>Change your date or cancel at no charge until 6pm (UK time) the evening before your flight. Home bookings also have a 14 day right to cancel: see our <a class="link" href="terms.html#cancel" target="_blank" rel="noopener">cancellation terms</a>.</p></div>
+      <div><h3>What if the weather is bad?</h3><p>If it isn't safe to fly, we email you a link to pick a new time at no extra cost.</p></div>
+      <div><h3>What if something in the report isn't right?</h3><p>Tell us and we'll fix it, including another look at the roof if needed, at no cost.</p></div>
+      <div><h3>How soon can you come?</h3><p>Inspections from 72 hours' notice, or 48 hours with Express.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8 and 9: second postcode box, contact -->
+<section class="sec">
+  <div class="w">
+    <div class="cta">
+      <h2 class="h2">Ready to see what's on your roof?</h2>
+      <form class="pc" id="pc-form-2" onsubmit="event.preventDefault();adCheck(2);" novalidate>
+        <label for="pc-2" class="pc-l">Do we cover your area?</label>
+        <div class="pc-row">
+          <input id="pc-2" name="postcode" placeholder="Enter your postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="pc-out-2">
+          <button class="btn" type="submit" id="pc-btn-2">Check my area <span class="btn-i" aria-hidden="true">&rarr;</span></button>
+        </div>
+        <div id="pc-out-2" class="pc-out" aria-live="polite"></div>
+      </form>
+      <p class="pc-line">Price online in a minute. Inspections from 72 hours' notice, or 48 hours with Express.</p>
+    </div>
+    <p class="contact">Questions first? Call <a href="tel:07498364197">07498 364197</a> (Mon to Fri 8am to 6pm, Sat 8am to 2pm) or email <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a>. We reply the same working day.<br>Sent out of hours? We reply on the next working day.</p>
+  </div>
+</section>
+</main>
+
+<!-- SECTION 10: minimal footer -->
+<footer class="foot">
+  <div class="w">
+    <b>RoofScan UK</b>
+    <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a>
+    <a href="terms.html" target="_blank" rel="noopener">Terms</a>
+    <button type="button" onclick="if(window.rsCookieSettings) rsCookieSettings();">Cookie choice</button>
+    <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a>
+    <a href="tel:07498364197">07498 364197</a>
+  </div>
+</footer>
+
+<script>
+// Switch: true ONLY once Takhy Ndiaye Marrero gives real review text. REVIEWS holds the real ones: {text, name}.
+var SHOW_REVIEWS = false;
+var REVIEWS = [];
+var AD_API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
+
+(function(){
+  if(!SHOW_REVIEWS || !REVIEWS.length) return;
+  var list = document.getElementById('reviews-list');
+  REVIEWS.forEach(function(r){
+    var q = document.createElement('blockquote'); q.className = 'p'; q.textContent = r.text;
+    var c = document.createElement('div'); c.className = 'founder'; c.textContent = r.name || '';
+    list.appendChild(q); list.appendChild(c);
+  });
+  document.getElementById('reviews').hidden = false;
+})();
+
+// Ad attribution: every parameter the page was opened with (utm_*, sc, fbclid and so on) goes on to the estimate link.
+function estimateUrl(pc){
+  var out = new URLSearchParams();
+  out.set('pc', pc);
+  try{ new URLSearchParams(location.search).forEach(function(v, k){ if(k !== 'pc') out.append(k, v); }); }catch(e){}
+  return 'index.html?' + out.toString();
+}
+
+// Tracking only through consent.js: rsTrack sends nothing unless the visitor clicked Accept. Never a postcode or email.
+var adViewSent = false;
+// consent.js defines window.gtag only once the visitor has accepted (a fresh Accept or a saved yes under 6 months old).
+function adView(){
+  if(adViewSent || typeof window.gtag !== 'function' || !window.rsTrack) return;
+  adViewSent = true;
+  rsTrack('ViewContent', {content_name: 'Ad landing page'});
+}
+document.addEventListener('click', function(e){ if(e.target && e.target.id === 'rs-cookie-yes') setTimeout(adView, 0); });
+adView();
+
+function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = text; return n; }
+
+// Same check as the homepage hero (heroCheck in index.html): postcodes.io, then the Worker /coverage.
+async function adCheck(n){
+  var inp = document.getElementById('pc-' + n), out = document.getElementById('pc-out-' + n), btn = document.getElementById('pc-btn-' + n);
+  if(btn.disabled) return;
+  var cleaned = (inp.value || '').replace(/\s+/g, '').toUpperCase();
+  if(!/^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/.test(cleaned)){ out.textContent = "Please enter a full postcode, for example BN1 1AA."; inp.focus(); return; }
+  out.textContent = 'Checking ' + cleaned.replace(/(.{3})$/, ' $1') + '…'; btn.disabled = true;
+  try{
+    var pr = await fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(cleaned)); var pd = await pr.json();
+    if(pd.status !== 200 || !pd.result){ out.textContent = "We couldn't find that postcode. Please check it and try again."; return; }
+    var pc = String(pd.result.postcode || ''), town = String(pd.result.admin_district || '');
+    var cr = await fetch(AD_API + '/coverage?postcode=' + encodeURIComponent(pc)); var cov = cr.ok ? await cr.json() : null;
+    if(!cov){ out.textContent = "We couldn't check that just now. Please try again in a moment."; return; }
+    if(window.rsTrack) rsTrack('PostcodeChecked', {covered: !!cov.covered});
+    out.textContent = '';
+    if(cov.covered){
+      var ok = el('div', 'pc-ok'), s = el('span');
+      s.appendChild(document.createTextNode('Good news, we cover ')); s.appendChild(el('b', null, pc));
+      s.appendChild(document.createTextNode((town ? ' in ' + town : '') + '.'));
+      var a = el('a', 'btn'); a.href = estimateUrl(pc); a.id = 'pc-go-' + n;
+      a.appendChild(document.createTextNode('Get your instant estimate ')); var i = el('span', 'btn-i', '→'); i.setAttribute('aria-hidden', 'true'); a.appendChild(i);
+      ok.appendChild(s); ok.appendChild(a); out.appendChild(ok);
+    } else {
+      var no = el('div', 'pc-no', "We don't cover " + pc + " yet, but we're growing. Leave your email and we'll tell you when we do.");
+      var row = el('div', 'pc-wait');
+      var em = el('input'); em.type = 'email'; em.id = 'pc-wait-' + n; em.autocomplete = 'email'; em.placeholder = 'you@email.com'; em.setAttribute('aria-label', 'Email for coverage updates');
+      var wb = el('button', 'btn', 'Notify me '); wb.type = 'button'; wb.id = 'pc-wait-btn-' + n;
+      var wi = el('span', 'btn-i', '→'); wi.setAttribute('aria-hidden', 'true'); wb.appendChild(wi);
+      wb.onclick = function(){ adWait(n, pc, town.replace(/[^A-Za-z \-]/g, '')); };
+      row.appendChild(em); row.appendChild(wb); no.appendChild(row);
+      no.appendChild(el('div', 'pc-err')).id = 'pc-wait-err-' + n;
+      var priv = el('div', 'pc-priv', 'We use your email to tell you when we cover your area. See our ');
+      var pl = el('a', null, 'privacy notice'); pl.href = 'privacy.html'; pl.target = '_blank'; pl.rel = 'noopener';
+      priv.appendChild(pl); priv.appendChild(document.createTextNode('.')); no.appendChild(priv);
+      out.appendChild(no);
+    }
+  }catch(e){ out.textContent = "We couldn't check that just now. Please try again in a moment."; }
+  finally{ btn.disabled = false; }
+}
+
+// Waitlist, same Worker call as the homepage (heroWait). Empty email: nothing sent. Bad email: the live form's wording.
+async function adWait(n, pc, town){
+  var e = document.getElementById('pc-wait-' + n), err = document.getElementById('pc-wait-err-' + n), b = document.getElementById('pc-wait-btn-' + n), out = document.getElementById('pc-out-' + n);
+  var email = e ? e.value.trim() : '';
+  if(err) err.textContent = '';
+  if(!email){ e && e.focus(); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ if(err) err.textContent = 'Check your email address, for example you@example.com.'; e && e.focus(); return; }
+  if(b){ if(b.disabled) return; b.disabled = true; }
+  try{
+    var r = await fetch(AD_API + '/area-waitlist', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email: email, postcode: pc, town: town, service: 'report' }) });
+    out.textContent = '';
+    out.appendChild(el('div', 'pc-no', r.ok ? "Thanks. We'll email you as soon as we cover " + pc + "." : 'Please check your email address and try again.'));
+  }catch(x){
+    if(b) b.disabled = false;
+    if(err) err.textContent = "We couldn't save that just now. Please try again in a moment.";
+  }
+}
+
+function toBox(){
+  var i = document.getElementById('pc-1');
+  document.getElementById('top').scrollIntoView({behavior: 'smooth'});
+  setTimeout(function(){ try{ i.focus({preventScroll: true}); }catch(e){ i.focus(); } }, 350);
+}
+</script>
+</body>
+</html>
