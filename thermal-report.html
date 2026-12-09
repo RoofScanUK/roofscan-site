@@ -8,6 +8,7 @@
 <title>Thermal report | RoofScan UK</title>
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <script src="rs-annotate.js"></script>
+<script src="rs-cobrand.js"></script>
 <style>
 :root{--n:#1C2B4A;--g:#B8945F;--bg:#FBFAF7;--br:#DEDACE;--mu:#6B6F76;--gr:#2F6B4F;--gbg:#EAF2EC;--am:#9A6A1C;--abg:#F7EFDD;--rd:#9B2C2C;--rbg:#F6E6E4;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -170,6 +171,8 @@ textarea{min-height:80px;resize:vertical;}
 var WORKER_BASE = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
 var JOB = new URLSearchParams(location.search).get('job') || '';
 var TOKEN = ''; try { TOKEN = localStorage.getItem('rs_ct_token') || ''; } catch(e) {}
+// Co-branded reports (9 Dec 2026, terms section 13): the trade firm's name and logo, or null for the report exactly as before. See rs-cobrand.js.
+var COBRAND = null, COBRAND_P = null;
 var JOBINFO = null, PHOTOS = [], URLS = {}, BLOBS = {}, findings = [], overview = '', ready = false, saveTimer = null, fid = 0;
 var mapPins = [];   // roof map on the overview image: [{ id: finding id, x, y }]
 
@@ -208,6 +211,7 @@ async function init(){
   if(!r.ok){ banner(esc(j.error || 'Could not load this job.') + ' <a href="jobs.html">Back to your jobs</a>', 'error'); return; }
   if(!j.needsThermal){ banner('This job has no thermal report. Use the normal report generator. <a href="reports.html?job=' + encodeURIComponent(JOB) + '&as=writer">Open it</a>', 'error'); return; }
   JOBINFO = j;
+  if(typeof RSCobrand !== 'undefined') COBRAND_P = RSCobrand.load(WORKER_BASE, JOB, TOKEN).then(function(res){ COBRAND = res.cb || null; RSCobrand.showNote($('banner'), res); return res; });
   $('client').value = j.client || ''; $('address').value = j.address || ''; $('date').value = j.date || '';
   $('flyer').value = j.flyer || ''; $('surveyType').value = j.surveyType || '';
   var ref = j.jobRef || '';
@@ -615,8 +619,10 @@ async function buildDoc(){
   var dateTxt = F.date ? new Date(F.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   var logo = null; try { var lr = await fetch('icons/roofscanuk-logo.png'); if(lr.ok) logo = new Uint8Array(await lr.arrayBuffer()); } catch(e) {}
 
+  // Co-branded report: the trade firm's logo and name, and "Drone inspection and report by RoofScan UK", above everything.
+  if(COBRAND_P){ try { await Promise.race([COBRAND_P, new Promise(function(r){ setTimeout(r, 12000); })]); } catch(e) {} }
   // Cover
-  var cover = [];
+  var cover = (COBRAND && typeof RSCobrand !== 'undefined') ? RSCobrand.docxBlock(D, COBRAND, W) : [];
   cover.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [W], rows: [new D.TableRow({ height: { value: 6200, rule: 'atLeast' }, children: [new D.TableCell({ borders: NBS, shading: { fill: NAVY, type: D.ShadingType.CLEAR }, verticalAlign: D.VerticalAlign.CENTER, margins: { top: 500, bottom: 500, left: 700, right: 700 }, children: [
     logo ? new D.Paragraph({ children: [new D.ImageRun({ data: logo, transformation: { width: 96, height: 96 }, type: 'png' })] }) : p(''),
     new D.Paragraph({ spacing: { before: 300, after: 80 }, children: [t('ROOFSCAN UK', { bold: true, size: 20, color: 'C9A84C' })] }),
@@ -707,7 +713,7 @@ async function buildDoc(){
 
   var doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial' } } } }, sections: [{
     properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
-    footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t('RoofScan UK  |  Thermal Leak Scan Report  |  ' + F.ref + '  |  Page ', { size: 15, color: '8899AA' }), new D.TextRun({ children: [D.PageNumber.CURRENT], font: 'Arial', size: 15, color: '8899AA' })] })] }) },
+    footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t('RoofScan UK  |  Thermal Leak Scan Report  |  ' + F.ref + '  |  Page ', { size: 15, color: '8899AA' }), new D.TextRun({ children: [D.PageNumber.CURRENT], font: 'Arial', size: 15, color: '8899AA' })] })].concat((COBRAND && typeof RSCobrand !== 'undefined') ? RSCobrand.footerParas(D, COBRAND) : []) }) },
     children: cover.concat(body) }] });
   return D.Packer.toBlob(doc);
 }

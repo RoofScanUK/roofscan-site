@@ -17,6 +17,7 @@
 <script src="airtable-api.js"></script>
 <script src="photo-sort.js"></script>
 <script src="rs-annotate.js"></script>
+<script src="rs-cobrand.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#FBFAF7;color:#1A1A2E;min-height:100vh;}
@@ -502,6 +503,23 @@ var WORKER_BASE = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
 // In that mode the job, the flyer's photos and the submit step all go through their own login, and the owner's
 // Airtable token is never involved. If an Airtable token is present (owner/staff device) the normal flow is used.
 var CT_JOB = (new URLSearchParams(location.search)).get('job') || '';
+// Co-branded reports (9 Dec 2026, terms section 13): set from the Worker when the job's trade account has Co-brand Reports
+// ticked and a Report Logo. null = the report is made exactly as before. See rs-cobrand.js.
+var RS_COBRAND = null, RS_COBRAND_P = null;
+function rsCobrandStart(jobId, token, anchorId){
+  var had = !!RS_COBRAND;
+  RS_COBRAND = null; RS_COBRAND_P = null;
+  if(had){ try{ renderAgencyDropdown(); }catch(e){} }
+  var old = document.getElementById('rsCobrandNote'); if(old) old.remove();
+  if(typeof RSCobrand === 'undefined' || !jobId || !token) return;
+  var p = RSCobrand.load(WORKER_BASE, jobId, token).then(function(res){
+    if(RS_COBRAND_P !== p) return res;   // another job was loaded since
+    RS_COBRAND = res.cb || null; RSCobrand.showNote(document.getElementById(anchorId), res);
+    try{ renderAgencyDropdown(); }catch(e){}
+    return res;
+  });
+  RS_COBRAND_P = p;
+}
 var CT_TOKEN = ''; try{ CT_TOKEN = localStorage.getItem('rs_ct_token') || ''; }catch(e){}
 // The job card's button adds as=writer, which forces writer mode even on a device that also holds an owner login
 // (for example when the owner is testing both roles in one browser).
@@ -1059,10 +1077,25 @@ function renderAgencyDropdown(selectId){
   if(!sel) return;
   var agencies = loadAgencies();
   var prev = selectId || sel.value;
+  var e = function(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  // 9 Dec 2026: a job whose trade account has Co-brand Reports ticked and a Report Logo is co-branded automatically.
+  // The list then shows that firm, locked, so it is clear what the report will carry; the hand-made list is only a
+  // fallback for a firm that is not in Airtable.
+  if(RS_COBRAND){
+    sel.innerHTML = '<option value="__trade__">' + e(RS_COBRAND.name || 'Trade account') + ' (trade account, automatic)</option>';
+    sel.value = '__trade__'; sel.disabled = true; sel.title = 'Set from the trade account in Airtable (Co-brand Reports and Report Logo).';
+    var li = document.getElementById('agencyLogoPreview');
+    if(li){ li.src = 'data:image/png;base64,' + RS_COBRAND.b64; li.style.display = 'block'; }
+    var fm = document.getElementById('addAgencyForm'); if(fm) fm.style.display = 'none';
+    return;
+  }
+  sel.disabled = false; sel.title = '';
+  if(prev === '__trade__') prev = '';
   sel.innerHTML = '<option value="">RoofScan UK (default)</option>'
-    + agencies.map(function(a){ return '<option value="'+a.id+'">'+a.name+'</option>'; }).join('')
+    + agencies.map(function(a){ return '<option value="'+e(a.id)+'">'+e(a.name)+'</option>'; }).join('')
     + '<option value="__add__">+ Add new agency…</option>';
-  sel.value = prev && sel.querySelector('option[value="'+prev+'"]') ? prev : '';
+  var keep = prev && [].some.call(sel.options, function(o){ return o.value === prev; });
+  sel.value = keep ? prev : '';
   onAgencySelectChange();
 }
 function onAgencySelectChange(){
@@ -1112,15 +1145,22 @@ function saveNewAgency(){
     finish(null);
   }
 }
-// Reads the selected agency from the dropdown. Only "on" if a real saved agency is chosen —
-// the default RoofScan UK option always leaves white-label off.
+// Reads the selected agency from the dropdown.
+// 9 Dec 2026 (Takhy Ndiaye Marrero, terms section 13): the old full white-label (every "RoofScan UK" swapped for the
+// agency and the RoofScan logo dropped) is gone. A firm picked here now CO-BRANDS the report the same way as a trade
+// account in Airtable: its name and logo at the top, "Drone inspection and report by RoofScan UK" on the cover and in
+// the footer, RoofScan UK kept everywhere else. Its colour still tints the report. whiteLabel is therefore always false.
+// When the job's trade account co-brands it automatically (RS_COBRAND), that wins and the list is locked.
 function getWhiteLabelInfo(){
+  var none = {whiteLabel:false, brandName:'', brandColor:null, brandLogo:null, agency:null};
+  if(RS_COBRAND) return none;
   var sel = document.getElementById('whiteLabelAgency');
   var id = sel ? sel.value : '';
-  if(!id || id === '__add__') return {whiteLabel:false, brandName:'', brandColor:null, brandLogo:null};
+  if(!id || id === '__add__' || id === '__trade__') return none;
   var agency = loadAgencies().find(function(a){ return a.id === id; });
-  if(!agency) return {whiteLabel:false, brandName:'', brandColor:null, brandLogo:null};
-  return {whiteLabel:true, brandName:agency.name, brandColor:agency.color, brandLogo:agency.logoDataUrl};
+  if(!agency) return none;
+  var col = /^#?[0-9a-f]{6}$/i.test(String(agency.color||'')) ? String(agency.color) : null;
+  return {whiteLabel:false, brandName:'', brandColor:col, brandLogo:null, agency:agency};
 }
 // Lightens (positive percent, 0-1) or darkens (negative percent) a hex colour. Used to derive a
 // dark/medium/light three-tone accent set from the single colour an agency picks, matching how
@@ -1175,6 +1215,7 @@ function collectReportData(){
     brandName:wl.brandName,
     brandColor:wl.brandColor,
     brandLogo:wl.brandLogo,
+    brandAgency:wl.agency,
     meas:rsMeasData(),
     cond:rsCondData()
   };
@@ -1363,8 +1404,11 @@ async function generateReport(){
     await rsUpgradePhotos();
     obs=collectObsFinal();
     msg.textContent="Building your Word document…";
+    if(RS_COBRAND_P){ msg.textContent="Adding the trade firm's logo…"; try{ await Promise.race([RS_COBRAND_P, new Promise(function(r){ setTimeout(r, 12000); })]); }catch(e){} }
     var d=collectReportData();
     d.cover=bpCoverHi;
+    d.cobrand=RS_COBRAND;
+    if(!d.cobrand && d.brandAgency && typeof RSCobrand!=='undefined'){ try{ d.cobrand=await RSCobrand.fromAgency(d.brandAgency); }catch(e){ d.cobrand=null; } }
     msg.textContent="Adding the circles and roof map…";
     for(var oi=0;oi<obs.length;oi++){
       var ob=obs[oi];
@@ -1448,6 +1492,9 @@ async function generateReport(){
 
 function buildDoc(d,obs){
   var D=docx;
+  // 9 Dec 2026: full white-label is switched off for good (terms section 13: RoofScan UK stays on every report).
+  // Branding is co-branding only (d.cobrand, see rs-cobrand.js). The whiteLabel branches below are kept but never run.
+  d.whiteLabel=false;
   // White-label: when a trade/agency job has a brand name set (see getWhiteLabelInfo), every
   // "RoofScan UK" mention in the document is swapped for it, and the RoofScan logo is dropped
   // from the cover page rather than showing alongside someone else's name.
@@ -1460,7 +1507,7 @@ function buildDoc(d,obs){
   // BLUE_LIGHT (near-white, for section tints) derived from it: same three-tone relationship
   // as RoofScan's own default palette below, just built from one colour instead of hand-picked.
   var BLUE, BLUE_MID, BLUE_LIGHT;
-  if(d.whiteLabel && d.brandColor){
+  if(d.brandColor){
     BLUE_MID = d.brandColor.replace('#','');
     BLUE = hexShade(BLUE_MID, -0.35);
     BLUE_LIGHT = hexShade(BLUE_MID, 0.85);
@@ -1603,7 +1650,9 @@ function buildDoc(d,obs){
   var byLines = writerLine
     ? [byLine("Inspected By", preparedByLine), byLine("Report Prepared By", writerLine), byLine("Checked By", "RoofScan UK")]
     : [byLine("Prepared By", preparedByLine)];
-  var children=[
+  // Co-branded report: the trade firm's logo and name, and "Drone inspection and report by RoofScan UK", above everything.
+  var cobrandTop=(d.cobrand && typeof RSCobrand!=='undefined') ? RSCobrand.docxBlock(D,d.cobrand,CONTENT_W) : [];
+  var children=cobrandTop.concat([
     hBar,sp(300,200),infoT,sp(200,160),glT,sp(200,200),imgPh||sp(0,0),imgPh?sp(200,160):sp(0,0),cBar,pb(),
     new D.Paragraph({spacing:{before:0,after:80},children:[new D.TextRun({text:"Contents",font:"Arial",size:36,bold:true,color:BLUE})]}),
     bl(),sp(100,100),
@@ -1670,7 +1719,7 @@ function buildDoc(d,obs){
     bod("The table below summarises all observations. Obtain written quotations from suitably qualified contractors before any works commence."),
     sp(120,80),sT,sp(160,80),tl(),sp(80,80),
     new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? ("End of Schedule of Works  -  "+BRAND+" - produced by RoofScan UK") : "End of Schedule of Works  -  RoofScan UK",font:"Arial",size:17,color:"6B7A8D",italics:true})]})].concat(RSX.glossary || [])
-  ));
+  )));
 
 
   // RoofScore table for DOCX
@@ -1762,7 +1811,7 @@ function buildDoc(d,obs){
     sections:[{
       properties:{page:{size:{width:PAGE_W,height:PAGE_H},margin:{top:MARGIN,right:MARGIN,bottom:MARGIN+400,left:MARGIN}}},
       headers:{default:new D.Header({children:[new D.Paragraph({spacing:{before:0,after:80},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:18,bold:true,color:BLUE}),new D.TextRun({text:"\tDrone Roof Inspection Report  |  "+d.reportRef,font:"Arial",size:17,color:"999999"})]}),new D.Paragraph({border:{bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},children:[]})]})},
-      footers:{default:new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({text:"\tPage ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})]})},
+      footers:{default:new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({text:"\tPage ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})].concat(d.cobrand && typeof RSCobrand!=='undefined' ? RSCobrand.footerParas(D,d.cobrand) : [])})},
       children:children
     }]
   });
@@ -2929,6 +2978,7 @@ function loadJobFromAirtable(recordId) {
 
 async function _doLoadJob(recordId, fallbackData) {
   var f = fallbackData; // will be replaced by full Airtable data
+  rsCobrandStart(recordId, (typeof AT !== 'undefined' && AT.hasToken()) ? AT.getToken() : '', 'job-picker-section');
 
   // Fetch full record from Airtable
   if(typeof AT !== 'undefined' && AT.hasToken()) {
@@ -3170,6 +3220,7 @@ async function ctInit(){
   catch(e){ ctBanner('Could not reach RoofScan. Check your connection and reload.', 'error'); return; }
   if(jr.status === 401){ location.href = 'login.html?next=jobs.html'; return; }
   if(!jr.ok){ ctBanner(ctEsc(j.error || 'Could not load this job.') + ' <a href="jobs.html">Back to your jobs</a>', 'error'); return; }
+  rsCobrandStart(CT_JOB, CT_TOKEN, 'ct-banner');
 
   var addr = j.address || '', pm = addr.match(/\b([A-Z]{1,2}[0-9][0-9A-Z]?\s*[0-9][A-Z]{2})\b/i);
   var postcode = pm ? pm[1].toUpperCase() : '', addrClean = pm ? addr.replace(pm[0], '').replace(/,\s*$/, '').trim() : addr;

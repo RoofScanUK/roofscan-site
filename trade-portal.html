@@ -90,6 +90,7 @@ textarea{min-height:76px;resize:vertical;}
     <div class="card">
       <h2>Book an inspection</h2>
       <p class="muted">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a schedule of works. The price is added to this month's invoice.</p>
+      <p class="muted" id="resell-note" style="margin-top:8px;">You can pass your reports to your own clients and charge what you like, and we can add your logo to them. See <a href="terms.html#trade-reports" style="color:var(--n);font-weight:600;text-decoration:underline;">section 13 of our terms</a>.</p>
 
       <label class="l" for="addr">Site address, including postcode</label>
       <input type="text" id="addr" autocomplete="off" placeholder="e.g. 12 High Street, Guildford GU1 3AA">
@@ -138,6 +139,20 @@ textarea{min-height:76px;resize:vertical;}
       <button class="go" id="book" onclick="book()">Book this inspection</button>
       <div class="err" id="err" role="alert"></div>
       <div class="ok" id="ok" role="status"></div>
+    </div>
+
+    <div class="card" id="brand-card">
+      <h2>Your logo on your reports</h2>
+      <p class="muted">Add your logo and we put your firm's name and logo at the top of every report you book from then on. The line "Drone inspection and report by RoofScan UK" stays on each report. See <a href="terms.html#trade-reports" style="color:var(--n);font-weight:600;text-decoration:underline;">section 13 of our terms</a>.</p>
+      <p class="muted" id="brand-state" style="margin-top:10px;font-weight:600;color:var(--n);overflow-wrap:anywhere;"></p>
+      <label class="l" for="brand-file">Add my logo to my reports (PNG or JPG, up to 2 MB)</label>
+      <input type="file" id="brand-file" accept="image/png,image/jpeg" style="max-width:100%;font-size:14px;margin-top:6px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="go" id="brand-up" onclick="brandUpload()" style="width:auto;margin-top:0;padding:10px 20px;font-size:14px;">Upload logo</button>
+        <button type="button" id="brand-toggle" class="hide" onclick="brandToggle()" style="background:#fff;border:1px solid var(--br);border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--n);"></button>
+      </div>
+      <div class="err" id="brand-err" role="alert"></div>
+      <div class="ok" id="brand-ok" role="status"></div>
     </div>
 
     <div class="card">
@@ -234,7 +249,48 @@ async function loadAll(){
   $('gate').classList.add('hide'); $('app').classList.remove('hide'); $('out').classList.remove('hide');
   renderBands();
   var d = new Date(Date.now() + 2 * 864e5); $('date').min = d.toISOString().slice(0, 10);
-  update(); loadJobs();
+  update(); loadJobs(); brandShow(a.data.cobrand);
+}
+// Logo on reports (9 Dec 2026, terms section 13). The Worker saves it to this firm's own trade account only.
+var brandState = null;
+function brandShow(c){
+  brandState = c || { on:false, hasLogo:false, logoName:'' };
+  var st = $('brand-state'), tg = $('brand-toggle');
+  st.textContent = brandState.on ? 'On: your logo' + (brandState.logoName ? ' (' + brandState.logoName + ')' : '') + ' goes on your reports.' : (brandState.hasLogo ? 'Off: your reports carry RoofScan UK branding only. Your logo is saved.' : 'Off: no logo uploaded yet.');
+  tg.classList.toggle('hide', !brandState.hasLogo);
+  tg.textContent = brandState.on ? 'Turn off' : 'Turn on';
+}
+function brandMsg(err, ok){ $('brand-err').textContent = err || ''; $('brand-ok').textContent = ok || ''; $('brand-err').style.display = err ? 'block' : ''; $('brand-ok').style.display = ok ? 'block' : ''; }
+async function brandPost(path, body){
+  try {
+    var r = await fetch(API + path, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token }, body: JSON.stringify(body) });
+    var d = {}; try { d = await r.json(); } catch(e) {}
+    return { ok: r.ok, status: r.status, data: d };
+  } catch(e) { return { ok:false, status:0, data:{ error:'Could not reach RoofScan. Check your connection and try again.' } }; }
+}
+async function brandUpload(){
+  brandMsg('', '');
+  var f = $('brand-file').files && $('brand-file').files[0];
+  if (!f) { brandMsg('Choose your logo file first.'); return; }
+  if (!/^image\/(png|jpeg)$/.test(f.type)) { brandMsg('Please choose a PNG or JPG image.'); return; }
+  if (f.size > 2 * 1024 * 1024) { brandMsg('That logo is too big. Please keep it under 2 MB.'); return; }
+  var b = $('brand-up'); b.disabled = true; b.textContent = 'Uploading…';
+  try {
+    var data = await new Promise(function(ok, no){ var rd = new FileReader(); rd.onload = function(){ ok(String(rd.result).split(',')[1] || ''); }; rd.onerror = no; rd.readAsDataURL(f); });
+    var r = await brandPost('/trade-logo', { email: email, contentType: f.type, filename: f.name, data: data });
+    if (r.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
+    if (!r.ok) { brandMsg(r.data.error || 'The logo did not upload. Please try again.'); return; }
+    $('brand-file').value = ''; brandShow(r.data.cobrand); brandMsg('', 'Logo saved. Your reports will now carry your logo.');
+  } catch(e) { brandMsg('That file could not be read. Please try a PNG or JPG.'); }
+  finally { b.disabled = false; b.textContent = 'Upload logo'; }
+}
+async function brandToggle(){
+  brandMsg('', '');
+  var on = !(brandState && brandState.on);
+  var r = await brandPost('/trade-cobrand', { email: email, on: on });
+  if (r.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
+  if (!r.ok) { brandMsg(r.data.error || 'That did not save. Please try again.'); return; }
+  brandShow(r.data.cobrand); brandMsg('', on ? 'Your logo will go on your reports.' : 'Turned off. New reports will carry RoofScan UK branding only.');
 }
 async function loadJobs(){
   var r = await get('/trade-jobs?email=' + encodeURIComponent(email));

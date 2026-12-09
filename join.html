@@ -87,21 +87,21 @@ footer a{color:var(--navy);}
     <div class="choices" id="choices"></div>
   </section>
 
-  <!-- Roofing and main contractors (17 Nov 2026): two choices, a trade account (set up by email) or the referral programme -->
+  <!-- Roofing and main contractors (17 Nov 2026), block and property managers and surveyors (9 Dec 2026): two choices, a trade account (set up by email) or the referral programme -->
   <section class="card" id="trade-card" hidden>
-    <p style="margin-bottom:16px;">Roofing and main contractors can work with us in either of two ways.</p>
+    <p style="margin-bottom:16px;" id="trade-intro">Roofing and main contractors can work with us in either of two ways.</p>
     <h2 class="legend" style="font-family:inherit;font-size:16px;margin-bottom:6px;">1. Pay for reports on a trade account</h2>
-    <p style="margin-bottom:14px;">Book inspections for your customers and get one invoice at the end of each month. To ask about a trade account, email <a href="mailto:info@roofscanuk.co.uk?subject=Trade%20account" style="color:var(--navy);font-weight:600;">info@roofscanuk.co.uk</a> with your company name and the areas you work in. Already have one? <a href="trade-portal.html" style="color:var(--navy);font-weight:600;">Open the trade portal</a>.</p>
-    <h2 class="legend" style="font-family:inherit;font-size:16px;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--line);">2. Refer customers and earn the referral fee</h2>
-    <p style="margin-bottom:14px;">Send customers who want their roof checked to us with your firm’s own referral link. They book and pay us directly. For every referred report that is paid in full, your firm receives £50, or 10% of the job on bigger jobs, whichever is higher, paid once a month. The fee is paid to your firm, never to individual staff.</p>
-    <a class="btn" href="join.html?type=roofer-referral" style="text-align:center;text-decoration:none;margin-bottom:16px;">Join the referral programme</a>
+    <p style="margin-bottom:14px;"><span id="trade-what">Book inspections for your customers and get one invoice at the end of each month.</span> To ask about a trade account, email <a href="mailto:info@roofscanuk.co.uk?subject=Trade%20account" style="color:var(--navy);font-weight:600;">info@roofscanuk.co.uk</a> with your company name and the areas you work in. Already have one? <a href="trade-portal.html" style="color:var(--navy);font-weight:600;">Open the trade portal</a>.</p>
+    <h2 class="legend" style="font-family:inherit;font-size:16px;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--line);" id="trade-ref-h">2. Refer customers and earn the referral fee</h2>
+    <p style="margin-bottom:14px;"><span id="trade-ref-who">Send customers who want their roof checked</span> to us with your firm’s own referral link. They book and pay us directly. For every referred report that is paid in full, your firm receives £50, or 10% of the job on bigger jobs, whichever is higher, paid once a month. The fee is paid to your firm, never to individual staff.</p>
+    <a class="btn" id="trade-ref-btn" href="join.html?type=roofer-referral" style="text-align:center;text-decoration:none;margin-bottom:16px;">Join the referral programme</a>
     <p class="muted" style="font-size:14px;">Want to fly or write reports for us instead? <a href="contractor-apply.html" style="color:var(--navy);">Apply here</a>.</p>
   </section>
 
   <!-- Partner signup form -->
   <section class="card" id="form-card" hidden>
     <div class="type-pill"><span id="type-label"></span><a href="join.html" id="change-type">Not right? Change</a></div>
-    <p class="notice" id="trade-alt" hidden>Would you rather pay for reports yourself? You can <a href="join.html?type=trade" style="color:var(--navy);font-weight:600;">ask about a trade account</a> instead.</p>
+    <p class="notice" id="trade-alt" hidden><span id="trade-alt-q">Would you rather pay for reports yourself?</span> You can <a href="join.html?type=trade" id="trade-alt-link" style="color:var(--navy);font-weight:600;">ask about a trade account</a> instead.</p>
     <form id="join-form" novalidate>
       <div class="field">
         <label for="j-firm" id="firm-label">Firm name</label>
@@ -215,13 +215,13 @@ var TYPES = {
     headline:'Drone roof reports for the blocks you manage',
     lede:'Get a clear, dated record of a block’s roof without scaffolding or roof access, to share with directors, freeholders and residents. For every referred report paid in full, your firm receives £50, or 10% of the job on bigger jobs, whichever is higher, paid once a month.',
     points:['Photos of flat and pitched roofs that are hard to reach','Your own tracked referral link for each property manager','Clients pay our standard price and are told about the fee'],
-    clients:'clients', firm:'Firm name', firmPh:'e.g. Smith Block Management Ltd', branches:'Offices taking part',
+    clients:'clients', firm:'Firm name', firmPh:'e.g. Smith Block Management Ltd', branches:'Offices taking part', tradeAlt:'block-manager-trade',
     extra:[{id:'blocksManaged', label:'Roughly how many blocks do you manage?', ph:'e.g. 40', mode:'numeric'}, {id:'armaIrpm', label:'ARMA or IRPM membership', ph:'If you have one'}] },
   'surveyor': { label:'Surveyor', short:'Surveyors', blurb:'Building and residential surveyors',
     headline:'See the roofs you cannot safely reach',
     lede:'Refer clients for a drone roof report covering the parts of a roof you cannot reach from the ground or a ladder. For every referred report paid in full, your firm receives £50, or 10% of the job on bigger jobs, whichever is higher, paid once a month.',
     points:['High, steep, flat and fragile roofs photographed from the air','Your own tracked referral link for each surveyor','Clients pay our standard price and are told about the fee'],
-    clients:'clients', firm:'Firm name', firmPh:'e.g. Smith Chartered Surveyors', branches:'Offices taking part',
+    clients:'clients', firm:'Firm name', firmPh:'e.g. Smith Chartered Surveyors', branches:'Offices taking part', tradeAlt:'surveyor-trade',
     extra:[{id:'rics', label:'RICS firm registration or regulation', ph:'If your firm is RICS regulated'}] },
   'solicitor': { label:'Solicitor', short:'Solicitors', blurb:'Conveyancing, disputes and dilapidations',
     headline:'An independent record of roof condition',
@@ -238,13 +238,28 @@ var TYPES = {
     clients:'customers', firm:'Company name', firmPh:'e.g. Smith Roofing Ltd', branches:'Offices or depots taking part', tradeAlt:true,
     extra:[{id:'tradeBody', label:'Trade body membership', ph:'e.g. NFRC, if you have one'}] }
 };
-var ORDER = ['estate-agent','letting-agent','block-manager','surveyor','solicitor'];
+// 9 Dec 2026 (Takhy Ndiaye Marrero): block and property managers and surveyors may choose a trade account OR the
+// referral programme, the same as roofers. Each two-choice card: key = the alias value below; ref = the referral form it opens.
+var TRADE = {
+  'trade': { ref:'roofer-referral' },
+  'block-manager-trade': { ref:'block-manager', headline:'Block and property managers',
+    intro:'Block and property managers can work with us in either of two ways.',
+    lede:'Pay for inspections on a trade account, or refer clients to us and earn the referral fee.',
+    what:'Book and pay for inspections on the blocks and properties you manage at trade prices, and get one invoice at the end of each month, due within 14 days.' },
+  'surveyor-trade': { ref:'surveyor', headline:'Surveyors',
+    intro:'Surveyors can work with us in either of two ways.',
+    lede:'Pay for inspections on a trade account, or refer clients to us and earn the referral fee.',
+    what:'Book and pay for inspections for your clients at trade prices, and get one invoice at the end of each month, due within 14 days.' }
+};
+var ORDER = ['estate-agent','letting-agent','block-manager-trade','surveyor-trade','solicitor'];
 // Friendly spellings people may type or that older links use.
 var ALIAS = { 'estate':'estate-agent','estate-agents':'estate-agent','estateagent':'estate-agent','agent':'estate-agent','agency':'estate-agent','sales':'estate-agent',
   'letting':'letting-agent','lettings':'letting-agent','letting-agents':'letting-agent','lettingagent':'letting-agent','lettings-agent':'letting-agent',
   'block':'block-manager','blocks':'block-manager','block-management':'block-manager','block-managers':'block-manager','blockmanager':'block-manager','managing-agent':'block-manager','property-manager':'block-manager',
   'surveyors':'surveyor','chartered-surveyor':'surveyor','solicitors':'solicitor','conveyancer':'solicitor','law-firm':'solicitor',
   'contractor':'contractor','contractors':'contractor','pilot':'contractor','drone-pilot':'contractor','report-writer':'contractor','apply':'contractor',
+  'block-manager-trade':'block-manager-trade','block-trade':'block-manager-trade','property-manager-trade':'block-manager-trade','block-manager-choice':'block-manager-trade',
+  'surveyor-trade':'surveyor-trade','surveyors-trade':'surveyor-trade','surveyor-choice':'surveyor-trade',
   'trade':'trade','roofer':'trade','roofing':'trade','roofing-contractor':'trade','main-contractor':'trade','roofers':'trade','contractor-trade':'trade',
   'roofer-referral':'roofer','roofer-referrals':'roofer','refer-roofer':'roofer','roofing-referral':'roofer','roofing-contractor-referral':'roofer' };
 
@@ -260,23 +275,31 @@ if (key === 'contractor') { location.replace('contractor-apply.html'); return; }
 
 // Chooser links
 var ch = $('choices');
+// Chooser entries: a form type from TYPES, or [two-choice card key, label, blurb].
+var CARD = { 'block-manager-trade':['Block or property manager','A trade account, or refer clients and earn the fee'],
+  'surveyor-trade':['Surveyor','A trade account, or refer clients and earn the fee'] };
+function addChoice(href, label, blurb){
+  var a = document.createElement('a'); a.className = 'choice'; a.href = href;
+  var b = document.createElement('b'); b.textContent = label; var s = document.createElement('span'); s.textContent = blurb;
+  a.appendChild(b); a.appendChild(s); ch.appendChild(a);
+}
 ORDER.forEach(function(k){
-  var a = document.createElement('a'); a.className = 'choice'; a.href = 'join.html?type=' + k;
-  var b = document.createElement('b'); b.textContent = TYPES[k].label; var s = document.createElement('span'); s.textContent = TYPES[k].blurb;
-  a.appendChild(b); a.appendChild(s); ch.appendChild(a);
+  if (CARD[k]) addChoice('join.html?type=' + k, CARD[k][0], CARD[k][1]); else addChoice('join.html?type=' + k, TYPES[k].label, TYPES[k].blurb);
 });
-[['trade','Roofing or main contractor','A trade account, or refer customers and earn the fee'],['contractor','Drone pilot or report writer','Fly or write reports for RoofScan UK']].forEach(function(x){
-  var a = document.createElement('a'); a.className = 'choice'; a.href = x[0] === 'contractor' ? 'contractor-apply.html' : 'join.html?type=trade';
-  var b = document.createElement('b'); b.textContent = x[1]; var s = document.createElement('span'); s.textContent = x[2];
-  a.appendChild(b); a.appendChild(s); ch.appendChild(a);
-});
+addChoice('join.html?type=trade', 'Roofing or main contractor', 'A trade account, or refer customers and earn the fee');
+addChoice('contractor-apply.html', 'Drone pilot or report writer', 'Fly or write reports for RoofScan UK');
 
 function show(id){ ['chooser','trade-card','form-card','success-block'].forEach(function(x){ $(x).hidden = (x !== id); }); }
 
-if (key === 'trade') {
-  $('headline').textContent = 'Roofing and main contractors';
-  $('lede').textContent = 'Pay for reports on a trade account, or refer customers to us and earn the referral fee.';
-  document.title = 'Roofing and main contractors | RoofScan UK';
+if (TRADE[key]) {
+  var C = TRADE[key];
+  $('headline').textContent = C.headline || 'Roofing and main contractors';
+  $('lede').textContent = C.lede || 'Pay for reports on a trade account, or refer customers to us and earn the referral fee.';
+  document.title = (C.headline || 'Roofing and main contractors') + ' | RoofScan UK';
+  if (C.intro) $('trade-intro').textContent = C.intro;
+  if (C.what) $('trade-what').textContent = C.what;
+  if (key !== 'trade') { $('trade-ref-h').textContent = '2. Refer clients and earn the referral fee'; $('trade-ref-who').textContent = 'Send clients who want their roof checked'; }
+  $('trade-ref-btn').href = 'join.html?type=' + C.ref;
   show('trade-card');
   return;
 }
@@ -292,7 +315,10 @@ $('headline').textContent = T.headline;
 $('lede').textContent = T.lede;
 var ul = $('points'); T.points.forEach(function(p){ var li = document.createElement('li'); li.textContent = p; ul.appendChild(li); }); ul.hidden = false;
 $('type-label').textContent = T.label;
-if (T.tradeAlt) $('trade-alt').hidden = false;
+if (T.tradeAlt) {
+  if (T.tradeAlt !== true) { $('trade-alt-q').textContent = 'Would you rather book and pay for inspections yourself, at trade prices with one invoice a month?'; $('trade-alt-link').href = 'join.html?type=' + T.tradeAlt; }
+  $('trade-alt').hidden = false;
+}
 $('firm-label').textContent = T.firm;
 $('j-firm').placeholder = T.firmPh;
 $('branches-label').textContent = T.branches;
