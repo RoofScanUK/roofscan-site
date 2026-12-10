@@ -283,6 +283,51 @@ footer{text-align:center;margin-top:40px;font-size:12.5px;color:var(--muted);}
             <ul class="files" id="files-wthermal"></ul>
           </div>
         </div>
+
+        <!-- WRITER PI (10 Dec 2026): report writers need their own professional indemnity insurance -->
+        <div class="section-label" id="pi-label">Professional indemnity insurance (required)</div>
+        <div class="notice">Every report writer needs their own professional indemnity (PI) insurance with a limit of at least £1,000,000. It must cover the roof or building inspection reports you write for us. We check your certificate before you take any report job.</div>
+        <div class="check-row">
+          <input type="radio" name="pimode" id="pi-have" value="have">
+          <label for="pi-have">I have PI insurance</label>
+        </div>
+        <div class="check-row">
+          <input type="radio" name="pimode" id="pi-none" value="none">
+          <label for="pi-none">I don't have PI yet but will get a quote</label>
+        </div>
+        <div id="pi-have-sec" class="hidden">
+          <div class="row2">
+            <div class="field">
+              <label class="l" for="f-piins">Insurer</label>
+              <input type="text" id="f-piins" placeholder="e.g. Hiscox">
+            </div>
+            <div class="field">
+              <label class="l" for="f-pilim">Limit of indemnity (£)</label>
+              <input type="text" id="f-pilim" inputmode="numeric" placeholder="e.g. 1,000,000">
+              <div class="hint">At least £1,000,000.</div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label class="l" for="f-pistart">Start date</label>
+              <input type="date" id="f-pistart">
+            </div>
+            <div class="field">
+              <label class="l" for="f-piexp">End date</label>
+              <input type="date" id="f-piexp">
+            </div>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="f-picovers">
+            <label for="f-picovers">It covers the roof or building inspection reports I write</label>
+          </div>
+          <div class="field">
+            <label class="l">Upload your PI certificate or schedule</label>
+            <div class="drop" data-slot="pi">Tap to add a file<small>PDF or photo, up to 5 MB each.</small></div>
+            <ul class="files" id="files-pi"></ul>
+          </div>
+        </div>
+        <div id="pi-none-sec" class="notice hidden">That's fine, we will still look at your application. It will be marked "PI needed before report jobs", and you can't take report jobs until we have checked your PI certificate. When you have it, add it here using "Already applied? Update your application".</div>
       </div>
 
       <div class="section-label" id="ins-label">Your insurance</div>
@@ -366,7 +411,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_PER_SLOT = 4;
 const OK_TYPES = ['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif'];
 let role = '';
-const files = { caa: [], insurance: [], other: [], thermal: [], wthermal: [] };
+const files = { caa: [], insurance: [], other: [], thermal: [], wthermal: [], pi: [] };
 const $ = (id) => document.getElementById(id);
 
 // ----- role choice -----
@@ -386,7 +431,7 @@ document.querySelectorAll('.role').forEach(function(b){
       $('ins-label').textContent = 'Your insurance (required)';
     } else {
       note.classList.remove('hidden');
-      note.textContent = 'Professional indemnity cover is ideal but optional. If you have it, add it here. If not, leave this section blank and tell us in the notes below, and we will talk it through.';
+      note.textContent = 'Public liability cover is optional for report writers. If you have it, add it here. Your professional indemnity (PI) insurance goes in the section above.';
       $('ins-label').textContent = 'Your insurance (optional)';
     }
     window.scrollTo({ top: $('main-fields').getBoundingClientRect().top + window.scrollY - 40, behavior: 'smooth' });
@@ -395,6 +440,13 @@ document.querySelectorAll('.role').forEach(function(b){
 
 if (/[?&]role=thermal-writer/.test(location.search)) setTimeout(function(){ const b = document.querySelector('[data-role="Report Writer"]'); if (b) b.click(); const t = $('f-wtherm'); t.checked = true; t.dispatchEvent(new Event('change')); }, 50);
 $('f-wtherm').addEventListener('change', function(){ $('wtherm-sec').classList.toggle('hidden', !this.checked); if (!this.checked) { files.wthermal = []; renderFiles('wthermal'); } });
+// WRITER PI (10 Dec 2026): show the details for "I have PI", or the honest "no PI yet" note.
+function piMode(){ return $('pi-have').checked ? 'have' : ($('pi-none').checked ? 'none' : ''); }
+function piShow(){ $('pi-have-sec').classList.toggle('hidden', piMode() !== 'have'); $('pi-none-sec').classList.toggle('hidden', piMode() !== 'none'); }
+$('pi-have').addEventListener('change', piShow); $('pi-none').addEventListener('change', piShow);
+// Accepts 1000000, £1,000,000, 1m or 1.5 million. Keep in step with ctrPiLimit in the Worker.
+function piLimitValue(s){ const t = String(s == null ? '' : s).toLowerCase().replace(/[£,\s]/g, '').replace(/gbp|pounds?/g, ''); const m = t.match(/^(\d+(?:\.\d+)?)(m|million)?$/); return m ? Math.round(Number(m[1]) * (m[2] ? 1e6 : 1)) : NaN; }
+function ukToday(){ return new Date().toISOString().slice(0, 10); }
 $('f-thermal').addEventListener('change', function(){ $('thermal-sec').classList.toggle('hidden', !this.checked); if (!this.checked) { files.thermal = []; renderFiles('thermal'); } });
 
 // ----- file pickers -----
@@ -524,9 +576,15 @@ function fillFrom(a){
   document.querySelectorAll('input[name=roofexp]').forEach(function(x){ x.checked = (a.roofExperience || []).indexOf(x.value) !== -1; });
   if (a.thermography) { $('f-wtherm').checked = true; $('wtherm-sec').classList.remove('hidden'); set('f-wttrain', a.thermalTraining); }
   set('f-insprov', a.insuranceProvider); set('f-insamt', a.insuranceAmount); set('f-insexp', a.insuranceExpiry); set('f-notes', a.notes);
+  // WRITER PI (10 Dec 2026): show what is on file; a certificate already on file is not asked for again.
+  if (a.piInsurer || a.piLimit || (a.onFile && a.onFile.pi && a.onFile.pi.length)) {
+    $('pi-have').checked = true; set('f-piins', a.piInsurer); set('f-pilim', a.piLimit ? Number(a.piLimit).toLocaleString('en-GB') : ''); set('f-pistart', a.piStart); set('f-piexp', a.piExpiry); $('f-picovers').checked = !!a.piCovers;
+  } else if (a.piStatus === 'PI needed before report jobs') $('pi-none').checked = true;
+  piShow();
   const show = function(slot, names){ if (!names || !names.length || !$('files-' + slot)) return; const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Already on file: ' + names.join(', '); $('files-' + slot).parentNode.insertBefore(p, $('files-' + slot)); };
   show('caa', a.onFile && a.onFile.caa); show('insurance', a.onFile && a.onFile.insurance); show('other', a.onFile && a.onFile.other);
   show(a.role === 'Report Writer' ? 'wthermal' : 'thermal', a.onFile && a.onFile.thermal);
+  show('pi', a.onFile && a.onFile.pi);
 }
 if (location.hash === '#update') setTimeout(function(){ $('edit-open-btn').click(); $('edit-box').scrollIntoView({ behavior: 'smooth' }); }, 50);
 
@@ -572,6 +630,23 @@ $('apply-form').addEventListener('submit', async function(e){
   const roofExp = Array.prototype.map.call(document.querySelectorAll('input[name=roofexp]:checked'), function(x){ return x.value; });
   if (writer && !roofExp.length) { showErr('Please tick the roof types you have experience with.'); return; }
   if (writer && $('f-wtherm').checked && (!v('f-wttrain') || !(files.wthermal.length || (edit && edit.onFile.thermal && edit.onFile.thermal.length)))) { showErr('Please give your thermography qualification and upload the certificate, or untick the thermal reports box.'); return; }
+  if (writer) {   // WRITER PI (10 Dec 2026)
+    const pm = piMode();
+    if (!pm) { showErr('Please answer the professional indemnity insurance question: either you have PI, or you will get a quote.'); $('pi-have').focus(); return; }
+    if (pm === 'have') {
+      const tip = ' If not, choose "I don\'t have PI yet but will get a quote".';
+      const lim = piLimitValue(v('f-pilim'));
+      if (!v('f-piins')) { showErr('Please enter your PI insurer.'); $('f-piins').focus(); return; }
+      if (!(lim > 0) || lim > 1e9) { showErr('Please enter your PI limit of indemnity in pounds, for example 1,000,000.'); $('f-pilim').focus(); return; }
+      if (lim < 1000000) { showErr('Your PI limit of indemnity must be at least £1,000,000 to write reports for RoofScan UK.' + tip); $('f-pilim').focus(); return; }
+      if (dateMissing('f-pistart', 'PI start date')) return;
+      if (dateMissing('f-piexp', 'PI end date')) return;
+      if ($('f-piexp').value <= ukToday()) { showErr('Your PI end date has passed. Please add your renewed policy.' + tip); $('f-piexp').focus(); return; }
+      if ($('f-piexp').value <= $('f-pistart').value) { showErr('The PI end date must be after the start date.'); $('f-piexp').focus(); return; }
+      if (!$('f-picovers').checked) { showErr('Please confirm your PI covers the roof or building inspection reports you write.' + tip); return; }
+      if (!files.pi.length && !(edit && edit.onFile.pi && edit.onFile.pi.length)) { showErr('Please upload your PI certificate or schedule (PDF or photo).'); return; }
+    }
+  }
   if (!$('c-self').checked || !$('c-conf').checked || !$('c-true').checked) { showErr('Please tick all three confirmations at the bottom.'); return; }
 
   const btn = $('submit-btn'); btn.disabled = true; btn.textContent = 'Sending…';
@@ -585,6 +660,7 @@ $('apply-form').addEventListener('submit', async function(e){
     thermal: $('f-thermal').checked, thermalDrone: v('f-tdrone'), thermalTraining: v('f-ttrain'), otherDrones: readXDrones() });
   if (edit) Object.assign(payload, { id: edit.id, token: edit.token, newSafetyDocs: !!(files.caa.length || files.insurance.length) });
   if (writer) Object.assign(payload, { experience: v('f-exp'), privateComputer: $('f-pc').checked, roofExperience: roofExp, thermography: $('f-wtherm').checked, thermographyTraining: v('f-wttrain') });
+  if (writer) Object.assign(payload, { piMode: piMode() }, piMode() === 'have' ? { piInsurer: v('f-piins'), piLimit: v('f-pilim'), piStart: $('f-pistart').value, piExpiry: $('f-piexp').value, piCovers: $('f-picovers').checked, piCertComing: files.pi.length > 0 } : {});
 
   let app;
   try { app = await post('/contractor-apply', payload); }
@@ -595,7 +671,8 @@ $('apply-form').addEventListener('submit', async function(e){
   $('progress').style.display = 'block';
   const list = $('progress-list');
   const jobs = [];
-  [['caa','CAA certificate'],['insurance','Insurance certificate'],['thermal','Thermography certificate'],['wthermal','Thermography certificate'],['other','Other document']].forEach(function(s){
+  [['caa','CAA certificate'],['insurance','Insurance certificate'],['thermal','Thermography certificate'],['wthermal','Thermography certificate'],['pi','PI certificate'],['other','Other document']].forEach(function(s){
+    if (s[0] === 'pi' && !(writer && piMode() === 'have')) return;
     if ((s[0] === 'caa' || s[0] === 'thermal') && !flyer) return;
     if (s[0] === 'thermal' && !$('f-thermal').checked) return;
     if (s[0] === 'wthermal' && !(writer && $('f-wtherm').checked)) return;
