@@ -286,7 +286,7 @@ footer{text-align:center;margin-top:40px;font-size:12.5px;color:var(--muted);}
 
         <!-- WRITER PI (10 Dec 2026): report writers need their own professional indemnity insurance -->
         <div class="section-label" id="pi-label">Professional indemnity insurance (required)</div>
-        <div class="notice">Every report writer needs their own professional indemnity (PI) insurance with a limit of at least £1,000,000. It must cover the roof or building inspection reports you write for us. We check your certificate before you take any report job.</div>
+        <div class="notice">Every report writer needs their own professional indemnity (PI) insurance with a limit of at least £50,000. It must cover the roof or building inspection reports you write for us. We check your certificate before you take any report job.</div>
         <div class="check-row">
           <input type="radio" name="pimode" id="pi-have" value="have">
           <label for="pi-have">I have PI insurance</label>
@@ -303,8 +303,8 @@ footer{text-align:center;margin-top:40px;font-size:12.5px;color:var(--muted);}
             </div>
             <div class="field">
               <label class="l" for="f-pilim">Limit of indemnity (£)</label>
-              <input type="text" id="f-pilim" inputmode="numeric" placeholder="e.g. 1,000,000">
-              <div class="hint">At least £1,000,000.</div>
+              <input type="text" id="f-pilim" inputmode="numeric" placeholder="e.g. 50,000">
+              <div class="hint">At least £50,000.</div>
             </div>
           </div>
           <div class="row2">
@@ -445,7 +445,7 @@ function piMode(){ return $('pi-have').checked ? 'have' : ($('pi-none').checked 
 function piShow(){ $('pi-have-sec').classList.toggle('hidden', piMode() !== 'have'); $('pi-none-sec').classList.toggle('hidden', piMode() !== 'none'); }
 $('pi-have').addEventListener('change', piShow); $('pi-none').addEventListener('change', piShow);
 // Accepts 1000000, £1,000,000, 1m or 1.5 million. Keep in step with ctrPiLimit in the Worker.
-function piLimitValue(s){ const t = String(s == null ? '' : s).toLowerCase().replace(/[£,\s]/g, '').replace(/gbp|pounds?/g, ''); const m = t.match(/^(\d+(?:\.\d+)?)(m|million)?$/); return m ? Math.round(Number(m[1]) * (m[2] ? 1e6 : 1)) : NaN; }
+function piLimitValue(s){ const t = String(s == null ? '' : s).toLowerCase().replace(/[£,\s]/g, '').replace(/gbp|pounds?/g, ''); const m = t.match(/^(\d+(?:\.\d+)?)(m|million)?$/); return m ? Math.floor(Number(m[1]) * (m[2] ? 1e6 : 1) + 1e-6) : NaN; }
 function ukToday(){ return new Date().toISOString().slice(0, 10); }
 $('f-thermal').addEventListener('change', function(){ $('thermal-sec').classList.toggle('hidden', !this.checked); if (!this.checked) { files.thermal = []; renderFiles('thermal'); } });
 
@@ -637,8 +637,8 @@ $('apply-form').addEventListener('submit', async function(e){
       const tip = ' If not, choose "I don\'t have PI yet but will get a quote".';
       const lim = piLimitValue(v('f-pilim'));
       if (!v('f-piins')) { showErr('Please enter your PI insurer.'); $('f-piins').focus(); return; }
-      if (!(lim > 0) || lim > 1e9) { showErr('Please enter your PI limit of indemnity in pounds, for example 1,000,000.'); $('f-pilim').focus(); return; }
-      if (lim < 1000000) { showErr('Your PI limit of indemnity must be at least £1,000,000 to write reports for RoofScan UK.' + tip); $('f-pilim').focus(); return; }
+      if (!(lim > 0) || lim > 1e9) { showErr('Please enter your PI limit of indemnity in pounds, for example 50,000.'); $('f-pilim').focus(); return; }
+      if (lim < 50000) { showErr('Your PI limit of indemnity must be at least £50,000 to write reports for RoofScan UK.' + tip); $('f-pilim').focus(); return; }
       if (dateMissing('f-pistart', 'PI start date')) return;
       if (dateMissing('f-piexp', 'PI end date')) return;
       if ($('f-piexp').value <= ukToday()) { showErr('Your PI end date has passed. Please add your renewed policy.' + tip); $('f-piexp').focus(); return; }

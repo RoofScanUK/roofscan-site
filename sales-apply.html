@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111C33">
+<meta name="robots" content="noindex">
+<title>Sales Partner application: RoofScan UK</title>
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+:root{
+  --navy:#1C2B4A; --navy-2:#233658; --gold:#B8945F; --ink:#20262F;
+  --paper:#FBFAF7; --line:#DEDACE; --muted:#71716C; --white:#FFFFFF; --red:#B33A3A; --green:#2F7D4F;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Geist','Inter',-apple-system,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;font-size:16px;line-height:1.5;}
+h1,h2{font-family:'Fraunces',Georgia,serif;font-weight:500;letter-spacing:-0.01em;color:var(--navy);}
+.muted{color:var(--muted);}
+.wrap{max-width:620px;margin:0 auto;padding:56px 24px 80px;}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px;}
+h1{font-size:2rem;margin-bottom:10px;}
+.lede{color:var(--muted);font-size:15px;margin-bottom:28px;line-height:1.6;}
+.card{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:32px;}
+.field{margin-bottom:18px;}
+label.l{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px;}
+.hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:15px;color:var(--ink);background:var(--paper);}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);}
+textarea{min-height:96px;resize:vertical;}
+.section-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:30px 0 14px;padding-top:20px;border-top:1px solid var(--line);}
+.section-label:first-of-type{margin-top:0;padding-top:0;border-top:none;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:520px){.row2{grid-template-columns:1fr;gap:0;} .card{padding:22px;} .wrap{padding:36px 18px 60px;}}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px;}
+@media(max-width:640px){.roles{grid-template-columns:1fr;}}
+.role{border:1px solid var(--line);border-radius:6px;padding:14px;cursor:pointer;background:var(--paper);text-align:left;font-family:inherit;}
+.role b{display:block;color:var(--navy);font-size:15px;margin-bottom:2px;}
+.role span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block;}
+.role.on{border-color:var(--gold);background:#FFF9EE;box-shadow:0 0 0 1px var(--gold) inset;}
+.check-row{display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;}
+.check-row input{width:auto;margin-top:4px;flex:0 0 auto;}
+.check-row label{font-weight:500;margin:0;font-size:14px;line-height:1.5;}
+.btn{display:block;width:100%;background:var(--navy);color:var(--paper);border:1px solid var(--navy);border-radius:4px;padding:14px 26px;font-size:15px;font-weight:600;letter-spacing:.01em;cursor:pointer;font-family:inherit;margin-top:8px;}
+.btn:disabled{opacity:.5;cursor:default;}
+.btn-sec{background:var(--paper);color:var(--navy);border:1px solid var(--navy);border-radius:4px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.error{color:var(--red);font-size:14px;margin-top:14px;display:none;line-height:1.5;}
+.notice{background:#FFF7E8;border:1px solid #EBD9B0;border-radius:6px;padding:14px 16px;font-size:14px;color:#6A5314;margin:0 0 22px;line-height:1.55;}
+.hidden{display:none !important;}
+.rx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.rx{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid #DDD8CA;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:#FBFAF7;}
+.rx input{width:auto;margin:0;}
+@media (max-width:520px){.rx-grid{grid-template-columns:1fr;}}
+.drop{border:1.5px dashed var(--line);border-radius:6px;padding:16px;background:var(--paper);text-align:center;cursor:pointer;font-size:14px;color:var(--navy);font-weight:600;}
+.drop:hover{border-color:var(--gold);}
+.drop small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px;}
+.files{list-style:none;margin-top:8px;}
+.files li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:8px 11px;font-size:13.5px;margin-top:6px;word-break:break-all;}
+.files li button{background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;font-family:inherit;flex:0 0 auto;}
+.files li .sz{color:var(--muted);font-size:12px;flex:0 0 auto;}
+.progress{display:none;}
+.progress h2{font-size:1.4rem;margin-bottom:6px;}
+.pl{list-style:none;margin-top:14px;}
+.pl li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:10px;}
+.pl li:last-child{border-bottom:none;}
+.st-ok{color:var(--green);font-weight:600;} .st-bad{color:var(--red);font-weight:600;} .st-wait{color:var(--muted);}
+.success{display:none;text-align:center;}
+.success .check{width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 20px;}
+.success ol{text-align:left;margin:18px auto 0;max-width:440px;padding-left:20px;font-size:14.5px;color:var(--ink);line-height:1.7;}
+footer{text-align:center;margin-top:40px;font-size:12.5px;color:var(--muted);}
+</style>
+<style>
+/* Sales Partner form (12 Dec 2026): small additions on top of the contractor form look. */
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.count{font-size:12px;color:var(--muted);text-align:right;margin-top:4px;}
+.notice ul{margin:8px 0 0 18px;}
+.notice li{margin:2px 0;}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+</style>
+<link rel="stylesheet" href="public.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">RoofScan UK</div>
+  <h1>Apply to be a Sales Partner</h1>
+  <p class="lede">RoofScan UK carries out drone roof inspections with written photo reports, and thermal leak scans. We inspect and report only, no repairs, so our reports are independent. We are looking for experienced sales people, ideally with phone sales experience, to open accounts with businesses: roofers, builders and main contractors, block and property managers, letting and estate agents, surveyors and solicitors. Businesses only, never homeowners. Self-employed, commission only, your own hours. This form takes about 5 minutes.</p>
+
+  <div class="notice">
+    <b>What you need</b>
+    <ul>
+      <li>At least 2 years of sales experience, ideally on the phone. Selling to businesses is a bonus, but telesales, recruitment, lettings, estate agency, trade counter and field sales all count.</li>
+      <li>Your own phone, laptop and a quiet place to call from.</li>
+      <li>Self-employed, or happy to register, and responsible for your own tax.</li>
+    </ul>
+    <p style="margin-top:8px;">Earnings build over time. Most partners earn little in the first month or two, then it grows with every firm that books.</p>
+  </div>
+
+  <div class="card">
+    <form id="sales-form" novalidate>
+
+      <div class="section-label">About you</div>
+      <div class="field">
+        <label class="l" for="f-name">Full name</label>
+        <input type="text" id="f-name" autocomplete="name" maxlength="120">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="l" for="f-email">Email</label>
+          <input type="email" id="f-email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160">
+        </div>
+        <div class="field">
+          <label class="l" for="f-email2">Type your email again</label>
+          <input type="email" id="f-email2" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" onpaste="return false">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="l" for="f-phone">Mobile number</label>
+          <input type="tel" id="f-phone" autocomplete="tel" maxlength="40" placeholder="07700 900123">
+        </div>
+        <div class="field">
+          <label class="l" for="f-town">Town or postcode</label>
+          <input type="text" id="f-town" autocomplete="address-level2" maxlength="80" placeholder="e.g. Brighton or BN1 1AA">
+        </div>
+      </div>
+
+      <div class="section-label">Your sales experience</div>
+      <div class="field">
+        <label class="l" for="f-years">Years of sales experience</label>
+        <input type="number" id="f-years" min="0" max="60" step="1" inputmode="numeric" style="max-width:160px;">
+      </div>
+      <div class="field">
+        <label class="l">Type of sales you have done (tick all that apply)</label>
+        <div class="rx-grid" id="sales-types">
+          <label class="rx"><input type="checkbox" name="stype" value="Phone or telesales"> Phone or telesales</label>
+          <label class="rx"><input type="checkbox" name="stype" value="Field"> Field</label>
+          <label class="rx"><input type="checkbox" name="stype" value="B2B"> B2B</label>
+          <label class="rx"><input type="checkbox" name="stype" value="Consumer"> Consumer</label>
+          <label class="rx"><input type="checkbox" name="stype" value="Recruitment"> Recruitment</label>
+          <label class="rx"><input type="checkbox" name="stype" value="Lettings or estate agency"> Lettings or estate agency</label>
+          <label class="rx"><input type="checkbox" name="stype" value="Trade counter"> Trade counter</label>
+          <label class="rx"><input type="checkbox" name="stype" value="Other"> Other</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="l" for="f-deal">One deal you won, and how</label>
+        <textarea id="f-deal" rows="4" maxlength="600" placeholder="2 to 4 lines. Who it was, what you sold and what made them say yes."></textarea>
+        <div class="count" id="deal-count">0 / 600</div>
+      </div>
+
+      <div class="section-label">How you would work with us</div>
+      <div class="field">
+        <label class="l" for="f-hours">Hours a week you could give</label>
+        <select id="f-hours">
+          <option value="">Choose one</option>
+          <option value="Under 10">Under 10</option>
+          <option value="10 to 20">10 to 20</option>
+          <option value="20 to 30">20 to 30</option>
+          <option value="30 or more">30 or more</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="l">Are you self-employed, or happy to register as self-employed?</label>
+        <div class="yn">
+          <label class="rx"><input type="radio" name="selfemp" value="Yes"> Yes</label>
+          <label class="rx"><input type="radio" name="selfemp" value="No"> No</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="l">This role is commission only. Is that right for you?</label>
+        <div class="yn">
+          <label class="rx"><input type="radio" name="commission" value="Yes"> Yes</label>
+          <label class="rx"><input type="radio" name="commission" value="No"> No</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="l">Which types of firm would you like to call? (tick all that apply)</label>
+        <div class="rx-grid" id="firm-types">
+          <label class="rx"><input type="checkbox" name="ftype" value="Roofers"> Roofers</label>
+          <label class="rx"><input type="checkbox" name="ftype" value="Builders and main contractors"> Builders and main contractors</label>
+          <label class="rx"><input type="checkbox" name="ftype" value="Block and property managers"> Block and property managers</label>
+          <label class="rx"><input type="checkbox" name="ftype" value="Letting and estate agents"> Letting and estate agents</label>
+          <label class="rx"><input type="checkbox" name="ftype" value="Surveyors"> Surveyors</label>
+          <label class="rx"><input type="checkbox" name="ftype" value="Solicitors"> Solicitors</label>
+        </div>
+        <div class="hint">No two partners call the same type of firm, so this helps us place you.</div>
+      </div>
+
+      <div class="section-label">Optional</div>
+      <div class="field">
+        <label class="l" for="f-linkedin">LinkedIn profile link</label>
+        <input type="text" id="f-linkedin" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="linkedin.com/in/your-name">
+      </div>
+      <div class="field">
+        <label class="l">Your CV</label>
+        <div class="drop" id="cv-drop">Tap to add your CV<small>PDF, DOC or DOCX, up to 5 MB.</small></div>
+        <ul class="files" id="files-cv"></ul>
+      </div>
+
+      <div class="section-label">Please confirm</div>
+      <div class="check-row">
+        <input type="checkbox" id="c-privacy">
+        <label for="c-privacy">I have read the <a href="privacy.html#sales-applicants" target="_blank" style="color:var(--navy);">privacy notice</a> and agree that RoofScan UK can use these details to look at my application and contact me about it.</label>
+      </div>
+
+      <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input type="text" id="f-website" tabindex="-1" autocomplete="off"></div>
+      <button type="submit" class="btn" id="submit-btn">Send my application</button>
+      <div class="error" id="form-error" role="alert"></div>
+    </form>
+
+    <div class="progress" id="progress">
+      <h2>Sending your application</h2>
+      <p class="muted" style="font-size:14px;">Please keep this page open while your CV uploads.</p>
+      <ul class="pl" id="progress-list"></ul>
+    </div>
+
+    <div class="success" id="success">
+      <div class="check">✓</div>
+      <h2>Application received</h2>
+      <p class="muted" style="margin-top:8px;font-size:15px;" id="success-msg">Thank you. We have your application and will be in touch.</p>
+      <ol>
+        <li>We read every application, usually within a couple of working days.</li>
+        <li>If it looks like a fit, we book a 15 minute call with Takhy Ndiaye Marrero.</li>
+        <li>Then you sign our Sales Partner agreement, read the training pack and do a short 20 minute role-play before you start calling.</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>Questions? <a href="mailto:info@roofscanuk.co.uk" style="color:var(--navy);">info@roofscanuk.co.uk</a></footer>
+</div>
+
+<script>
+const API_BASE = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
+const MAX_BYTES = 5 * 1024 * 1024;   // same as the contractor form
+const DEAL_MAX = 600;
+const CV_TYPES = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+const $ = (id) => document.getElementById(id);
+let cv = null;   // { file, type }
+
+function showErr(m){ const e = $('form-error'); e.textContent = m; e.style.display = 'block'; }
+function clearErr(){ const e = $('form-error'); e.textContent = ''; e.style.display = 'none'; }
+function v(id){ return $(id).value.trim(); }
+function ticked(name){ return Array.prototype.map.call(document.querySelectorAll('input[name=' + name + ']:checked'), function(x){ return x.value; }); }
+function radio(name){ const r = document.querySelector('input[name=' + name + ']:checked'); return r ? r.value : ''; }
+
+// ----- deal counter -----
+$('f-deal').addEventListener('input', function(){ $('deal-count').textContent = this.value.length + ' / ' + DEAL_MAX; });
+
+// ----- CV picker (one file) -----
+const picker = document.createElement('input');
+picker.type = 'file'; picker.style.display = 'none';
+picker.accept = '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+document.body.appendChild(picker);
+$('cv-drop').addEventListener('click', function(){ picker.value = ''; picker.click(); });
+function cvType(f){
+  const ext = (f.name.toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+  const t = String(f.type || '').toLowerCase();
+  for (const k in CV_TYPES) if (CV_TYPES[k] === t) return t;
+  return CV_TYPES[ext] || '';
+}
+function pickCv(f){
+  clearErr();
+  if (!f) return;
+  const t = cvType(f);
+  if (!t) { showErr('"' + f.name + '" is not a PDF or Word file. Please use PDF, DOC or DOCX.'); return; }
+  if (f.size > MAX_BYTES) { showErr('"' + f.name + '" is too big. Please keep your CV under 5 MB.'); return; }
+  if (!f.size) { showErr('"' + f.name + '" is empty. Please choose another file.'); return; }
+  cv = { file: f, type: t }; renderCv();
+}
+picker.addEventListener('change', function(){ pickCv(picker.files[0]); });
+function renderCv(){
+  const ul = $('files-cv'); ul.innerHTML = '';
+  if (!cv) return;
+  const li = document.createElement('li');
+  const nm = document.createElement('span'); nm.textContent = cv.file.name;
+  const sz = document.createElement('span'); sz.className = 'sz'; sz.textContent = (cv.file.size / 1048576).toFixed(1) + ' MB';
+  const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Remove';
+  rm.addEventListener('click', function(){ cv = null; renderCv(); });
+  li.appendChild(nm); li.appendChild(sz); li.appendChild(rm); ul.appendChild(li);
+}
+function readBase64(blob){
+  return new Promise(function(resolve, reject){
+    const r = new FileReader();
+    r.onload = function(){ resolve(String(r.result).split(',')[1] || ''); };
+    r.onerror = function(){ reject(new Error('read failed')); };
+    r.readAsDataURL(blob);
+  });
+}
+
+async function post(path, body){
+  let res;
+  try { res = await fetch(API_BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('We could not reach our server. Please check your connection and try again.'); }
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+
+// ----- checks (kept in step with /sales-apply in the Worker) -----
+function check(){
+  if (!v('f-name')) { $('f-name').focus(); return 'Please enter your full name.'; }
+  const em = v('f-email').toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em)) { $('f-email').focus(); return 'Please check your email address. It does not look complete.'; }
+  if (em !== v('f-email2').toLowerCase()) { $('f-email2').focus(); return 'The two email addresses do not match. Please type it again carefully.'; }
+  const ph = v('f-phone'), digits = ph.replace(/\D/g, '');
+  if (!/^\+?[0-9 ()-]+$/.test(ph) || digits.length < 10 || digits.length > 13) { $('f-phone').focus(); return 'Please enter a valid UK phone number, for example 07700 900123.'; }
+  if (!v('f-town')) { $('f-town').focus(); return 'Please enter your town or postcode.'; }
+  const y = $('f-years').value.trim();
+  if (y === '' || !/^\d{1,2}$/.test(y) || Number(y) > 60) { $('f-years').focus(); return 'Please enter your years of sales experience as a whole number, for example 3.'; }
+  if (!ticked('stype').length) return 'Please tick the types of sales you have done.';
+  const deal = v('f-deal');
+  if (deal.length < 20) { $('f-deal').focus(); return 'Please tell us about one deal you won and how, in 2 to 4 lines.'; }
+  if (deal.length > DEAL_MAX) { $('f-deal').focus(); return 'Please keep the deal you won to 2 to 4 lines (under ' + DEAL_MAX + ' characters).'; }
+  if (!v('f-hours')) { $('f-hours').focus(); return 'Please choose how many hours a week you could give.'; }
+  if (!radio('selfemp')) return 'Please answer whether you are self-employed or happy to register.';
+  if (!radio('commission')) return 'Please answer whether commission only is right for you.';
+  if (!ticked('ftype').length) return 'Please tick at least one type of firm you would like to call.';
+  const li = v('f-linkedin');
+  if (li && !/^(https?:\/\/)?([a-z0-9-]+\.)*linkedin\.com(\/|$)/i.test(li)) { $('f-linkedin').focus(); return 'Please enter a LinkedIn link (linkedin.com/in/...), or leave it blank.'; }
+  if (!$('c-privacy').checked) return 'Please tick the box to say you have read the privacy notice.';
+  return '';
+}
+
+$('sales-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  clearErr();
+  const problem = check();
+  if (problem) { showErr(problem); return; }
+  { // common email typos, as on the contractor form
+    const em = v('f-email').toLowerCase(), dom = em.split('@')[1];
+    const typos = { 'gmial.com':'gmail.com','gmai.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gnail.com':'gmail.com','googlemail.co':'googlemail.com',
+      'hotmial.com':'hotmail.com','hotmail.con':'hotmail.com','hotmai.com':'hotmail.com','hotmail.co':'hotmail.co.uk','hotmail.co.k':'hotmail.co.uk','hotmail.couk':'hotmail.co.uk',
+      'outlook.con':'outlook.com','outlok.com':'outlook.com','yahoo.con':'yahoo.com','yahoo.co':'yahoo.co.uk','yahoo.couk':'yahoo.co.uk','icloud.con':'icloud.com','iclod.com':'icloud.com',
+      'btinternet.co':'btinternet.com','btinternet.con':'btinternet.com','sky.con':'sky.com','live.co':'live.co.uk','live.con':'live.com' };
+    if (typos[dom] && confirm('Did you mean ' + em.split('@')[0] + '@' + typos[dom] + '?\n\nPress OK to go back and fix it, or Cancel to keep ' + em + '.')) {
+      $('f-email').value = em.split('@')[0] + '@' + typos[dom]; $('f-email2').value = ''; showErr('We have corrected your email to ' + $('f-email').value + '. Please type it again in the second box to confirm.'); $('f-email2').focus(); return;
+    }
+  }
+
+  const btn = $('submit-btn'); btn.disabled = true; btn.textContent = 'Sending…';
+  const payload = {
+    name: v('f-name'), email: v('f-email'), phone: v('f-phone'), town: v('f-town'), years: Number($('f-years').value),
+    salesTypes: ticked('stype'), deal: v('f-deal'), hours: v('f-hours'), selfEmployed: radio('selfemp'), commissionOk: radio('commission'),
+    firmTypes: ticked('ftype'), linkedin: v('f-linkedin'), privacy: $('c-privacy').checked, privacyTickedAt: new Date().toISOString(),
+    website: $('f-website').value
+  };
+  let app;
+  try { app = await post('/sales-apply', payload); }
+  catch (err) { showErr(err.message); btn.disabled = false; btn.textContent = 'Send my application'; return; }
+
+  let cvFailed = false;
+  if (cv && app.id) {
+    $('sales-form').style.display = 'none';
+    $('progress').style.display = 'block';
+    const li = document.createElement('li');
+    const a = document.createElement('span'); a.textContent = 'CV: ' + cv.file.name;
+    const b = document.createElement('span'); b.className = 'st-wait'; b.textContent = 'Uploading…';
+    li.appendChild(a); li.appendChild(b); $('progress-list').appendChild(li);
+    try {
+      const data = await readBase64(cv.file);
+      await post('/sales-upload', { id: app.id, token: app.token, filename: cv.file.name, contentType: cv.type, data: data });
+      b.className = 'st-ok'; b.textContent = 'Done';
+    } catch (err) { b.className = 'st-bad'; b.textContent = 'Failed'; cvFailed = true; }
+  }
+
+  $('sales-form').style.display = 'none';
+  $('progress').style.display = 'none';
+  $('success').style.display = 'block';
+  if (cvFailed) $('success-msg').textContent = 'Your application is in, but your CV did not upload (' + cv.file.name + '). Please e-mail it to info@roofscanuk.co.uk and say it is for your Sales Partner application.';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
