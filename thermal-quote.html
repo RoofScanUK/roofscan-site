@@ -382,7 +382,7 @@ async function checkPostcode(raw){
       $('roofOnly').href = roofLink(res.postcode);
       if(roof && roof.covered) $('pcInfo').innerHTML = box('Thermal scans are not available in your area yet.', 'We can do a roof report at ' + pcE + ': close-up drone photos of every part of the roof and a written report.',
         '<div class="row" style="margin-top:12px;"><a class="btn" id="roofInstead" href="' + roofLink(res.postcode) + '">Get a roof report quote</a></div><div style="margin-top:12px;">Or leave your email and we\'ll tell you when thermal scans reach you.</div>');
-      else $('pcInfo').innerHTML = box('Thermal scans are not available in your area yet.', (roof ? 'We don\'t reach ' + pcE + ' yet for any of our services. ' : '') + 'We cover the south of England for now, growing across the UK. Leave your email and we\'ll tell you when we reach you.');
+      else $('pcInfo').innerHTML = box('Thermal scans are not available in your area yet.', (roof ? 'We don\'t reach ' + pcE + ' yet for any of our services. ' : '') + 'We work across the UK and are adding pilots all the time. Leave your email and we\'ll tell you when we reach you.');
       return;
     }
     st.postcode = res.postcode; st.lat = res.latitude; st.lng = res.longitude; town = res.admin_district || ''; $('roofOnly').href = roofLink(res.postcode);

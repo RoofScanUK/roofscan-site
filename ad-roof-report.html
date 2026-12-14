@@ -26,6 +26,10 @@
   - No menu. The only links: sample report, the estimate button, phone, email, privacy, terms, cookie choice.
   - Every price, time and claim is copied from index.html (9 Dec 2026). If index.html changes, change this page too.
   - No ad tag is loaded here: consent.js loads tags only after Accept. Tracking never includes a postcode or email.
+  - 14 Dec 2026 (decisions by Takhy Ndiaye Marrero): four angle pages share this layout (ad-roof-report, ad-buying-a-home,
+    ad-after-a-storm, ad-after-roof-work); only the title, descriptions, headline, lead and AD_ANGLE differ. Coverage wording
+    is UK-wide. Out-of-hours line option A in Section 9. Pilot insurance row shown. Without JavaScript the postcode form
+    goes straight to index.html?pc=... (the price form).
   - Reviews: switch SHOW_REVIEWS below to true ONLY when real reviews are given by Takhy Ndiaye Marrero.
 -->
 <style>
@@ -201,13 +205,13 @@ img{max-width:100%;}
 <!-- SECTION 1: hero, postcode box first -->
 <section class="hero" id="top">
   <div class="w"><div class="hero-in">
-    <div class="pill"><span class="dot"></span>Checked pilots · South of England, growing</div>
+    <div class="pill"><span class="dot"></span>Checked pilots · Across the UK</div>
     <h1 class="h1">Drone roof inspections and written reports. <em>Without a ladder.</em></h1>
     <p class="lead">Get your price online in about a minute. A written report you can hand to a roofer, a solicitor or your insurer.</p>
-    <form class="pc" id="pc-form-1" onsubmit="event.preventDefault();adCheck(1);" novalidate>
+    <form class="pc" id="pc-form-1" action="index.html" method="get" onsubmit="event.preventDefault();adCheck(1);" novalidate>
       <label for="pc-1" class="pc-l">Do we cover your area?</label>
       <div class="pc-row">
-        <input id="pc-1" name="postcode" placeholder="Enter your postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="pc-out-1">
+        <input id="pc-1" name="pc" placeholder="Enter your postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="pc-out-1">
         <button class="btn" type="submit" id="pc-btn-1">Check my area <span class="btn-i" aria-hidden="true">&rarr;</span></button>
       </div>
       <div id="pc-out-1" class="pc-out" aria-live="polite"></div>
@@ -260,7 +264,7 @@ img{max-width:100%;}
     </div>
     <p class="note">Based on a standard pitched roof. Every inspection starts from £255, priced by the footprint of the house (we add the slope of the roof ourselves). Flat roofs cost a little less and mixed roofs a little more. Add-ons such as chimney stacks, extensions, dormers and outbuildings are only charged if your property has them. Mileage is measured from the nearest RoofScan pilot to your property and added to your price automatically, so you see it before you book.</p>
     <div class="express"><span><strong>Express:</strong> inspection from 48 hours' notice, report within 24 hours of your balance payment</span><b>+£99</b></div>
-    <button type="button" class="btn" onclick="toBox()">Check my postcode <span class="btn-i" aria-hidden="true">&rarr;</span></button>
+    <a class="btn" href="#top" onclick="toBox();return false;">Check my postcode <span class="btn-i" aria-hidden="true">&rarr;</span></a>
   </div>
 </section>
 
@@ -309,10 +313,10 @@ img{max-width:100%;}
   <div class="w">
     <div class="cta">
       <h2 class="h2">Ready to see what's on your roof?</h2>
-      <form class="pc" id="pc-form-2" onsubmit="event.preventDefault();adCheck(2);" novalidate>
+      <form class="pc" id="pc-form-2" action="index.html" method="get" onsubmit="event.preventDefault();adCheck(2);" novalidate>
         <label for="pc-2" class="pc-l">Do we cover your area?</label>
         <div class="pc-row">
-          <input id="pc-2" name="postcode" placeholder="Enter your postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="pc-out-2">
+          <input id="pc-2" name="pc" placeholder="Enter your postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="pc-out-2">
           <button class="btn" type="submit" id="pc-btn-2">Check my area <span class="btn-i" aria-hidden="true">&rarr;</span></button>
         </div>
         <div id="pc-out-2" class="pc-out" aria-live="polite"></div>
@@ -341,6 +345,8 @@ img{max-width:100%;}
 var SHOW_REVIEWS = false;
 var REVIEWS = [];
 var AD_API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
+// Which ad angle this page is (sent with ViewContent as content_category; never a postcode or email).
+var AD_ANGLE = 'default';
 
 (function(){
   if(!SHOW_REVIEWS || !REVIEWS.length) return;
@@ -367,7 +373,7 @@ var adViewSent = false;
 function adView(){
   if(adViewSent || typeof window.gtag !== 'function' || !window.rsTrack) return;
   adViewSent = true;
-  rsTrack('ViewContent', {content_name: 'Ad landing page'});
+  rsTrack('ViewContent', {content_name: 'Ad landing page', content_category: AD_ANGLE});
 }
 document.addEventListener('click', function(e){ if(e.target && e.target.id === 'rs-cookie-yes') setTimeout(adView, 0); });
 adView();

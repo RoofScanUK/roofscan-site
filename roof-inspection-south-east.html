@@ -143,7 +143,7 @@ h2.section-title{font-weight:700;}
 </main>
 
 <div class="footer">
-  RoofScan UK · Drone roof inspections · South of England, growing across the UK<br>
+  RoofScan UK · Drone roof inspections · Across the UK<br>
   <a href="tel:07498364197">07498 364197</a> · <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a><br>
   <a href="index.html">Home</a> · <a href="areas.html">Areas we cover</a> · <a href="faq.html">FAQ</a> · <a href="trust.html">Why trust us</a>
 </div>
@@ -166,7 +166,7 @@ f.addEventListener('submit',async function(e){
     if(d.covered){
       out.innerHTML='<b>Good news, a pilot covers '+esc(d.postcode||pc)+'.</b> '+(d.travel?'Travel for your address is &pound;'+Number(d.travel).toFixed(2)+'. ':'No travel charge for your address. ')+'<a href="'+book+'">See your price and book</a>';
     }else{
-      out.innerHTML='<b>We don\'t have a pilot near '+esc(d.postcode||pc)+' yet.</b> We cover the south of England for now and are growing across the UK, and areas with the most requests come first. Leave your email and we\'ll tell you as soon as we can fly there.'
+      out.innerHTML='<b>We don\'t have a pilot near '+esc(d.postcode||pc)+' yet.</b> We work across the UK and are adding pilots all the time, and areas with the most requests come first. Leave your email and we\'ll tell you as soon as we can fly there.'
         +'<div class="pc-row"><input id="pc-email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email"><button type="button" id="pc-join">Notify me</button></div>'
         +'<div class="rs-priv" style="font-size:12px;line-height:1.5;margin-top:8px;">We use your email to tell you when we cover your area. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</div>';
       document.getElementById('pc-join').onclick=async function(){

@@ -1,13 +1,13 @@
 # RoofScan UK
 
-> RoofScan UK carries out drone roof inspections and writes a roof condition report for homeowners, home buyers, landlords, letting agents, block managers and businesses. We cover the south of England for now, growing across the UK. We inspect and report only. We do not do repairs, so the report has no reason to find work that is not there.
+> RoofScan UK carries out drone roof inspections and writes a roof condition report for homeowners, home buyers, landlords, letting agents, block managers and businesses. We work across the UK and are adding pilots all the time. We inspect and report only. We do not do repairs, so the report has no reason to find work that is not there.
 
 ## Key facts (checked 21 November 2026)
 
 - Business: RoofScan UK is the trading name of Takhy Ndiaye Marrero, a sole trader.
 - What we do: a drone pilot photographs the roof from the air, including the slopes, chimney stacks, flashing and gutters. Nobody climbs on the roof. You then get a written report with photos, a condition rating for each part of the roof, a RoofScore out of 100 and a schedule of works.
 - What we do not do: repairs or roofing work. The report is an external visual inspection of the roof. It is not a structural survey and does not replace a RICS survey.
-- Where: the south of England for now, growing across the UK. Enter a postcode on the website to check an address.
+- Where: across the UK. Enter a postcode on the website to check an address.
 - Roof report prices (standard pitched roof, priced by the footprint of the house): terraced from £255, semi detached from £296, detached from £406, large detached from £563. Flat roofs cost a little less and mixed roofs a little more. Roofs over 400m² footprint are quoted personally.
 - Add ons: chimney stacks £35 each, dormer windows £20 each, extensions or flat roofs £30, outbuildings or garages £40.
 - Thermal leak scans: from £350, flown after dark, priced by roof size. Offered only where a thermal pilot covers the address; the thermal quote page checks the postcode.
