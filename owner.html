@@ -460,7 +460,10 @@ async function load(){
   // Worker in the same save). Not for thermal report writers: their thermography qualification is still checked by hand.
   const thermAuto=ct=>ct.role!=='Report Writer'&&ct.thermal&&!!String(ct.thermalDrone||'').trim()&&!ct.thermalWriter;
   const todo=ct=>{const flyer=ct.role!=='Report Writer', you=[], them=[];
-    if(flyer&&!ct.approved) you.push('Check their documents and approve the drone'+(thermAuto(ct)?' (this also approves thermal flying)':''));
+    // Automatic main drone check (15 Dec 2026): a true mismatch arrives in ct.needs; anything else is Claude's to chase first.
+    const mc=ct.mainCheck, mcFail=flyer&&!ct.approved&&mc&&mc.open;
+    if(mcFail&&(mc.claude||[]).length) them.push('Claude to chase first: '+mc.claude.join('; '));
+    if(flyer&&!ct.approved&&!mcFail) you.push('Check their documents and approve the drone'+(thermAuto(ct)?' (this also approves thermal flying)':''));
     if(ct.wantsBoth) you.push('Asked to do both: check and press Make both');
     (ct.needs||[]).filter(n=>!/Drone not approved/.test(n)).forEach(n=>you.push(n));
     if(!ct.agreed) them.push('Sign in and accept the agreement');
@@ -501,6 +504,7 @@ async function load(){
       <summary><span class="ctr-sum-name">${esc(ct.name)}</span><span class="ctr-sum-meta">${meta}</span><span>${pills.join(' ')}</span>${sumTodo}</summary>
       <div class="ctr-body">
       ${(ct.docs||[]).length?`<div class="ctr-line small" style="margin-bottom:6px;"><span class="ctr-lbl" style="align-self:center;margin:0;">Documents</span>${ct.docs.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:var(--navy);">${esc(d.label)}: ${esc(d.name)}</a>`).join(' · ')}</div>`:(flyer?'<div class="small" style="color:var(--bad);margin-bottom:6px;">No documents uploaded.</div>':'')}
+      ${flyer&&ct.mainCheck?mainCheckHtml(ct):''}
       <div class="ctr-line">${flyer?doc('Insurance',ct.insuranceExpiry,'insuranceExpiry')+doc('Operator ID',ct.operatorIdExpiry,'operatorIdExpiry'):'<span class="muted small" style="align-self:center;">No drone documents needed</span>'}
         ${flyer?`<div class="ctr-doc"><div class="ctr-lbl">Base postcode</div><input class="dt" id="bpc-${ct.id}" value="${esc(ct.basePostcode)}" placeholder="BN1 1AA" style="width:110px;text-transform:uppercase;" onchange="upd('${ct.id}',{basePostcode:this.value,travelRange:Number($('rng-${ct.id}').value)})" title="Where this flyer travels from"></div>
         <div class="ctr-doc"><div class="ctr-lbl">Travels up to</div><select class="dt" id="rng-${ct.id}" onchange="${ct.hasBase?`upd('${ct.id}',{travelRange:Number(this.value)})`:''}">${[...new Set([10,15,20,25,30,35,40,45,50,ct.travelRange||30])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${(ct.travelRange||30)===m?'selected':''}>${m} miles</option>`).join('')}</select></div>`:''}
@@ -1190,6 +1194,11 @@ const gbp=n=>'£'+Number(n||0).toLocaleString('en-GB');
 // Cover dates as 2 Dec 2026 (25 Nov 2026).
 const coverDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?new Date(v+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):String(v||'');
 function droneCoverLine(d){const c=d.cover||{};return `${c.rented?'Rented or borrowed · ':''}${esc(c.insurer)} · policy ${esc(c.policy)} · ${esc(coverDay(c.start))} to ${esc(coverDay(c.end))} · ${gbp(c.liability)} liability · ${c.commercial?'commercial use':'NOT commercial'}`;}
+// Result of the automatic check of the main drone (15 Dec 2026).
+function mainCheckHtml(ct){const m=ct.mainCheck,res=m.results||[];if(!res.length)return '';
+  const t=ct.approved?(m.state==='auto'?'Approved automatically':'Approved by you'):(m.state==='revoked'?'Taken off by you':(m.state==='pending'?'Details changed, not checked again yet':'Did not pass the automatic check'));
+  const li=x=>`<li style="overflow-wrap:anywhere;color:${x.ok?'inherit':'var(--bad)'};">${x.ok?'Pass':'Fail'}: ${esc(x.label)}${!x.ok&&x.detail?' ('+esc(x.detail)+')':''}</li>`;
+  return `<div class="small" style="margin:0 0 8px;"><span class="ctr-lbl">Main drone check</span> ${esc(t)}${m.at?' · checked '+esc(String(m.at).slice(0,10)):''}<details><summary class="muted">${res.filter(x=>x.ok).length} of ${res.length} checks passed</summary><ul style="margin:4px 0 0 16px;padding:0;">${res.map(li).join('')}</ul></details></div>`;}
 function droneCoverHtml(cid,d){const c=d.cover||{};
   const res=(d.results||[]).map(r=>`<li style="color:${r.ok?'inherit':'var(--bad)'};">${r.ok?'Pass':'Fail'}: ${esc(r.label)}${!r.ok&&r.detail?' ('+esc(r.detail)+')':''}</li>`).join('');
   return `<div style="margin:2px 0 6px 10px;"><div>${droneCoverLine(d)}</div>
