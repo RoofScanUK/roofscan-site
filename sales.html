@@ -14,26 +14,28 @@
 <!-- Sales Partner (sales rep) page, 9 Dec 2026. Same login as flyers and writers (login.html). A rep sees only their own
      leads, calls, answers and money (the Worker checks every request). Takhy Ndiaye Marrero's owner login sees every rep. -->
 <style>
-:root{--n:#12203B;--n2:#1C2B4A;--g:#C9A84C;--bg:#EEF0F4;--cd:#FFF;--br:#E1E5EC;--mu:#5B6B82;--gr:#1E7A45;--am:#A85F0A;--rd:#B3261E;--gbg:#E8F8EF;--abg:#FEF3E2;--rbg:#FDECEA;--bl:#1D4ED8;}
+/* Colours from the portal design system (10 Dec 2026): paper, white cards, hairline lines, navy for the button, status colours on badges only. */
+:root{--n:#1C2B4A;--n2:#1C2B4A;--ink:#16181D;--tx:#2A2E35;--g:#B8945F;--bg:#FBFAF7;--cd:#FFF;--br:#E6E2D8;--mu:#5A6069;--gr:#256A47;--am:#865509;--rd:#A12A2A;--gbg:#E8F3EC;--abg:#FBF0DC;--rbg:#FBEAEA;--bl:#1C2B4A;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--n);min-height:100vh;font-size:15px;line-height:1.45;}
+body{font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:15px;line-height:1.45;}
 a{color:var(--bl);}
-.bar{background:linear-gradient(135deg,var(--n),var(--n2));color:#fff;padding:0 16px;}
+.bar{background:var(--bg);color:var(--ink);padding:0 16px;}
 .bar-in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:10px;flex-wrap:wrap;}
-.brand{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g);}
-.bar h1{color:#fff;font-size:20px;font-weight:800;margin-top:2px;}
-.bar .who{color:#B8C2D6;font-size:13px;}
+.brand{font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--n);}
+.bar h1{color:var(--ink);font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px;}
+.bar .who{color:var(--mu);font-size:14px;}
 .wrap{max-width:1100px;margin:0 auto;padding:14px 16px 90px;}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--br);position:sticky;top:0;z-index:5;}
-.tabs button{flex:0 0 auto;border:1px solid var(--br);background:#fff;color:var(--n);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px;}
+.tabs button{flex:0 0 auto;border:1px solid var(--br);background:#fff;color:var(--n);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;line-height:1.2;}
+@media(max-width:599px){.tabs{display:grid;grid-template-columns:repeat(6,1fr);overflow:visible;gap:6px;padding:8px 12px;}.tabs button{grid-column:span 2;padding:6px 6px;font-size:13px;border-radius:12px;white-space:normal;min-width:0;}.tabs button:nth-child(n+4){grid-column:span 3;}}
 .tabs button[aria-selected="true"]{background:var(--n);color:#fff;border-color:var(--n);}
-.card{background:var(--cd);border:1px solid var(--br);border-radius:12px;padding:14px;margin-bottom:12px;}
-.card h3{font-size:16px;font-weight:700;}
+.card{background:var(--cd);border:1px solid var(--br);border-radius:14px;padding:16px;margin-bottom:16px;}
+.card h3{font-size:18px;font-weight:650;color:var(--ink);}
 .muted{color:var(--mu);font-size:13px;}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;background:var(--n);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;}
-.btn.sec{background:#fff;color:var(--n);border:1px solid var(--br);}
-.btn.call{background:var(--gr);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;background:var(--n);color:#fff;font:inherit;font-weight:600;font-size:15px;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none;}
+.btn.sec{background:#fff;color:var(--n);border:1px solid #D6D1C4;}
+.btn.call{background:var(--n);}
 .btn.small{min-height:36px;padding:6px 10px;font-size:13px;}
 .btn:disabled{opacity:.55;cursor:default;}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#EEF2F7;color:var(--n);}
@@ -46,7 +48,7 @@ a{color:var(--bl);}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin-top:6px;}
 .kv b{font-weight:600;color:var(--mu);}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px;}
-input[type=text],input[type=date],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid #C8D0DC;border-radius:9px;background:#fff;color:var(--n);}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid #D6D1C4;border-radius:10px;background:#fff;color:var(--ink);}
 textarea{min-height:84px;resize:vertical;}
 .chips{display:flex;flex-wrap:wrap;gap:7px;}
 .chips label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--br);border-radius:999px;padding:8px 12px;font-weight:600;cursor:pointer;min-height:40px;background:#fff;}
@@ -62,6 +64,20 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--br);vertical
 th{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;}
 .tablewrap{overflow-x:auto;}
 #reps-table{min-width:980px;}
+@media(max-width:599px){
+table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%;}
+table.stack thead{display:none;}
+table.stack tr{display:flex;flex-direction:column;border:1px solid var(--br);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff;}
+table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right;overflow-wrap:anywhere;}
+table.stack td::before{content:attr(data-label);color:var(--mu);font-weight:600;font-size:13px;text-align:left;flex:0 0 auto;max-width:45%;}
+table.stack td.t{order:-3;font-weight:700;font-size:15px;text-align:left;padding-bottom:6px;}
+table.stack td.t::before{display:none;}
+table.stack td.big{order:-2;font-size:17px;font-weight:800;}
+table.stack td.big::before{font-size:13px;font-weight:600;}
+table.stack td.nowrap{white-space:normal;}
+table.stack td.big .pill{font-size:14px;padding:3px 11px;}
+}
+.linkbox{width:100%;font:inherit;font-size:15px;padding:10px 11px;border:1px solid #C8D0DC;border-radius:9px;background:#fff;color:var(--n);resize:none;word-break:break-all;overflow-wrap:anywhere;line-height:1.35;}
 .red{color:var(--rd);font-weight:800;}
 .copybox{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;}
 .copybox input,.copybox textarea{flex:1 1 220px;min-width:0;}
@@ -76,11 +92,132 @@ th{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;
 .hide{display:none!important;}
 .grid2{display:grid;grid-template-columns:1fr;gap:12px;}
 @media(min-width:760px){.grid2{grid-template-columns:1fr 1fr;}}
-.stat{font-size:22px;font-weight:800;}
+.stat{font-size:22px;font-weight:800;overflow-wrap:anywhere;}
+.sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+/* Compact lead list (10 Dec 2026): phones and the installed app. */
+.cl-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.cl-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--br);background:#fff;color:var(--n);border-radius:999px;padding:0 12px;min-height:40px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin:0;}
+.cl-chip[aria-pressed="true"]{background:var(--n);color:#fff;border-color:var(--n);}
+label.cl-sort{padding-right:6px;}
+.cl-sort select{border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--n);padding:0 2px;width:auto;min-height:38px;max-width:150px;}
+.cl-n{color:var(--mu);font-size:13px;margin:6px 2px;}
+.cl{list-style:none;background:#fff;border:1px solid var(--br);border-radius:14px;overflow:hidden;}
+.cl li+li{border-top:1px solid var(--br);}
+.cl-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#fff;color:var(--n);font:inherit;text-align:left;padding:8px 16px;min-height:60px;cursor:pointer;}
+.cl-row:active{background:#F4F2EC;}
+.cl-row:focus-visible{outline:2px solid var(--bl);outline-offset:-2px;}
+.cl-dot{flex:0 0 12px;width:12px;height:12px;border-radius:50%;border:2px solid #AEB8C6;background:#fff;}
+.cl-dot.i-hot{background:var(--rd);border-color:var(--rd);} .cl-dot.i-warm{background:#E08A1E;border-color:#E08A1E;} .cl-dot.i-cold{background:#5C7FB0;border-color:#5C7FB0;} .cl-dot.i-no{background:#C4CBD5;border-color:#C4CBD5;}
+.cl-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}
+.cl-firm{font-weight:600;font-size:15.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cl-area{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px;}
+.cl-when{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;line-height:1.3;}
+.cl-d{font-weight:700;font-size:14px;} .cl-k{color:var(--mu);font-size:12px;}
+.cl-when.due .cl-d{color:var(--rd);}
+/* Leads table (10 Dec 2026): normal browser at 900 px and wider only. Phones and the installed app keep the cards. */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+.wrap.lt-wide{max-width:1640px;padding-left:12px;padding-right:12px;}
+.lt-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;}
+.lt-tools label{margin:0 0 4px;font-size:14px;}
+.lt-tools .f{flex:0 1 320px;}
+.lt-tools input,.lt-tools select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #C8D0DC;border-radius:9px;background:#fff;color:var(--n);min-height:40px;}
+.lt-count{color:var(--mu);font-size:14px;margin-left:auto;padding-bottom:10px;}
+.lt-box{position:relative;overflow:auto;max-height:calc(100vh - 200px);min-height:260px;border:1px solid var(--br);border-radius:12px;background:#fff;}
+table.lt{width:100%;font-size:14px;border-collapse:separate;border-spacing:0;}
+table.lt th{position:sticky;top:0;z-index:2;background:#F4F2EC;padding:0;border-bottom:1px solid #C8D0DC;white-space:normal;font-size:14px;text-transform:none;letter-spacing:0;color:var(--n);vertical-align:bottom;}
+table.lt th .lt-sort{display:flex;align-items:center;gap:4px;width:100%;border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--n);padding:10px 5px;cursor:pointer;text-align:left;}
+table.lt th .lt-sort:hover{background:#DDE3EC;}
+table.lt th .lt-sort:focus-visible{outline:2px solid var(--bl);outline-offset:-2px;}
+table.lt th .lt-plain{display:block;padding:10px 5px;font-weight:700;}
+.lt-arr{font-size:14px;color:var(--bl);min-width:12px;}
+table.lt .muted,table.lt .pill{font-size:14px;}
+table.lt .pill{padding:1px 9px;}
+table.lt td{padding:8px 5px;border-bottom:1px solid var(--br);vertical-align:top;font-size:14px;background:#fff;}
+table.lt tr.z td{background:#FBFAF7;}
+table.lt tr.lt-dnc td{background:var(--rbg);}
+.lt-exp{flex:0 0 auto;width:28px;height:30px;border:1px solid var(--br);border-radius:8px;background:#fff;color:var(--n);font-size:14px;cursor:pointer;line-height:1;}
+.lt-exp[aria-expanded="true"]{background:var(--n);color:#fff;border-color:var(--n);}
+.lt-firm{font-weight:700;min-width:118px;}
+.lt-fn{display:flex;gap:5px;align-items:flex-start;}
+.lt-fn span{padding-top:5px;}
+.lt-why{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-width:112px;max-width:220px;}
+.lt-cur{min-height:20px;margin-bottom:5px;overflow-wrap:anywhere;}
+.lt-cur.due{color:var(--rd);font-weight:700;}
+table.lt select,table.lt input,table.lt textarea{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #C8D0DC;border-radius:8px;background:#fff;color:var(--n);min-height:36px;}
+table.lt select{min-width:96px;padding:6px 3px;}
+table.lt input[type=text]{min-width:96px;}
+table.lt input[type=date]{width:122px;min-width:122px;padding:6px 3px;}
+table.lt select:disabled,table.lt input:disabled,table.lt textarea:disabled{background:#F1F3F6;color:var(--mu);}
+.lt-act{min-width:104px;}
+.lt-act .btn{width:100%;margin-bottom:6px;font-size:14px;white-space:nowrap;padding:6px 5px;}
+.lt-st{font-size:14px;font-weight:700;min-height:18px;}
+.lt-st .ok{color:var(--gr);} .lt-st .bad{color:var(--rd);} .lt-st .wn{color:var(--am);}
+.lt-more-in{display:grid;grid-template-columns:minmax(180px,260px) minmax(160px,220px) 1fr;gap:6px 14px;align-items:start;padding:2px 0 6px;}
+.lt-more-in label{margin:0 0 4px;font-size:14px;}
+.lt-more-in .w{grid-column:1 / -1;}
+.lt-more-in textarea{min-height:64px;}
+/* ── Portal redesign (10 Dec 2026, approved by Takhy Ndiaye Marrero): Today, the lead screen and the Email button.
+   Page-local rules only; the shared look comes from rs-app.css (rsa- classes). ── */
+html body .bar h1{font-size:24px !important;}
+@media(min-width:900px){html body .bar h1{font-size:28px !important;} html.rs-nav-on .bar .brand{display:none;}}
+html.rs-nav-on #logout-btn{display:none !important;}
+.bar-in.rsa-head{margin:0 auto;align-items:flex-end;padding:16px 0 8px;}
+/* keep a field or button that is scrolled to (Tab, or a link to it) clear of the phone bar */
+html.rs-nav-on{scroll-padding-bottom:calc(var(--rsa-bar,0px) + 16px);}
+.warn{background:var(--abg);border:0;color:var(--am);border-radius:14px;}
+.err{background:var(--rbg);color:var(--rd);border-radius:10px;} .okmsg{background:var(--gbg);color:var(--gr);border-radius:10px;}
+.reason{background:#F4F2EC;border-radius:10px;}
+.sheet{border-radius:16px 16px 0 0;}
+@media(min-width:700px){.sheet{border-radius:16px;}}
+.sheet h2{font-size:20px;font-weight:650;color:var(--ink);}
+#today{margin-bottom:8px;}
+.tdy-top{display:grid;gap:16px;}
+@media(min-width:900px){.tdy-top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;max-width:1120px;}}
+.tdy-hero{display:flex;flex-direction:column;min-width:0;}
+.tdy-firm{display:flex;align-items:center;min-height:44px;width:100%;margin-top:4px;padding:0;border:0;background:none;color:#fff;font:650 20px/1.25 var(--rsa-sans,inherit);text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+.tdy-firm:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.tdy-why{color:#D5DBE6;font-size:14px;margin:2px 0 0;overflow-wrap:anywhere;}
+.tdy-reason{color:#E3E7EF;font-size:14px;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.tdy-act{display:flex;gap:8px;margin-top:auto;padding-top:16px;align-items:center;}
+.tdy-act .rsa-btn{flex:1 1 auto;min-width:0;}
+#rep .tdy-ib{background:rgba(255,255,255,.12);color:#fff;}
+#rep .tdy-ib:hover{background:rgba(255,255,255,.22);}
+.tdy-kpis{align-content:start;}
+@media(min-width:900px){#today .tdy-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}}
+button.rsa-kpi{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:76px;}
+button.rsa-kpi:hover{background:#F4F2EC;}
+button.rsa-kpi:focus-visible{outline:2px solid var(--n);outline-offset:2px;}
+.tdy-due .rsa-num{color:var(--rd);}
+#today .rsa-section-h{margin:24px 0 8px;align-items:center;}
+#today .rsa-section-h button{min-height:44px;padding:0 0 0 12px;margin:-8px 0;}
+.ld-head{display:flex;gap:12px;align-items:flex-start;}
+.ld-head>div{flex:1;min-width:0;}
+.ld-head .rsa-iconbtn{margin:-6px 0 0 0;}
+.ld-sub{color:var(--mu);font-size:14px;margin-top:2px;overflow-wrap:anywhere;}
+.ld-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:16px;}
+.ld-acts .rsa-btn{padding:0 10px;min-width:0;}
+.ld-card{margin-top:16px;}
+.ld-h{margin:20px 0 8px;}
+.ld-calls .rsa-row{cursor:default;}
+.ld-calls .rsa-row__sub{white-space:normal;}
+.ld-foot{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.ld-foot .rsa-btn--quiet{align-self:flex-start;}
+.lt-mail{display:inline-block;margin-top:2px;font-weight:600;}
+details.sc{padding:0;}
+details.sc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 16px;font-size:17px;font-weight:650;color:var(--ink);cursor:pointer;}
+details.sc>summary::-webkit-details-marker{display:none;}
+details.sc>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);margin:-4px 4px 0 0;flex:none;}
+details.sc[open]>summary::after{transform:rotate(-135deg);margin-top:4px;}
+details.sc>summary:focus-visible{outline:2px solid var(--n);outline-offset:-2px;border-radius:14px;}
+.sc-in{padding:0 16px 16px;}
+.sc-noh>h2:first-child{display:none;}
 </style>
+<link rel="stylesheet" href="app-nav.css">
+<link rel="stylesheet" href="rs-app.css">
+<script src="app-nav.js" data-page="sales" defer></script>
 </head>
 <body>
-<div class="bar"><div class="bar-in">
+<div class="bar"><div class="bar-in rsa-head">
   <div><div class="brand">RoofScan UK</div><h1 id="title">Sales Partner</h1><div class="who" id="who"></div></div>
   <div class="row"><button class="btn sec small hide" id="logout-btn" type="button">Log out</button></div>
 </div></div>
@@ -91,7 +228,7 @@ th{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;
 </div>
 
 <!-- ═══ Rep view ═══ -->
-<div id="rep" class="hide">
+<div id="rep" class="hide rsa">
   <nav class="tabs" role="tablist" aria-label="Sales Partner pages">
     <button type="button" role="tab" data-tab="leads" aria-selected="true">My leads</button>
     <button type="button" role="tab" data-tab="follow" aria-selected="false">Follow-ups today</button>
@@ -103,7 +240,7 @@ th{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;
     <div id="warn" class="warn hide" role="status"></div>
     <div id="msg"></div>
     <section data-panel="leads"><div id="leads"><p class="empty">Loading your leads...</p></div></section>
-    <section data-panel="follow" class="hide"><div id="follow"><p class="empty">Loading...</p></div></section>
+    <section data-panel="follow" class="hide"><div id="today"></div><div id="follow"><p class="empty">Loading...</p></div></section>
     <section data-panel="code" class="hide"><div id="code"></div></section>
     <section data-panel="money" class="hide"><div id="money"><p class="empty">Loading...</p></div></section>
     <section data-panel="script" class="hide"><div id="script" class="script"></div></section>
@@ -163,6 +300,16 @@ function when(iso){ if (!iso) return ''; var d = new Date(iso); return d.toLocal
 function money(n){ var v = Number(n) || 0; return (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2); }
 function addDays(iso, n){ var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
 function telHref(p){ return 'tel:' + String(p || '').replace(/[^0-9+]/g, ''); }
+// Page-local icons (same drawings as app-nav.js, which loads after this script).
+var ICO = { phone: '<path d="M6.5 4h3l1.5 4-2 1.2a11 11 0 0 0 5.8 5.8L16 13l4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
+  script: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>',
+  chev: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', leads: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/>' };
+function ico(k){ return '<svg class="rsa-icon rsa-icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICO[k] || '') + '</svg>'; }
+// Email button (10 Dec 2026, Takhy Ndiaye Marrero): a plain mailto: link to the firm's own address, so the rep's own email
+// app opens. RoofScan sends nothing. No address on file (or one that is not a plain address): no button.
+function mailHref(e){ e = String(e == null ? '' : e).trim(); return /^[^\s@<>"'(),;:\\\[\]?&#%=]+@[^\s@<>"'(),;:\\\[\]?&#%=]+\.[A-Za-z]{2,}$/.test(e) && e.length <= 200 ? 'mailto:' + e : ''; }
+function interestBadge(i){ if (!i) return ''; var c = i === 'Hot' || i === 'Do not contact' ? 'bad' : i === 'Warm' ? 'warn' : i === 'Cold' ? 'info' : 'neutral'; return '<span class="rsa-badge rsa-badge--' + c + '">' + esc(i) + '</span>'; }
 function interestPill(i){ if (!i) return ''; var c = i === 'Hot' ? 'hot' : i === 'Warm' ? 'warm' : ''; return '<span class="pill ' + c + '">' + esc(i) + '</span>'; }
 
 // ── sheet (log a call, answers, owner panels) ──
@@ -185,37 +332,89 @@ $('logout-btn').classList.remove('hide');
 var ME = null, LEADS = [], TODAY = new Date().toLocaleDateString('en-CA', { timeZone:'Europe/London' });
 var OUTCOMES = ['Answered','Voicemail','No answer','Wrong number','Gatekeeper'], INTEREST = ['Hot','Warm','Cold','Not interested','Do not contact'];
 
+/* TODAY-PICK START (who to call next; tested on its own in tests/e2e/rep-today-pick.mjs) */
+// Next call: the earliest follow-up that is due (overdue first; on the same day Hot, then Warm, then the rest), else the
+// lead never called whose 30 days run out first. Firms marked Not interested or Do not contact are never suggested.
+function todayPick(leads, today){
+  leads = (leads || []).filter(function(l){ return l && typeof l === 'object'; });
+  var live = leads.filter(function(l){ var i = l.last && l.last.interest; return i !== 'Do not contact' && i !== 'Not interested'; });
+  var by = function(a, b){ return a < b ? -1 : a > b ? 1 : 0; };
+  var rank = function(l){ return ({ Hot: 1, Warm: 2, Cold: 3 })[l.last && l.last.interest] || 4; };
+  var firm = function(a, b){ return String(a.firm || '').localeCompare(String(b.firm || ''), 'en-GB', { sensitivity: 'base', numeric: true }); };
+  var due = live.filter(function(l){ return l.last && l.last.follow && String(l.last.follow) <= today; })
+    .sort(function(a, b){ return by(String(a.last.follow), String(b.last.follow)) || rank(a) - rank(b) || firm(a, b); });
+  var fresh = live.filter(function(l){ return !l.last; })
+    .sort(function(a, b){ return by(String(a.lockUntil || '9999-12-31'), String(b.lockUntil || '9999-12-31')) || firm(a, b); });
+  var later = live.filter(function(l){ return l.last && l.last.follow && String(l.last.follow) > today; })
+    .sort(function(a, b){ return by(String(a.last.follow), String(b.last.follow)) || rank(a) - rank(b) || firm(a, b); });
+  var next = due[0] || fresh[0] || null;
+  return { next: next, why: !next ? '' : next === due[0] ? (String(next.last.follow) < today ? 'overdue' : 'due') : 'new',
+    due: due.length, fresh: fresh.length, total: leads.length, upcoming: later[0] || null };
+}
+/* TODAY-PICK END */
+var TITLES = { follow: 'Today', leads: 'Leads', code: 'My code and link', money: 'Earnings', script: 'Script and rules' };
+function headLine(){
+  if (mode !== 'rep') return;
+  $('title').textContent = TITLES[CUR_TAB] || 'Sales Partner';
+  var who = ME ? ME.name + (ME.firmType ? ' · ' + ME.firmType : '') : '';
+  $('who').textContent = CUR_TAB === 'follow' ? new Date(TODAY + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + (who ? ' · ' + who : '') : who;
+}
+function renderToday(){
+  var box = $('today'); if (!box || mode !== 'rep') return;
+  var t = todayPick(LEADS, TODAY), n = t.next, h = '', heroOpen = '<div class="rsa-card rsa-card--hero tdy-hero" id="tdy-hero"';
+  try { if (window.RSAppNav) window.RSAppNav.badge('today', t.due); } catch(e) {}
+  if (!LEADS_OK) { box.innerHTML = ''; return; }
+  if (!t.total) {
+    box.innerHTML = '<div class="rsa-card rsa-empty" id="tdy-empty"><span class="rsa-empty__icon">' + ico('leads') + '</span><p class="rsa-empty__text">No leads yet. Leads you are given show here. Takhy Ndiaye Marrero assigns new ones.</p>' +
+      '<button type="button" class="rsa-btn rsa-btn--secondary" data-go="script">Read the script</button></div>';
+  } else {
+    h += '<div class="tdy-top">';
+    if (n) {
+      var last = n.last, why = t.why === 'overdue' ? 'Follow-up overdue since ' + day(last.follow) : t.why === 'due' ? 'Follow-up due today' : 'Not called yet';
+      var bits = [n.area || n.type, last && last.interest, why].filter(Boolean);
+      h += heroOpen + ' data-next="' + esc(n.id) + '"><p class="rsa-cap">Call next</p>' +
+        '<button type="button" class="tdy-firm" data-act="open" aria-label="Open the lead: ' + esc(n.firm) + '">' + esc(n.firm || 'Firm') + '</button>' +
+        '<p class="tdy-why">' + esc(bits.join(' · ')) + (n.lockUntil ? '<br>Yours until ' + esc(day(n.lockUntil)) : '') + '</p>' +
+        (n.reason ? '<p class="tdy-reason">' + esc(n.reason) + '</p>' : '') +
+        '<div class="tdy-act">' + (n.phone ? '<a class="rsa-btn rsa-btn--on-dark" id="tdy-call" href="' + esc(telHref(n.phone)) + '">' + ico('phone') + 'Call now</a>' : '<button type="button" class="rsa-btn rsa-btn--on-dark" data-act="open">Open lead</button>') +
+        '<button type="button" class="rsa-iconbtn tdy-ib" data-act="script" aria-label="Open the script" title="Script">' + ico('script') + '</button>' +
+        (n.phone ? '<button type="button" class="rsa-iconbtn tdy-ib" data-act="open" aria-label="Open the lead" title="Open the lead">' + ico('chev') + '</button>' : '') + '</div></div>';
+    } else {
+      var u = t.upcoming;
+      h += heroOpen + '><p class="rsa-cap">Call next</p><p class="rsa-title" style="margin-top:8px;">Nothing due today</p>' +
+        '<p class="tdy-why">' + (u ? 'Next follow-up: ' + esc(u.firm) + ', ' + esc(day(u.last.follow)) + '.' : 'Every lead has been called and nothing is due.') + '</p>' +
+        '<div class="tdy-act"><button type="button" class="rsa-btn rsa-btn--on-dark" data-go="all">See my leads</button></div></div>';
+    }
+    h += '<div class="rsa-kpis tdy-kpis">' +
+      '<button type="button" class="rsa-kpi' + (t.due ? ' tdy-due' : '') + '" data-go="due" id="tdy-n-due"><span class="rsa-cap">Due today</span><span class="rsa-num" style="display:block;">' + t.due + '</span></button>' +
+      '<button type="button" class="rsa-kpi" data-go="new" id="tdy-n-new"><span class="rsa-cap">Not called</span><span class="rsa-num" style="display:block;">' + t.fresh + '</span></button>' +
+      '<button type="button" class="rsa-kpi" data-go="all" id="tdy-n-all"><span class="rsa-cap">My leads</span><span class="rsa-num" style="display:block;">' + t.total + '</span></button></div></div>';
+    h += '<div class="rsa-section-h"><h2 class="rsa-cap">Follow-ups due</h2><button type="button" data-go="all">All leads</button></div>';
+    box.innerHTML = h;
+  }
+  box.querySelectorAll('[data-act]').forEach(function(b){ b.addEventListener('click', function(){ if (b.getAttribute('data-act') === 'script') showTab('script'); else clDetail(n); }); });
+  box.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click', function(){
+    var g = b.getAttribute('data-go');
+    if (g === 'script') return showTab('script');
+    if (g === 'due') { var f = $('follow'); try { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e) { f.scrollIntoView(); } return; }
+    CL.leads.f = g === 'new' ? 'new' : '';
+    renderLeads(); showTab('leads');
+    try { window.scrollTo(0, 0); } catch(e) {}
+  }); });
+}
 function showTab(name){
   document.querySelectorAll('.tabs button').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
   document.querySelectorAll('[data-panel]').forEach(function(p){ p.classList.toggle('hide', p.getAttribute('data-panel') !== name); });
   try { sessionStorage.setItem('rs_rep_tab', name); } catch(e) {}
+  CUR_TAB = name; ltWide(); headLine();
   if (name === 'follow') loadFollow();
   if (name === 'money') loadMoney();
-}
-function leadCard(l, follow){
-  var last = follow || l.last, h = '<div class="card" data-lead="' + esc(l.id || l.lead) + '">';
-  h += '<div class="row" style="justify-content:space-between;"><h3>' + esc(l.firm) + '</h3>' + (l.type ? '<span class="pill">' + esc(l.type) + '</span>' : '') + '</div>';
-  h += '<div class="kv">' + (l.area ? '<b>Area</b><span>' + esc(l.area) + '</span>' : '') + (l.contact ? '<b>Contact</b><span>' + esc(l.contact) + (l.role ? ', ' + esc(l.role) : '') + '</span>' : '') +
-    (l.lockUntil ? '<b>Yours until</b><span>' + esc(day(l.lockUntil)) + '</span>' : '') + '</div>';
-  if (l.reason) h += '<div class="reason"><b>Why call:</b> ' + esc(l.reason) + '</div>';
-  if (last) h += '<p class="muted" style="margin-top:6px;">Last call ' + esc(when(last.at)) + ': ' + esc(last.outcome) + (last.interest ? ', ' + esc(last.interest) : '') + (last.next ? '. Next: ' + esc(last.next) : '') + (last.follow ? ' (follow up ' + esc(day(last.follow)) + ')' : '') + '</p>';
-  h += '<div class="row" style="margin-top:10px;">';
-  if (l.phone) h += '<a class="btn call" href="' + esc(telHref(l.phone)) + '">Call ' + esc(l.phone) + '</a>';
-  h += '<button type="button" class="btn" data-act="log">Log a call</button><button type="button" class="btn sec" data-act="answers">Firm answers</button></div></div>';
-  return h;
-}
-function bindLeadButtons(root){
-  root.querySelectorAll('[data-act]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var id = b.closest('[data-lead]').getAttribute('data-lead'), l = LEADS.filter(function(x){ return x.id === id; })[0] || { id: id, firm: '' };
-      if (b.getAttribute('data-act') === 'log') logCall(l); else openAnswers(l, '');
-    });
-  });
 }
 function loadMe(){
   return api('GET', '/rep/me').then(function(d){
     ME = d; TODAY = d.today || TODAY;
-    $('who').textContent = d.name + (d.firmType ? ' · ' + d.firmType : '');
+    $('who').textContent = d.name + (d.firmType ? ' · ' + d.firmType : ''); headLine();
+    try { if (window.RSAppNav) window.RSAppNav.user({ name: d.name, role: 'Sales Partner' }); } catch(e) {}
     if (d.warn) { $('warn').textContent = 'No call logged for ' + d.daysSinceCall + ' days. Log a call soon: at ' + d.stopAt + ' days without a call your account is paused and your leads go back to the pool. Commission already earned is still paid.'; $('warn').classList.remove('hide'); }
     else $('warn').classList.add('hide');
     renderCode(); renderScript();
@@ -223,21 +422,263 @@ function loadMe(){
 }
 function loadLeads(){
   return api('GET', '/rep/leads').then(function(d){
-    LEADS = d.leads || [];
-    $('leads').innerHTML = LEADS.length ? LEADS.map(function(l){ return leadCard(l); }).join('') : '<p class="empty">No leads held right now. Takhy Ndiaye Marrero assigns new ones.</p>';
-    bindLeadButtons($('leads'));
+    LEADS = d.leads || []; LEADS_OK = true;
+    renderLeads();
   }).catch(function(e){ if (e.message !== 'auth') flash($('leads'), e.message); });
 }
 function loadFollow(){
   return api('GET', '/rep/followups').then(function(d){
-    var due = d.due || [];
-    $('follow').innerHTML = due.length ? due.map(function(c){
-      var l = LEADS.filter(function(x){ return x.id === c.lead; })[0] || { id: c.lead, firm: c.firm, phone: c.phone, contact: c.contact };
-      return leadCard(l, c);
-    }).join('') : '<p class="empty">Nothing to follow up today.</p>';
-    bindLeadButtons($('follow'));
+    FOLLOW = d.due || [];
+    renderFollow();
   }).catch(function(e){ if (e.message !== 'auth') flash($('follow'), e.message); });
 }
+function renderLeads(){
+  renderToday();
+  if (tableMode()) return ltRender('leads', LEADS, 'No leads held right now. Takhy Ndiaye Marrero assigns new ones.');
+  clRender('leads', LEADS, 'No leads held right now. Takhy Ndiaye Marrero assigns new ones.');
+}
+function followLeads(){
+  return (FOLLOW || []).map(function(c){
+    var l = LEADS.filter(function(x){ return x.id === c.lead; })[0] || {};
+    return { id: c.lead, firm: l.firm || c.firm, type: l.type || '', area: l.area || '', contact: l.contact || c.contact, role: l.role || '', phone: c.phone || l.phone || '', reason: l.reason || '', lockUntil: l.lockUntil || '',
+      last: { at: c.at, outcome: c.outcome, interest: c.interest, next: c.next, follow: c.follow } };
+  });
+}
+function renderFollow(){
+  if (tableMode()) return ltRender('follow', followLeads(), 'Nothing to follow up today.');
+  clRender('follow', followLeads(), 'Nothing to follow up today.');
+}
+
+// ── Compact list (10 Dec 2026, chosen by Takhy Ndiaye Marrero: "Compact list"): phones and the installed app show My leads
+// and Follow-ups as one tight row per lead (firm, area, interest dot, follow-up date or last call), a remembered Sort chip
+// and filter chips. Tapping a row opens the lead (why call, contact, Call, Log a call, Firm answers) in the bottom sheet.
+var CL_KEY = 'rs_rep_list_sort', CL_OPTS = [['follow','Follow-up date'],['firm','Firm A to Z'],['interest','Interest'],['last','Last call'],['lock','Yours until']];
+var CL_DIR = { follow: 1, firm: 1, interest: 1, last: -1, lock: 1 };
+var CL_FILTERS = [['hot','Hot'],['warm','Warm'],['due','Due today'],['new','Not called']];
+var CL = { leads: { sort: 'follow', f: '', list: [] }, follow: { sort: 'follow', f: '', list: [] } };
+(function(){ var s = null; try { s = JSON.parse(localStorage.getItem(CL_KEY) || 'null'); } catch(e) {}
+  ['leads','follow'].forEach(function(p){ if (s && CL_DIR[s[p]]) CL[p].sort = s[p]; }); })();
+function clShort(iso){ var d = new Date(String(iso).length === 10 ? iso + 'T12:00:00Z' : iso), o = { day:'numeric', month:'short', timeZone:'Europe/London' };
+  if (String(iso).slice(0,4) !== String(TODAY).slice(0,4)) o.year = 'numeric'; return d.toLocaleDateString('en-GB', o); }
+function clDot(i){ var c = { 'Hot':'i-hot', 'Warm':'i-warm', 'Cold':'i-cold', 'Not interested':'i-no', 'Do not contact':'i-no' }[i] || '';
+  return '<span class="cl-dot ' + c + '" role="img" aria-label="Interest: ' + esc(i || 'not set') + '"></span>'; }
+function clPass(l, f){
+  var last = l.last || {};
+  if (f === 'hot') return last.interest === 'Hot'; if (f === 'warm') return last.interest === 'Warm';
+  if (f === 'due') return !!last.follow && last.follow <= TODAY; if (f === 'new') return !l.last;
+  return true;
+}
+function clRender(p, list, emptyText){
+  var st = CL[p], box = $(p);
+  st.list = list;
+  if (!list.length) { box.innerHTML = '<p class="empty">' + esc(emptyText) + '</p>'; return; }
+  var k = st.sort, dir = CL_DIR[k];
+  var rows = list.map(function(l, n){ return { l: l, n: n }; }).filter(function(r){ return clPass(r.l, st.f); });
+  rows.sort(function(a, b){
+    var x = ltVal(a.l, k), y = ltVal(b.l, k);
+    if (!x && !y) return a.n - b.n; if (!x) return 1; if (!y) return -1;
+    return dir * ltCmp(k, x, y) || a.n - b.n;
+  });
+  var h = '<div class="cl-tools"><label class="cl-chip cl-sort"><span>Sort</span><select id="' + p + '-sort">' +
+    CL_OPTS.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === k ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>' +
+    CL_FILTERS.map(function(f){ return '<button type="button" class="cl-chip" data-fl="' + f[0] + '" aria-pressed="' + (st.f === f[0] ? 'true' : 'false') + '">' + (f[0] === 'hot' || f[0] === 'warm' ? '<span class="cl-dot i-' + f[0] + '" aria-hidden="true"></span>' : '') + esc(f[1]) + '</button>'; }).join('') +
+    '</div><p class="cl-n" id="' + p + '-cn" role="status">' + (rows.length === list.length ? list.length + ' ' + (p === 'leads' ? 'lead' : 'follow-up') + (list.length === 1 ? '' : 's') : rows.length ? 'Showing ' + rows.length + ' of ' + list.length : 'Nothing matches. Tap the filter again to clear it.') + '</p>';
+  h += '<ul class="cl" id="' + p + '-list">' + rows.map(function(r){
+    var l = r.l, last = l.last || null, w;
+    if (last && last.follow) w = '<span class="cl-when' + (last.follow <= TODAY ? ' due' : '') + '"><span class="cl-d">' + esc(clShort(last.follow)) + '</span><span class="cl-k">Follow up</span></span>';
+    else if (last) w = '<span class="cl-when"><span class="cl-d">' + esc(clShort(last.at)) + '</span><span class="cl-k">Last call</span></span>';
+    else w = '<span class="cl-when"><span class="cl-d">New</span><span class="cl-k">Not called</span></span>';
+    return '<li><button type="button" class="cl-row" data-lead="' + esc(l.id) + '">' + clDot(last && last.interest) + '<span class="cl-main"><span class="cl-firm">' + esc(l.firm) + '</span><span class="cl-area">' + esc(l.area || l.type || '') + '</span></span>' + w + '</button></li>';
+  }).join('') + '</ul>';
+  box.innerHTML = h;
+  $(p + '-sort').addEventListener('change', function(){ st.sort = this.value; var o = {}; ['leads','follow'].forEach(function(q){ o[q] = CL[q].sort; }); try { localStorage.setItem(CL_KEY, JSON.stringify(o)); } catch(e) {} clRender(p, st.list, emptyText); try { $(p + '-sort').focus(); } catch(e) {} });
+  box.querySelectorAll('[data-fl]').forEach(function(b){ b.addEventListener('click', function(){ var f = b.getAttribute('data-fl'); st.f = st.f === f ? '' : f; clRender(p, st.list, emptyText); try { box.querySelector('[data-fl="' + f + '"]').focus(); } catch(e) {} }); });
+  box.querySelectorAll('.cl-row').forEach(function(b){ b.addEventListener('click', function(){ var id = b.getAttribute('data-lead'); clDetail(st.list.filter(function(x){ return x.id === id; })[0]); }); });
+}
+function clDetail(l){
+  if (!l) return;
+  var last = l.last, mail = mailHref(l.email), it = last && last.interest;
+  var h = '<div data-lead="' + esc(l.id) + '" class="ld"><div class="ld-head"><div><h2 id="det-title">' + esc(l.firm) + '</h2>' +
+    '<p class="ld-sub">' + esc([l.type, l.area].filter(Boolean).join(' · ')) + (l.lockUntil ? (l.type || l.area ? ' · ' : '') + 'yours until ' + esc(day(l.lockUntil)) : '') + '</p>' +
+    (it ? '<p style="margin-top:6px;">' + interestBadge(it) + '</p>' : '') + '</div>' +
+    '<button type="button" class="rsa-iconbtn" data-act="close" aria-label="Close">' + ico('close') + '</button></div>';
+  // Call, Email, Script (contact details stay on screen only)
+  h += '<div class="ld-acts">' + (l.phone ? '<a class="rsa-btn rsa-btn--secondary" data-act="call" href="' + esc(telHref(l.phone)) + '">' + ico('phone') + 'Call</a>' : '') +
+    (mail ? '<a class="rsa-btn rsa-btn--secondary" data-act="email" href="' + esc(mail) + '" aria-label="Email ' + esc(l.firm) + '">' + ico('mail') + 'Email</a>' : '') +
+    '<button type="button" class="rsa-btn rsa-btn--secondary" data-act="script">' + ico('script') + 'Script</button></div>';
+  h += '<div class="rsa-card ld-card"><dl class="rsa-kv">' + (l.contact ? '<dt>Contact</dt><dd>' + esc(l.contact) + (l.role ? ', ' + esc(l.role) : '') + '</dd>' : '') +
+    (l.phone ? '<dt>Phone</dt><dd>' + esc(l.phone) + '</dd>' : '') + (mail ? '<dt>Email</dt><dd>' + esc(String(l.email).trim()) + '</dd>' : '') +
+    (l.reason ? '<dt>Why call</dt><dd>' + esc(l.reason) + '</dd>' : '') +
+    '<dt>Next step</dt><dd>' + (last && last.next ? esc(last.next) : last ? 'None set' : 'First call') + (last && last.follow ? ' (follow up ' + esc(day(last.follow)) + ')' : '') + '</dd></dl></div>';
+  // calls history: every call the page knows about for this lead (the newest first)
+  var calls = (Array.isArray(l.calls) && l.calls.length ? l.calls.slice() : last ? [last] : []).filter(function(c){ return c && c.at; })
+    .sort(function(a, b){ return String(b.at).localeCompare(String(a.at)); });
+  h += '<div class="rsa-section-h ld-h"><h3 class="rsa-cap">Calls</h3><span class="rsa-small">' + calls.length + '</span></div>';
+  h += calls.length ? '<ul class="rsa-list ld-calls">' + calls.map(function(c){
+    var sub = [c.interest, c.next ? 'Next: ' + c.next : '', c.follow ? 'follow up ' + day(c.follow) : ''].filter(Boolean).join(' · ');
+    return '<li><div class="rsa-row"><span class="rsa-row__lead">' + ico('clock') + '</span><div class="rsa-row__body"><div class="rsa-row__title">' + esc(when(c.at)) + ': ' + esc(c.outcome || 'Call') + '</div>' + (sub ? '<div class="rsa-row__sub">' + esc(sub) + '</div>' : '') + '</div></div></li>';
+  }).join('') + '</ul>' : '<p class="rsa-small">Not called yet.</p>';
+  h += '<div class="ld-foot"><button type="button" class="rsa-btn rsa-btn--quiet" data-act="answers">Firm answers ' + ico('chev') + '</button>' +
+    '<button type="button" class="rsa-btn rsa-btn--primary rsa-btn--block" data-act="log">Log a call</button></div></div>';
+  openSheet(h);
+  $('sheet').querySelectorAll('button[data-act]').forEach(function(b){ b.addEventListener('click', function(){
+    var a = b.getAttribute('data-act');
+    if (a === 'log') logCall(l); else if (a === 'answers') openAnswers(l, ''); else if (a === 'script') { closeSheet(); showTab('script'); try { window.scrollTo(0, 0); } catch(e) {} } else closeSheet(); }); });
+}
+
+// ── Leads table (10 Dec 2026, asked for by Takhy Ndiaye Marrero): in a normal browser at 900 px and wider, My leads and
+// Follow-ups show one row per lead, sortable by any column, with the call logged in the row itself (same /rep/call as the
+// Log a call form). Phones and the installed app keep the cards. Contact details stay on screen only, as before.
+var APP = (function(){ try { if (window.navigator.standalone === true) return true; } catch(e) {} try { return !!(window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)); } catch(e) { return false; } })();
+var WIDE = null; try { WIDE = window.matchMedia('(min-width: 900px)'); } catch(e) {}
+function tableMode(){ return !APP && !!(WIDE && WIDE.matches); }
+var FOLLOW = null, LEADS_OK = false, CUR_TAB = 'leads', SORT_KEY = 'rs_rep_lead_sort';
+var LT_COLS = [['firm','Firm'],['type','Type'],['area','Area'],['contact','Contact'],['phone','Phone'],['reason','Why call'],['last','Last call'],['interest','Interest'],['next','Next step'],['follow','Follow-up date'],['lock','Yours until']];
+var RANK = { 'Hot': 1, 'Warm': 2, 'Cold': 3, 'Not interested': 4, 'Do not contact': 5 };
+var LT = { leads: { rows: [], sort: { k: '', d: 'asc' }, q: '', i: '' }, follow: { rows: [], sort: { k: '', d: 'asc' }, q: '', i: '' } };
+(function(){ var s = null; try { s = JSON.parse(localStorage.getItem(SORT_KEY) || 'null'); } catch(e) {}
+  ['leads','follow'].forEach(function(p){ var v = s && s[p]; if (v && LT_COLS.some(function(c){ return c[0] === v.k; }) && (v.d === 'asc' || v.d === 'desc')) LT[p].sort = { k: v.k, d: v.d }; }); })();
+function ltSaveSort(){ try { localStorage.setItem(SORT_KEY, JSON.stringify({ leads: LT.leads.sort, follow: LT.follow.sort })); } catch(e) {} }
+function ltWide(){ var w = $('rep').querySelector('.wrap'); if (w) w.classList.toggle('lt-wide', tableMode() && (CUR_TAB === 'leads' || CUR_TAB === 'follow')); }
+function ltVal(l, k){
+  var last = l.last || {};
+  switch (k) {
+    case 'firm': return l.firm || ''; case 'type': return l.type || ''; case 'area': return l.area || ''; case 'contact': return l.contact || '';
+    case 'phone': return String(l.phone || '').replace(/[^0-9]/g, ''); case 'reason': return l.reason || '';
+    case 'last': return last.at || ''; case 'interest': return last.interest || ''; case 'next': return last.next || '';
+    case 'follow': return last.follow || ''; case 'lock': return l.lockUntil || '';
+  }
+  return '';
+}
+function ltTime(v){ var t = Date.parse(v.length === 10 ? v + 'T12:00:00Z' : v); return isNaN(t) ? 0 : t; }
+function ltCmp(k, a, b){
+  if (k === 'last' || k === 'follow' || k === 'lock') return ltTime(a) - ltTime(b);
+  if (k === 'interest') return (RANK[a] || 9) - (RANK[b] || 9) || a.localeCompare(b, 'en-GB');
+  return String(a).localeCompare(String(b), 'en-GB', { sensitivity: 'base', numeric: true });
+}
+function ltOpts(list, first){ return '<option value="">' + esc(first) + '</option>' + list.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join(''); }
+function ltRender(p, list, emptyText){
+  var st = LT[p], box = $(p);
+  st.rows = [];
+  if (!list.length) { box.innerHTML = '<p class="empty">' + esc(emptyText) + '</p>'; return; }
+  var h = '<div class="lt-tools"><div class="f"><label for="' + p + '-q">Search firm, area or contact</label><input type="search" id="' + p + '-q" autocomplete="off" value="' + esc(st.q) + '"></div>' +
+    '<div><label for="' + p + '-fi">Interest</label><select id="' + p + '-fi"><option value="">All</option>' + INTEREST.map(function(v){ return '<option value="' + esc(v) + '"' + (st.i === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') +
+    '<option value="-"' + (st.i === '-' ? ' selected' : '') + '>Not set yet</option></select></div><div class="lt-count" id="' + p + '-n" role="status" aria-live="polite"></div></div>';
+  h += '<div class="lt-box"><table class="lt" id="' + p + '-table"><thead><tr>' +
+    LT_COLS.map(function(c){ return '<th scope="col" data-k="' + c[0] + '" aria-sort="none"><button type="button" class="lt-sort">' + esc(c[1]) + '<span class="lt-arr" aria-hidden="true"></span></button></th>'; }).join('') +
+    '<th scope="col"><span class="lt-plain">Log the call</span></th></tr></thead><tbody></tbody></table></div>';
+  box.innerHTML = h;
+  var tb = box.querySelector('tbody');
+  list.forEach(function(l, n){ var r = ltRow(p, l, n); st.rows.push(r); tb.appendChild(r.tr); tb.appendChild(r.more); });
+  box.querySelectorAll('th[data-k] .lt-sort').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.parentNode.getAttribute('data-k');
+      st.sort = st.sort.k === k ? { k: k, d: st.sort.d === 'asc' ? 'desc' : 'asc' } : { k: k, d: 'asc' };
+      ltSaveSort(); ltApply(p);
+    });
+  });
+  $(p + '-q').addEventListener('input', function(){ st.q = this.value; ltApply(p); });
+  $(p + '-fi').addEventListener('change', function(){ st.i = this.value; ltApply(p); });
+  ltApply(p);
+}
+function ltRow(p, l, n){
+  var id = p + '-' + n, tr = document.createElement('tr'), more = document.createElement('tr'), r = { l: l, n: n, tr: tr, more: more };
+  tr.className = 'lt-r'; tr.setAttribute('data-lead', l.id);
+  tr.innerHTML = '<td class="lt-firm"><div class="lt-fn"><button type="button" class="lt-exp" aria-expanded="false" aria-controls="' + id + '-more" aria-label="Who you spoke to, role and notes for ' + esc(l.firm) + '">&#9656;</button><span>' + esc(l.firm) + '</span></div></td><td>' + esc(l.type) + '</td><td>' + esc(l.area) + '</td>' +
+    '<td>' + esc(l.contact) + (l.role ? '<div class="muted">' + esc(l.role) + '</div>' : '') + (mailHref(l.email) ? '<div><a class="lt-mail" href="' + esc(mailHref(l.email)) + '" aria-label="Email ' + esc(l.firm) + '">Email</a></div>' : '') + '</td>' +
+    '<td class="nowrap lt-ph">' + (l.phone ? '<a href="' + esc(telHref(l.phone)) + '">' + esc(l.phone) + '</a>' : '') + '</td>' +
+    '<td><div class="lt-why" title="' + esc(l.reason) + '">' + esc(l.reason) + '</div></td>' +
+    '<td><div class="lt-cur" data-c="last"></div><label class="sr" for="' + id + '-o">Outcome of this call, ' + esc(l.firm) + '</label><select id="' + id + '-o" data-f="outcome">' + ltOpts(OUTCOMES, 'Outcome...') + '</select></td>' +
+    '<td><div class="lt-cur" data-c="interest"></div><label class="sr" for="' + id + '-i">Interest</label><select id="' + id + '-i" data-f="interest">' + ltOpts(INTEREST, 'Interest...') + '</select></td>' +
+    '<td><div class="lt-cur" data-c="next"></div><label class="sr" for="' + id + '-x">Next step</label><input type="text" id="' + id + '-x" data-f="next" maxlength="200" autocomplete="off" placeholder="New next step"></td>' +
+    '<td><div class="lt-cur" data-c="follow"></div><label class="sr" for="' + id + '-f">Follow-up date</label><input type="date" id="' + id + '-f" data-f="follow" min="' + esc(TODAY) + '"></td>' +
+    '<td>' + esc(day(l.lockUntil)) + '</td>' +
+    '<td class="lt-act"><button type="button" class="btn small" data-f="save">Save</button><button type="button" class="btn sec small" data-act="answers">Firm answers</button><div class="lt-st" role="status" aria-live="polite"></div></td>';
+  more.className = 'lt-more'; more.id = id + '-more'; more.hidden = true;
+  more.innerHTML = '<td colspan="12"><div class="lt-more-in">' +
+    '<div><label for="' + id + '-s">Who you spoke to</label><input type="text" id="' + id + '-s" data-f="spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception"></div>' +
+    '<div><label for="' + id + '-r">Their role</label><input type="text" id="' + id + '-r" data-f="role" maxlength="80" autocomplete="off"></div>' +
+    '<div><label for="' + id + '-t">Notes (what they said)</label><textarea id="' + id + '-t" data-f="notes" maxlength="3000"></textarea></div>' +
+    (l.reason ? '<div class="w"><b>Why call:</b> ' + esc(l.reason) + '</div>' : '') +
+    '<p class="muted w">Do not contact: they asked not to be called. The whole firm is taken off every list today.</p></div></td>';
+  ltFill(r);
+  var exp = tr.querySelector('.lt-exp');
+  exp.addEventListener('click', function(){ var open = more.hidden; more.hidden = !open; exp.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) try { more.querySelector('[data-f=spoke]').focus(); } catch(e) {} });
+  tr.querySelector('[data-f=save]').addEventListener('click', function(){ ltSave(r); });
+  tr.querySelector('[data-act=answers]').addEventListener('click', function(){ openAnswers(l, ''); });
+  tr.querySelector('[data-f=interest]').addEventListener('change', function(){ if (this.value === 'Do not contact') ltMsg(r, 'Do not contact: they asked not to be called. The whole firm is taken off every list today.', 'wn'); else ltMsg(r, '', ''); });
+  [tr, more].forEach(function(x){
+    x.addEventListener('input', function(){ var s = tr.querySelector('.lt-st'); if (s.querySelector('.ok')) s.innerHTML = ''; });
+    x.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ltSave(r); } });
+  });
+  return r;
+}
+function ltFill(r){
+  var last = r.l.last, c = function(k){ return r.tr.querySelector('[data-c="' + k + '"]'); };
+  c('last').innerHTML = last ? esc(when(last.at)) + '<br><b>' + esc(last.outcome) + '</b>' : '<span class="muted">No calls yet</span>';
+  c('interest').innerHTML = last ? interestPill(last.interest) : '';
+  c('next').textContent = last && last.next ? last.next : '';
+  var f = last && last.follow ? last.follow : '';
+  c('follow').textContent = f ? day(f) : '';
+  c('follow').classList.toggle('due', !!f && f <= TODAY);
+}
+function ltMsg(r, text, kind){ r.tr.querySelector('.lt-st').innerHTML = text ? '<span class="' + kind + '">' + esc(text) + '</span>' : ''; }
+function ltApply(p){
+  var st = LT[p], box = $(p), tb = box.querySelector('tbody');
+  if (!tb) return;
+  var q = String(st.q || '').trim().toLowerCase(), fi = st.i, k = st.sort.k, dir = st.sort.d === 'desc' ? -1 : 1;
+  var rows = st.rows.slice();
+  if (k) rows.sort(function(a, b){
+    var x = ltVal(a.l, k), y = ltVal(b.l, k);
+    if (!x && !y) return a.n - b.n; if (!x) return 1; if (!y) return -1;
+    return dir * ltCmp(k, x, y) || a.n - b.n;
+  });
+  var shown = 0;
+  rows.forEach(function(r){
+    var it = (r.l.last && r.l.last.interest) || '', hay = [r.l.firm, r.l.area, r.l.contact].join(' ').toLowerCase();
+    var ok = (!q || hay.indexOf(q) >= 0) && (!fi || (fi === '-' ? !it : it === fi));
+    r.tr.classList.toggle('hide', !ok); r.more.classList.toggle('hide', !ok);
+    r.tr.classList.toggle('z', ok && shown % 2 === 1); r.more.classList.toggle('z', ok && shown % 2 === 1);
+    if (ok) shown++;
+    tb.appendChild(r.tr); tb.appendChild(r.more);
+  });
+  box.querySelectorAll('th[data-k]').forEach(function(th){
+    var on = th.getAttribute('data-k') === k;
+    th.setAttribute('aria-sort', on ? (dir > 0 ? 'ascending' : 'descending') : 'none');
+    th.querySelector('.lt-arr').innerHTML = on ? (dir > 0 ? '&#9650;' : '&#9660;') : '';
+  });
+  var all = st.rows.length, noun = p === 'leads' ? 'lead' : 'follow-up';
+  $(p + '-n').textContent = shown === all ? all + ' ' + noun + (all === 1 ? '' : 's') : (shown ? 'Showing ' + shown + ' of ' + all : 'Nothing matches. Clear the search or the Interest filter.');
+}
+function ltSave(r){
+  var g = function(f){ return r.tr.querySelector('[data-f="' + f + '"]') || r.more.querySelector('[data-f="' + f + '"]'); };
+  var btn = g('save'), l = r.l;
+  if (btn.disabled) return;
+  if (!g('outcome').value) { ltMsg(r, 'Please choose the outcome of the call.', 'bad'); try { g('outcome').focus(); } catch(e) {} return; }
+  var body = { lead: l.id, outcome: g('outcome').value, interest: g('interest').value, spoke: g('spoke').value, role: g('role').value, next: g('next').value, follow: g('follow').value, notes: g('notes').value };
+  if (body.interest === 'Do not contact' && !confirm('Mark ' + (l.firm || 'this firm') + ' Do Not Contact? It comes off every list today and must never be called again.')) return;
+  btn.disabled = true; btn.textContent = 'Saving...'; ltMsg(r, '', '');
+  api('POST', '/rep/call', body).then(function(d){
+    btn.disabled = false; btn.textContent = 'Save';
+    var line = function(v, n){ return String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, n).replace(/\s*\n\s*/g, ' '); }; // as the Worker stores it
+    var last = { at: new Date().toISOString(), outcome: body.outcome, interest: body.interest, next: line(body.next, 200), follow: body.follow };
+    l.last = last;
+    LEADS.forEach(function(x){ if (x.id === l.id) x.last = last; });
+    ['outcome','interest','next','follow','spoke','role','notes'].forEach(function(f){ g(f).value = ''; });
+    ltFill(r); renderToday();
+    if (d.doNotContact) {
+      r.tr.classList.add('lt-dnc');
+      LEADS = LEADS.filter(function(x){ return x.id !== l.id; }); renderToday();
+      r.tr.querySelector('.lt-ph').innerHTML = '<b class="red">Do not call</b>';
+      [r.tr, r.more].forEach(function(x){ x.querySelectorAll('select,input,textarea,[data-f=save]').forEach(function(e){ e.disabled = true; }); });
+      ltMsg(r, 'Saved. Marked Do Not Contact.', 'ok');
+      flash($('msg'), 'Call saved. The firm is marked Do Not Contact (' + d.doNotContact + ' record' + (d.doNotContact === 1 ? '' : 's') + ').', true);
+    } else ltMsg(r, 'Saved', 'ok');
+    loadMe();
+    if (d.answers) openAnswers(l, d.id);
+  }).catch(function(err){ if (err.message === 'auth') return; btn.disabled = false; btn.textContent = 'Save'; ltMsg(r, err.message, 'bad'); });
+}
+if (WIDE) { var ltSwap = function(){ if (mode !== 'rep' || !LEADS_OK) return; renderLeads(); if (FOLLOW) renderFollow(); ltWide(); }; try { WIDE.addEventListener('change', ltSwap); } catch(e) { try { WIDE.addListener(ltSwap); } catch(e2) {} } }
 function chips(name, list, type, value){
   return '<div class="chips" role="group">' + list.map(function(v, i){
     var sel = Array.isArray(value) ? value.indexOf(v) >= 0 : value === v;
@@ -335,7 +776,7 @@ function renderCode(){
   var link = repLink();
   var h = '<div class="card"><h3>My code</h3><p class="stat" style="margin-top:4px;" id="my-code">' + esc(ME.code || 'Not set yet') + '</p>' +
     '<p class="muted">A firm counts as yours only if it signs up with your code AND you logged a call to it before it signed up. Log every call.</p></div>';
-  h += '<div class="card"><h3>My sign-up link</h3><p class="muted">Email this to the firm. It keeps your code even if they reload the page.</p><div class="copybox" style="margin-top:8px;"><input type="text" id="my-link" readonly value="' + esc(link) + '" aria-label="My sign-up link"><button type="button" class="btn" id="copy-link">Copy link</button></div></div>';
+  h += '<div class="card"><h3>My sign-up link</h3><p class="muted">Email this to the firm. It keeps your code even if they reload the page.</p>' + (ME.code ? '<p class="muted" style="margin-top:4px;">Your code is at the end of the link: <b style="color:var(--n);overflow-wrap:anywhere;">rep=' + esc(encodeURIComponent(ME.code)) + '</b></p>' : '') + '<div class="copybox" style="margin-top:8px;"><textarea id="my-link" class="linkbox" readonly rows="3" aria-label="My sign-up link">' + esc(link) + '</textarea><button type="button" class="btn" id="copy-link">Copy link</button></div></div>';
   h += '<div class="card"><h3>Trade email wording</h3><p class="muted">For firms that want a trade account. Fill in their name. Copy info@roofscanuk.co.uk into every email until your company mailbox is set up.</p><div class="copybox" style="margin-top:8px;"><textarea id="trade-mail" readonly rows="14" aria-label="Trade email wording">' + esc(tradeEmail()) + '</textarea></div><p style="margin-top:8px;"><button type="button" class="btn" id="copy-mail">Copy email</button></p></div>';
   h += '<div class="card"><h3>What to send each firm type</h3><ul class="script" style="padding-left:18px;">';
   Object.keys(SEND).forEach(function(k){ h += '<li' + (k === ME.outreachType ? ' style="font-weight:700;"' : '') + '>' + esc(SEND[k]) + '</li>'; });
@@ -354,14 +795,14 @@ function earningsHtml(d){
     '<div class="card"><p class="muted">Awaiting payment</p><p class="stat">' + money(tot(function(i){ return i.status === 'awaiting payment'; })) + '</p></div>' +
     '<div class="card"><p class="muted">Paid so far</p><p class="stat">' + money(tot(function(i){ return i.status === 'paid'; })) + '</p></div>' +
     '<div class="card"><p class="muted">Firms signed / with a first paid job</p><p class="stat">' + firms.length + ' / ' + firms.filter(function(f){ return f.firstPaid; }).length + '</p></div></div>';
-  h += '<div class="card"><h3>Firms</h3>' + (firms.length ? '<div class="tablewrap"><table><thead><tr><th>Firm</th><th>Account</th><th>Signed</th><th>First paid job</th><th>Commission until</th><th>Paid jobs</th></tr></thead><tbody>' +
-    firms.map(function(f){ return '<tr><td>' + esc(f.name) + '</td><td>' + esc(f.kind) + '</td><td class="nowrap">' + esc(day(f.signed)) + '</td><td class="nowrap">' + esc(f.firstPaid ? day(f.firstPaid) : 'Not yet') + '</td><td class="nowrap">' + esc(f.commissionEnds ? day(f.commissionEnds) : '') + '</td><td>' + f.paidJobs + '</td></tr>'; }).join('') + '</tbody></table></div>'
+  h += '<div class="card"><h3>Firms</h3>' + (firms.length ? '<div class="tablewrap"><table class="stack"><thead><tr><th>Firm</th><th>Account</th><th>Signed</th><th>First paid job</th><th>Commission until</th><th>Paid jobs</th></tr></thead><tbody>' +
+    firms.map(function(f){ return '<tr><td class="t" data-label="Firm">' + esc(f.name) + '</td><td data-label="Account">' + esc(f.kind) + '</td><td class="nowrap" data-label="Signed">' + esc(day(f.signed)) + '</td><td class="nowrap big" data-label="First paid job">' + esc(f.firstPaid ? day(f.firstPaid) : 'Not yet') + '</td><td class="nowrap" data-label="Commission until">' + esc(f.commissionEnds ? day(f.commissionEnds) : '') + '</td><td data-label="Paid jobs">' + f.paidJobs + '</td></tr>'; }).join('') + '</tbody></table></div>'
     : '<p class="empty">No firms credited to you yet.</p>') + '</div>';
-  h += '<div class="card"><h3>Statements by month</h3>' + (st.length ? '<div class="tablewrap"><table><thead><tr><th>Month</th><th>Items</th><th>Total</th><th>Paid</th><th>Still owed</th></tr></thead><tbody>' +
-    st.map(function(m){ return '<tr><td>' + esc(new Date(m.month + '-15T12:00:00Z').toLocaleDateString('en-GB', { month:'long', year:'numeric' })) + '</td><td>' + m.count + '</td><td>' + money(m.total) + '</td><td>' + money(m.paid) + '</td><td>' + money(m.owed) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+  h += '<div class="card"><h3>Statements by month</h3>' + (st.length ? '<div class="tablewrap"><table class="stack"><thead><tr><th>Month</th><th>Items</th><th>Total</th><th>Paid</th><th>Still owed</th></tr></thead><tbody>' +
+    st.map(function(m){ return '<tr><td class="t" data-label="Month">' + esc(new Date(m.month + '-15T12:00:00Z').toLocaleDateString('en-GB', { month:'long', year:'numeric' })) + '</td><td data-label="Items">' + m.count + '</td><td class="big" data-label="Total">' + money(m.total) + '</td><td data-label="Paid">' + money(m.paid) + '</td><td class="big" data-label="Still owed">' + money(m.owed) + '</td></tr>'; }).join('') + '</tbody></table></div>'
     : '<p class="empty">Nothing yet.</p>') + '<p class="muted" style="margin-top:6px;">Statements are checked by Takhy Ndiaye Marrero and paid monthly, by the 7th working day. Refunded or cancelled jobs come off the next statement.</p></div>';
-  h += '<div class="card"><h3>Every item</h3>' + (items.length ? '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Firm</th><th>Detail</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
-    items.slice().reverse().map(function(i){ return '<tr><td class="nowrap">' + esc(day(i.date)) + '</td><td>' + esc(i.kind) + '</td><td>' + esc(i.firm) + '</td><td>' + esc(i.detail) + '</td><td class="nowrap">' + money(i.amount) + '</td><td>' + statusPill(i.status) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+  h += '<div class="card"><h3>Every item</h3>' + (items.length ? '<div class="tablewrap"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Firm</th><th>Detail</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
+    items.slice().reverse().map(function(i){ return '<tr><td class="nowrap" data-label="Date">' + esc(day(i.date)) + '</td><td data-label="Type">' + esc(i.kind) + '</td><td class="t" data-label="Firm">' + esc(i.firm) + '</td><td data-label="Detail">' + esc(i.detail) + '</td><td class="nowrap big" data-label="Amount">' + money(i.amount) + '</td><td class="big" data-label="Status">' + statusPill(i.status) + '</td></tr>'; }).join('') + '</tbody></table></div>'
     : '<p class="empty">Nothing yet. Commission is 10% of the inspection price of each paid job, for 12 months from a firm\'s first paid job.</p>') + '</div>';
   return h;
 }
@@ -417,8 +858,10 @@ var PACK = {
 };
 function renderScript(){
   var t = ME && ME.outreachType, keys = Object.keys(PACK.B);
-  var h = '<div class="card">' + (t && PACK.B[t] ? PACK.B[t] : keys.map(function(k){ return PACK.B[k]; }).join('')) + '<p class="muted" style="margin-top:8px;">Layout for every script: Attention, Interest, Pitch, Desire, Action, Referral. These are guides, not word-for-word. Ask, then stop talking and write down the answer. Calls are not recorded, so never say they are. Before you dial: check the lead\'s reason to call, and that it is not marked Do Not Contact.</p></div>';
-  h += '<div class="card">' + PACK.C + '</div><div class="card">' + PACK.D + '</div><div class="card">' + PACK.E + '</div><div class="card">' + PACK.F + '</div><div class="card">' + PACK.A + '</div>';
+  var sc = function(title, body, open, noh){ return '<details class="card sc"' + (open ? ' open' : '') + '><summary>' + esc(title) + '</summary><div class="sc-in' + (noh ? ' sc-noh' : '') + '">' + body + '</div></details>'; };
+  var h = sc('Your call script', (t && PACK.B[t] ? PACK.B[t] : keys.map(function(k){ return PACK.B[k]; }).join('')) + '<p class="muted" style="margin-top:8px;">Layout for every script: Attention, Interest, Pitch, Desire, Action, Referral. These are guides, not word-for-word. Ask, then stop talking and write down the answer. Calls are not recorded, so never say they are. Before you dial: check the lead\'s reason to call, and that it is not marked Do Not Contact.</p>', true, false);
+  h += sc('Objection answers', PACK.C, false, true) + sc('Getting past reception', PACK.D, false, true) + sc('Rules: never say, calling rules, replies', PACK.E, false, true) +
+    sc('How to log a call', PACK.F, false, true) + sc('What we sell and trade prices', PACK.A, false, true);
   h += '<p class="muted">Read-only copy of the Sales Partner training pack approved by Takhy Ndiaye Marrero on 9 Dec 2026.</p>';
   $('script').innerHTML = h;
 }
@@ -426,8 +869,8 @@ function renderScript(){
 function startRep(){
   $('rep').classList.remove('hide');
   document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); }); });
-  var tab = 'leads'; try { tab = sessionStorage.getItem('rs_rep_tab') || 'leads'; } catch(e) {}
-  loadMe().then(function(){ return loadLeads(); }).then(function(){ showTab(['leads','follow','code','money','script'].indexOf(tab) >= 0 ? tab : 'leads'); })
+  var tab = 'follow'; try { tab = sessionStorage.getItem('rs_rep_tab') || 'follow'; } catch(e) {}
+  loadMe().then(function(){ return loadLeads(); }).then(function(){ showTab(['leads','follow','code','money','script'].indexOf(tab) >= 0 ? tab : 'follow'); })
     .catch(function(e){ if (e.message !== 'auth') flash($('msg'), e.message); });
 }
 

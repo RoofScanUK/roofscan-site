@@ -222,14 +222,70 @@ html.ct #ct-suggest{display:block!important;}
 <script src="app-shell.js" defer></script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="app-nav.css">
+<link rel="stylesheet" href="rs-app.css">
+<style id="rp-style">
+/* Report generator, portal redesign phase 2 (10 Dec 2026, approved by Takhy Ndiaye Marrero): one section at a time with
+   Next and Back, an "All sections" view, the list of sections on the left on desktop, a light header with the save time. */
+html .header.rp-head{background:var(--rsa-paper) !important;box-shadow:none !important;position:static;padding:16px 16px 0;max-width:1120px;margin:0 auto;display:flex;}
+html .header.rp-head::after{display:none !important;}
+html .header.rp-head h1{color:var(--rsa-ink) !important;font-family:var(--rsa-sans) !important;font-size:24px !important;font-weight:700 !important;}
+html .header.rp-head .rsa-head__date{color:var(--rsa-mute);}
+.rp-head #headerLogo{display:none;}
+.rp-head #homeLink{margin-right:auto;}
+html .rp-head #homeLink{color:var(--rsa-navy) !important;border:0 !important;padding:0 !important;font-size:15px !important;}
+.rp-headrow{display:flex;flex-direction:column;gap:4px;width:100%;}
+.rp-headrow .rsa-head{margin-bottom:0;}
+#rp-saved{color:var(--rsa-ok);font-weight:600;}
+.card>.card-header{background:#fff !important;color:var(--rsa-ink) !important;font-size:18px !important;font-weight:650 !important;padding:14px 18px 6px !important;letter-spacing:-.01em;}
+html .card{border-radius:var(--rsa-r-card) !important;box-shadow:none !important;border-color:var(--rsa-line) !important;}
+.rp-off{height:0 !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important;border:0 !important;}
+#rp-steps{margin:0 0 16px;}
+#rp-steps[hidden]{display:none;}
+.rp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rp-top .rsa-cap{flex:1;min-width:0;}
+.rp-top .rsa-btn--quiet{min-height:44px;font-size:14px;padding:0 6px;}
+#rp-steps .rsa-dots{margin:8px 0 0;}
+.rp-list{display:none;}
+span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span.rsa-row__body{display:block;}
+.rp-list .rsa-row{min-height:48px;padding:8px 14px;}
+.rp-list .rsa-row__title{font-size:14.5px;font-weight:550;}
+.rp-n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rsa-line-2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--rsa-mute);flex:none;}
+.rp-list .rsa-row--sel .rp-n{background:var(--rsa-navy);border-color:var(--rsa-navy);color:#fff;}
+html .autosave-bar{background:var(--rsa-paper) !important;backdrop-filter:none;border-top:1px solid var(--rsa-line);padding:10px 16px !important;}
+html .autosave-bar .autosave-btn{background:#fff;color:var(--rsa-navy);border:1px solid var(--rsa-line-2);min-height:36px;}
+#rp-stepbar{display:flex;gap:8px;flex:1;justify-content:flex-end;min-width:0;}
+#rp-stepbar .rsa-btn{min-height:48px;}
+#rp-stepbar .rp-next{flex:1;max-width:420px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:48px;}
+html.rp-allmode .autosave-bar #rp-stepbar{display:none;}
+html.rp-allmode .autosave-bar{display:none !important;}
+#ct-progress{color:var(--rsa-mute) !important;justify-content:flex-start !important;margin-top:8px;font-size:13px !important;}
+#rp-steps #ct-prog-go{background:#fff !important;color:var(--rsa-navy) !important;border:1px solid var(--rsa-line-2) !important;min-height:44px;font-size:14px !important;padding:0 14px !important;}
+.rp-head #autosave-status{display:inline;color:var(--rsa-mute);}
+.rp-head [hidden]{display:none !important;}
+.rp-head #autosave-status.saving{color:var(--rsa-warn);}
+@media (min-width:900px){
+  .container.rp-grid{max-width:1120px;display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:28px;align-items:start;}
+  .container.rp-grid>*{grid-column:2;min-width:0;}
+  .container.rp-grid>#rp-steps{grid-column:1;grid-row:1 / span 60;position:sticky;top:16px;}
+  .rp-list{display:block;}
+  #rp-steps .rsa-dots{display:none;}
+  .rp-top .rsa-cap{display:none;}
+  .rp-top{justify-content:flex-end;}
+}
+</style>
+<script src="app-nav.js" data-page="reports" defer></script>
 </head>
 <body>
-<div class="header">
+<div class="header rp-head rsa">
   <img id="headerLogo" src="" alt="RoofScan UK">
-  <div class="header-text"><h1>RoofScan UK</h1><p>Drone Roof Inspection Report Generator</p></div>
-  <a id="homeLink" href="owner.html" style="margin-left:auto;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;">&larr; Dashboard</a>
+  <div class="rp-headrow">
+    <a id="homeLink" href="owner.html" class="rsa-back">&larr; Dashboard</a>
+    <div class="rsa-head"><div class="rsa-head__text"><div class="rsa-head__mark">RoofScan<span>UK</span></div><h1 id="rp-title">RoofScan UK</h1><p class="rsa-head__date" id="rp-head-line">Drone Roof Inspection Report Generator<span id="rp-savedwrap" hidden> · <span id="rp-saved"></span></span></p></div></div>
+  </div>
 </div>
 <div class="container">
+  <nav id="rp-steps" class="rsa" aria-label="Report sections" hidden></nav>
   <div id="ct-banner" style="display:none;margin:0 0 12px;padding:12px 14px;border:1px solid #DEDACE;background:#fff;font-size:14px;line-height:1.5;"></div>
   <div id="ct-steps"><strong>How to finish this report</strong><ol>
     <li>Check each photo is in the right section. Click any photo to enlarge it, then use "Attach to" to move it to the exact observation.</li>
@@ -3789,13 +3845,82 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <!-- AUTOSAVE BAR -->
-<div class="autosave-bar" id="autosave-bar">
+<div class="autosave-bar rsa" id="autosave-bar">
   <div class="autosave-status" id="autosave-status">All changes saved automatically</div>
   <div style="display:flex;gap:6px;">
     <button class="autosave-btn" onclick="clearSavedReport()">Clear saved</button>
   </div>
+  <div id="rp-stepbar"></div>
 </div>
 <div style="height:40px;"></div>
+<script>
+// ── One section at a time (portal redesign phase 2, 10 Dec 2026) ──
+// Steps: Job details, Photos, each roof section, then Summary and send. Next and Back in the bar at the bottom,
+// "All sections" shows the whole report as before. Sections that are not showing are folded (class rp-off) and inert,
+// so everything in them keeps working. The view chosen is remembered on this device only.
+(function(){
+  var VKEY = 'rs_rp_view', cur = 0, all = false, lastSig = '';
+  try { all = localStorage.getItem(VKEY) === 'all'; } catch(e) {}
+  // Where the writer got to on this job (this device only): the section to open again, and the progress bar on the jobs app's Today.
+  var PKEY = 'rs_rp_pos_' + ((new URLSearchParams(location.search)).get('job') || 'owner');
+  try { var sv = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (sv && sv.cur > 0) cur = sv.cur; } catch(e) {}
+  function q(s){ return document.querySelector(s); }
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function cardOf(sel){ var el = q(sel); return el && el.closest ? el.closest('.card') : null; }
+  function steps(){
+    var out = [];
+    out.push({ k:'job', t:'Job details', els:[q('#ct-steps'), cardOf('#address')] });
+    out.push({ k:'photos', t:'Photos', els:[cardOf('#bp-drop-zone')] });
+    var secs = document.querySelectorAll('#sectionsContainer > .card');
+    for (var i = 0; i < secs.length; i++) { var h = secs[i].querySelector('.card-header'); out.push({ k:'sec' + i, t: h ? h.textContent.trim() : 'Section ' + (i + 1), els:[secs[i]] }); }
+    out.push({ k:'summary', t:'Summary and send', els:[cardOf('#countRed'), q('#rsMarkCard'), q('#reviewBtn'), q('#ct-suggest')] });
+    out.forEach(function(s){ s.els = s.els.filter(Boolean); });
+    return out;
+  }
+  function icon(n){ return window.RSAppNav && RSAppNav.icon ? RSAppNav.icon(n) : ''; }
+  function draw(){
+    var list = steps(), nav = q('#rp-steps'), bar = q('#rp-stepbar'), cont = q('.container');
+    if (!nav || !bar || !cont) return;
+    if (cur > list.length - 1) cur = list.length - 1;
+    if (cur < 0) cur = 0;
+    try { var pv = JSON.parse(localStorage.getItem(PKEY) || 'null') || {}; if (pv.cur !== cur || pv.n !== list.length) localStorage.setItem(PKEY, JSON.stringify({ cur: cur, n: list.length, at: Date.now() })); } catch(e) {}
+    document.documentElement.classList.toggle('rp-allmode', all);
+    cont.classList.add('rp-grid');
+    list.forEach(function(s, i){ s.els.forEach(function(el){ var off = !all && i !== cur; el.classList.toggle('rp-off', off); if (off) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }); });
+    var n = list.length, s = list[cur], nx = list[cur + 1];
+    var sig = [all, cur, n, list.map(function(x){ return x.t; }).join('|')].join('#');
+    if (sig !== lastSig) {
+      lastSig = sig;
+      var dots = ''; for (var i = 0; i < n; i++) dots += '<i' + (i <= cur ? ' class="rsa-on"' : '') + '></i>';
+      nav.innerHTML = '<div class="rp-top"><span class="rsa-cap">' + (all ? 'All sections' : 'Section ' + (cur + 1) + ' of ' + n) + '</span>' +
+        '<button type="button" class="rsa-btn rsa-btn--quiet" id="rp-viewbtn" onclick="rpView()">' + (all ? 'One section at a time' : 'All sections') + '</button></div>' +
+        (all ? '' : '<div class="rsa-dots" aria-hidden="true">' + dots + '</div>') +
+        '<ul class="rsa-list rp-list rsa-mt3">' + list.map(function(x, i){ return '<li><button type="button" class="rsa-row' + (!all && i === cur ? ' rsa-row--sel' : '') + '"' + (!all && i === cur ? ' aria-current="true"' : '') + ' onclick="rpGo(' + i + ')"><span class="rp-n">' + (i + 1) + '</span><span class="rsa-row__body"><span class="rsa-row__title">' + esc(x.t) + '</span></span></button></li>'; }).join('') + '</ul>';
+      bar.innerHTML = all ? '' : '<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--icon" aria-label="Back a section" onclick="rpGo(' + (cur - 1) + ')"' + (cur ? '' : ' disabled') + '>' + (icon('back') || '&lsaquo;') + '</button>' +
+        (nx ? '<button type="button" class="rsa-btn rsa-btn--primary rp-next" onclick="rpGo(' + (cur + 1) + ')">Next: ' + esc(nx.t) + '</button>' : '');
+    }
+    nav.hidden = false;
+    // the writer's running count goes under the section header, so the bottom bar keeps one main button
+    var prog = q('#ct-progress'); if (prog && prog.parentNode !== nav) nav.appendChild(prog);
+    var t = q('#rp-title'), name = (q('#client') || {}).value || '';
+    var want = name ? name : 'RoofScan UK'; if (t && t.textContent !== want) t.textContent = want;
+  }
+  window.rpGo = function(i){ var list = steps(); if (i < 0 || i >= list.length) return; if (all) { var el = list[i].els[0]; if (el) el.scrollIntoView({ block:'start' }); return; } cur = i; lastSig = ''; draw(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  window.rpView = function(){ all = !all; try { localStorage.setItem(VKEY, all ? 'all' : 'steps'); } catch(e) {} lastSig = ''; draw(); };
+  window.rpStep = function(){ return all ? -1 : cur; };
+  // "Go to finish" (writers): open Summary and send first, so the button it scrolls to is on the screen.
+  document.addEventListener('click', function(e){ if (!e.target.closest || !e.target.closest('#ct-prog-go') || all) return; cur = steps().length - 1; lastSig = ''; draw(); }, true);
+  // The save time in the header (the bar keeps the full wording).
+  function saved(){ var st = q('#autosave-status'), w = q('#rp-savedwrap'), o = q('#rp-saved'); if (!st || !w || !o) return; var hide = /\bsaved\b/.test(st.className) || st.textContent === 'All changes saved automatically'; if (st.hidden !== hide) st.hidden = hide; /* only on a change, so the watcher does not wake itself */ if (/\bsaved\b/.test(st.className)) { o.textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }); w.hidden = false; } }
+  function start(){
+    var stEl = q('#autosave-status'), line = q('#rp-head-line'); if (stEl && line && stEl.parentNode !== line) { line.appendChild(document.createTextNode(' ')); line.appendChild(stEl); }
+    draw(); saved();
+    try { new MutationObserver(saved).observe(q('#autosave-status'), { attributes:true, childList:true, characterData:true, subtree:true }); } catch(e) {}
+    setInterval(draw, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 
 </body>
 </html>

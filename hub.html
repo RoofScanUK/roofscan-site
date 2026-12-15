@@ -110,65 +110,101 @@ main{padding:14px;}
 <script src="app-shell.js" defer></script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="app-nav.css">
+<link rel="stylesheet" href="rs-app.css">
+<style id="hub-style">
+/* Owner hub, portal redesign phase 2 (10 Dec 2026): the shared simple style, no emoji, one hero card. */
+html body.rsa{background:var(--rsa-paper) !important;max-width:none;margin:0;}
+.hub-main{margin:0 auto;max-width:720px;}
+@media (min-width:900px){.hub-main{margin:0;}}
+html .hub-head h1,html .rsa .today-title{color:var(--rsa-ink) !important;font-family:var(--rsa-sans) !important;font-weight:650 !important;letter-spacing:-.01em;}
+html .rsa .today-card.has-job .today-title{color:#fff !important;}
+.hub-head .greeting{color:var(--rsa-mute);font-size:13.5px;margin:0;}
+.hub-head .sub{color:var(--rsa-mute);font-size:13.5px;margin:0;}
+.hub-ico svg,.action-icon svg{width:20px;height:20px;}
+.rsa-row__chev svg{width:20px;height:20px;}
+.today-card{border-radius:var(--rsa-r-card);padding:var(--rsa-s5);margin:0;}
+.today-card.has-job{background:var(--rsa-navy);border:0;}
+.today-card.has-job .today-eyebrow{color:#C9D0DE;}
+.today-card.has-job .today-title{color:#fff;}
+.today-card.has-job .today-detail{color:#D5DBE6;}
+.today-card.no-job{background:var(--rsa-card);border:1px solid var(--rsa-line);}
+.today-title{margin:8px 0 4px;}
+html .rsa-list .tool-primary,html .rsa-list .action-card{background:none !important;border:0;border-top:1px solid var(--rsa-line);border-radius:0;margin:0;padding:10px 16px;box-shadow:none !important;animation:none;position:static;overflow:visible;}
+.rsa-list > li:first-child > .rsa-row{border-top:0 !important;}
+.tool-primary::before{display:none !important;}
+.action-text .rsa-cap{display:block;}
+span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span.rsa-row__body{display:block;}
+.push-prompt.rsa-card{display:none;align-items:center;gap:12px;background:var(--rsa-card);}
+.push-prompt.rsa-card.show{display:flex;}
+.push-prompt-title{color:var(--rsa-ink);font-size:15px;font-weight:600;}
+.push-prompt-sub{color:var(--rsa-mute);font-size:13.5px;margin-top:1px;}
+.push-prompt-text{flex:1;min-width:0;}
+</style>
+<script src="app-nav.js" data-page="hub" defer></script>
 </head>
-<body>
-<div class="hdr">
-  <div class="greeting" id="greeting">Good morning</div>
-  <div class="title">RoofScan UK</div>
-  <div class="sub">Takhy Ndiaye Marrero</div>
-</div>
-<main>
-  
-  <div class="push-prompt" id="push-prompt">
-    <div class="push-prompt-icon">🔔</div>
+<body class="rsa">
+<main class="rsa-main hub-main">
+<header class="rsa-head hub-head">
+  <div class="rsa-head__text">
+    <div class="rsa-head__mark">RoofScan<span>UK</span></div>
+    <h1 class="rsa-page-title title">RoofScan UK</h1>
+    <div class="rsa-head__date"><span class="greeting" id="greeting">Good morning</span> · <span class="sub">Takhy Ndiaye Marrero</span></div>
+  </div>
+</header>
+<div class="rsa-stack">
+  <div class="push-prompt rsa-card" id="push-prompt">
+    <span class="rsa-row__lead hub-ico" data-i="alerts"></span>
     <div class="push-prompt-text">
       <div class="push-prompt-title">Get notified instantly</div>
       <div class="push-prompt-sub">New bookings & trade jobs, even with the app closed</div>
     </div>
-    <button class="push-prompt-btn" onclick="enablePush()">Enable</button>
-    <button class="push-prompt-dismiss" onclick="dismissPush()">×</button>
+    <button class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="enablePush()">Enable</button>
+    <button class="rsa-iconbtn" aria-label="Not now" onclick="dismissPush()"><span class="hub-ico" data-i="close"></span></button>
   </div>
 
-  <div id="at-connect-section" class="at-connect" style="display:none;">
-    <div class="at-connect-label">Connect Airtable to see live jobs</div>
-    <input type="password" id="at-token" class="at-input" placeholder="patXXXXXXXXXXXXXXXXXXXXXXXX">
-    <button class="at-btn" onclick="connectAT()">Connect →</button>
+  <div id="at-connect-section" class="rsa-card" style="display:none;">
+    <div class="rsa-cap">Connect Airtable to see live jobs</div>
+    <input type="password" id="at-token" class="rsa-input rsa-mt2" placeholder="patXXXXXXXXXXXXXXXXXXXXXXXX">
+    <button class="rsa-btn rsa-btn--secondary rsa-btn--block rsa-mt2" onclick="connectAT()">Connect →</button>
   </div>
   <div id="today-card" class="today-card no-job">
-    <div class="today-eyebrow">Today</div>
-    <div class="today-title" id="today-title"><span class="spinner"></span></div>
-    <div class="today-detail" id="today-detail"></div>
+    <div class="today-eyebrow rsa-cap">Today</div>
+    <div class="today-title rsa-title" id="today-title"><span class="spinner"></span></div>
+    <div class="today-detail rsa-small" id="today-detail"></div>
   </div>
-  <a id="action-card" class="action-card" href="reports.html">
-    <div class="action-icon" id="action-icon">📋</div>
-    <div class="action-text">
-      <div class="action-eyebrow" id="action-eyebrow">Daily tool</div>
-      <div class="action-title" id="action-title">Open Report Generator</div>
-      <div class="action-detail" id="action-detail">Pre-fills from Airtable · auto RoofScore</div>
-    </div>
-    <div class="action-arrow">›</div>
-  </a>
-  <a class="tool-primary" href="reports.html">
-    <div class="tp-icon">📋</div>
-    <div>
-      <div class="tp-name">Report Generator</div>
-      <div class="tp-desc">Load job · findings bank · auto RoofScore · download</div>
-    </div>
-    <div class="tp-arrow">›</div>
-  </a>
-  <a class="tool-primary ops-card" href="owner.html">
-    <div class="tp-icon">⚙️</div>
-    <div>
-      <div class="tp-name">Owner dashboard</div>
-      <div class="tp-desc">Jobs · team · approvals · pay runs</div>
-    </div>
-    <div class="tp-arrow">›</div>
-  </a>
-  <div class="spacer"></div>
+  <ul class="rsa-list">
+    <li><a id="action-card" class="action-card rsa-row" href="reports.html">
+      <span class="rsa-row__lead action-icon" id="action-icon"></span>
+      <span class="rsa-row__body action-text">
+        <span class="rsa-cap action-eyebrow" id="action-eyebrow">Daily tool</span>
+        <span class="rsa-row__title action-title" id="action-title">Open Report Generator</span>
+        <span class="rsa-row__sub action-detail" id="action-detail">Pre-fills from Airtable · auto RoofScore</span>
+      </span>
+      <span class="rsa-row__chev hub-ico" data-i="chev"></span>
+    </a></li>
+    <li><a class="tool-primary rsa-row" href="reports.html">
+      <span class="rsa-row__lead hub-ico" data-i="reports"></span>
+      <span class="rsa-row__body">
+        <span class="rsa-row__title tp-name">Report Generator</span>
+        <span class="rsa-row__sub tp-desc">Load job · findings bank · auto RoofScore · download</span>
+      </span>
+      <span class="rsa-row__chev hub-ico" data-i="chev"></span>
+    </a></li>
+    <li><a class="tool-primary ops-card rsa-row" href="owner.html">
+      <span class="rsa-row__lead hub-ico" data-i="settings"></span>
+      <span class="rsa-row__body">
+        <span class="rsa-row__title tp-name">Owner dashboard</span>
+        <span class="rsa-row__sub tp-desc">Jobs · team · approvals · pay runs</span>
+      </span>
+      <span class="rsa-row__chev hub-ico" data-i="chev"></span>
+    </a></li>
+  </ul>
+</div>
 </main>
 <script>
 const hr=new Date().getHours();
-document.getElementById('greeting').textContent=(hr<12?'Good morning ☀️':hr<17?'Good afternoon 👋':hr<21?'Good evening 🌆':'Working late 🌙')+', Takhy';
+document.getElementById('greeting').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':hr<21?'Good evening':'Working late')+', Takhy';
 function connectAT(){
   if(typeof AT==='undefined'){alert('Airtable connection script failed to load.');return;}
   var t=document.getElementById('at-token').value.trim();
@@ -204,17 +240,19 @@ function showToday(today,active){
   }
 }
 function showAction(today,alerts,active){
+  var li=document.getElementById('action-card').parentElement; if(li) li.style.display='';
   var card=document.getElementById('action-card'),icon=document.getElementById('action-icon'),eyebrow=document.getElementById('action-eyebrow'),title=document.getElementById('action-title'),detail=document.getElementById('action-detail');
   var overdue=alerts&&alerts.find(function(a){return a.type==='overdue';});
-  if(overdue){card.style.display='flex';card.href='reports.html?job='+overdue.id;icon.textContent='⚠️';eyebrow.textContent='Report overdue';title.textContent=overdue.client+' — write report now';detail.textContent='Inspection was '+overdue.date+' — write the report to request payment';}
+  if(overdue){card.style.display='';card.href='reports.html?job='+overdue.id;hubIcon(icon,'warn');icon.className='rsa-row__lead rsa-row__lead--warn action-icon';eyebrow.textContent='Report overdue';title.textContent=overdue.client+': write report now';detail.textContent='Inspection was '+overdue.date+', write the report to request payment';}
   else if(active&&active.find(function(j){var s=j.fields['fldhm3oLpNvtD8Thc'];return(s&&s.name?s.name:s)==='Complete';})){
     var c=active.find(function(j){var s=j.fields['fldhm3oLpNvtD8Thc'];return(s&&s.name?s.name:s)==='Complete';});
-    card.style.display='flex';card.href='reports.html?job='+c.id;icon.textContent='📋';eyebrow.textContent='Ready to write';title.textContent='Write report — '+(c.fields['fld8R0gd2hcYSnmi5']||'Client');detail.textContent='Inspection complete · pre-fills automatically';
+    card.style.display='';card.href='reports.html?job='+c.id;hubIcon(icon,'reports');eyebrow.textContent='Ready to write';title.textContent='Write report: '+(c.fields['fld8R0gd2hcYSnmi5']||'Client');detail.textContent='Inspection complete · pre-fills automatically';
   }else if(today&&today.length>0){
-    card.style.display='flex';card.href='owner.html';icon.textContent='✈️';eyebrow.textContent='Job today';title.textContent='Check today\'s jobs';detail.textContent='See who has claimed them on the owner dashboard';
+    card.style.display='';card.href='owner.html';hubIcon(icon,'drone');eyebrow.textContent='Job today';title.textContent='Check today\'s jobs';detail.textContent='See who has claimed them on the owner dashboard';
   }else{
-    // Nothing distinct to flag right now — Report Generator tile below covers this, so skip the duplicate.
+    // Nothing distinct to flag right now: the Report Generator row below covers this, so skip the duplicate.
     card.style.display='none';
+    if(card.parentElement) card.parentElement.style.display='none';
   }
 }
 
@@ -240,6 +278,11 @@ function dismissPush(){
 }
 setTimeout(checkPushPrompt, 1200);
 
+// Icons: the same line drawings as the bar and sidebar (app-nav.js), never emoji.
+function hubIcon(el,name){ if(!el) return; el.setAttribute('data-i',name); el.innerHTML=(window.RSAppNav&&RSAppNav.icon)?RSAppNav.icon(name):''; }
+function hubIcons(){ document.querySelectorAll('[data-i]').forEach(function(e){ if(!e.firstChild && window.RSAppNav) e.innerHTML=RSAppNav.icon(e.getAttribute('data-i')); }); }
+document.addEventListener('DOMContentLoaded', hubIcons);
+hubIcon(document.getElementById('action-icon'),'reports');
 initHub();
 </script>
 </body>

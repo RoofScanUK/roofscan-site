@@ -142,6 +142,91 @@ details.ctr>summary:hover{background:#FAF8F2;}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="app-nav.css">
+<link rel="stylesheet" href="rs-app.css">
+<style>
+/* Portal redesign (10 Dec 2026): owner page rules for the new header, Today's "Needs you" list and detail, the Jobs
+   filters, and bigger small text (Takhy Ndiaye Marrero, 9 Dec: the small text was hard to read). Page-local only. */
+html#rs body{font-size:15px;}
+#rs .own-head{padding:14px 16px 0;}
+#rs .main>.wrap{min-width:0;max-width:100%;box-sizing:border-box;}
+@media(max-width:959.98px){#rs .main>.wrap{width:100%;}}
+@media(min-width:960px){#rs .main>.wrap{max-width:1180px;}}
+@media(min-width:900px){#rs .own-head{padding:28px 32px 0;max-width:1180px;}}
+#rs .own-head .rsa-head{margin-bottom:4px;align-items:flex-start;}
+#rs .own-head .rsa-iconbtn,#rs .own-head .rsa-avatar{margin-top:4px;}
+#rs #own-av{width:44px;height:44px;}
+#rs .own-head h1.rsa-page-title{font-weight:700 !important;font-size:24px !important;line-height:1.2 !important;color:var(--rsa-ink) !important;}
+@media(min-width:900px){#rs .own-head h1.rsa-page-title{font-size:28px !important;}}
+#rs .own-head .sysline{display:block;font-size:14px;margin-top:2px;}
+#rs .own-head .sysline:empty{display:none;}
+#rs h2.rsa-cap{font-family:var(--rsa-sans) !important;color:var(--rsa-mute) !important;font-size:12px !important;font-weight:600;letter-spacing:.06em !important;margin:0;}
+#rs h2.rsa-title{font-family:var(--rsa-sans) !important;font-weight:650;}
+#rs .own-sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;min-height:28px;}
+#rs .own-sech .rsa-btn--quiet{min-height:32px;}
+#rs .own-left,#rs .own-right{min-width:0;}
+#rs .own-right{margin-top:24px;}
+@media(min-width:900px){#rs .own-right{margin-top:0;}}
+#rs .own-right #nd-claimed-wrap[hidden]{display:none !important;}
+#rs .rsa-sheet__panel,#rs .rsa-sheet section{margin:0 !important;}
+#rs .own-dhead{flex:1;min-width:0;}
+#rs .own-dhead .rsa-small{margin-top:2px;overflow-wrap:anywhere;}
+#rs .rsa-sheet__head{align-items:flex-start;padding-top:12px;}
+#rs #nd-list .rsa-row,#rs #nd-claimed .rsa-row{font-family:var(--rsa-sans);}
+#rs .rsa-row__body{flex:1;min-width:0;display:block;}
+#rs .rsa-row__title,#rs .rsa-row__sub{display:block;}
+#rs .rsa-row__title{display:-webkit-box;}
+#rs .own-norow{cursor:default;}
+#rs .own-ul{margin:6px 0 0 20px;padding:0;font-size:15px;line-height:1.5;color:var(--rsa-text);}
+#rs .own-ul li{margin:2px 0;}
+#rs .own-pre{white-space:pre-line;overflow-wrap:anywhere;}
+#rs .own-why{display:inline;}
+#rs .own-why>summary{display:inline;cursor:pointer;font-weight:600;text-decoration:underline;list-style:none;}
+#rs .own-why>summary::-webkit-details-marker{display:none;}
+#rs .own-why>summary::before,#rs .own-why>summary::after{content:none !important;display:none !important;}
+#rs .rsa-sheet__panel:focus,#rs .rsa-sheet__panel:focus-visible{outline:none !important;}
+#rs .own-why[open]>summary{display:inline-block;margin-bottom:6px;}
+#rs .own-why .note{margin:6px 0 0;font-size:14px;}
+#rs details.own-why.rsa-mt4{display:block;}
+#rs .own-more{border-top:1px solid var(--rsa-line);padding:8px 16px;flex:none;}
+#rs .own-more .rsa-row{min-height:52px;}
+#rs .own-danger .rsa-row__title{color:var(--rsa-bad);}
+#rs .rsa-sheet__foot[hidden]{display:none;}
+#rs .rsa-notice details .note{color:var(--ink);}
+/* extras: the existing count box sits inside the detail, its own buttons replaced by the bar at the bottom */
+#rs #nd-body .ex-acts{display:none;}
+#rs #nd-body [id^="exj-"]{border-left:0 !important;padding:0 !important;margin:0 !important;background:none !important;font-size:15px;}
+#rs #nd-body [id^="exj-"] table{width:100%;font-size:15px;}
+#rs #nd-body [id^="exj-"] td{padding:8px 6px;}
+#rs #nd-body [id^="exj-"] input[type=number]{width:64px !important;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--rsa-line-2);border-radius:8px;}
+/* Jobs: three filters on one list */
+#rs .own-seg{margin:0 0 16px;max-width:560px;font-size:16px;}
+#rs .own-segn{font-size:12.5px;font-weight:600;color:var(--rsa-mute);margin-left:4px;}
+#rs .own-segn:empty{display:none;}
+#rs .own-jobs section[hidden]{display:none;}
+/* the old tab row: hidden while the bar and sidebar show (app-nav.css); if they ever fail it wraps instead of running off */
+@media(max-width:899.98px){html#rs:not(.rs-nav-on) #tabs{flex-wrap:wrap !important;overflow:visible !important;}}
+/* bigger small text everywhere on this page (Settings and health, Team, Money, Jobs, quick actions) */
+html#rs .wrap .small,html#rs .wrap .muted.small,html#rs #kdlg .small{font-size:14px !important;line-height:1.5;}
+html#rs .lbl{font-size:12px !important;}
+html#rs .lbl>span[id]:not(:empty){font-size:12px !important;}
+html#rs .kv{font-size:14px;grid-template-columns:110px minmax(0,1fr);}
+html#rs .fold-t{font-size:16px;}
+html#rs .fold-s{font-size:14px;}
+html#rs .sh-name{font-size:15.5px;}
+html#rs .sh-detail{font-size:14.5px;}
+html#rs .sh-lv,html#rs .sh-when{font-size:12.5px;}
+html#rs .sh-fold summary{font-size:14px;}
+html#rs .ctr-sum-meta,html#rs .ctr-sum-todo{font-size:14px;}
+html#rs .ctr-lbl{font-size:12px;}
+html#rs .logl,html#rs .note{font-size:14px;}
+html#rs .chip,html#rs .pill{font-size:12px !important;}
+html#rs .klist button span{font-size:14px;}
+html#rs .khint{font-size:12.5px;}
+html#rs .cc-r,html#rs .covcard{font-size:14px;}
+@media(max-width:899.98px){html#rs .wrap input,html#rs .wrap select,html#rs .wrap textarea{font-size:16px;}}
+</style>
+<script src="app-nav.js" data-page="owner" defer></script>
 </head>
 <body>
 <div id="login" style="display:none;padding:60px 18px;max-width:420px;margin:0 auto;">
@@ -171,16 +256,56 @@ details.ctr>summary:hover{background:#FAF8F2;}
     </nav>
   </aside>
   <div class="main">
-  <div class="top"><div class="top-in">
-    <div><div class="eyebrow">RoofScan UK</div><h1>Owner dashboard</h1><a class="sysline" id="sysline" href="#settings" title="Open System health"></a></div>
-    <div class="top-actions"><button type="button" class="kbtn" id="kbtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>Quick actions<kbd>Ctrl K</kbd></button><a class="btn sec" href="sales.html" style="text-decoration:none;">Sales Partners</a><button class="btn sec" onclick="logout()">Log out</button><button class="btn" onclick="load()">Refresh</button></div>
-  </div></div>
+  <!-- Portal redesign 10 Dec 2026: one simple header (page title, date, search, initials). Log out and Refresh moved to
+       the sidebar and More sheet (app-nav.js clicks the hidden Log out button so its checks still run). -->
+  <header class="rsa own-head" id="own-head">
+    <div class="rsa-head">
+      <div class="rsa-head__text">
+        <div class="rsa-head__mark">RoofScan<span>UK</span></div>
+        <h1 class="rsa-page-title" id="pg-title">Today</h1>
+        <div class="rsa-head__date" id="pg-date"></div>
+        <a class="sysline" id="sysline" href="#settings" title="Open System health"></a>
+      </div>
+      <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" id="kbtn" aria-haspopup="dialog" aria-label="Search and quick actions" title="Search and quick actions"><svg class="rsa-icon rsa-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><kbd hidden>Ctrl K</kbd></button>
+      <button type="button" class="rsa-avatar rsa-phone-only" id="own-av" aria-label="More: Sales Partners, settings, log out">TN</button>
+      <span class="own-hidden" hidden><button class="btn sec" onclick="logout()">Log out</button><button class="btn" onclick="load()">Refresh</button></span>
+    </div>
+  </header>
   <div class="wrap">
-    <div class="metrics" id="stats"></div>
-
     <div class="panel" data-panel="today">
-      <div id="push-box" data-rs-push="admin" data-token-key="rs_owner_token"></div>
-      <div id="allclear" class="box pad" style="display:none;"><b style="color:var(--navy);">All clear.</b> <span class="muted">Nothing is waiting for you right now.</span></div>
+      <!-- Today (portal redesign, 10 Dec 2026): 4 numbers and ONE "Needs you" list. Each row opens its own detail with one
+           main button and the rest under "More". The old sections below stay in the page, hidden, as the place each list is
+           loaded into (their counters and buttons are what the rows and details use). -->
+      <div class="rsa">
+        <div class="rsa-kpis rsa-kpis--four" id="stats"></div>
+        <div class="rsa-split own-split rsa-mt6">
+          <div class="own-left">
+            <div class="own-sech"><h2 class="rsa-cap" id="nd-h">Needs you</h2><span class="rsa-badge rsa-badge--bad" id="nd-n" hidden></span></div>
+            <div class="rsa-list" id="nd-list" role="list" aria-labelledby="nd-h"></div>
+            <div id="allclear" class="rsa-card rsa-empty" style="display:none;"><div class="rsa-empty__icon"><svg class="rsa-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg></div><p class="rsa-empty__text"><b class="rsa-ink">All clear.</b> Nothing is waiting for you right now.</p></div>
+          </div>
+          <div class="own-right">
+            <div class="rsa-desk-only" id="nd-claimed-wrap">
+              <div class="own-sech"><h2 class="rsa-cap">Claimed right now</h2><button type="button" class="rsa-btn rsa-btn--quiet rsa-btn--sm" id="nd-alljobs">All jobs</button></div>
+              <div class="rsa-list" id="nd-claimed"></div>
+            </div>
+            <div class="rsa-sheet" id="nd-sheet" hidden>
+              <div class="rsa-sheet__backdrop"></div>
+              <section class="rsa-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="nd-title">
+                <div class="rsa-sheet__handle"></div>
+                <header class="rsa-sheet__head">
+                  <div class="own-dhead"><div class="rsa-cap" id="nd-kind"></div><h2 class="rsa-title" id="nd-title"></h2><div class="rsa-small" id="nd-sub"></div></div>
+                  <button type="button" class="rsa-iconbtn" id="nd-close" aria-label="Close"><svg class="rsa-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                </header>
+                <div class="rsa-sheet__body" id="nd-body"></div>
+                <div class="own-more" id="nd-more" hidden><div class="rsa-list" id="nd-more-list"></div></div>
+                <footer class="rsa-sheet__foot" id="nd-foot"></footer>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="today-src" hidden>
       <div class="grid2">
         <section data-today="reviews"><div class="lbl"><span>Reports waiting for approval</span><span id="rev-n"></span></div><div class="box" id="reviews"><div class="empty">Loading…</div></div></section>
         <section data-today="redo"><div class="lbl"><span>Photos being redone</span><span id="redo-n"></span></div><div class="box" id="redo"><div class="empty">Loading…</div></div></section>
@@ -190,9 +315,9 @@ details.ctr>summary:hover{background:#FAF8F2;}
         <section data-today="team"><div class="lbl"><span>Team: waiting on you</span><span id="teamact-n" class="small"></span></div><div class="box" id="teamact"></div></section>
         <section data-today="droneaudit"><div class="lbl"><span>Drones approved automatically</span><span id="da-n" class="small"></span></div><div class="box" id="droneaudit"></div></section>
         <section data-today="needs"><div class="lbl"><span>Contractor documents</span><span id="needs-n" class="small"></span></div><div id="needs"></div></section>
-        <section data-today="storm"><div class="lbl"><span>Storm alerts</span><span id="storm-n" class="small"></span></div><div class="box pad" id="storm"><span class="muted small">Loading…</span></div></section>
         <section data-today="suggest"><div class="lbl"><span>Suggestions from contractors</span><span id="sug-n"></span></div><div class="box" id="suggest"><div class="empty">Loading…</div></div></section>
         <section data-today="health"><div class="lbl"><span>System health</span><span id="health-n" class="small"></span></div><div class="box pad" id="health"><span class="muted small">Checking…</span></div></section>
+      </div>
       </div>
     </div>
 
@@ -215,10 +340,16 @@ details.ctr>summary:hover{background:#FAF8F2;}
     </div>
 
     <div class="panel" data-panel="jobs" hidden>
-      <div class="grid2">
-        <section><div class="lbl">Claimed right now</div><div class="box" id="claimed"></div></section>
-        <section><div class="lbl">Stand-downs (unsafe to fly, no penalty)</div><div class="box" id="stood"></div></section>
-        <section><div class="lbl">Missed jobs</div><div class="box" id="missed"></div></section>
+      <!-- Jobs (10 Dec 2026): claimed, stand-downs and missed jobs as three filters on one list. -->
+      <div class="rsa rsa-seg own-seg" id="jf" role="group" aria-label="Show jobs">
+        <button type="button" data-jf="claimed" aria-pressed="true">Claimed <span class="own-segn" id="jf-claimed-n"></span></button>
+        <button type="button" data-jf="stood" aria-pressed="false">Stand-downs <span class="own-segn" id="jf-stood-n"></span></button>
+        <button type="button" data-jf="missed" aria-pressed="false">Missed <span class="own-segn" id="jf-missed-n"></span></button>
+      </div>
+      <div class="own-jobs">
+        <section data-jf-sec="claimed"><div class="lbl">Claimed right now</div><div class="box" id="claimed"></div></section>
+        <section data-jf-sec="stood" hidden><div class="lbl">Stand-downs (unsafe to fly, no penalty)</div><div class="box" id="stood"></div></section>
+        <section data-jf-sec="missed" hidden><div class="lbl">Missed jobs</div><div class="box" id="missed"></div></section>
       </div>
     </div>
 
@@ -233,6 +364,7 @@ details.ctr>summary:hover{background:#FAF8F2;}
 
     <div class="panel" data-panel="settings" hidden>
       <!-- System health (21 Nov 2026): every check /owner/health returns, one row each, problems first. Read only. -->
+      <div id="push-box" data-rs-push="admin" data-token-key="rs_owner_token"></div>
       <section id="syshealth"><div class="lbl"><span>System health</span><span id="sh-sum" class="small"></span></div>
         <div class="box">
           <div class="sh-head"><div><div class="sh-big" id="sh-big">Not checked yet</div><div class="small muted" id="sh-at">Opens when you visit this page.</div></div><button type="button" class="btn sec" id="sh-refresh">Refresh</button></div>
@@ -246,6 +378,7 @@ details.ctr>summary:hover{background:#FAF8F2;}
         <section><details class="fold"><summary><span class="fold-t">Booking hours (Cal.com)</span><span class="fold-s">When clients can book <span id="cal-name" class="small"></span></span></summary><div class="box pad" id="cal"><span class="muted small">Loading…</span></div></details></section>
         <section><details class="fold"><summary><span class="fold-t">Time off</span><span class="fold-s">Cal.com out of office dates</span></summary><div class="box pad" id="ooo"><span class="muted small">Loading…</span></div></details></section>
       </div>
+      <section id="storm-sec"><div class="lbl"><span>Storm alerts and Storm Check ad links</span><span id="storm-n" class="small"></span></div><div class="box pad" id="storm"><span class="muted small">Loading…</span></div></section>
     </div>
   </div>
   </div>
@@ -258,8 +391,13 @@ details.ctr>summary:hover{background:#FAF8F2;}
     <button type="button" data-go="jobs">Jobs <span>Claimed, stand-downs, missed</span></button>
     <button type="button" data-go="team">Team <span>Contractors and coverage map</span></button>
     <button type="button" data-go="money">Money <span>Pay run and trade invoicing</span></button>
-    <button type="button" data-go="settings">Settings <span>Capacity, flight times, booking hours</span></button>
+    <button type="button" data-go="settings">Settings <span>Notifications, capacity, flight times, booking hours, time off</span></button>
     <button type="button" data-go="health">System health <span>Every system, one row each</span></button>
+    <button type="button" data-go="notify">Notifications <span>Phone notifications for this dashboard</span></button>
+    <button type="button" data-go="storm">Storm alerts <span>Met Office warnings, automatic storm emails, Storm Check ad links</span></button>
+    <button type="button" data-go="href:sales.html?view=owner">Sales Partners <span>Owners and reps, leads and earnings</span></button>
+    <button type="button" data-go="href:reports.html">Report generator <span>Write or load a report</span></button>
+    <button type="button" data-go="href:hub.html">Hub <span>Links to every RoofScan page</span></button>
     <button type="button" data-go="refresh">Refresh <span>Reload everything on the dashboard</span></button>
   </div>
   <p class="khint">Enter opens the first match. Esc closes.</p>
@@ -311,7 +449,7 @@ async function load(){
   data=r.data;$('login').style.display='none';$('app').style.display='block';
   loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();
   const c=data.counts;
-  $('stats').innerHTML=[['Scans open',c.scansOpen],['Reports open',c.reportsOpen],['Scans claimed',c.scansClaimed],['Reports claimed',c.reportsClaimed]].map(x=>`<div class="metric"><div class="n">${x[1]}</div><div class="t">${x[0]}</div></div>`).join('');
+  $('stats').innerHTML=[['Scans open',c.scansOpen],['Reports open',c.reportsOpen],['Scans claimed',c.scansClaimed],['Reports claimed',c.reportsClaimed]].map(x=>`<div class="rsa-kpi"><div class="rsa-cap">${x[0]}</div><div class="rsa-num">${Number(x[1])||0}</div></div>`).join('');
   $('needs-n').textContent=data.needsYou.length?data.needsYou.length+' to sort':'';
   $('needs').innerHTML=data.needsYou.length?data.needsYou.map(n=>`<div class="attn" style="cursor:pointer;" onclick="openCtr('${n.id}')" title="Open ${esc(n.name)}"><b>${esc(n.name)}</b><ul>${n.needs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''):'<div class="box empty">Nothing needs your attention.</div>';
   // The team (people we've taken on: switched on, or approved and setting up) is shown, most urgent first.
@@ -331,6 +469,13 @@ async function load(){
   const rank=ct=>{const t=todo(ct); return t.you.length?0:(t.them.length?1:2);};
   const teamYou=data.contractors.filter(isTeam).filter(c=>todo(c).you.length);
   window._teamYou=teamYou.length;
+  // Today's "Needs you" (10 Dec 2026): one row per person, merging "Team: waiting on you" with the contractor documents
+  // list (the same people), so nobody shows twice.
+  { const rows=[], byId={};
+    teamYou.forEach(c=>{const t=todo(c);const r={id:c.id,name:c.name,role:c.role,you:t.you.slice(),them:t.them.slice(),docs:[]};rows.push(r);byId[c.id]=r;});
+    (data.needsYou||[]).forEach(n=>{let r=byId[n.id];if(!r){r={id:n.id,name:n.name,role:'',you:[],them:[],docs:[]};rows.push(r);byId[n.id]=r;}
+      (n.needs||[]).forEach(x=>{if(!r.you.includes(x)&&!r.docs.includes(x))r.docs.push(x);});});
+    window._teamRows=rows; }
   $('teamact-n').textContent=teamYou.length?teamYou.length+' to do':'';
   $('teamact').innerHTML=teamYou.map(c=>`<div class="item" style="cursor:pointer;" onclick="openCtr('${c.id}')"><b style="color:var(--navy);">${esc(c.name)}</b> <span class="muted small">${esc(c.role)}</span><div class="small" style="margin-top:2px;">${todo(c).you.map(esc).join(' · ')}</div></div>`).join('');
   drawDroneAudit();
@@ -384,6 +529,8 @@ async function load(){
     }).join('')+'</div>';
   };
   $('stood').innerHTML=jl(data.standDowns,j=>`<div class="item"><div class="ch"><span class="name">${jobName(j)}</span><span class="chip warn">Stood down</span></div>${kv([['Job date',esc(j.date)],['Property',esc(j.address)]])}${fmtLog(j.reason)}${j.weatherCheck?`<div class="small muted" style="margin-top:6px;white-space:pre-wrap;"><b>Weather checks before the job:</b>\n${esc(j.weatherCheck)}</div>`:'<div class="small muted" style="margin-top:6px;">No weather check was logged before this job.</div>'}</div>`);
+  [['claimed',data.claimed],['stood',data.standDowns],['missed',data.misses]].forEach(([k,a])=>{const el=$('jf-'+k+'-n');if(el)el.textContent=(a||[]).length?String(a.length):'';});
+  drawClaimedSide();
   $('missed').innerHTML=jl(data.misses,j=>`<div class="item"><div class="ch"><span class="name">${jobName(j)}</span><span class="chip bad">Missed</span></div>${kv([['Job date',esc(j.date)],['Scan missed by',esc(j.scanBy)],['Report missed by',esc(j.reportBy)]])}</div>`);
 }
 let reviewList=[];
@@ -496,8 +643,9 @@ async function loadSuggestions(){
 // ── Referral partners (13 Nov 2026): new firms and their staff sign up as Pending and earn nothing until approved here ──
 async function loadPartners(){
   const r=await api('/owner/partners');
-  if(!r.ok){$('partners').innerHTML='<div class="empty">Could not load referral partners.</div>';return;}
+  if(!r.ok){window._pAg=[];window._pSt=[];$('partners').innerHTML='<div class="empty">Could not load referral partners.</div>';return;}
   const ag=r.data.agencies||[], st=r.data.agents||[], n=ag.length+st.length;
+  window._pAg=ag; window._pSt=st;
   window._partners=n;
   $('partners-n').textContent=n?n+' to approve':'';
   const when=d=>d?esc(new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})):'';
@@ -692,8 +840,8 @@ function showCovCard(f){
 // System health: green, amber or red for each part the business depends on. Red ones also email info@ once a day.
 async function loadHealth(){
   const el=$('health'); const r=await api('/owner/health');
-  if(!r.ok){ el.innerHTML='<span class="small" style="color:var(--bad);">Could not run the health check. The Worker may be down.</span>'; $('health-n').textContent='Problem'; return; }
-  const d=r.data, col={green:'#1B7F4B',amber:'#C86B00',red:'var(--bad)'};
+  if(!r.ok){ window._healthD={overall:'red',checks:[{name:'Health check',level:'red',detail:'Could not run the health check. The Worker may be down.'}]}; el.innerHTML='<span class="small" style="color:var(--bad);">Could not run the health check. The Worker may be down.</span>'; $('health-n').textContent='Problem'; return; }
+  const d=r.data, col={green:'#1B7F4B',amber:'#C86B00',red:'var(--bad)'}; window._healthD=d;
   const bad=d.checks.filter(c=>c.level!=='green');
   $('health-n').innerHTML=`<span style="color:${col[d.overall]};">${d.overall==='green'?'All good':bad.length+' to look at'}</span>`;
   const row=c=>`<div style="display:flex;gap:8px;align-items:flex-start;margin:5px 0;"><span style="color:${col[c.level]};font-size:14px;line-height:1.2;">&#9679;</span><div class="small"><b>${esc(c.name)}</b> ${esc(c.detail)}</div></div>`;
@@ -706,7 +854,7 @@ async function loadHealth(){
 async function loadSched(){
   const el=$('sched'); const r=await api('/owner/schedule-changes');
   if(!r.ok){ el.innerHTML='<span class="muted small">Could not load booking changes.</span>'; return; }
-  const d=r.data, icon={cancel:'Cancelled',move:'Moved',standdown:'Stood down',late:'After the inspection'};
+  const d=r.data, icon={cancel:'Cancelled',move:'Moved',standdown:'Stood down',late:'After the inspection'}; window._schedD=d; window._schedIcon=icon;
   $('sched-n').textContent=d.changes.length?d.changes.length+' to check':'';
   const items=d.changes.map(c=>`<div style="border-left:4px solid ${c.warn?'var(--bad)':'#1B4F8A'};padding:6px 10px;margin:8px 0;background:#FAFBFC;">
       <div><b>${esc(icon[c.kind]||'Change')}</b> ${esc(c.client||'')}${c.address?' · '+esc(c.address):''}</div>
@@ -724,8 +872,8 @@ const EX_ROWS=[['chimneys','Chimneys'],['extensions','Extensions'],['dormers','D
 let EX_UNITS={};
 async function loadExtras(){
   const el=$('extras'); const r=await api('/owner/extras');
-  if(!r.ok){ el.innerHTML='<span class="muted small">Could not load extras checks.</span>'; return; }
-  EX_UNITS=r.data.units||{}; const jobs=r.data.jobs||[];
+  if(!r.ok){ window._exJobs=[]; el.innerHTML='<span class="muted small">Could not load extras checks.</span>'; return; }
+  EX_UNITS=r.data.units||{}; const jobs=r.data.jobs||[]; window._exJobs=jobs;
   $('ex-n').textContent=jobs.length?jobs.length+' waiting':'';
   if(!jobs.length){ el.innerHTML='<div class="small muted">Nothing to check. Every finished scan matched its booking.</div>'; return; }
   el.innerHTML=jobs.map(j=>{
@@ -739,7 +887,7 @@ async function loadExtras(){
       ${j.pilotNote?`<div class="small">Pilot's note: ${esc(j.pilotNote)}</div>`:''}
       ${ai?'':'<div class="small muted">No AI count (not enough overview photos).</div>'}
       <div class="small" id="exd-${j.id}" style="margin:4px 0;"></div>
-      <div><button class="btn" onclick="exDecide('${j.id}','approve')">Approve new price</button> <button class="btn sec" onclick="exDecide('${j.id}','keep')">Keep original price</button></div>
+      <div class="ex-acts"><button class="btn" onclick="exDecide('${j.id}','approve')">Approve new price</button> <button class="btn sec" onclick="exDecide('${j.id}','keep')">Keep original price</button></div>
       <div class="small muted" style="margin-top:4px;">Either button releases the balance email to the client. If the price changes, the email explains why.</div></div>`;
   }).join('');
   jobs.forEach(j=>exRecalc(j.id));
@@ -763,7 +911,7 @@ async function exDecide(id, decision){
 async function loadStorm(){
   const el=$('storm'); const r=await api('/owner/storm');
   if(!r.ok){ el.innerHTML='<span class="muted small">Could not load storm alerts.</span>'; return; }
-  const d=r.data, ls=d.lastScan;
+  const d=r.data, ls=d.lastScan; window._stormD=d;
   const last=ls?`Last checked ${new Date(ls.at).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} (${ls.regions.length} region${ls.regions.length===1?'':'s'})${ls.errors&&ls.errors.length?`. <span style="color:var(--bad);">Feed problem: ${esc(ls.errors[0])}</span>`:''}`:'Not checked yet.';
   const promo=d.promoUntil&&Date.parse(d.promoUntil)>Date.now()?`<div class="small" style="margin-bottom:8px;">Storm offer showing on the website until ${new Date(d.promoUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}.</div>`:'';
   $('storm-n').textContent=d.alerts.length?d.alerts.length+' new':'';
@@ -1031,6 +1179,8 @@ function showTab(name){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.panel!==name);
   try{ history.replaceState(null,'','#'+name); }catch(e){}
+  if(typeof ndClose==='function'&&name!=='today') ndClose();
+  if(typeof ownTitle==='function') ownTitle(name);
   if(name==='team'&&typeof covMap!=='undefined'&&covMap) setTimeout(()=>covMap.invalidateSize(),60);
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -1069,6 +1219,8 @@ function refreshBadges(){
   const counts={team:numIn('teamact-n'),reviews:numIn('rev-n'),redo:numIn('redo-n'),extras:numIn('ex-n'),sched:numIn('sched-n'),needs:numIn('needs-n'),storm:numIn('storm-n'),suggest:numIn('sug-n'),partners:numIn('partners-n'),droneaudit:numIn('da-n'),health:healthBad};
   let total=0;
   document.querySelectorAll('[data-today]').forEach(sec=>{const n=counts[sec.dataset.today]||0; sec.style.display=n?'':'none'; total+=n;});
+  // Today's count is the number of rows in the one "Needs you" list (10 Dec 2026).
+  if(typeof buildNeeds==='function'){ try{ total=buildNeeds(); }catch(e){ console.error(e); } }
   $('allclear').style.display=total?'none':'';
   setBadge('tb-today',total);
   setBadge('tb-team',window._teamYou||0);
@@ -1077,6 +1229,297 @@ function refreshBadges(){
   $('sysline').textContent=healthTxt?('System: '+healthTxt):'';
 }
 new MutationObserver(()=>{clearTimeout(_badgeT);_badgeT=setTimeout(refreshBadges,120);}).observe($('app'),{subtree:true,childList:true,characterData:true});
+</script>
+<script>
+// ═══ Portal redesign (10 Dec 2026, approved by Takhy Ndiaye Marrero): Today's one "Needs you" list and its detail views ═══
+// Every row comes from a list the page already loads (same Worker calls as before). A row opens a detail with ONE main
+// button; the other actions sit under "More". The buttons call the page's existing functions (reviewReport, exDecide,
+// partnerApprove, upd, schedDone, stormSend, sugDone, redoClear ...), so nothing new is sent to the Worker.
+var ND_ICONS={
+  report:'<path d="M7 3.5h7l4.5 4.5v12.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/>',
+  money:'<path d="M16 6.5A4 4 0 0 0 9 9v9M6 13h7M6 18h11"/>',
+  firm:'<path d="M4.5 20.5V5.5l8-2v17M12.5 8.5h7v12"/><path d="M7.5 8h2M7.5 11.5h2M7.5 15h2M15.5 12h1.5M15.5 15.5h1.5M3 20.5h18"/>',
+  person:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-3.9 3.9-6 7.5-6s6.7 2.1 7.5 6"/>',
+  shield:'<path d="M12 3.5 19 6v5.5c0 4.3-3 7.7-7 9-4-1.3-7-4.7-7-9V6z"/>',
+  drone:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="m7.8 7.8 1.7 1.7M16.2 7.8l-1.7 1.7M7.8 16.2l1.7-1.7M16.2 16.2l-1.7-1.7"/>',
+  warn:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  storm:'<path d="M7 16a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18.5 9 3.5 3.5 0 0 1 18 16"/><path d="m12.5 13-2 4h3l-2 4"/>',
+  chat:'<path d="M5 5h14v10H9l-4 4z"/>',
+  camera:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  more:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'
+};
+function ndIcon(n,cls){return '<svg class="rsa-icon '+(cls||'rsa-icon--sm')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ND_ICONS[n]||'')+'</svg>';}
+var ndItems=[], ndMap={}, ndOpenKey=null, ndLastHtml='', ndLastList='', ndActs=[];
+const ndDay=d=>{const m=Date.parse(d||'');return isNaN(m)?'':new Date(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
+const ndKv=rows=>'<dl class="rsa-kv">'+rows.filter(x=>x&&x[1]!=null&&x[1]!=='').map(x=>`<dt>${esc(x[0])}</dt><dd>${x[2]?x[1]:esc(x[1])}</dd>`).join('')+'</dl>';
+const ndList=(title,arr)=>arr&&arr.length?`<div class="rsa-cap rsa-mt4">${esc(title)}</div><ul class="own-ul">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+// Each item: key, icon, lead ('' | warn | bad), kind (small label), title, sub, badge [cls,text], detail() -> {body, main, second, more}
+// main/second/more entries: {label, fn, href, danger}
+function ndCollect(){
+  const out=[];
+  // 1. reports to approve
+  (typeof reviewList!=='undefined'?reviewList:[]).forEach(j=>{
+    const name=j.client||j.address||'Job with no client name';
+    out.push({key:'rev:'+j.id,icon:'report',lead:'',kind:'Report to approve',title:'Approve report: '+name,sub:[j.address&&j.address!==name?j.address:'',j.writer].filter(Boolean).join(' · '),
+      badge:j.earlierFeedback?['warn','Resubmitted']:['info','First'],detail:()=>ndReview(j)});
+  });
+  // 2. extras to price before billing
+  (window._exJobs||[]).forEach(j=>{
+    const p=j.pilot||j.booked||{}, b=j.booked||{};
+    const diff=EX_ROWS.reduce((t,[k])=>t+((Number(p[k])||0)-(Number(b[k])||0))*(EX_UNITS[k]||0),0);
+    const what=EX_ROWS.filter(([k])=>(p[k]||0)!==(b[k]||0)).map(([k,l])=>l.toLowerCase()).join(', ');
+    out.push({key:'ex:'+j.id,icon:'money',lead:'warn',kind:'Extras to price',title:'Extras to price: '+(j.client||'Client'),sub:[what?'Counted: '+what:'',diff?(diff>0?'+':'−')+'£'+Math.abs(diff):'No price change'].filter(Boolean).join(' · '),
+      detail:()=>ndExtras(j)});
+  });
+  // 3. referral partners and partner staff to approve
+  (window._pAg||[]).forEach(a=>{
+    const staff=(window._pSt||[]).filter(s=>s.agencyId===a.id||s.agency===a.name);
+    out.push({key:'pag:'+a.id,icon:'firm',lead:'',kind:'Referral partner to approve',title:'New partner: '+a.name,sub:['Firm'+(staff.length?' and '+staff.length+' staff':''),a.created?'signed up '+ndDay(a.created):''].filter(Boolean).join(' · '),detail:()=>ndFirm(a,staff)});
+  });
+  (window._pSt||[]).forEach(a=>{
+    out.push({key:'pst:'+a.id,icon:'person',lead:'',kind:'Partner staff to approve',title:'Partner staff: '+a.name,sub:[a.agency,a.branch].filter(Boolean).join(', '),detail:()=>ndStaff(a)});
+  });
+  // 4. team: waiting on you, merged with contractor documents (one row per person)
+  (window._teamRows||[]).forEach(r=>{
+    const first=r.you[0]||r.docs[0]||'Check their details', n=r.you.length+r.docs.length;
+    const docLike=/insurance|operator|expire|document|cover/i.test(first);
+    out.push({key:'team:'+r.id,icon:docLike?'shield':'person',lead:docLike?'warn':'',kind:'Team',title:r.name+': '+first,sub:[r.role,n>1?(n-1)+' more to do':''].filter(Boolean).join(' · ')||'Team',detail:()=>ndTeam(r)});
+  });
+  // 5. drones approved automatically, to look over
+  ((typeof data!=='undefined'&&data&&data.droneAudit)||[]).forEach(d=>{
+    out.push({key:'da:'+d.contractorId+':'+d.id,icon:'drone',lead:d.status==='starts'?'warn':'',kind:'Drone approved automatically',title:'Check drone: '+d.name,sub:[d.model,'approved automatically'].filter(Boolean).join(' · '),detail:()=>ndDrone(d)});
+  });
+  // 6. photos being redone
+  (window._redo||[]).forEach(j=>{
+    out.push({key:'redo:'+j.id,icon:'camera',lead:j.pilot?'':'warn',kind:'Photos being redone',title:'Photos being redone: '+(j.client||j.address||'Job'),sub:j.pilot?(j.pilot+' · '+(j.told?'Pilot told':'Pilot told within the hour')):'No pilot linked',detail:()=>ndRedo(j)});
+  });
+  // 7. booking changes, and Cal.com not connected
+  const sd=window._schedD;
+  if(sd){
+    (sd.changes||[]).forEach(c=>{
+      const lab=(window._schedIcon||{})[c.kind]||'Change';
+      out.push({key:'sch:'+c.id,icon:'calendar',lead:c.warn?'bad':'',kind:'Booking change',title:lab+': '+(c.client||c.address||'Booking'),sub:c.text||'',detail:()=>ndSched(c,lab,sd)});
+    });
+    if(!sd.calConnected) out.push({key:'calconn',icon:'settings',lead:'bad',kind:'Booking changes',title:'Cal.com booking changes not connected',sub:'Cal.com is not sending booking changes here yet.',detail:()=>ndCal(sd)});
+  }
+  // 8. storm alerts
+  const sm=window._stormD;
+  if(sm)(sm.alerts||[]).forEach(a=>{
+    out.push({key:'storm:'+a.id,icon:'storm',lead:a.level==='red'?'bad':'warn',kind:'Storm alert',title:'Storm alert: '+(a.title||a.regionName||'Wind warning'),sub:[a.regionName,a.clients==null?'':a.clients+' past client'+(a.clients===1?'':'s')].filter(Boolean).join(' · '),detail:()=>ndStorm(a,sm)});
+  });
+  // 9. suggestions from contractors
+  (window._sug||[]).forEach(x=>{
+    out.push({key:'sug:'+(x.key||x.at),icon:'chat',lead:'',kind:'Suggestion',title:'Suggestion from '+(x.from||'Unknown'),sub:String(x.text||'').replace(/\s+/g,' ').slice(0,90),detail:()=>ndSug(x)});
+  });
+  // 10. system health problems (everything that is fine stays in Settings and health)
+  const hd=window._healthD;
+  const calRow=out.some(x=>x.key==='calconn');
+  if(hd&&Array.isArray(hd.checks))hd.checks.filter(c=>c.level!=='green'&&!(calRow&&/cal\.com/i.test(c.name||'')&&/booking/i.test((c.name||'')+' '+(c.detail||'')))).forEach(c=>{
+    out.push({key:'hl:'+(c.key||c.name),icon:'warn',lead:c.level==='red'?'bad':'warn',kind:'System health',title:c.name||'System check',sub:c.detail||'',detail:()=>ndHealth(c)});
+  });
+  return out;
+}
+function ndRowHtml(it){
+  const lead=it.lead?' rsa-row__lead--'+it.lead:'';
+  const badge=it.badge?`<span class="rsa-row__end"><span class="rsa-badge rsa-badge--${it.badge[0]}">${esc(it.badge[1])}</span></span>`:'';
+  return `<button type="button" class="rsa-row" role="listitem" data-nd="${esc(it.key)}"${ndOpenKey===it.key?' aria-current="true"':''}><span class="rsa-row__lead${lead}">${ndIcon(it.icon)}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(it.title)}</span>${it.sub?`<span class="rsa-row__sub">${esc(it.sub)}</span>`:''}</span>${badge}<span class="rsa-row__chev">${ndIcon('chev','')}</span></button>`;
+}
+// Builds the list (called from refreshBadges). Only touches the page when something changed. Returns the row count.
+function buildNeeds(){
+  ndItems=ndCollect(); ndMap={}; ndItems.forEach(it=>{ndMap[it.key]=it;});
+  const html=ndItems.map(ndRowHtml).join('');
+  if(html!==ndLastList){ndLastList=html;$('nd-list').innerHTML=html;}
+  $('nd-list').hidden=!ndItems.length;
+  const nb=$('nd-n'); const t=ndItems.length?String(ndItems.length):''; if(nb.textContent!==t)nb.textContent=t; nb.hidden=!ndItems.length;
+  if(ndOpenKey){ if(ndMap[ndOpenKey]) ndRender(ndMap[ndOpenKey]); else ndClose(); }
+  ownTitle();
+  return ndItems.length;
+}
+// ── detail views ──
+function ndReview(j){
+  const i=()=>reviewList.findIndex(x=>x.id===j.id);
+  const e=j.evidence, ok=e&&(!e.warnings||!e.warnings.length);
+  const flight=e?`<div class="rsa-notice${ok?' rsa-notice--info':''} rsa-mt4">${ndIcon(ok?'shield':'warn')}<div><b>Flight check:</b> ${ok?'the flight checks out.':'check the flight.'} <details class="own-why"><summary>Why?</summary>${evidenceHtml(e)}</details></div></div>`:'';
+  const more=[];
+  if(j.photoRedo) more.push({label:'Photos being redone (already marked)',disabled:true});
+  else more.push({label:'Photos need redoing',fn:()=>redoTick(i())});
+  if(safeUrl(j.photosLink)) more.push({label:'Open photos',href:j.photosLink});
+  const body=ndKv([['Property',j.address||'Not on file'],['Job date',j.date||'Not on file'],['Written by',j.writer||'Unknown'],
+      j.surveyType&&j.surveyType!=='Roof report'?['Survey',j.surveyType+(j.surveyType==='Report + thermal'?' (two reports: check both)':'')]:null,
+      ['Reference',j.ref],j.score>0?['RoofScore',String(j.score)]:null,
+      ['Submission',`<span class="rsa-badge rsa-badge--${j.earlierFeedback?'warn':'info'}">${j.earlierFeedback?'Resubmitted':'First submission'}</span>`,1]])+
+    (j.earlierFeedback?`<div class="rsa-notice rsa-notice--info rsa-mt4"><div><b>Your earlier note:</b> ${esc(j.earlierFeedback)}</div></div>`:'')+
+    `<div class="rsa-btnrow rsa-mt4">${safeUrl(j.reportLink)?`<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block" data-a="open-roof">${ndIcon('report')} ${safeUrl(j.thermalLink)?'Open the roof report':'Open the report'}</button>`:''}${safeUrl(j.thermalLink)?`<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block" data-a="open-thermal">${ndIcon('report')} Open the thermal report</button>`:''}</div>`+flight;
+  return {body,local:{'open-roof':()=>openReview(i(),'roof'),'open-thermal':()=>openReview(i(),'thermal')},
+    main:{label:'Approve',fn:()=>reviewReport(i(),'approve')},second:{label:'Request changes',fn:()=>reviewReport(i(),'changes')},more};
+}
+function ndExtras(j){
+  return {body:'<div class="own-exhost" data-ex="'+esc(j.id)+'"></div>',ex:j.id,
+    main:{label:'Approve new price',fn:()=>exDecide(j.id,'approve')},second:{label:'Keep original price',fn:()=>exDecide(j.id,'keep')}};
+}
+function ndFirm(a,staff){
+  return {body:ndKv([['Type',a.type||'Firm'],['Contact',a.contact],['Email',a.email],['Phone',a.phone],['Pays to',a.payee],['Signed up',ndDay(a.created)]])+
+      (staff.length?ndList('Staff waiting with this firm',staff.map(s=>s.name+(s.branch?', '+s.branch:''))):'')+
+      '<p class="rsa-small rsa-mt4">Check the firm and its bank details first. Its referrals can then earn the fee.</p>',
+    main:{label:'Approve firm and its staff',fn:()=>partnerApprove('agency',a.id,true)},second:{label:'Approve firm only',fn:()=>partnerApprove('agency',a.id,false)}};
+}
+function ndStaff(a){
+  return {body:ndKv([['Firm',a.agency],['Branch',a.branch],['Email',a.email],['Code',a.code],['Signed up',ndDay(a.created)]]),
+    main:{label:'Approve',fn:()=>partnerApprove('agent',a.id,false)}};
+}
+function ndTeam(r){
+  return {body:(r.role?ndKv([['Role',r.role]]):'')+ndList('You',r.you)+ndList('Documents',r.docs)+ndList('Waiting on them',r.them)+
+      '<p class="rsa-small rsa-mt4">Their documents, drone approval, area and switches are on their row in Team.</p>',
+    main:{label:'Open '+r.name+' in Team',fn:()=>{ndClose();openCtr(r.id);}}};
+}
+function ndDrone(d){
+  const res=d.results||[], more=[];
+  if((d.cover||{}).hasDoc) more.push({label:'Open cover document',fn:()=>openDroneDoc(d.contractorId,d.id,'doc')});
+  if((d.cover||{}).hasPhoto) more.push({label:'Open serial label photo',fn:()=>openDroneDoc(d.contractorId,d.id,'photo')});
+  more.push({label:'Open '+d.name+' in Team',fn:()=>{ndClose();openCtr(d.contractorId);}});
+  more.push({label:'Revoke this drone',danger:true,fn:()=>upd(d.contractorId,{extraDrone:{id:d.id,approved:false}})});
+  return {body:ndKv([['Drone',d.model],['Serial',d.serial],['Cover',droneCoverLine(d),1],['Checks',res.filter(x=>x.ok).length+' of '+res.length+' passed']])+
+      (d.status==='starts'?`<div class="rsa-notice rsa-mt4">${ndIcon('warn')}<div>Cover starts ${esc(coverDay((d.cover||{}).start))}.</div></div>`:'')+
+      (res.length?`<details class="own-why rsa-mt4"><summary>Check results</summary><ul class="own-ul">${res.map(x=>`<li>${x.ok?'Pass':'Fail'}: ${esc(x.label)}${!x.ok&&x.detail?' ('+esc(x.detail)+')':''}</li>`).join('')}</ul></details>`:''),
+    main:{label:'Mark checked',fn:()=>upd(d.contractorId,{auditDrone:{id:d.id}})},more};
+}
+function ndRedo(j){
+  const i=()=>(window._redo||[]).findIndex(x=>x.id===j.id);
+  return {body:ndKv([['Property',j.address||'Not on file'],['Pilot',j.pilot||'None yet'],['Pilot told',j.pilot?(j.told?'Yes':'Within the hour'):'No pilot linked'],['What is needed',j.note||'No note']]),
+    main:{label:'Clear (photos are fine)',fn:()=>redoClear(i())}};
+}
+function ndSched(c,lab,sd){
+  const at=Date.parse(c.at||'');
+  return {body:ndKv([['Change',lab],['Client',c.client],['Property',c.address],['When',isNaN(at)?'':new Date(at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})]])+
+      (c.text?`<p class="rsa-body rsa-mt4">${esc(c.text)}</p>`:'')+(c.warn?`<div class="rsa-notice rsa-notice--bad rsa-mt4">${ndIcon('warn')}<div>${esc(c.warn)}</div></div>`:'')+
+      (sd.clientEmailReady?'':'<p class="rsa-small rsa-mt4">The weather reschedule email to clients is not connected yet.</p>'),
+    main:{label:'Done',fn:()=>schedDone(c.id)}};
+}
+function ndCal(sd){
+  return {body:'<p class="rsa-body">Cal.com is not sending booking changes here yet.</p><p class="rsa-small rsa-mt2">Once connected, client reschedules and cancellations will update the job automatically.</p>'+
+      (sd.clientEmailReady?'':'<p class="rsa-small rsa-mt4">The weather reschedule email to clients is not connected yet.</p>'),
+    main:{label:'Connect Cal.com',fn:()=>connectCal()}};
+}
+function ndStorm(a,d){
+  const left=(a.clients||0)-(a.sent||0);
+  const who=a.clients==null?'Could not count past clients.':`${a.clients} past client${a.clients===1?'':'s'} in this region${a.sent?`, ${a.sent} already emailed`:''}.`;
+  const more=[{label:'Dismiss',fn:()=>stormDismiss(a.id)},{label:'Storm settings and ad links',fn:()=>{ndClose();showTab('settings');const s=$('storm-sec');if(s)s.scrollIntoView({block:'start'});}}];
+  if(a.link) more.unshift({label:'Open on the Met Office site',href:a.link});
+  return {body:ndKv([['Level',a.level||'Wind'],['Region',a.regionName],['Issued',String(a.issued||'').slice(0,22)]])+`<p class="rsa-body rsa-mt4">${esc(who)}</p><div class="rsa-small rsa-mt2">${stormStateLine(a.storm,d.autoSend)}</div>`+
+      '<p class="rsa-small rsa-mt4">Send once the storm has passed, so the email lands when people are checking their roofs.'+(d.emailReady?'':' The client email Zap is not connected yet.')+'</p>',
+    main:left>0?{label:`Email ${left} client${left===1?'':'s'}`,fn:()=>stormSend(a.id,left),disabled:!d.emailReady}:null,more};
+}
+function ndSug(x){
+  const at=Date.parse(x.at||'');
+  return {body:ndKv([['From',x.from||'Unknown'],['Role',x.role],['Page',x.page],['Sent',isNaN(at)?'':new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})]])+`<p class="rsa-body rsa-mt4 own-pre">${esc(x.text)}</p>`,
+    main:{label:'Done',fn:()=>{const i=(window._sug||[]).indexOf(x);return sugDone(i<0?(window._sug||[]).findIndex(y=>y.key===x.key):i);}}};
+}
+function ndHealth(c){
+  return {body:`<div class="rsa-notice${c.level==='red'?' rsa-notice--bad':''}">${ndIcon('warn')}<div><b>${c.level==='red'?'Not working':'Needs a look'}.</b> ${esc(c.detail||'')}</div></div>`,
+    main:{label:'Open Settings and health',fn:()=>{ndClose();showTab('settings');if(typeof loadSysHealth==='function')loadSysHealth();}}};
+}
+// ── the detail panel: a sheet on a phone, the right-hand column on a desktop ──
+const ndWide=()=>window.matchMedia('(min-width:900px)').matches;
+function ndBtn(b,cls,a){return b?`<button type="button" class="rsa-btn ${cls}" data-a="${a}"${b.disabled?' disabled':''}>${esc(b.label)}</button>`:'';}
+function ndRender(it){
+  const d=it.detail()||{}; ndActs={};
+  const local=d.local||{}; Object.keys(local).forEach(k=>{ndActs[k]=local[k];});
+  if(d.main)ndActs.main=d.main.fn; if(d.second)ndActs.second=d.second.fn;
+  const more=d.more||[]; more.forEach((m,k)=>{ndActs['m'+k]=m.fn;});
+  const foot=ndBtn(d.second,'rsa-btn--secondary','second')+ndBtn(d.main,'rsa-btn--primary','main')+(more.length?`<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--icon" data-a="more" aria-label="More actions" aria-expanded="${!$('nd-more').hidden}" title="More actions">${ndIcon('more')}</button>`:'');
+  const moreHtml=more.map((m,k)=>m.href?`<a class="rsa-row own-mrow" href="${safeUrl(m.href)||'#'}" target="_blank" rel="noopener"><span class="rsa-row__body"><span class="rsa-row__title">${esc(m.label)}</span></span></a>`
+      :`<button type="button" class="rsa-row own-mrow${m.danger?' own-danger':''}" data-a="m${k}"${m.disabled?' disabled':''}><span class="rsa-row__body"><span class="rsa-row__title">${esc(m.label)}</span></span></button>`).join('');
+  const sig=it.key+'|'+it.title+'|'+it.sub+'|'+d.body+'|'+foot+'|'+moreHtml;
+  if(sig===ndLastHtml) return;
+  const keepMore=ndLastHtml.split('|')[0]===it.key&&!$('nd-more').hidden;
+  ndLastHtml=sig;
+  $('nd-kind').textContent=it.kind||''; $('nd-title').textContent=it.title; $('nd-sub').textContent=it.sub||'';
+  // the extras box keeps its count boxes (and anything typed) by moving the box itself, not copying it
+  const host0=$('nd-body').querySelector('.own-exhost'), oldEx=host0&&host0.firstElementChild;
+  $('nd-body').innerHTML=d.body||'';
+  if(d.ex){ const host=$('nd-body').querySelector('.own-exhost'); const fresh=$('extras').querySelector('#exj-'+CSS.escape(d.ex));
+    const node=fresh||oldEx; if(fresh&&oldEx&&oldEx!==fresh)oldEx.remove(); if(node&&host)host.appendChild(node); if(node)exRecalc(d.ex); }
+  else if(oldEx&&!$('extras').querySelector('#'+CSS.escape(oldEx.id))) $('extras').appendChild(oldEx);
+  $('nd-foot').innerHTML=foot; $('nd-foot').hidden=!foot;
+  $('nd-more-list').innerHTML=moreHtml; $('nd-more').hidden=!(keepMore&&moreHtml);
+}
+function ndOpen(key){
+  const it=ndMap[key]; if(!it) return;
+  const sh=$('nd-sheet'); const same=ndOpenKey===key;
+  ndOpenKey=key; if(!same){ndLastHtml='';$('nd-more').hidden=true;}
+  ndRender(it);
+  document.querySelectorAll('#nd-list .rsa-row').forEach(r=>r.setAttribute('aria-current',r.dataset.nd===key?'true':'false'));
+  if(ndWide()){ sh.classList.add('rsa-sheet--inline'); $('nd-claimed-wrap').hidden=true; sh.hidden=false; sh.classList.add('rsa-open'); const p=sh.querySelector('.rsa-sheet__panel'); try{p.setAttribute('tabindex','-1');p.focus({preventScroll:true});}catch(e){}
+    const r=sh.getBoundingClientRect(); if(r.top<0||r.top>window.innerHeight*0.6) sh.scrollIntoView({block:'start'}); }
+  else { sh.classList.remove('rsa-sheet--inline'); if(window.RSAppNav&&RSAppNav.openSheet) RSAppNav.openSheet(sh); else { sh.hidden=false; sh.classList.add('rsa-open'); document.documentElement.classList.add('rsa-sheet-open'); } }
+}
+function ndCleanup(){
+  const sh=$('nd-sheet');
+  const host=$('nd-body').querySelector('.own-exhost'), ex=host&&host.firstElementChild;
+  if(ex&&!$('extras').querySelector('#'+CSS.escape(ex.id))) $('extras').appendChild(ex);
+  sh.classList.remove('rsa-sheet--inline','rsa-open'); sh.hidden=true; $('nd-claimed-wrap').hidden=false;
+  if(!document.querySelector('.rsa-sheet.rsa-open')) document.documentElement.classList.remove('rsa-sheet-open');
+  ndOpenKey=null; ndLastHtml=''; $('nd-body').innerHTML=''; $('nd-more').hidden=true;
+  document.querySelectorAll('#nd-list .rsa-row[aria-current]').forEach(r=>r.removeAttribute('aria-current'));
+}
+function ndClose(){
+  if(!ndOpenKey&&$('nd-sheet').hidden) return;
+  const sh=$('nd-sheet');
+  if(!sh.classList.contains('rsa-sheet--inline')&&window.RSAppNav&&RSAppNav.closeSheet) RSAppNav.closeSheet(sh);   // fires rsa:close
+  ndCleanup();
+}
+$('nd-sheet').addEventListener('rsa:close',()=>{ if(ndOpenKey) ndCleanup(); });
+$('nd-close').addEventListener('click',ndClose);
+$('nd-sheet').querySelector('.rsa-sheet__backdrop').addEventListener('click',ndClose);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ndOpenKey&&openIdx<0&&!($('kdlg')&&$('kdlg').open)) ndClose(); });
+$('nd-list').addEventListener('click',e=>{const r=e.target.closest('[data-nd]');if(r)ndOpen(r.dataset.nd);});
+$('nd-sheet').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;
+  const a=b.dataset.a;
+  if(a==='more'){ const m=$('nd-more'); m.hidden=!m.hidden; b.setAttribute('aria-expanded',String(!m.hidden)); if(!m.hidden){const f=m.querySelector('.rsa-row');if(f)f.focus({preventScroll:true});m.scrollIntoView({block:'nearest'});} return; }
+  const fn=ndActs[a]; if(typeof fn!=='function') return;
+  if(/^m\d/.test(a)) $('nd-more').hidden=true;
+  try{ await fn(); }catch(err){ console.error(err); }
+});
+// desktop right column: who has claimed what right now (all of it is in Jobs)
+function drawClaimedSide(){
+  const el=$('nd-claimed'); if(!el||!data) return;
+  const list=(data.claimed||[]).slice(0,6);
+  el.innerHTML=list.length?list.map(j=>`<button type="button" class="rsa-row" data-go-jobs="1"><span class="rsa-row__lead">${ndIcon(/report/i.test(j.kind||'')?'report':'drone')}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(j.client||j.address||'Job with no client name')}${j.date?', '+esc(j.date):''}</span><span class="rsa-row__sub">${esc([j.by,j.kind].filter(Boolean).join(' · '))}</span></span><span class="rsa-row__chev">${ndIcon('chev','')}</span></button>`).join('')
+    :'<div class="rsa-row own-norow"><span class="rsa-row__body"><span class="rsa-row__sub">Nothing claimed right now.</span></span></div>';
+}
+$('nd-claimed').addEventListener('click',e=>{if(e.target.closest('[data-go-jobs]'))showTab('jobs');});
+$('nd-alljobs').addEventListener('click',()=>showTab('jobs'));
+// Jobs filters
+document.querySelectorAll('#jf button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#jf button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  document.querySelectorAll('[data-jf-sec]').forEach(s=>{s.hidden=s.dataset.jfSec!==b.dataset.jf;});
+}));
+// page title and date line in the header
+var OWN_TITLES={today:'Today',jobs:'Jobs',team:'Team',money:'Money',settings:'Settings and health'};
+function ownTitle(name){
+  if(!name){const on=document.querySelector('#tabs button.on');name=on?on.dataset.tab:'today';}
+  const t=OWN_TITLES[name]||'Today'; if($('pg-title').textContent!==t)$('pg-title').textContent=t;
+  const day=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const n=ndItems.length, line=name==='today'&&$('app').style.display!=='none'&&ndLastList!==null?day+(n?' · '+n+(n===1?' thing needs you':' things need you'):''):day;
+  if($('pg-date').textContent!==line)$('pg-date').textContent=line;
+  try{document.title='RoofScan UK | Owner'+(name&&name!=='today'?' | '+t:'');}catch(e){}
+}
+ownTitle();
+// initials circle opens the More sheet (phone)
+$('own-av').addEventListener('click',()=>{const m=document.querySelector('#rs-appnav [data-k="more"]');if(m)m.click();else showTab('settings');});
+// Notifications (More sheet and sidebar) now live at the top of Settings and health
+document.addEventListener('rsappnav:go',e=>{ if(e.detail&&e.detail.key==='notify'){ e.preventDefault(); showTab('settings'); const p=$('push-box'); if(p) p.scrollIntoView({block:'start'}); } });
+// Notifications opened from another page (More or the sidebar there): open Settings and health, where the box now lives,
+// before app-nav.js looks for it (it only offers the item while the box is on screen).
+try{ const sp=sessionStorage.getItem('rs-an-pending')||''; if(sp==='owner|notify'||location.hash==='#push-box'){ const h=location.hash; showTab('settings'); if(h==='#push-box') history.replaceState(null,'','#push-box'); } }catch(e){}
+// No Refresh button: the dashboard reloads itself when you come back to it after two minutes or more
+var _ownLoadedAt=Date.now();
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&Date.now()-_ownLoadedAt>120000&&localStorage.getItem(TK)&&$('app').style.display!=='none'){ _ownLoadedAt=Date.now(); load(); } });
+if(typeof refreshBadges==='function') refreshBadges();
 </script>
 <script>
 // ═══ 21 Nov 2026 redesign additions (read only): System health page and the quick actions box ═══
@@ -1123,7 +1566,7 @@ if((location.hash||'')==='#settings') loadSysHealth();
   const filter=()=>{const t=q.value.trim().toLowerCase();items().forEach(b=>{b.hidden=!!t&&!b.textContent.toLowerCase().includes(t);});};
   const open=()=>{if($('app').style.display==='none')return;q.value='';filter();if(typeof dlg.showModal==='function'){if(!dlg.open)dlg.showModal();}else dlg.setAttribute('open','');q.focus();};
   const close=()=>{if(typeof dlg.close==='function'&&dlg.open)dlg.close();else dlg.removeAttribute('open');};
-  const go=k=>{close();if(k==='refresh'){load();return;}if(k==='health'){showTab('settings');loadSysHealth();const h=$('syshealth');if(h)h.scrollIntoView({block:'start'});return;}showTab(k);if(k==='settings')loadSysHealth();};
+  const go=k=>{close();if(/^href:/.test(k)){location.href=k.slice(5);return;}if(k==='notify'){showTab('settings');const pb=$('push-box');if(pb)pb.scrollIntoView({block:'start'});return;}if(k==='storm'){showTab('settings');const st=$('storm-sec');if(st)st.scrollIntoView({block:'start'});return;}if(k==='refresh'){load();return;}if(k==='health'){showTab('settings');loadSysHealth();const h=$('syshealth');if(h)h.scrollIntoView({block:'start'});return;}showTab(k);if(k==='settings')loadSysHealth();};
   $('kbtn').addEventListener('click',open);
   q.addEventListener('input',filter);
   q.addEventListener('keydown',e=>{const first=items().find(b=>!b.hidden);if(e.key==='Enter'&&first){e.preventDefault();go(first.dataset.go);}if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus();}});

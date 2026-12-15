@@ -3,166 +3,251 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111C33">
+<meta name="theme-color" content="#1C2B4A">
 <meta name="robots" content="noindex">
 <title>Trade Account | RoofScan UK</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="public.css">
+<link rel="manifest" href="manifest-trade.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="rs-app.css">
+<!-- Portal redesign phase 2 (10 Dec 2026, approved by Takhy Ndiaye Marrero): Home, Book (3 steps), Inspections, Account.
+     Shared look from rs-app.css (docs/rs-app-guide.md); only page layout lives here. Worker calls unchanged. -->
 <style>
-:root{--n:#1C2B4A;--deep:#111C33;--g:#C9A84C;--sun:#F2B640;--bg:#F8F6F0;--cd:#FFF;--br:#E8E4D8;--mu:#6B7A8D;--gr:#1E8A4F;--am:#9A6512;--rd:#B3381F;}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--n);min-height:100vh;}
-.wrap{max-width:780px;margin:0 auto;padding:0 18px 60px;}
-.top{background:radial-gradient(60% 120% at 85% 0%,rgba(242,182,64,.16),transparent 60%),linear-gradient(180deg,#14213D,#0D162A);color:#fff;padding:26px 0 58px;}
-.top .wrap{padding-bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;}
-.brand{font-size:12px;font-weight:700;color:var(--sun);letter-spacing:.12em;text-transform:uppercase;}
-h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(24px,4vw,32px);letter-spacing:-.01em;margin-top:6px;}
-.sub{color:rgba(255,255,255,.65);font-size:14px;margin-top:4px;}
-.out{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;}
-.out:hover{background:rgba(255,255,255,.08);}
-.card{background:var(--cd);border:1px solid var(--br);border-radius:18px;padding:22px;margin-top:18px;box-shadow:0 10px 30px -22px rgba(17,28,51,.35);}
-.card h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:21px;margin-bottom:4px;}
-.muted{color:var(--mu);font-size:13.5px;line-height:1.55;}
-.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-34px;}
-.t{background:var(--cd);border:1px solid var(--br);border-radius:16px;padding:16px 18px;box-shadow:0 14px 30px -24px rgba(17,28,51,.45);}
-.t b{display:block;font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;}
-.t span{font-size:12.5px;color:var(--mu);}
-label.l{display:block;font-size:13px;font-weight:600;margin:16px 0 6px;}
-input[type=text],input[type=date],select,textarea{width:100%;border:1px solid #DDD8CA;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:#FBFAF7;color:var(--n);}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sun);background:#fff;box-shadow:0 0 0 4px rgba(242,182,64,.2);}
-textarea{min-height:76px;resize:vertical;}
-.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
-.opts.two{grid-template-columns:1fr 1fr;}
-.opts.three{grid-template-columns:repeat(3,1fr);}
-.opt{position:relative;}
-.opt input{position:absolute;opacity:0;inset:0;cursor:pointer;}
-.opt div{border:1.5px solid #DDD8CA;border-radius:14px;padding:12px;height:100%;background:#FBFAF7;transition:border-color .15s,background-color .15s,box-shadow .15s;}
-.opt div b{display:block;font-size:14.5px;}
-.opt div small{display:block;color:var(--mu);font-size:12px;margin-top:2px;line-height:1.4;}
-.opt div em{display:block;font-style:normal;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;}
-.opt input:checked + div{border-color:var(--sun);background:#FFF8E8;box-shadow:0 0 0 3px rgba(242,182,64,.18);}
-.opt input:focus-visible + div{outline:3px solid var(--sun);outline-offset:2px;}
-.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;line-height:1.5;}
-.chk input{width:18px;height:18px;margin-top:2px;flex:none;}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.price{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--deep);color:#fff;}
-.price b{font-family:'Fraunces',Georgia,serif;font-size:24px;color:var(--sun);font-variant-numeric:tabular-nums;}
-.go{width:100%;margin-top:14px;background:var(--sun);color:var(--deep);border:none;border-radius:999px;padding:15px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s,background-color .15s;}
-.go:hover{background:#FFC857;} .go:active{transform:scale(.98);} .go:disabled{opacity:.6;cursor:default;}
-.err{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FDECE8;color:#8A2A1B;font-size:14px;display:none;}
-.ok{margin-top:12px;padding:12px 14px;border-radius:12px;background:#E6F4EC;color:#14532D;font-size:14px;display:none;}
-.job{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 0;border-top:1px solid var(--br);}
-.job:first-child{border-top:0;}
-.job .a{font-weight:600;font-size:14.5px;}
-.job .m{color:var(--mu);font-size:13px;}
-.job .p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
-.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#EFEBE0;color:var(--n);margin-right:4px;}
-.chip.g{background:#E6F4EC;color:var(--gr);} .chip.a{background:#FDF1DC;color:var(--am);} .chip.r{background:#FCE6E2;color:var(--rd);} .chip.t{background:#FDE3D6;color:#8A2E0B;}
-.job a{color:var(--n);font-weight:700;}
-.gate{text-align:center;padding:30px 22px;}
-.gate a.go{display:inline-block;width:auto;padding:13px 26px;text-decoration:none;margin-top:16px;}
-.hide{display:none !important;}
-@media (max-width:640px){ .opts{grid-template-columns:1fr 1fr;} .tally{grid-template-columns:1fr 1fr;} .tally .t:last-child{grid-column:span 2;} .row2{grid-template-columns:1fr;} .opts.three{grid-template-columns:1fr;} }
+[hidden],.hide{display:none !important;}
+body{margin:0;background:var(--rsa-paper);}
+.tp-wrap{max-width:1120px;}
+.tp-screen{outline:none;}
+/* option cards (radio inside): pitch, when, service */
+.tp-opts{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));}
+.tp-opts.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.tp-opts.list{grid-template-columns:1fr;}
+.opt{position:relative;display:block;min-width:0;}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;}
+.opt div{border:1px solid var(--rsa-line-2);border-radius:var(--rsa-r-btn);padding:11px 12px;height:100%;background:#fff;min-height:48px;}
+.opt div b{display:block;font-size:15px;color:var(--rsa-ink);font-weight:600;}
+.opt div small{display:block;color:var(--rsa-mute);font-size:13px;margin-top:2px;line-height:1.35;}
+.opt div em{display:block;font-style:normal;font-weight:700;margin-top:4px;color:var(--rsa-ink);font-variant-numeric:tabular-nums;}
+.tp-opts.list .opt div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;}
+.tp-opts.list .opt div em{grid-column:2;grid-row:1 / span 2;margin-top:0;}
+.opt input:checked + div{border-color:var(--rsa-navy);background:var(--rsa-navy-soft);box-shadow:inset 0 0 0 1px var(--rsa-navy);}
+.opt input:focus-visible + div{outline:2px solid var(--rsa-navy);outline-offset:2px;}
+.tp-chk{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;min-height:44px;cursor:pointer;}
+.tp-chk input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--rsa-navy);}
+.tp-row2{display:grid;grid-template-columns:1fr;gap:16px;}
+@media (min-width:560px){.tp-row2{grid-template-columns:1fr 1fr;}}
+.rsa-input:disabled{background:#F4F2EC;color:var(--rsa-mute);}
+.tp-why{margin-top:6px;}
+.tp-why summary{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--rsa-navy);text-decoration:underline;cursor:pointer;list-style:none;}
+.tp-why summary::-webkit-details-marker{display:none;}
+.tp-why p{font-size:14px;color:var(--rsa-mute);line-height:1.5;margin:0 0 4px;}
+.tp-note{font-size:14px;color:var(--rsa-mute);line-height:1.5;margin:0;}
+.tp-note a,.tp-legal a{color:var(--rsa-navy);font-weight:600;text-decoration:underline;}
+.err,.ok{display:none;padding:12px 14px;border-radius:12px;font-size:14.5px;line-height:1.4;}
+.err{background:var(--rsa-bad-bg);color:var(--rsa-bad);}
+.ok{background:var(--rsa-ok-bg);color:var(--rsa-ok);}
+/* the price, kept in view: a bar above the tab bar on a phone, a card on the right on desktop */
+.tp-price{position:fixed;left:0;right:0;bottom:var(--rsa-bar);z-index:16;background:#fff;border-top:1px solid var(--rsa-line);
+  padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;}
+html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bottom));}
+.tp-price__txt{flex:1;min-width:0;}
+.tp-price__l{font-size:12.5px;line-height:1.3;color:var(--rsa-mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.tp-price__v{font-size:22px;font-weight:700;color:var(--rsa-ink);font-variant-numeric:tabular-nums;line-height:1.15;}
+.tp-price .rsa-btn{flex:none;}
+.tp-price__more{display:none;}
+.tp-legal{font-size:14px;color:var(--rsa-mute);line-height:1.5;}
+@media (min-width:900px){
+  .tp-price{position:sticky;top:24px;bottom:auto;display:block;border:1px solid var(--rsa-line);border-radius:var(--rsa-r-card);padding:20px;}
+  .tp-price__l{-webkit-line-clamp:unset;display:block;font-size:14px;margin-top:6px;}
+  .tp-price__v{font-size:32px;margin-top:6px;}
+  .tp-price .rsa-btn{width:100%;margin-top:16px;}
+  .tp-price__more{display:block;}
+  .tp-price__cap{display:block;}
+}
+.tp-price__cap{display:none;}
+.tp-row-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--rsa-navy);text-decoration:underline;margin-right:8px;}
+.tp-sub2{font-size:13.5px;color:var(--rsa-mute);margin-top:1px;}
+.rsa-row.tp-static{cursor:default;align-items:flex-start;}
+.rsa-row.tp-static:hover{background:none;}
+.rsa-row.tp-static .rsa-row__lead{margin-top:4px;}
+.rsa-row.tp-static .rsa-row__sub{white-space:normal;}
+.tp-end-badge{margin-top:6px;}
+.tp-gate{max-width:520px;margin:12vh auto 0;text-align:center;}
+@media (max-width:400px){.rsa-kpi .rsa-num{font-size:22px;}}
+#avatar{width:44px;height:44px;}
+@media (min-width:900px){main .rsa-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.rsa-kpi .rsa-num{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#ref-detail-title:focus{outline:none;}
+.rsa-section-h button{min-height:44px;}
+#file-wrap input{max-width:100%;font-size:15px;min-height:44px;}
 </style>
-<link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="app-nav.css">
+<script src="app-nav.js" data-page="trade" defer></script>
 </head>
-<body>
-<div class="top"><div class="wrap">
-  <div><div class="brand">RoofScan UK · Trade Account</div><h1 id="co">Your trade account</h1><div class="sub" id="who">Book inspections. One invoice at the end of each month.</div></div>
-  <button class="out hide" id="out" onclick="signOut()">Sign out</button>
-</div></div>
+<body class="rsa">
 
-<div class="wrap">
-  <div id="gate" class="card gate hide">
-    <h2 id="gate-h">Sign in to your trade account</h2>
-    <p class="muted" id="gate-p">Use the email address on your trade account. We'll send you a 6-digit code.</p>
-    <a class="go" href="login.html">Sign in</a>
+<main class="rsa-main tp-wrap">
+  <div id="gate" class="rsa-card rsa-card--lg tp-gate hide">
+    <div class="rsa-head__mark" style="display:block">RoofScan<span>UK</span></div>
+    <h2 class="rsa-title rsa-mt3" id="gate-h">Sign in to your trade account</h2>
+    <p class="rsa-small rsa-mt2" id="gate-p">Use the email address on your trade account. We'll send you a 6-digit code.</p>
+    <a class="rsa-btn rsa-btn--primary rsa-mt5" href="login.html">Sign in</a>
   </div>
 
   <div id="app" class="hide">
-    <div class="tally">
-      <div class="t"><b id="t-count">0</b><span>inspections this month</span></div>
-      <div class="t"><b id="t-total">£0</b><span>this month so far</span></div>
-      <div class="t"><b id="t-month">Oct</b><span>invoiced at the end of the month</span></div>
-    </div>
-
-    <div class="card">
-      <h2>Book an inspection</h2>
-      <p class="muted">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a schedule of works. The price is added to this month's invoice.</p>
-      <p class="muted" id="resell-note" style="margin-top:8px;">You can pass your reports to your own clients and charge what you like, and we can add your logo to them. See <a href="terms.html#trade-reports" style="color:var(--n);font-weight:600;text-decoration:underline;">section 13 of our terms</a>.</p>
-
-      <label class="l" for="addr">Site address, including postcode</label>
-      <input type="text" id="addr" autocomplete="off" placeholder="e.g. 12 High Street, Guildford GU1 3AA">
-
-      <label class="l" for="fp">Roof footprint (m²)</label>
-      <input type="number" id="fp" inputmode="decimal" min="10" step="1" placeholder="e.g. 120">
-      <p class="muted" style="margin-top:6px;">The area the building covers on the ground, from plans, an EPC or a map. We add the slope ourselves. Priced by footprint: up to 400 m² the price is fixed; above that we quote before flying.</p>
-      <label class="l" id="pitch-l">Roof shape</label>
-      <div class="opts three" role="radiogroup" aria-labelledby="pitch-l" id="pitches">
-        <label class="opt"><input type="radio" name="pitch" value="pitched" checked><div><b>Pitched</b><small>Sloped roof</small></div></label>
-        <label class="opt"><input type="radio" name="pitch" value="flat"><div><b>Flat</b><small>Flat or near flat</small></div></label>
-        <label class="opt"><input type="radio" name="pitch" value="mixed"><div><b>Mixed</b><small>Pitched with flat parts</small></div></label>
+    <header class="rsa-head">
+      <div class="rsa-head__text">
+        <div class="rsa-head__mark">RoofScan<span>UK</span></div>
+        <h1 class="rsa-page-title" id="co">Your trade account</h1>
+        <div class="rsa-head__date" id="who">Book inspections. One invoice at the end of each month.</div>
       </div>
+      <button type="button" class="rsa-avatar rsa-phone-only" id="avatar" aria-label="Account" onclick="tradeShow('account')">RS</button>
+    </header>
 
-      <label class="l" id="when-l">When can it be flown?</label>
-      <div class="opts two" role="radiogroup" aria-labelledby="when-l">
-        <label class="opt"><input type="radio" name="when" value="flexible" checked><div><b>Any time</b><small>Within the next 5 working days. Usually quickest.</small></div></label>
-        <label class="opt"><input type="radio" name="when" value="date"><div><b>On a set date</b><small>At least 2 days from today.</small></div></label>
+    <!-- HOME -->
+    <section class="tp-screen" id="scr-home" data-screen="home" aria-label="Home">
+      <div class="rsa-split rsa-split--side">
+        <div class="rsa-stack">
+          <button type="button" class="rsa-btn rsa-btn--primary rsa-btn--block" id="home-book" onclick="tradeShow('book')"><span class="tp-i" data-i="book"></span>Book an inspection</button>
+          <div class="rsa-kpis">
+            <div class="rsa-kpi"><div class="rsa-cap">This month</div><div class="rsa-num" id="t-count">0</div></div>
+            <div class="rsa-kpi"><div class="rsa-cap">So far</div><div class="rsa-num" id="t-total">£0</div></div>
+            <div class="rsa-kpi"><div class="rsa-cap">Invoice date</div><div class="rsa-num" id="t-month">-</div></div>
+          </div>
+          <div>
+            <div class="rsa-section-h" style="margin-top:8px"><span class="rsa-cap">Your inspections</span><button type="button" id="home-all" onclick="tradeShow('jobs')">See all</button></div>
+            <div id="home-jobs"></div>
+          </div>
+        </div>
+        <div class="rsa-stack tp-side">
+          <div class="rsa-card"><div class="rsa-cap">Your logo on reports</div><p class="rsa-small rsa-mt2" id="home-brand">Off: no logo uploaded yet.</p><button type="button" class="rsa-btn rsa-btn--quiet rsa-mt1" style="padding:0" onclick="tradeShow('account')">Logo settings</button></div>
+          <div class="rsa-card"><p class="tp-note" id="resell-note">You can pass your reports to your own clients and charge what you like, and we can add your logo to them. See <a href="terms.html#trade-reports">section 13 of our terms</a>.</p></div>
+        </div>
       </div>
-      <div class="row2 hide" id="date-row">
-        <div><label class="l" for="date">Date</label><input type="date" id="date"></div>
-        <div><label class="l" for="time">Time of day</label><select id="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option hidden>Evening (after sunset)</option></select></div>
+    </section>
+
+    <!-- BOOK: 3 steps, price kept in view -->
+    <section class="tp-screen" id="book-card" data-screen="book" aria-label="Book an inspection" hidden>
+      <div class="rsa-stepscreen__top"><button type="button" class="rsa-back" id="step-back" onclick="stepBack()"><span class="tp-i" data-i="back"></span><span id="step-back-l">Home</span></button><span class="rsa-stepscreen__count" id="step-count">Step 1 of 3</span></div>
+      <h2 class="rsa-page-title">Book an inspection</h2>
+      <div class="rsa-head__date" id="step-name">The roof</div>
+      <div class="rsa-dots rsa-mt4" id="step-dots" aria-hidden="true"><i class="rsa-on"></i><i></i><i></i></div>
+      <div class="rsa-split rsa-split--side rsa-mt5">
+        <div class="rsa-stack-lg">
+          <div class="err" id="err" role="alert"></div>
+          <div class="ok" id="ok" role="status"></div>
+
+          <div class="rsa-stack-lg tp-step" data-step="1">
+            <div class="rsa-field">
+              <label for="addr">Site address, including postcode</label>
+              <input type="text" class="rsa-input" id="addr" autocomplete="off" placeholder="e.g. 12 High Street, Guildford GU1 3AA">
+            </div>
+            <div class="rsa-field">
+              <label for="fp">Roof footprint (m²)</label>
+              <input type="number" class="rsa-input" id="fp" inputmode="decimal" min="10" step="1" placeholder="e.g. 120">
+              <details class="tp-why"><summary>How to measure</summary><p>The area the building covers on the ground, from plans, an EPC or a map. We add the slope ourselves. Priced by footprint: up to 400 m² the price is fixed; above that we quote before flying.</p></details>
+            </div>
+            <div>
+              <span class="rsa-label" id="pitch-l">Roof shape</span>
+              <div class="tp-opts" role="radiogroup" aria-labelledby="pitch-l" id="pitches">
+                <label class="opt"><input type="radio" name="pitch" value="pitched" checked><div><b>Pitched</b><small>Sloped roof</small></div></label>
+                <label class="opt"><input type="radio" name="pitch" value="flat"><div><b>Flat</b><small>Flat or near flat</small></div></label>
+                <label class="opt"><input type="radio" name="pitch" value="mixed"><div><b>Mixed</b><small>Pitched with flat parts</small></div></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="rsa-stack-lg tp-step" data-step="2" hidden>
+            <div>
+              <span class="rsa-label" id="when-l">When can it be flown?</span>
+              <div class="tp-opts two" role="radiogroup" aria-labelledby="when-l">
+                <label class="opt"><input type="radio" name="when" value="flexible" checked><div><b>Any time</b><small>Within the next 5 working days. Usually quickest.</small></div></label>
+                <label class="opt"><input type="radio" name="when" value="date"><div><b>On a set date</b><small>At least 2 days from today.</small></div></label>
+              </div>
+              <div class="tp-row2 rsa-mt4 hide" id="date-row">
+                <div class="rsa-field"><label for="date">Date</label><input type="date" class="rsa-input" id="date"></div>
+                <div class="rsa-field"><label for="time">Time of day</label><select class="rsa-input" id="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option hidden>Evening (after sunset)</option></select></div>
+              </div>
+            </div>
+            <div>
+              <span class="rsa-label" id="svc-l">What do you need?</span>
+              <div class="tp-opts list" role="radiogroup" aria-labelledby="svc-l" id="svcs">
+                <label class="opt"><input type="radio" name="svc" value="report" checked><div><b>Roof report</b><small>Drone photos and a written report.</small><em id="svc-report-p"></em></div></label>
+                <label class="opt"><input type="radio" name="svc" value="both"><div><b>Report and thermal survey</b><small>Both, booked together.</small><em id="svc-both-p"></em></div></label>
+                <label class="opt" id="svc-thermal-o"><input type="radio" name="svc" value="thermal"><div><b>Thermal survey only</b><small>No written roof report.</small><em id="svc-thermal-p"></em></div></label>
+              </div>
+              <details class="tp-why"><summary>Why?</summary><p>A thermal moisture survey finds likely trapped water under flat roofs. It is flown about an hour after sunset, after a dry, sunny day.</p></details>
+            </div>
+            <div id="extras">
+              <span class="rsa-label">Extras</span>
+              <label class="tp-chk"><input type="checkbox" id="nextday"><span><b>Next-day report</b> <span id="nextday-p"></span><br><span class="rsa-small">Report within 24 hours of the flight.</span></span></label>
+            </div>
+            <div class="tp-row2">
+              <div class="rsa-field"><label for="contact">Site contact (optional)</label><input type="text" class="rsa-input" id="contact" placeholder="Name and phone"></div>
+              <div class="rsa-field"><label for="ref">Your reference or PO (optional)</label><input type="text" class="rsa-input" id="ref" placeholder="Shown on your invoice"></div>
+            </div>
+            <div class="rsa-field"><label for="notes">Notes for the pilot (optional)</label><textarea class="rsa-input" id="notes" placeholder="Access, parking, who to ask for on site, areas to focus on"></textarea></div>
+          </div>
+
+          <div class="rsa-stack tp-step" data-step="3" hidden>
+            <div class="rsa-card"><dl class="rsa-kv" id="summary"></dl></div>
+            <p class="tp-note">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a schedule of works. The price is added to this month's invoice.</p>
+          </div>
+        </div>
+
+        <aside class="tp-price" id="price-box" aria-live="polite">
+          <div class="tp-price__txt">
+            <div class="rsa-cap tp-price__cap">Price</div>
+            <div class="tp-price__v" id="price">£0</div>
+            <div class="tp-price__l" id="price-l">Price</div>
+          </div>
+          <dl class="rsa-kv tp-price__more rsa-mt4"><dt>Invoiced</dt><dd id="price-inv">End of the month</dd></dl>
+          <button type="button" class="rsa-btn rsa-btn--primary" id="next" onclick="stepNext()">Continue</button>
+          <button type="button" class="rsa-btn rsa-btn--primary hide" id="book" onclick="book()">Book this inspection</button>
+        </aside>
       </div>
+    </section>
 
-      <label class="l" id="svc-l">What do you need?</label>
-      <div class="opts three" role="radiogroup" aria-labelledby="svc-l" id="svcs">
-        <label class="opt"><input type="radio" name="svc" value="report" checked><div><b>Roof report</b><small>Drone photos and a written report.</small><em id="svc-report-p"></em></div></label>
-        <label class="opt"><input type="radio" name="svc" value="both"><div><b>Report and thermal survey</b><small>Both, booked together.</small><em id="svc-both-p"></em></div></label>
-        <label class="opt" id="svc-thermal-o"><input type="radio" name="svc" value="thermal"><div><b>Thermal survey only</b><small>No written roof report.</small><em id="svc-thermal-p"></em></div></label>
+    <!-- INSPECTIONS -->
+    <section class="tp-screen" id="jobs-card" data-screen="jobs" aria-label="Your inspections" hidden>
+      <h2 class="rsa-page-title">Your inspections</h2>
+      <div class="rsa-mt5">
+        <div class="rsa-empty rsa-card" id="jobs-empty"><div class="rsa-empty__icon"><span class="tp-i" data-i="reports"></span></div><p class="rsa-empty__text">Nothing booked yet.</p><button type="button" class="rsa-btn rsa-btn--primary" onclick="tradeShow('book')">Book an inspection</button></div>
+        <div id="jobs"></div>
       </div>
-      <p class="muted" style="margin-top:8px;">A thermal moisture survey finds likely trapped water under flat roofs. It is flown about an hour after sunset, after a dry, sunny day.</p>
+    </section>
 
-      <div id="extras">
-      <label class="l">Extras</label>
-      <label class="chk"><input type="checkbox" id="nextday"><span><b>Next-day report</b> <span id="nextday-p"></span><br><span class="muted">Report within 24 hours of the flight.</span></span></label>
+    <!-- ACCOUNT -->
+    <section class="tp-screen" id="brand-card" data-screen="account" aria-label="Account" hidden>
+      <h2 class="rsa-page-title">Account</h2>
+      <div class="rsa-split rsa-split--side rsa-mt5">
+        <div class="rsa-card rsa-card--lg">
+          <h3 class="rsa-title">Your logo on your reports</h3>
+          <p class="tp-legal rsa-mt2">Add your logo and we put your firm's name and logo at the top of every report you book from then on. The line "Drone inspection and report by RoofScan UK" stays on each report. See <a href="terms.html#trade-reports">section 13 of our terms</a>.</p>
+          <p class="rsa-body rsa-ink rsa-mt3" id="brand-state" style="font-weight:600;overflow-wrap:anywhere;"></p>
+          <div class="rsa-field rsa-mt4" id="file-wrap">
+            <label for="brand-file">Add my logo to my reports (PNG or JPG, up to 2 MB)</label>
+            <input type="file" id="brand-file" accept="image/png,image/jpeg">
+          </div>
+          <div class="rsa-btnrow rsa-mt4">
+            <button type="button" class="rsa-btn rsa-btn--primary" id="brand-up" onclick="brandUpload()">Upload logo</button>
+            <button type="button" class="rsa-btn rsa-btn--secondary hide" id="brand-toggle" onclick="brandToggle()"></button>
+          </div>
+          <div class="err rsa-mt3" id="brand-err" role="alert"></div>
+          <div class="ok rsa-mt3" id="brand-ok" role="status"></div>
+        </div>
+        <div class="rsa-stack">
+          <div class="rsa-card">
+            <div class="rsa-cap">Questions?</div>
+            <p class="rsa-body rsa-mt2"><a href="mailto:info@roofscanuk.co.uk" style="color:var(--rsa-navy);font-weight:600;">info@roofscanuk.co.uk</a> or 07498 364197</p>
+          </div>
+          <button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block hide" id="out" onclick="signOut()">Sign out</button>
+        </div>
       </div>
-
-      <div class="row2">
-        <div><label class="l" for="contact">Site contact (optional)</label><input type="text" id="contact" placeholder="Name and phone"></div>
-        <div><label class="l" for="ref">Your reference or PO (optional)</label><input type="text" id="ref" placeholder="Shown on your invoice"></div>
-      </div>
-      <label class="l" for="notes">Notes for the pilot (optional)</label>
-      <textarea id="notes" placeholder="Access, parking, who to ask for on site, areas to focus on"></textarea>
-
-      <div class="price"><span id="price-l">Price</span><b id="price">£0</b></div>
-      <button class="go" id="book" onclick="book()">Book this inspection</button>
-      <div class="err" id="err" role="alert"></div>
-      <div class="ok" id="ok" role="status"></div>
-    </div>
-
-    <div class="card" id="brand-card">
-      <h2>Your logo on your reports</h2>
-      <p class="muted">Add your logo and we put your firm's name and logo at the top of every report you book from then on. The line "Drone inspection and report by RoofScan UK" stays on each report. See <a href="terms.html#trade-reports" style="color:var(--n);font-weight:600;text-decoration:underline;">section 13 of our terms</a>.</p>
-      <p class="muted" id="brand-state" style="margin-top:10px;font-weight:600;color:var(--n);overflow-wrap:anywhere;"></p>
-      <label class="l" for="brand-file">Add my logo to my reports (PNG or JPG, up to 2 MB)</label>
-      <input type="file" id="brand-file" accept="image/png,image/jpeg" style="max-width:100%;font-size:14px;margin-top:6px;">
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-        <button type="button" class="go" id="brand-up" onclick="brandUpload()" style="width:auto;margin-top:0;padding:10px 20px;font-size:14px;">Upload logo</button>
-        <button type="button" id="brand-toggle" class="hide" onclick="brandToggle()" style="background:#fff;border:1px solid var(--br);border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--n);"></button>
-      </div>
-      <div class="err" id="brand-err" role="alert"></div>
-      <div class="ok" id="brand-ok" role="status"></div>
-    </div>
-
-    <div class="card">
-      <h2>Your inspections</h2>
-      <p class="muted" id="jobs-empty">Nothing booked yet.</p>
-      <div id="jobs"></div>
-    </div>
-    <p class="muted" style="text-align:center;margin-top:22px;">Questions? <a href="mailto:info@roofscanuk.co.uk" style="color:var(--n);font-weight:700;">info@roofscanuk.co.uk</a> or 07498 364197</p>
+    </section>
   </div>
-</div>
+</main>
 
 <script>
 var API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
@@ -181,7 +266,7 @@ function quoteFor(fp, p, service, nextDay){
   var own = (prices && prices.own) || {}, band = bandFor(fp), fixed = fp <= 400;
   var rep = typeof own[band] === 'number' ? own[band] : fixed ? Math.max(250, r5(hReport(fp, p) * 0.85)) : null;
   var th = typeof own.Thermal === 'number' ? own.Thermal : fixed ? Math.max(335, r5(hThermal(fp, p) * 0.85)) : null;
-  var nd = nextDay && service !== 'thermal' ? (prices.NextDay || 99) : 0;
+  var nd = nextDay && service !== 'thermal' ? ((prices && prices.NextDay) || 99) : 0;
   var q = { report: rep, thermal: th, from: fixed ? null : bigFrom(fp), bundle: 0 };
   if (service === 'thermal') q.total = th;
   else if (service === 'both') { q.bundle = rep != null && th != null && typeof own.Thermal !== 'number' ? Math.max(0, Math.min(Math.round((rep + th) * 0.10), th - 320)) : 0; q.total = rep != null && th != null ? rep + th - q.bundle + nd : null; }
@@ -198,6 +283,100 @@ async function get(path){
   var r = await fetch(API + path, { headers: { Authorization: 'Bearer ' + token } });
   var d = {}; try { d = await r.json(); } catch(e) {}
   return { ok: r.ok, status: r.status, data: d };
+}
+
+// ── icons (stroke, 24 px), the same drawings as the app bar ──
+var ICON = {
+  book: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+  back: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  reports: '<path d="M7 3.5h7l4.5 4.5v12.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/>',
+  jobs: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  drone: '<path d="M12 9.5v5M9.5 12h5"/><circle cx="12" cy="12" r="2.8"/><circle cx="5" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>'
+};
+function icon(n, sm){ return '<svg class="rsa-icon' + (sm ? ' rsa-icon--sm' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICON[n] || '') + '</svg>'; }
+document.querySelectorAll('.tp-i').forEach(function(el){ el.outerHTML = icon(el.getAttribute('data-i'), true); });
+
+// ── screens: Home, Book, Inspections, Account (the app bar and sidebar switch them through RSAppNav) ──
+var SCREENS = { home: 'scr-home', book: 'book-card', jobs: 'jobs-card', account: 'brand-card' };
+var HASH = { 'book-card': 'book', 'jobs-card': 'jobs', 'brand-card': 'account' };
+var cur = 'home';
+function tradeShow(k){
+  if (!SCREENS[k]) k = 'home';
+  cur = k;
+  Object.keys(SCREENS).forEach(function(s){ $(SCREENS[s]).hidden = s !== k; });
+  document.body.classList.toggle('tp-book', k === 'book');
+  document.body.classList.toggle('rsa-has-actionbar', k === 'book');
+  if (k === 'book') { if (!stepNow) tradeStep(1); else tradeStep(stepNow); }
+  barRoom();
+  try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) { window.scrollTo(0, 0); }
+  if (window.RSAppNav) RSAppNav.active(k);
+}
+// Room under the content for the fixed price bar on a phone (it grows when the price line wraps).
+function barRoom(){
+  var b = $('price-box'), on = cur === 'book' && window.innerWidth < 900;
+  var h = on && b ? Math.ceil(b.getBoundingClientRect().height) + 8 : 0;
+  document.body.style.setProperty('--rs-an-extra', h + 'px');
+  document.body.style.paddingBottom = on && !document.documentElement.classList.contains('rs-nav-on') ? (h + 12) + 'px' : '';
+}
+window.addEventListener('resize', barRoom);
+function navReady(){
+  if (!window.RSAppNav) return;
+  Object.keys(SCREENS).forEach(function(k){ RSAppNav.section(k, function(){ tradeShow(k); }); });
+  RSAppNav.active(cur);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navReady); else setTimeout(navReady, 0);
+
+// ── booking steps: 1 the roof, 2 when and what, 3 check price and book ──
+var stepNow = 0, STEP_NAMES = ['', 'The roof', 'When and what you need', 'Check the price and book'];
+function tradeStep(n){
+  n = Math.max(1, Math.min(3, n || 1)); stepNow = n;
+  document.querySelectorAll('.tp-step').forEach(function(s){ s.hidden = Number(s.getAttribute('data-step')) !== n; });
+  $('step-count').textContent = 'Step ' + n + ' of 3';
+  $('step-name').textContent = STEP_NAMES[n];
+  $('step-back-l').textContent = n === 1 ? 'Home' : 'Back';
+  document.querySelectorAll('#step-dots i').forEach(function(d, i){ d.classList.toggle('rsa-on', i < n); });
+  $('next').classList.toggle('hide', n === 3); $('book').classList.toggle('hide', n !== 3);
+  if (n === 3) summary();
+  barRoom();
+}
+function showErr(msg, focusId){ var err = $('err'); err.textContent = msg; err.style.display = 'block'; if (focusId) { try { $(focusId).focus({ preventScroll: true }); } catch(e) { $(focusId).focus(); } } try { err.scrollIntoView({ block: 'nearest' }); } catch(e) {} }
+function clearMsg(){ $('err').style.display = 'none'; $('ok').style.display = 'none'; }
+// The same checks book() makes, asked on the step that holds the field.
+function check1(){
+  if (!/\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b/i.test($('addr').value.trim())) { showErr('Please enter the full site address, including the postcode.', 'addr'); return false; }
+  if (!fpVal()) { showErr('Please enter the roof footprint in m², for example 120.', 'fp'); return false; }
+  return true;
+}
+function check2(){
+  if (val('when') === 'date' && !$('date').value) { showErr('Please choose a date, or pick Any time.', 'date'); return false; }
+  return true;
+}
+function stepNext(){
+  clearMsg();
+  if (stepNow === 1 && !check1()) return;
+  if (stepNow === 2 && !check2()) return;
+  tradeStep(stepNow + 1);
+  try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) { window.scrollTo(0, 0); }
+}
+function stepBack(){
+  clearMsg();
+  if (stepNow <= 1) { tradeShow('home'); return; }
+  tradeStep(stepNow - 1);
+  try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) { window.scrollTo(0, 0); }
+}
+var SVC_NAMES = { report: 'Roof report', both: 'Report and thermal survey', thermal: 'Thermal survey only' };
+var PITCH_NAMES = { pitched: 'Pitched', flat: 'Flat', mixed: 'Mixed' };
+function summary(){
+  var when = val('when'), s = svc(), rows = [
+    ['Site address', $('addr').value.trim()],
+    ['Roof', (fpVal() ? fpVal().toLocaleString('en-GB') + ' m², ' : '') + (PITCH_NAMES[val('pitch')] || 'Pitched').toLowerCase()],
+    ['When', when === 'date' ? (fmtDate($('date').value) + ($('time').value && $('time').value !== 'Any time' ? ', ' + $('time').value.toLowerCase() : '')) : (s !== 'report' ? 'Any evening in the next 5 working days, after sunset.' : 'Within the next 5 working days. Usually quickest.')],
+    ['Service', SVC_NAMES[s] + (s !== 'thermal' && $('nextday').checked ? ', next-day report' : '')]];
+  if ($('contact').value.trim()) rows.push(['Site contact', $('contact').value.trim()]);
+  if ($('ref').value.trim()) rows.push(['Reference', $('ref').value.trim()]);
+  if ($('notes').value.trim()) rows.push(['Notes', $('notes').value.trim()]);
+  $('summary').innerHTML = rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
 }
 
 var wired = false;
@@ -230,12 +409,15 @@ function update(){
   var flexDesc = document.querySelector('input[name=when][value=flexible] + div small');
   if (flexDesc) flexDesc.textContent = th ? 'Any evening in the next 5 working days, after sunset.' : 'Within the next 5 working days. Usually quickest.';
   thermalLabel();
+  if (stepNow === 3) summary();
+  setTimeout(barRoom, 0);
   if (!fp) { $('price').textContent = '-'; $('price-l').textContent = 'Enter the roof footprint to see the price'; return; }
   var q = quoteFor(fp, val('pitch') || 'pitched', service, $('nextday').checked);
   if (q.total == null) { $('price').textContent = q.from ? 'From ' + money(q.from) : 'We quote'; $('price-l').textContent = fp > 3000 ? 'Over 3,000 m²: we quote before flying' : 'Over 400 m²: we confirm the price before flying'; return; }
   $('price').textContent = money(q.total); $('price-l').textContent = 'Added to this month\'s invoice' + (q.bundle ? ' (£' + q.bundle + ' bundle saving)' : '');
 }
 
+function initials(s){ return String(s || '').split(/\s+/).filter(function(w){ return /^[A-Za-z]/.test(w); }).slice(0, 2).map(function(w){ return w[0].toUpperCase(); }).join('') || 'RS'; }
 async function loadAll(){
   var a = await get('/trade-account?email=' + encodeURIComponent(email));
   if (a.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
@@ -243,20 +425,27 @@ async function loadAll(){
   prices = a.data.prices;
   $('co').textContent = a.data.company || 'Your trade account';
   $('who').textContent = (a.data.contact ? 'Signed in as ' + a.data.contact + '. ' : '') + 'One invoice at the end of each month.';
+  $('avatar').textContent = initials(a.data.contact || a.data.company);
+  if (window.RSAppNav) RSAppNav.user({ name: a.data.contact || a.data.company || '', role: 'Trade account' });
   $('t-count').textContent = a.data.month.count;
   $('t-total').textContent = money(a.data.month.total) + (a.data.month.quotesPending ? '+' : '');
-  $('t-month').textContent = new Date().toLocaleDateString('en-GB', {month:'long'});
+  var now = new Date(), last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  $('t-month').textContent = last.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+  $('price-inv').textContent = 'End of ' + now.toLocaleDateString('en-GB', {month:'long'});
   $('gate').classList.add('hide'); $('app').classList.remove('hide'); $('out').classList.remove('hide');
   renderBands();
   var d = new Date(Date.now() + 2 * 864e5); $('date').min = d.toISOString().slice(0, 10);
   update(); loadJobs(); brandShow(a.data.cobrand);
+  var h = HASH[(location.hash || '').slice(1)]; if (h && !opened) { opened = true; tradeShow(h); }
 }
+var opened = false;
 // Logo on reports (9 Dec 2026, terms section 13). The Worker saves it to this firm's own trade account only.
 var brandState = null;
 function brandShow(c){
   brandState = c || { on:false, hasLogo:false, logoName:'' };
   var st = $('brand-state'), tg = $('brand-toggle');
   st.textContent = brandState.on ? 'On: your logo' + (brandState.logoName ? ' (' + brandState.logoName + ')' : '') + ' goes on your reports.' : (brandState.hasLogo ? 'Off: your reports carry RoofScan UK branding only. Your logo is saved.' : 'Off: no logo uploaded yet.');
+  $('home-brand').textContent = st.textContent;
   tg.classList.toggle('hide', !brandState.hasLogo);
   tg.textContent = brandState.on ? 'Turn off' : 'Turn on';
 }
@@ -292,26 +481,34 @@ async function brandToggle(){
   if (!r.ok) { brandMsg(r.data.error || 'That did not save. Please try again.'); return; }
   brandShow(r.data.cobrand); brandMsg('', on ? 'Your logo will go on your reports.' : 'Turned off. New reports will carry RoofScan UK branding only.');
 }
+// One inspection as a list row: address, when and reference, the stage as the one badge, the price, the report link.
+function jobRow(j){
+  var badge = j.stage === 'Report ready' ? 'ok' : j.stage === 'Cancelled' ? 'bad' : (j.stage === 'Booked' || j.stage === 'Pilot assigned') ? 'info' : 'warn';
+  var lead = j.stage === 'Report ready' ? ' rsa-row__lead--ok' : j.stage === 'Cancelled' ? ' rsa-row__lead--bad' : '';
+  var when = j.flexible ? 'Any time by ' + fmtDate(j.date) : fmtDate(j.date) + (j.time && j.time !== 'Any time' ? ', ' + j.time.toLowerCase() : '');
+  var extras = [j.band ? j.band + ' roof' : '', j.thermal ? 'Thermal' : '', j.nextDay ? 'Next-day report' : ''].filter(Boolean).join(' · ');
+  return '<div class="rsa-row tp-static"><span class="rsa-row__lead' + lead + '">' + icon(j.stage === 'Report ready' ? 'reports' : j.stage === 'Cancelled' ? 'close' : 'jobs', true) + '</span>' +
+    '<div class="rsa-row__body"><div class="rsa-row__title">' + esc(j.address) + '</div><div class="rsa-row__sub">' + esc(when) + (j.ref ? ' · Ref ' + esc(j.ref) : '') + '</div>' +
+    (extras ? '<div class="tp-sub2">' + esc(extras) + '</div>' : '') +
+    (j.reportLink ? '<div><a class="tp-row-link" href="' + esc(j.reportLink) + '" target="_blank" rel="noopener">' + (j.surveyType === 'Thermal leak scan' ? 'Open thermal report' : 'Open report') + '</a>' + (j.roofScore ? '<span class="rsa-small">RoofScore ' + esc(j.roofScore) + '/100</span>' : '') + '</div>' : '') +
+    '</div><div class="rsa-row__end">' + (j.price == null ? '<span>To quote</span>' : '<b>' + money(j.price) + '</b>') + '<div class="tp-end-badge"><span class="rsa-badge rsa-badge--' + badge + '">' + esc(j.stage) + '</span></div></div></div>';
+}
+function homeEmpty(){ return '<div class="rsa-empty rsa-card"><div class="rsa-empty__icon">' + icon('reports', true) + '</div><p class="rsa-empty__text">No inspections yet. The ones you book show here.</p><button type="button" class="rsa-btn rsa-btn--secondary" onclick="tradeShow(\'book\')">Book an inspection</button></div>'; }
 async function loadJobs(){
   var r = await get('/trade-jobs?email=' + encodeURIComponent(email));
   if (!r.ok) return;
   var list = r.data.records || [];
   $('jobs-empty').classList.toggle('hide', list.length > 0);
-  $('jobs').innerHTML = list.map(function(j){
-    var cls = j.stage === 'Report ready' ? 'g' : j.stage === 'Cancelled' ? 'r' : j.stage === 'Booked' ? '' : 'a';
-    var when = j.flexible ? 'Any time by ' + fmtDate(j.date) : fmtDate(j.date) + (j.time && j.time !== 'Any time' ? ', ' + j.time.toLowerCase() : '');
-    var extras = (j.band ? '<span class="chip">' + esc(j.band) + ' roof</span>' : '') + (j.thermal ? '<span class="chip t">Thermal</span>' : '') + (j.nextDay ? '<span class="chip">Next-day report</span>' : '');
-    return '<div class="job"><div><div class="a">' + esc(j.address) + '</div><div class="m">' + esc(when) + (j.ref ? ' · Ref ' + esc(j.ref) : '') + '</div><div style="margin-top:6px;"><span class="chip ' + cls + '">' + esc(j.stage) + '</span>' + extras + '</div>' +
-      (j.reportLink ? '<div class="m" style="margin-top:6px;"><a href="' + esc(j.reportLink) + '" target="_blank" rel="noopener">' + (j.surveyType === 'Thermal leak scan' ? 'Open thermal report' : 'Open report') + '</a>' + (j.roofScore ? ' · RoofScore ' + j.roofScore + '/100' : '') + '</div>' : '') +
-      '</div><div class="p">' + (j.price == null ? '<span class="m">To quote</span>' : money(j.price)) + '</div></div>';
-  }).join('');
+  $('jobs').innerHTML = list.length ? '<div class="rsa-list">' + list.map(jobRow).join('') + '</div>' : '';
+  $('home-jobs').innerHTML = list.length ? '<div class="rsa-list">' + list.slice(0, 3).map(jobRow).join('') + '</div>' : homeEmpty();
+  $('home-all').classList.toggle('hide', list.length <= 3);
 }
 async function book(){
   var err = $('err'), ok = $('ok'); err.style.display = 'none'; ok.style.display = 'none';
   var addr = $('addr').value.trim(), when = val('when');
-  if (!/\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b/i.test(addr)) { err.textContent = 'Please enter the full site address, including the postcode.'; err.style.display = 'block'; $('addr').focus(); return; }
-  if (!fpVal()) { err.textContent = 'Please enter the roof footprint in m², for example 120.'; err.style.display = 'block'; $('fp').focus(); return; }
-  if (when === 'date' && !$('date').value) { err.textContent = 'Please choose a date, or pick Any time.'; err.style.display = 'block'; $('date').focus(); return; }
+  if (!/\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b/i.test(addr)) { tradeStep(1); showErr('Please enter the full site address, including the postcode.', 'addr'); return; }
+  if (!fpVal()) { tradeStep(1); showErr('Please enter the roof footprint in m², for example 120.', 'fp'); return; }
+  if (when === 'date' && !$('date').value) { tradeStep(2); showErr('Please choose a date, or pick Any time.', 'date'); return; }
   var btn = $('book'); btn.disabled = true; btn.textContent = 'Booking…';
   try {
     var r = await fetch(API + '/trade-submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
@@ -320,8 +517,10 @@ async function book(){
     var d = {}; try { d = await r.json(); } catch(e) {}
     if (!r.ok) { err.textContent = d.error || 'That did not go through. Please try again.'; err.style.display = 'block'; return; }
     ok.textContent = 'Booked. ' + (when === 'flexible' ? 'We will fly it by ' + fmtDate(d.date) + '.' : 'Booked for ' + fmtDate(d.date) + '.') + (d.price == null ? ' We will send you a price before flying' + (d.from ? ' (from ' + money(d.from) + ')' : '') + '.' : ' ' + money(d.price) + ' added to this month\'s invoice.');
+    ['addr','fp','contact','ref','notes'].forEach(function(id){ $(id).value = ''; }); document.querySelector('input[name=svc][value=report]').checked = true; $('nextday').checked = false;
+    tradeStep(1); update();
     ok.style.display = 'block';
-    ['addr','fp','contact','ref','notes'].forEach(function(id){ $(id).value = ''; }); document.querySelector('input[name=svc][value=report]').checked = true; $('nextday').checked = false; update();
+    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) {}
     loadAll();
   } catch(e) { err.textContent = 'Connection problem. Please try again.'; err.style.display = 'block'; }
   finally { btn.disabled = false; btn.textContent = 'Book this inspection'; }

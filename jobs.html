@@ -90,6 +90,96 @@ h1{font-size:20px;font-weight:800;}
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="rs-app.css">
+<link rel="stylesheet" href="app-nav.css">
+<script src="app-nav.js" data-page="jobs" defer></script>
+<style id="pw-style">
+/* Pilot and writer app, portal redesign phase 2 (10 Dec 2026). Page-only rules; the shared look is in rs-app.css.
+   "#rs" in front where dash.css and portal.css set the old look with !important. */
+#rs body.pw-on{background:var(--rsa-paper) !important;}
+#rs .pw-main{margin:0 auto;}
+@media (min-width:900px){#rs .pw-main{margin:0;}}
+/* a screen that is not showing: folded to nothing, still in the page (its parts keep working), not reachable by keyboard */
+#rs .pw-off{height:0 !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important;border:0 !important;}
+#rs .pw-off .rsa-actionbar{display:none !important;}
+#rs .pw-head h1{color:var(--rsa-ink) !important;font-family:var(--rsa-sans) !important;}
+#rs .pw-head .rsa-head__mark{font-family:var(--rsa-serif) !important;}
+.pw-ico{display:inline-flex;}
+.pw-ico svg{width:22px;height:22px;}
+.pw-backbtn{margin-right:auto;}
+.pw-firsth{margin-top:0;}
+span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span.rsa-row__body{display:block;}
+#rs .pw-head [hidden],#rs .pw-main [hidden]{display:none !important;}
+.pw-steph .rsa-step__title,.pw-stepsub{display:block;}
+#rs .pw-main a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
+#rs .pw-main .rsa-section-h button{min-height:44px;margin:0;padding:0 4px;display:inline-flex;align-items:center;}
+#rs .pw-main .rsa-section-h{align-items:center;margin-bottom:4px;}
+.rsa-kpi .rsa-num.pw-numsm{font-size:20px;}
+#rs .pw-main .sl{font-size:12px;font-weight:600;letter-spacing:.06em !important;text-transform:uppercase;color:var(--rsa-mute);margin:var(--rsa-s6) 0 var(--rsa-s2);display:flex;justify-content:space-between;align-items:center;}
+#rs .pw-main .sl em,#rs .pw-main .rsa-cap em{font-style:normal;background:var(--rsa-navy-soft);color:var(--rsa-navy);border-radius:999px;padding:2px 9px;font-size:12px;letter-spacing:0;margin-left:6px;}
+#rs .pw-main [data-screen="find"] > div:not(.pw-off) > .sl:first-child{margin-top:var(--rsa-s3);}
+/* hero card */
+.pw-hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.pw-hero-btns{display:flex;gap:8px;margin-top:16px;}
+.pw-hero-btns .rsa-btn{flex:1;}
+.pw-hero-btns .rsa-iconbtn{background:rgba(255,255,255,.12);color:#fff;}
+.pw-hero .rsa-progress{margin-top:12px;}
+/* the lock notices at the top of Today: one row each, only when there is one */
+#rs #lock-box:empty{display:none;}
+#rs #lock-box{margin-bottom:var(--rsa-s4);}
+#rs #lock-box .banner{border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.4;margin-bottom:8px;border:0;}
+#rs #lock-box .b-amber{background:var(--rsa-warn-bg);color:#5E3A06;}
+#rs #lock-box .b-red{background:var(--rsa-bad-bg);color:var(--rsa-bad);}
+#rs #lock-box .b-green{background:var(--rsa-ok-bg);color:var(--rsa-ok);}
+#rs #lock-box .banner a{color:inherit;font-weight:600;}
+#rs #lock-box .btn,#rs #pw-paysetup .btn{min-height:44px;}
+/* a row that opens with a tap (Find work and the claimed or locked lists) */
+#rs .pw-main .card.pool{padding:0 !important;margin:0 0 8px;border:1px solid var(--rsa-line) !important;border-radius:var(--rsa-r-card) !important;box-shadow:none !important;background:var(--rsa-card);overflow:hidden;}
+#rs .pw-main .card.pool.pw-dim{opacity:.6;}
+.pw-prow{border-top:0 !important;}
+.pw-prow .rsa-row__sub.pw-wrap{white-space:normal;}
+#rs .pw-pbody{padding:0 16px 16px;border-top:1px solid var(--rsa-line);}
+#rs .pw-pbody > :first-child{margin-top:12px;}
+#rs .pw-main .slide{min-height:48px;}
+/* the job screen */
+#rs .pw-main .card.mine{padding:0 !important;margin:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;animation:none;}
+.pw-jt{font-size:24px;line-height:1.2;font-weight:700;color:var(--rsa-ink);letter-spacing:-.02em;margin:4px 0 2px;overflow-wrap:anywhere;}
+@media (min-width:900px){.pw-jt{font-size:28px;}}
+.pw-jobbtns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px;}
+#rs .pw-main .card.mine .jm{font-size:14px;color:var(--rsa-mute);margin-top:3px;}
+#rs .pw-main .card.mine .btn{min-height:44px;font-size:15px;}
+#rs #pw-main .card.mine .btn:not(.warn){background:#fff !important;color:var(--rsa-navy) !important;border:1px solid var(--rsa-line-2) !important;box-shadow:none !important;}
+#rs .pw-main .card.mine .banner{border-radius:12px;}
+.pw-steps{background:var(--rsa-card);border:1px solid var(--rsa-line);border-radius:var(--rsa-r-card);overflow:hidden;}
+.pw-stephead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 8px;}
+.pw-steph{display:flex;gap:14px;align-items:flex-start;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px;}
+.pw-steph .rsa-step__body{padding-top:3px;}
+.pw-stepsub{font-size:14px;color:var(--rsa-mute);margin-top:2px;}
+.rsa-step__n .pw-ico svg{width:16px;height:16px;stroke-width:2.6;}
+.pw-steps.pw-all .rsa-step__detail{display:block;}
+.pw-kpi{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;}
+.pw-kpi:hover{background:var(--rsa-hover);}
+.pw-steps .rsa-step{display:block;padding:12px 16px;}
+.pw-steps .rsa-step__detail{margin:10px 0 4px;}
+.pw-steps .rsa-step--done .rsa-step__n{color:#fff;}
+.rsa-step__detail .chk:first-child{border-top:0;}
+.pw-section{margin-top:16px;padding-top:4px;}
+.pw-section > .pw-sh{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rsa-mute);margin:8px 0;}
+.pw-foot{font-size:14px;color:var(--rsa-mute);margin-top:16px;}
+.pw-foot button{font:inherit;font-weight:600;color:var(--rsa-ink);text-decoration:underline;background:none;border:0;padding:6px 0;cursor:pointer;min-height:44px;}
+#rs .pw-main .dz{border-radius:12px;}
+/* segmented switch for "Both" (scans and reports) */
+.pw-seg{margin-bottom:var(--rsa-s3);}
+/* profile links */
+.pw-proflinks .rsa-row{min-height:56px;}
+#rs .pw-main #mydrones .card,#rs .pw-main #mypay .card,#rs .pw-main .panel{border-radius:var(--rsa-r-card) !important;box-shadow:none !important;border:1px solid var(--rsa-line) !important;padding:16px;background:#fff;}
+.pw-dronetop{text-align:right;margin:0 0 8px;}
+#rs .pw-main .cal .d{min-height:46px;}
+#rs .pw-main .calhd .btn{min-width:44px;min-height:44px;}
+#rs #notices .banner{border-radius:12px;margin:0 0 8px;}
+@media (max-width:899.98px){#rs .pw-main .cal{gap:2px;} #rs .pw-main .cal .d{padding:3px;font-size:11px;} #rs .pw-main .cal .ev{font-size:9px;}}
+@media (max-width:360px){.rsa-kpi{padding:10px 8px;} .rsa-kpi .rsa-num{font-size:22px;}}
+</style>
 </head>
 <body>
 <div id="login" style="display:none;">
@@ -116,15 +206,10 @@ h1{font-size:20px;font-weight:800;}
 </div>
 
 <div id="app" style="display:none;">
-  <div class="bar"><div class="bar-in">
-    <div><div class="brand">RoofScan UK</div><h1 id="who">Jobs</h1><div class="sub" id="who-sub"></div><div id="drone-line" class="sub" style="margin-top:2px;"></div></div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <div style="text-align:right;"><span id="sync" class="s-ok">Synced</span><div class="sub" id="sync-sub" style="margin-top:4px;"></div></div>
-      <button class="btn ghost" onclick="logout()">Log out</button>
-      <button class="btn" onclick="refresh(true)">Refresh</button>
-    </div>
-  </div></div>
-  <div class="wrap">
+  <!-- Portal redesign phase 2 (10 Dec 2026, approved by Takhy Ndiaye Marrero): one screen at a time. Today, My jobs, a job's
+       own step screen, Find work, Pay, then Drones and documents, Calendar, Notifications and Profile (More and the avatar).
+       Screens that are not showing are folded to nothing (class pw-off) and made inert, so every part keeps working. -->
+  <main class="rsa rsa-main pw-main" id="pw-main">
     <div id="agree-ov" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(17,28,51,.6);padding:16px;overflow:auto;">
       <div style="max-width:720px;margin:20px auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);">
         <div id="agree-title" style="font-size:18px;font-weight:700;margin-bottom:4px;">Please read and agree to the contractor agreement</div>
@@ -136,22 +221,83 @@ h1{font-size:20px;font-weight:800;}
       </div>
     </div>
     <div id="notices" style="position:sticky;top:0;z-index:50;"></div>
-    <div id="lock-box"></div>
-    <div id="push-box" data-rs-push="contractor" data-token-key="rs_ct_token"></div>
-    <div id="mydrones-wrap" style="display:none;"><div style="text-align:right;margin:-4px 0 8px;"><button class="btn ghost" id="mydrones-btn" style="padding:4px 10px;font-size:13px;" onclick="toggleMyDrones()">My drones</button></div><div id="mydrones"></div></div>
-    <div class="stats" id="stats"></div>
-    <div class="cols">
-      <div>
-        <div class="panel"><div class="sl">My calendar</div><div id="calendar"></div></div>
-        <div class="sl">My jobs <em id="mine-n">0</em></div>
-        <div id="mine"></div>
+    <header class="rsa-head pw-head" id="pw-head">
+      <button type="button" class="rsa-back pw-backbtn" id="pw-back" hidden onclick="pwBack()"><span class="pw-ico" data-i="back"></span><span id="pw-back-l">My jobs</span></button>
+      <div class="rsa-head__text" id="pw-headtext">
+        <div class="rsa-head__mark">RoofScan<span>UK</span></div>
+        <h1 class="rsa-page-title" id="pw-title">Today</h1>
+        <div class="rsa-head__date" id="pw-date"></div>
       </div>
-      <div>
-        <div id="scans-wrap"><div class="sl">Available scans <em id="scans-n">0</em></div><div id="scans"></div></div>
-        <div id="reports-wrap"><div class="sl">Available reports <em id="reports-n">0</em></div><div id="reports"></div></div>
+      <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" id="pw-bell" aria-label="Notifications" onclick="show('notify')"><span class="pw-ico" data-i="alerts"></span></button>
+      <button type="button" class="rsa-iconbtn" id="pw-me" aria-label="Profile, refresh and log out" onclick="show('profile')"><span class="rsa-avatar" id="pw-avatar" aria-hidden="true"></span></button>
+    </header>
+
+    <section class="pw-screen" data-screen="today" id="pw-today">
+      <div id="lock-box"></div>
+      <div class="rsa-split rsa-split--side">
+        <div class="rsa-stack">
+          <div id="pw-hero"></div>
+          <div class="rsa-kpis" id="stats"></div>
+          <div id="pw-coming"></div>
+        </div>
+        <div class="rsa-stack pw-col2">
+          <div id="pw-newwork"></div>
+          <div id="pw-pushrow"></div>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="mine" inert>
+      <div class="rsa-section-h pw-firsth" id="my-jobs"><span class="rsa-cap">My jobs <em id="mine-n">0</em></span></div>
+      <div id="pw-mineseg"></div>
+      <div id="pw-minelist"></div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="job" id="pw-job" inert>
+      <div class="rsa-split rsa-split--side">
+        <div><div id="mine"></div><div id="pw-jobfoot"></div></div>
+        <div class="rsa-desk-only" id="pw-jobside"></div>
+      </div>
+      <div class="rsa-actionbar" id="pw-actbar"></div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="find" inert>
+      <div id="pw-findseg"></div>
+      <div id="scans-wrap"><div class="sl">Available scans <em id="scans-n">0</em></div><div id="scans"></div></div>
+      <div id="reports-wrap"><div class="sl">Available reports <em id="reports-n">0</em></div><div id="reports"></div></div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="pay" inert>
+      <div id="pw-paysetup"></div>
+      <div id="mypay"></div>
+      <div class="rsa-btnrow rsa-mt4"><button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="pwPayReload()">Load my pay again</button></div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="drones" inert>
+      <div id="mydrones-wrap" style="display:none;"><div class="pw-dronetop"><button class="btn ghost" id="mydrones-btn" onclick="toggleMyDrones()">My drones</button></div><div id="mydrones"></div></div>
+      <div id="drone-line" class="rsa-small rsa-mt3"></div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="calendar" inert>
+      <div class="panel"><div class="sl">My calendar</div><div id="calendar"></div></div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="notify" inert>
+      <div id="push-box" data-rs-push="contractor" data-token-key="rs_ct_token"></div>
+    </section>
+
+    <section class="pw-screen pw-off" data-screen="profile" inert>
+      <div class="rsa-card rsa-card--lg">
+        <div class="rsa-row-flex" style="gap:12px;"><span class="rsa-avatar" id="pw-avatar2" aria-hidden="true"></span><div><div class="rsa-title" id="who">Jobs</div><div class="rsa-small" id="who-sub"></div></div></div>
+        <div class="rsa-row-flex rsa-wrap rsa-mt4"><span id="sync" class="s-ok">Synced</span><span class="rsa-small" id="sync-sub"></span></div>
+        <div class="rsa-btnrow rsa-mt4">
+          <button class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="refresh(true)">Refresh</button>
+          <button class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="logout()">Log out</button>
+        </div>
+      </div>
+      <ul class="rsa-list rsa-mt4" id="pw-proflinks"></ul>
+    </section>
+  </main>
 </div>
 
 <script src="photo-sort.js"></script>
@@ -207,7 +353,7 @@ async function verifyCode(){
 function showLogin(msg){
   // One front door: everyone signs in at login.html. (Add ?code=1 to this page to use a personal code for testing.)
   if(!new URLSearchParams(location.search).has('code')){ location.href = 'login.html'; return; }
-  $('app').style.display='none'; $('login').style.display='block';
+  $('app').style.display='none'; $('login').style.display='block'; document.body.classList.remove('pw-on', 'rsa-has-actionbar');
   const e = $('login-err'); if(msg){ e.textContent = msg; e.style.display='block'; } else e.style.display='none';
 }
 async function doLogin(){
@@ -365,7 +511,7 @@ function dronePicker(j){
 // ── My drones: add a drone with its own cover (rented, borrowed or pay-as-you-fly) ──
 let myDronesOpen = false, droneFormFor = null;
 const DRONE_STATUS = { auto:['ok','Approved'], owner:['ok','Approved by RoofScan'], starts:['ok','Approved'], pending:['amber','Waiting for RoofScan to check'], ended:['red','Cover ended'] };
-function toggleMyDrones(){ myDronesOpen = !myDronesOpen; droneFormFor = null; drawMyDrones(); }
+function toggleMyDrones(){ myDronesOpen = !myDronesOpen; droneFormFor = null; if (myDronesOpen && screen !== 'drones') show('drones'); drawMyDrones(); }
 function drawMyDrones(){
   const box = $('mydrones'); if (!box) return;
   if (!myDronesOpen || !board) { box.innerHTML = ''; return; }
@@ -385,7 +531,7 @@ function drawMyDrones(){
     ${form || `<button class="btn" style="margin-top:8px;" onclick="openDroneForm('')">Add a drone with its own cover</button>`}
     <div class="muted" style="font-size:12px;margin-top:8px;">For a rented or borrowed drone, or cover booked per flight: add it here with its cover schedule. If everything on the document matches, it is approved straight away for the dates of the cover. Otherwise RoofScan checks it by hand.</div></div>`;
 }
-function openDroneForm(id){ droneFormFor = id; drawMyDrones(); const el = $('dr-model'); if (el) el.focus(); }
+function openDroneForm(id){ droneFormFor = id; if (screen !== 'drones') { myDronesOpen = true; show('drones'); } drawMyDrones(); const el = $('dr-model'); if (el) el.focus(); }
 function droneFormHtml(d){
   const c = (d && d.cover) || {}, v = s => esc(s == null ? '' : s);
   const yn = (name, val) => `<label style="margin-right:14px;"><input type="radio" name="${name}" value="yes" ${val===true?'checked':''}> Yes</label><label><input type="radio" name="${name}" value="no" ${val===false?'checked':''}> No</label>`;
@@ -434,7 +580,7 @@ function render(){
   // The board refreshes itself every 2 minutes. Redrawing while someone is pasting a link would knock the cursor out of the box, so wait.
   const ae = document.activeElement;
   if (ae && /^(plink|rlink|bank|tc|redo)-/.test(ae.id || '')) return;
-  $('login').style.display='none'; $('app').style.display='block';
+  $('login').style.display='none'; $('app').style.display='block'; document.body.classList.add('pw-on');
   const m = board.me;
   $('who').textContent = m.name; $('who-sub').textContent = m.role;
   const q = queue().length, last = get(LS.synced, 0), off = !navigator.onLine;
@@ -458,54 +604,254 @@ function render(){
   if (m.agreementOk === false && !agreeAsked) { agreeAsked = true; $('agree-ov').style.display = 'block'; }
   const agreeBanner = m.agreementOk === false ? `<div class="banner b-red"><strong>${agreeUpdated ? 'Contractor agreement updated.' : 'Contractor agreement needed.'}</strong> You need to agree to ${agreeUpdated ? 'the new version' : 'it'} before you can claim jobs. <a href="#" onclick="event.preventDefault();$('agree-ov').style.display='block'">Read and agree</a></div>` : '';
   const bankBanner = m.payoutsReady === false ? `<div class="banner b-amber"><strong>${m.payoutsStarted ? 'Finish setting up your payouts.' : 'Set up your payouts so we can pay you.'}</strong> You add your bank details on Stripe's secure page (we never see them). You need to do this before claiming jobs. Pay goes into your bank on the 5th of each month.
-    <div style="margin-top:8px;"><button class="btn" onclick="setupPayouts(this)">${m.payoutsStarted ? 'Continue payout setup' : 'Set up payouts'}</button></div></div>`
-    : (m.payoutsReady ? `<div style="text-align:right;margin:-4px 0 8px;"><button class="btn ghost" style="padding:4px 10px;font-size:13px;" onclick="showMyPay()">My pay</button></div><div id="mypay"></div>` : '');
+    <div style="margin-top:8px;"><button class="btn" onclick="setupPayouts(this)">${m.payoutsStarted ? 'Continue payout setup' : 'Set up payouts'}</button></div></div>` : '';
+  // Today: a red or amber row at the top only when there is something to do. Pay keeps the payout set-up too.
   $('lock-box').innerHTML = agreeBanner + bankBanner + ((m.role !== 'Report Writer' && !m.scansAllowed) ? `<div class="banner b-red"><strong>Scans are switched off.</strong> ${esc(m.scansBlockedReason)}</div>` : '') +
     notes.map(n => `<div class="banner b-amber" style="display:flex;gap:10px;align-items:flex-start;"><span style="flex:1;"><strong>Booking change.</strong> ${esc(n.msg)}</span><button class="btn ghost" style="padding:4px 10px;" onclick="seenNotice('${esc(n.at)}')">OK</button></div>`).join('');
-  if (myPayHtml && $('mypay')) $('mypay').innerHTML = myPayHtml;
+  $('pw-paysetup').innerHTML = bankBanner ? '<div id="pw-paybank">' + bankBanner + '</div>' : '';
+  if (myPayHtml && $('mypay') && !$('mypay').innerHTML) $('mypay').innerHTML = myPayHtml;
   // Drone cover that has ended: the drone is off the picker, and the pilot is told why.
   if (m.role !== 'Report Writer' && (m.droneNotices || []).length) $('lock-box').innerHTML += m.droneNotices.map(t => `<div class="banner b-amber">${esc(t)}</div>`).join('');
   $('mydrones-wrap').style.display = m.role !== 'Report Writer' ? '' : 'none';
   if (droneFormFor === null) drawMyDrones();   // never redraw an open drone form (it would clear what is typed)
   const pass = get(LS.pass, {});
-  // mine
+  // mine: every job's card is drawn (the job screen shows the one that is open), and a list of rows on My jobs
   const mineSorted = board.mine.slice().sort((x,y) => String(x.date||'').localeCompare(String(y.date||'')));
-  $('mine').innerHTML = mineSorted.length ? mineSorted.map(mineCard).join('') : '<div class="card"><div class="empty">Nothing claimed yet. Claim a job on the right and it will appear here and on your calendar.</div></div>';
+  if (openJob && !mineSorted.some(j => j.id === openJob)) { openJob = null; if (screen === 'job') show('mine'); }
+  setH('mine', mineSorted.map(mineCard).join(''));
   // pools
   const canScan = m.role !== 'Report Writer', canRep = m.role !== 'Scanner';
-  $('scans-wrap').style.display = canScan ? 'block' : 'none';
-  $('reports-wrap').style.display = canRep ? 'block' : 'none';
   const vis = list => list.filter(j => !pass[j.id]);
-  const pool = (list, kind) => { const l = vis(list); return l.length ? l.map(j => poolCard(j, kind)).join('') : '<div class="card"><div class="empty">Nothing available right now.</div></div>'; };
+  const pool = (list, kind) => { const l = vis(list); return l.length ? l.map(j => poolCard(j, kind)).join('') : '<div class="rsa-card"><div class="rsa-small">Nothing available right now.</div></div>'; };
   // Jobs another contractor has claimed in your area: shown greyed out underneath, so you know they have gone.
   const taken = (list, kind) => { const l = (list || []).slice().sort((x,y) => String(x.date||'').localeCompare(String(y.date||'')));
     if (!l.length) return '';
-    return `<div class="jm" style="margin:14px 2px 6px;font-weight:600;">Already claimed (${l.length})</div>` + l.map(j => takenCard(j, kind)).join(''); };
+    return `<div class="jm sl">Already claimed (${l.length})</div>` + l.map(j => takenCard(j, kind)).join(''); };
   const locked = (board.coverLocked || []);
-  const lockedHtml = locked.length ? `<div class="jm" style="margin:14px 2px 6px;font-weight:600;">Needs higher insurance cover (${locked.length})</div>` + locked.map(coverCard).join('') : '';
-  $('scans').innerHTML = pool(board.scans, 'scan') + lockedHtml + taken(board.takenScans, 'scan');
-  $('reports').innerHTML = pool(board.reports, 'report') + taken(board.takenReports, 'report');
+  const lockedHtml = locked.length ? `<div class="jm sl">Needs higher insurance cover (${locked.length})</div>` + locked.map(coverCard).join('') : '';
+  setH('scans', pool(board.scans, 'scan') + lockedHtml + taken(board.takenScans, 'scan'));
+  setH('reports', pool(board.reports, 'report') + taken(board.takenReports, 'report'));
   $('scans-n').textContent = vis(board.scans).length; $('reports-n').textContent = vis(board.reports).length; $('mine-n').textContent = board.mine.length;
-  const nextJob = mineSorted.find(j => j.date && new Date(j.date) >= new Date(new Date().toDateString()));
-  // Writers only see report tiles; the calendar and "next job" are about days on site, so they are flyers-only.
-  const tiles = [[board.mine.length,'My jobs']];
-  if (canScan) tiles.push([vis(board.scans).length,'Scans available']);
-  if (canRep) tiles.push([vis(board.reports).length,'Reports available']);
-  if (canScan) tiles.push([nextJob?fmtDate(nextJob.date):'None','Next job']);
-  $('stats').innerHTML = tiles.map(t => `<div class="stat"><b style="${String(t[0]).length>5?'font-size:20px;padding:6px 0;':''}">${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
-  $('calendar').innerHTML = calendarHtml(mineSorted);
+  pwLists(mineSorted, canScan, canRep, vis);
+  pwToday(mineSorted, canScan, canRep, vis);
+  setH('calendar', calendarHtml(mineSorted));
   $('calendar').parentElement.style.display = canScan ? '' : 'none';
-  if (flashId) { const el = document.getElementById('job-'+flashId); if (el) { el.classList.add('flash'); el.scrollIntoView({behavior:'smooth',block:'center'}); } flashId = null; }
+  pwJobChrome();
+  pwHead();
+  pwNav();
+  if (pwArrive && PW_LIT[pwArrive] !== undefined) { const k = pwArrive; pwArrive = ''; if (k === 'find') pwSeg.find = /reports-wrap/.test(location.hash) ? 'report' : pwSeg.find; show(k); }
+  if (flashId) { const id = flashId; flashId = null; if (document.getElementById('job-'+id)) pwJob(id); }
   hashJob();
 }
-// A notification can open this page at one job (jobs.html#job-<id>): scroll to it once it is on the screen.
+// A notification can open this page at one job (jobs.html#job-<id>): open that job's screen once it is on the page.
 let hashDone = '';
 function hashJob(){
   const m = String(location.hash || '').match(/^#job-(rec[A-Za-z0-9]{14})$/);
   if (!m || hashDone === m[1]) return;
-  if (document.getElementById('job-' + m[1])) { hashDone = m[1]; setTimeout(() => goJob(m[1]), 120); }
+  if (document.getElementById('job-' + m[1])) { hashDone = m[1]; pwJob(m[1]); }
 }
 window.addEventListener('hashchange', () => { hashDone = ''; hashJob(); });
+
+// ════════ Screens (portal redesign phase 2, 10 Dec 2026) ════════
+// One screen at a time. The bottom bar (phones) and sidebar (desktop) come from app-nav.js; this page tells it which
+// screen each tab opens (RSAppNav.section) and which tab is lit (RSAppNav.active).
+let screen = 'today', openJob = null, pwFrom = 'mine', pwOpenPool = '';
+// Arriving from another page's bar (app-nav.js keeps the tab in rs-an-pending) or with a section in the address
+// (jobs.html#my-jobs): open that screen once the board is on the page. Read here, before app-nav.js takes it.
+let pwArrive = (() => { try { const sp = (sessionStorage.getItem('rs-an-pending') || '').split('|'); if (sp[0] === 'jobs' && sp[1]) return sp[1]; } catch(e) {}
+  return { 'my-jobs':'mine', 'scans-wrap':'find', 'reports-wrap':'find', 'mypay':'pay', 'lock-box':'pay', 'mydrones-wrap':'drones', 'calendar':'calendar', 'push-box':'notify' }[String(location.hash || '').slice(1)] || ''; })();
+const pwSeg = { mine: 'scan', find: 'scan' }, pwOpenStep = {}, pwAllSteps = {};
+const PW_LIT = { today:'today', mine:'mine', job:'mine', find:'find', pay:'pay', drones:'drones', calendar:'calendar', notify:'notify', profile:null };
+const ic = n => (window.RSAppNav && RSAppNav.icon) ? RSAppNav.icon(n) : '';
+const pwRole = () => (board && board.me && board.me.role) || '';
+const pwWriter = () => pwRole() === 'Report Writer';
+const mineLabel = () => pwWriter() ? 'My reports' : 'My jobs';
+function show(name, keep){
+  screen = name;
+  document.querySelectorAll('#pw-main .pw-screen').forEach(s => { const on = s.dataset.screen === name; s.classList.toggle('pw-off', !on); if (on) s.removeAttribute('inert'); else s.setAttribute('inert', ''); });
+  pwJobChrome(); pwHead();
+  if (name === 'pay') pwLoadPay();
+  if (name === 'drones' && !myDronesOpen) { myDronesOpen = true; drawMyDrones(); }
+  if (window.RSAppNav) RSAppNav.active(PW_LIT[name] || null);
+  if (!keep) window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function pwBack(){ openJob = null; show(pwFrom === 'job' ? 'mine' : pwFrom); render(); }
+function pwHead(){
+  const job = screen === 'job';
+  $('pw-back').hidden = !job; $('pw-headtext').hidden = job; $('pw-bell').hidden = job; $('pw-me').hidden = job;
+  $('pw-back-l').textContent = pwFrom === 'today' ? 'Today' : mineLabel();
+  const t = { today:'Today', mine: mineLabel(), find:'Find work', pay:'Pay', drones:'Drones and documents', calendar:'Calendar', notify:'Notifications', profile:'Profile' }[screen] || '';
+  if ($('pw-title').textContent !== t) $('pw-title').textContent = t;
+  $('pw-date').textContent = screen === 'today' ? new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }) : '';
+  document.querySelectorAll('#pw-main .pw-ico[data-i]').forEach(e => { if (!e.firstChild) e.innerHTML = ic(e.dataset.i); });
+  const name = (board && board.me && board.me.name) || '', ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('');
+  ['pw-avatar', 'pw-avatar2'].forEach(id => { if ($(id) && $(id).textContent !== ini) $(id).textContent = ini; });
+}
+// Tell the bar and sidebar where each tab goes (app-nav.js loads after this script).
+function pwNav(){
+  if (pwNav.done || !window.RSAppNav) return; pwNav.done = 1;
+  ['today', 'mine', 'find', 'pay', 'drones', 'calendar', 'notify'].forEach(k => RSAppNav.section(k, () => { if (k === 'mine') openJob = null; show(k); if (k === 'mine') render(); }));
+  RSAppNav.active(PW_LIT[screen] || null);
+  if (board) render();
+}
+document.addEventListener('DOMContentLoaded', () => { pwNav(); pwHead(); });
+
+// ── a job's own screen ──
+function pwJob(id){
+  if (!document.getElementById('job-' + id)) return;
+  if (screen !== 'job') pwFrom = screen;
+  openJob = id; show('job'); render();
+  const el = document.getElementById('job-' + id); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+// Every step open at once (the long view), for pilots who prefer it.
+function pwShowJob(id, all){ if (all) pwAllSteps[id] = true; pwJob(id); }
+function pwToggleAll(id){ pwAllSteps[id] = !pwAllSteps[id]; render(); }
+function pwStep(id, k){ pwOpenStep[id] = pwOpenStep[id] === k ? '' : k; render(); }
+function pwNext(id, k){ pwOpenStep[id] = k; render(); const el = document.querySelector(`#job-${id} [data-step="${k}"]`); if (el) el.scrollIntoView({ block:'start', behavior:'smooth' }); }
+function pwChoose(id){ const i = document.querySelector(`#job-${id} .dz input[type=file]`); if (i) i.click(); }
+function pwFinish(id){
+  if (!canMarkScan(id)) { const st = pwScanSteps((board.mine || []).find(x => x.id === id) || {}).find(s => !s.done && s.k !== 'finish'); notice('Finish the steps above first' + (st ? ': ' + st.title.toLowerCase() : '') + '.', 'amber'); if (st) pwNext(id, st.k); return; }
+  completeScan(id);
+}
+const mapsLink = a => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a || '');
+const telLink = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
+function reportHref(j){ return (j.surveyType === 'Thermal leak scan' ? 'thermal-report.html?job=' : 'reports.html?job=') + encodeURIComponent(j.id) + (j.surveyType === 'Thermal leak scan' ? '' : '&as=writer'); }
+// The open job's fixed action bar, its side panel (desktop) and the foot links.
+function pwJobChrome(){
+  const bar = $('pw-actbar'), side = $('pw-jobside'), foot = $('pw-jobfoot');
+  const j = openJob && board ? (board.mine || []).find(x => x.id === openJob) : null;
+  let a = '', f = '';
+  if (j && !j.pending) {
+    const id = esc(j.id);
+    if (j.scanMine) {
+      const steps = pwScanSteps(j), cur = pwCurStep(j, steps), nx = steps[steps.indexOf(cur) + 1];
+      if (cur.k === 'weather') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="runChecks('${id}')">Check weather before you leave</button>`;
+      else if (cur.k === 'onsite') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="checkIn('${id}')">${ic('pin')}I'm on site</button>`;
+      else if (cur.k === 'photos' && !cur.done) a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwChoose('${id}')">Choose photos</button>`;
+      else if (cur.k === 'finish') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwFinish('${id}')">Mark scan done</button>`;
+      else if (nx) a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwNext('${id}','${nx.k}')">Next: ${esc(nx.title)}</button>`;
+      const blocked = (get(LS.checks, {})[j.id] || {}).weather === 'red';
+      f = `<div class="pw-foot">Unsafe to fly? <button type="button" onclick="standDown('${id}')">${blocked ? 'Unsafe to fly. Stand down' : 'Stand down (unsafe)'}</button></div>`;
+    } else if (j.redoMine) {
+      a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="redoDone('${id}', this)">New photos uploaded</button>`;
+    } else if (j.reportMine) {
+      a = `<a class="rsa-btn rsa-btn--primary" href="${reportHref(j)}">${j.surveyType === 'Thermal leak scan' ? 'Open thermal report' : (j.surveyType === 'Report + thermal' ? 'Open roof report' : 'Open report generator')}</a>`;
+    }
+    const kv = [['Pay', money(j.scanMine ? j.scanPay : j.reportPay)], ['Property', j.propertyType], ['When', fmtWhen(j)], ['Site contact', j.siteContact || [j.client, j.phone].filter(Boolean).join(', ')]];
+    if (j.scanMine) { const d = jobDrone(j); if (d) kv.push(['Drone', d.model]); }
+    side.innerHTML = `<div class="rsa-card"><dl class="rsa-kv">${kv.filter(x => x[1]).map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></div>`;
+  } else side.innerHTML = '';
+  if (bar.innerHTML !== a) bar.innerHTML = a;
+  if (foot.innerHTML !== f) foot.innerHTML = f;
+  document.body.classList.toggle('rsa-has-actionbar', screen === 'job' && !!a);
+}
+
+// ── My jobs and Find work lists ──
+function pwSegHtml(where){
+  const b = (k, l) => `<button type="button" aria-pressed="${pwSeg[where] === k}" onclick="pwSeg.${where}='${k}';render()">${l}</button>`;
+  return `<div class="rsa-seg pw-seg" role="group" aria-label="Scans or reports">${b('scan', 'Scans')}${b('report', 'Reports')}</div>`;
+}
+function pwRowJob(j){
+  const st = get(LS.checks, {})[j.id] || {}, scan = j.scanMine || (j.redoMine && !j.reportMine);
+  const pay = j.scanMine ? j.scanPay : j.reportPay;
+  let badge = '';
+  if (j.pending) badge = '<span class="rsa-badge rsa-badge--neutral">Syncing</span>';
+  else if ((j.scanReminder && j.scanMine) || (j.reportReminder && j.reportMine)) badge = '<span class="rsa-badge rsa-badge--bad">Not marked done</span>';
+  else if (j.redoMine && !j.scanMine && !j.reportMine) badge = '<span class="rsa-badge rsa-badge--warn">Photos again</span>';
+  else if (j.reportFeedback && j.reportMine) badge = '<span class="rsa-badge rsa-badge--warn">Changes asked</span>';
+  else if (j.needsTime && j.scanMine) badge = '<span class="rsa-badge rsa-badge--warn">Pick a time</span>';
+  else if (j.express) badge = '<span class="rsa-badge rsa-badge--warn">Express</span>';
+  else if (j.scanMine && st.weather === 'ok' && st.checkedAt && Date.now() - st.checkedAt < 6*3600e3) badge = '<span class="rsa-badge rsa-badge--ok">Safe to fly</span>';
+  return `<li><button type="button" class="rsa-row" onclick="pwJob('${esc(j.id)}')"><span class="rsa-row__lead${j.redoMine && !j.scanMine && !j.reportMine ? ' rsa-row__lead--warn' : ''}">${ic(scan ? 'drone' : 'reports')}</span>
+    <span class="rsa-row__body"><span class="rsa-row__title">${esc(j.client)}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}${j.address ? ' · ' + esc(String(j.address).split(',')[0]) : ''}</span></span>
+    <span class="rsa-row__end">${pay ? '<b>' + money(pay) + '</b>' : ''}${badge}</span><span class="rsa-row__chev">${ic('chev')}</span></button></li>`;
+}
+function pwLists(mineSorted, canScan, canRep, vis){
+  const both = canScan && canRep;
+  $('pw-mineseg').innerHTML = both ? pwSegHtml('mine') : '';
+  $('pw-findseg').innerHTML = both ? pwSegHtml('find') : '';
+  const isScan = j => j.scanMine || (j.redoMine && !j.reportMine);
+  const list = both ? mineSorted.filter(j => pwSeg.mine === 'scan' ? isScan(j) : !isScan(j)) : mineSorted;
+  setH('pw-minelist', list.length ? `<ul class="rsa-list">${list.map(pwRowJob).join('')}</ul>`
+    : `<div class="rsa-card rsa-empty"><div class="rsa-empty__icon">${ic(pwWriter() ? 'reports' : 'jobs')}</div><p class="rsa-empty__text">No jobs yet. New work near you shows in Find work.</p><button type="button" class="rsa-btn rsa-btn--primary" onclick="show('find')">Find work</button></div>`);
+  const sw = $('scans-wrap'), rw = $('reports-wrap');
+  const showScans = canScan && (!both || pwSeg.find === 'scan'), showReps = canRep && (!both || pwSeg.find === 'report');
+  sw.style.display = showScans ? 'block' : 'none'; rw.style.display = showReps ? 'block' : 'none';
+}
+// Today: the next job (or report to write), 3 numbers, what is coming up, the newest work near you.
+function pwToday(mineSorted, canScan, canRep, vis){
+  const today = new Date(new Date().toDateString());
+  const upcoming = j => !j.date || new Date(String(j.date).slice(0, 10) + 'T23:59:59') >= today;
+  const scanJobs = mineSorted.filter(j => (j.scanMine || j.redoMine) && !j.pending), repJobs = mineSorted.filter(j => j.reportMine && !j.scanMine && !j.pending);
+  const nextScan = scanJobs.find(upcoming) || scanJobs[0], nextRep = repJobs[0];
+  const hero = canScan && nextScan ? nextScan : (canRep && nextRep ? nextRep : null);
+  let h = '';
+  if (hero) {
+    const st = get(LS.checks, {})[hero.id] || {}, fresh = st.checkedAt && Date.now() - st.checkedAt < 6*3600e3;
+    const isScan = !!(hero.scanMine || hero.redoMine), p = ph(hero.id);
+    let cap, badge;
+    if (hero.redoMine && !hero.scanMine) { cap = 'Photos needed again'; badge = '<span class="rsa-badge rsa-badge--warn">Photos again</span>'; }
+    else if (isScan) { cap = 'Next scan · ' + fmtWhen(hero);
+      badge = fresh && st.weather === 'ok' ? `<span class="rsa-badge rsa-badge--ok">${ic('check')}Safe to fly</span>` : (fresh && st.weather === 'red' ? '<span class="rsa-badge rsa-badge--bad">No-go</span>' : (fresh && st.weather === 'amber' ? '<span class="rsa-badge rsa-badge--warn">Marginal</span>' : '<span class="rsa-badge rsa-badge--neutral">Check weather</span>')); }
+    else { cap = 'Report to write' + (hero.date ? ' · flown ' + fmtDate(hero.date) : '');
+      badge = hero.express ? '<span class="rsa-badge rsa-badge--warn">Express</span>' : (p.count ? `<span class="rsa-badge rsa-badge--info">${p.count} photo${p.count === 1 ? '' : 's'} ready</span>` : ''); }
+    const main = isScan ? `<button type="button" class="rsa-btn rsa-btn--on-dark" onclick="pwJob('${esc(hero.id)}')">Start job</button>`
+      : `<a class="rsa-btn rsa-btn--on-dark" href="${reportHref(hero)}">Continue report</a>`;
+    const extra = isScan ? `<a class="rsa-iconbtn" href="${esc(mapsLink(hero.address))}" target="_blank" rel="noopener" aria-label="Directions">${ic('pin')}</a>${hero.phone ? `<a class="rsa-iconbtn" href="${esc(telLink(hero.phone))}" aria-label="Call the client">${ic('phone')}</a>` : ''}`
+      : `<button type="button" class="rsa-iconbtn" onclick="pwJob('${esc(hero.id)}')" aria-label="Job details">${ic('more')}</button>`;
+    h = `<div class="rsa-card rsa-card--hero pw-hero"><div class="pw-hero-top"><span class="rsa-cap">${esc(cap)}</span>${badge}</div>
+      <div class="rsa-title rsa-mt3">${esc(hero.client)}</div><div class="rsa-small rsa-mt1">${esc(hero.address || '')}${hero.propertyType ? ' · ' + esc(hero.propertyType) : ''}</div>
+      ${!isScan && hero.reportFeedback ? '<div class="rsa-small rsa-mt2">RoofScan asked for changes. Open the job to read them.</div>' : ''}${!isScan ? pwProgress(hero.id) : ''}
+      <div class="pw-hero-btns">${main}${extra}</div></div>`;
+  } else {
+    h = `<div class="rsa-card rsa-empty"><div class="rsa-empty__icon">${ic(canScan ? 'jobs' : 'reports')}</div><p class="rsa-empty__text">No jobs yet. New work near you shows in Find work.</p><button type="button" class="rsa-btn rsa-btn--primary" onclick="show('find')">Find work</button></div>`;
+  }
+  setH('pw-hero', h);
+  const near = (canScan ? vis(board.scans).length : 0) + (canRep ? vis(board.reports).length : 0);
+  const mon = new Date().toISOString().slice(0, 7);
+  const payMonth = board.mine.filter(j => String(j.date || '').slice(0, 7) === mon).reduce((s, j) => s + (Number(j.scanMine ? j.scanPay : j.reportPay) || 0), 0);
+  const kpi = (l, v, k) => `<button type="button" class="rsa-kpi pw-kpi" onclick="show('${k}')"><div class="rsa-cap">${l}</div><div class="rsa-num">${esc(v)}</div></button>`;
+  $('stats').innerHTML = kpi(mineLabel(), board.mine.length, 'mine') + kpi('Work near you', near, 'find') + kpi('Pay this month', money(payMonth), 'pay');
+  // Coming up: the rest of my jobs (the hero is first)
+  const rest = mineSorted.filter(j => !hero || j.id !== hero.id).slice(0, 4);
+  $('pw-coming').innerHTML = rest.length ? `<div class="rsa-section-h"><span class="rsa-cap">Coming up</span>${canScan ? `<button type="button" onclick="show('calendar')">Calendar</button>` : `<button type="button" onclick="show('mine')">See all</button>`}</div><ul class="rsa-list">${rest.map(pwRowJob).join('')}</ul>` : '';
+  // New work near you: the first three with their pay
+  const items = [].concat(canScan ? vis(board.scans).map(j => [j, 'scan']) : [], canRep ? vis(board.reports).map(j => [j, 'report']) : []).sort((a, b) => String(a[0].date || '').localeCompare(String(b[0].date || ''))).slice(0, 3);
+  $('pw-newwork').innerHTML = `<div class="rsa-section-h pw-firsth"><span class="rsa-cap">New work near you</span>${near ? `<button type="button" onclick="show('find')">See all ${near}</button>` : ''}</div>` +
+    (items.length ? `<ul class="rsa-list">${items.map(([j, kind]) => `<li><button type="button" class="rsa-row" onclick="pwFind('${kind}','${esc(j.id)}')"><span class="rsa-row__lead">${ic(kind === 'scan' ? 'drone' : 'reports')}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(j.area)} · ${esc(j.propertyType) || 'Property'}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}${kind === 'scan' && j.miles != null ? ' · ' + esc(j.miles) + ' mi' : ''}</span></span><span class="rsa-row__end"><b>${money(kind === 'scan' ? j.scanPay : j.reportPay)}</b>${j.express ? '<span class="rsa-badge rsa-badge--warn">Express</span>' : ''}</span><span class="rsa-row__chev">${ic('chev')}</span></button></li>`).join('')}</ul>`
+      : '<div class="rsa-card"><div class="rsa-small">Nothing available right now.</div></div>');
+  // Phone notifications: asked once here as a slim row, then they live in More > Notifications.
+  let ask = false; try { ask = !localStorage.getItem('rs_pw_push_asked') && window.RSNotify && RSNotify._state().supported && RSNotify._state().permission === 'default'; } catch(e) {}
+  $('pw-pushrow').innerHTML = ask ? `<div class="rsa-card rsa-row-flex" style="gap:12px;"><span class="rsa-row__lead">${ic('alerts')}</span><div style="flex:1;min-width:0;"><div class="rsa-ink" style="font-weight:600;">Get new work on this phone</div><div class="rsa-small">Asked once, then lives in More</div></div><button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="pwPushAsk()">Turn on</button></div>` : '';
+  // Profile: links to everything in More, so the avatar also reaches them
+  const links = [['pay', 'Pay', 'money']].concat(canScan ? [['drones', 'Drones and documents', 'drone'], ['calendar', 'Calendar', 'calendar']] : [], [['notify', 'Notifications', 'alerts']]);
+  $('pw-proflinks').innerHTML = links.map(([k, l, i]) => `<li><button type="button" class="rsa-row" onclick="show('${k}')"><span class="rsa-row__lead">${ic(i)}</span><span class="rsa-row__body"><span class="rsa-row__title">${l}</span></span><span class="rsa-row__chev">${ic('chev')}</span></button></li>`).join('')
+    + `<li><a class="rsa-row" href="contractor-agreement.html" target="_blank" rel="noopener"><span class="rsa-row__lead">${ic('reports')}</span><span class="rsa-row__body"><span class="rsa-row__title">Contractor agreement</span></span><span class="rsa-row__chev">${ic('chev')}</span></a></li>`;
+}
+// How far the writer got in the report generator on this device (it saves the section it is on).
+function pwProgress(id){
+  const pos = get('rs_rp_pos_' + id, null); if (!pos || !pos.n) return '';
+  const done = Math.min(pos.cur + 1, pos.n);
+  return `<div class="rsa-small rsa-mt3">Section ${done} of ${pos.n}</div><div class="rsa-progress rsa-mt1" aria-hidden="true"><i style="width:${Math.round(done * 100 / pos.n)}%"></i></div>`;
+}
+// Draw a part of the page only when it has changed, so a refresh does not replace what someone is tapping or reading.
+function setH(id, html){ const el = $(id); if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
+// Fold-out panels (shot list, site notes) stay as the pilot left them through the 2-minute refresh.
+const pwDetOpen = {};
+function pwDet(key, dflt){ const o = key in pwDetOpen ? pwDetOpen[key] : dflt; return (o ? 'open ' : '') + `ontoggle="pwDetT('${key}',this.open)"`; }
+// The page already shows the panel open or shut, so note the new state in the saved copy of the cards too (no redraw).
+function pwDetT(key, open){ if (pwDetOpen[key] === open) return; pwDetOpen[key] = open; if (board) $('mine')._h = board.mine.slice().sort((x,y) => String(x.date||'').localeCompare(String(y.date||''))).map(mineCard).join(''); }
+function pwPushAsk(){ try { localStorage.setItem('rs_pw_push_asked', '1'); } catch(e) {} show('notify'); render(); }
+// Find work: open one row (from Today or the list) and keep it open across the 2-minute refresh.
+function pwFind(kind, id){
+  if (kind === 'report') pwSeg.find = 'report'; else pwSeg.find = 'scan';
+  pwOpenPool = kind + '-' + id; show('find'); render();
+  const el = document.getElementById('pool-' + kind + '-' + id); if (el) el.scrollIntoView({ block: 'start' });
+}
+function pwPool(key){ pwOpenPool = pwOpenPool === key ? '' : key; render(); }
+// Pay: loaded when the Pay screen opens (the same /contractor/pay call the old "My pay" button made)
+function pwLoadPay(){ if (board && board.me && board.me.payoutsReady && !$('mypay').innerHTML) showMyPay(); }
+function pwPayReload(){ $('mypay').innerHTML = ''; myPayHtml = ''; if (board && board.me && board.me.payoutsReady) showMyPay(); }
 let calMonth = new Date(); calMonth.setDate(1); let flashId = null;
 function calNav(d){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+d, 1); render(); }
 function calendarHtml(jobs){
@@ -522,7 +868,8 @@ function calendarHtml(jobs){
   }
   return h + '</div>';
 }
-function goJob(id){ const el = document.getElementById('job-'+id); if (el) { el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
+function goJob(id){ pwJob(id); }
+// Find work: each job is one row (area, date, distance, pay, one badge). Tap it to open the details, the drone and Slide to claim.
 function poolCard(j, kind){
   const pay = kind === 'scan' ? j.scanPay : j.reportPay;
   const parts = (kind === 'scan' ? j.scanParts : j.reportParts) || {};
@@ -541,16 +888,21 @@ function poolCard(j, kind){
   const pairNote = kind === 'scan' && j.pairedId ? `<div class="jm" style="margin-top:4px;">Same booking also has a ${otherName}${pair ? ', listed here too. Take one, or both in one trip (arrive in daylight for the photos, fly thermal after dark). Mileage is paid once.' : ' for another flyer.'}</div>` : (kind === 'report' && j.pairedId ? `<div class="jm" style="margin-top:4px;">The ${j.thermal ? 'roof report' : 'thermal report'} for this property is a separate job.</div>` : '');
   const prio = kind === 'report' && j.priorityUntil ? `<div class="banner b-green" style="margin-top:8px;">You flew this one, so it is yours first until ${new Date(j.priorityUntil).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' })}. Write it yourself, or pass it on. After that it opens to every writer.</div>` : '';
   const bothSlide = pair && !locked ? `<div class="slide" data-id="${j.id}" data-kind="scan" data-both="1" tabindex="0" role="button" aria-label="Slide right to claim both scans for this booking" style="margin-top:8px;"><div class="slide-t">Slide to claim both (${money((pay||0) + (pair.scanPay||0) - Math.min(parts.mileage||0, (pair.scanParts||{}).mileage||0))})</div><div class="slide-h">&rarr;</div></div>` : '';
-  return `<div class="card pool"><div class="row"><div><span class="tag ${kind==='scan'?'t-scan':'t-rep'}">${kind}</span>${exp}${tradeTags(j)}<div class="jt">${esc(j.area)} · ${esc(j.propertyType)||'Property'}</div><div class="jm">${esc(fmtWhen(j))}</div>${bits.length?`<div class="jm" style="color:var(--g);">${bits.join(' · ')}</div>`:''}${pairNote}</div><div class="pay">${money(pay)}</div></div>
-  ${kind === 'scan' && !locked ? dronePicker(j) : ''}${prio}<div class="acts"><div class="slide${locked?' dis':''}" data-id="${j.id}" data-kind="${kind}" tabindex="0" role="button" aria-label="Slide right to claim this ${kind}"><div class="slide-t">${locked?'Scans switched off':(prio?'Slide to write it yourself':'Slide to claim '+(pair?'this one only':kind))}</div><div class="slide-h">&rarr;</div></div>${prio?`<button class="btn ghost" onclick="passReport('${j.id}')">Pass to another writer</button>`:`<button class="btn ghost" onclick="passJob('${j.id}')">Not for me</button>`}</div>${bothSlide}</div>`;
+  const key = kind + '-' + j.id, open = pwOpenPool === key;
+  const badge = j.express ? '<span class="rsa-badge rsa-badge--warn">Express</span>' : (prio ? '<span class="rsa-badge rsa-badge--ok">Yours first</span>' : (kind === 'scan' && j.outsideRange ? '<span class="rsa-badge rsa-badge--info">Outside area</span>' : (j.thermal ? '<span class="rsa-badge rsa-badge--info">Thermal</span>' : '')));
+  return `<div class="card pool" id="pool-${esc(key)}"><button type="button" class="rsa-row pw-prow" aria-expanded="${open}" onclick="pwPool('${esc(key)}')"><span class="rsa-row__lead">${ic(kind === 'scan' ? 'drone' : 'reports')}</span>
+    <span class="rsa-row__body"><span class="rsa-row__title">${esc(j.area)} · ${esc(j.propertyType)||'Property'}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}${kind === 'scan' && j.miles != null ? ' · ' + esc(j.miles) + ' mi' : ''}</span></span>
+    <span class="rsa-row__end"><b>${money(pay)}</b>${badge}</span><span class="rsa-row__chev">${ic('chev')}</span></button>
+  <div class="pw-pbody${open ? '' : ' pw-off'}"${open ? '' : ' inert'}><div><span class="tag ${kind==='scan'?'t-scan':'t-rep'}">${kind}</span>${exp}${tradeTags(j)}</div>${bits.length?`<div class="jm" style="color:var(--g);">${bits.join(' · ')}</div>`:''}${pairNote}
+  ${kind === 'scan' && !locked ? dronePicker(j) : ''}${prio}<div class="acts"><div class="slide${locked?' dis':''}" data-id="${j.id}" data-kind="${kind}" tabindex="0" role="button" aria-label="Slide right to claim this ${kind}"><div class="slide-t">${locked?'Scans switched off':(prio?'Slide to write it yourself':'Slide to claim '+(pair?'this one only':kind))}</div><div class="slide-h">&rarr;</div></div>${prio?`<button class="btn ghost" onclick="passReport('${j.id}')">Pass to another writer</button>`:`<button class="btn ghost" onclick="passJob('${j.id}')">Not for me</button>`}</div>${bothSlide}</div></div>`;
 }
 function coverCard(j){
   const m = n => '£' + (n >= 1000000 ? (Math.round(n/100000)/10) + 'm' : Number(n||0).toLocaleString('en-GB'));
-  return `<div class="card pool" style="opacity:.6;filter:grayscale(1);"><div class="row"><div><span class="tag t-scan">scan</span><span class="tag" style="background:#E5E7EB;color:#374151;margin-left:6px;">needs ${m(j.coverNeeded)} cover</span>${tradeTags(j)}<div class="jt">${esc(j.area)} · ${esc(j.propertyType)||'Property'}</div><div class="jm">${esc(fmtWhen(j))}</div><div class="jm">This client needs pilots with ${m(j.coverNeeded)} public liability cover. Yours is ${m(j.coverHave)}. Send us a certificate with higher cover to unlock jobs like this.</div></div><div class="pay">${money(j.scanPay)}</div></div></div>`;
+  return `<div class="card pool pw-dim"><div class="rsa-row pw-prow" style="cursor:default;"><span class="rsa-row__lead">${ic('warn')}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(j.area)} · ${esc(j.propertyType)||'Property'}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}</span><span class="rsa-row__sub pw-wrap"><span class="tag t-scan">scan</span>${tradeTags(j)}</span><span class="rsa-row__sub pw-wrap">This client needs pilots with ${m(j.coverNeeded)} public liability cover. Yours is ${m(j.coverHave)}. Send us a certificate with higher cover to unlock jobs like this.</span></span><span class="rsa-row__end"><b>${money(j.scanPay)}</b><span class="rsa-badge rsa-badge--neutral">needs ${m(j.coverNeeded)} cover</span></span></div></div>`;
 }
 function takenCard(j, kind){
   const who = kind === 'scan' ? 'another pilot' : 'another writer';
-  return `<div class="card pool" style="opacity:.55;filter:grayscale(1);"><div class="row"><div><span class="tag ${kind==='scan'?'t-scan':'t-rep'}">${kind}</span><span class="tag" style="background:#E5E7EB;color:#374151;margin-left:6px;">claimed</span>${j.express?'<span class="tag" style="background:#FDEBD3;color:#8A4B00;margin-left:6px;">express</span>':''}<div class="jt">${esc(j.area)} · ${esc(j.propertyType)||'Property'}</div><div class="jm">${esc(fmtWhen(j))}</div><div class="jm">Claimed by ${who}. It comes back here if they let it go.</div></div></div></div>`;
+  return `<div class="card pool pw-dim"><div class="rsa-row pw-prow" style="cursor:default;"><span class="rsa-row__lead">${ic(kind === 'scan' ? 'drone' : 'reports')}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(j.area)} · ${esc(j.propertyType)||'Property'}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}${j.express ? ' · express' : ''}</span><span class="rsa-row__sub pw-wrap">Claimed by ${who}. It comes back here if they let it go.</span></span><span class="rsa-row__end"><span class="rsa-badge rsa-badge--neutral">claimed</span></span></div></div>`;
 }
 function passJob(id){ const p = get(LS.pass, {}); p[id] = 1; put(LS.pass, p); render(); }
 // You flew it: hand the report to the other writers now instead of waiting for your first refusal to run out.
@@ -574,14 +926,17 @@ document.addEventListener('pointerdown', e => {
 // keyboard fallback: focus the slider and press Right Arrow (needs three presses so it is still deliberate)
 document.addEventListener('keydown', e => { const b = e.target.classList && e.target.classList.contains('slide') ? e.target : null; if (!b || e.key !== 'ArrowRight') return; b._k = (b._k||0)+1; if (b._k >= 3) { b._k = 0; claim(b.dataset.id, b.dataset.kind, b.dataset.both === '1'); } });
 // The drone picked for the job goes with the claim, so the Worker can check its cover covers the job's date.
-function claim(id, kind, both){ flashId = id; let droneId; if (kind === 'scan' && board) { const j = (board.scans || []).find(x => x.id === id); const d = j ? jobDrone(j) : null; if (d) droneId = d.id; } act({type:'claim', jobId:id, kind, both: !!both, droneId}); }
+function claim(id, kind, both){ flashId = id; $('scans')._h = $('reports')._h = null;   // redraw the lists after, even if the claim fails (the slider resets)
+  let droneId; if (kind === 'scan' && board) { const j = (board.scans || []).find(x => x.id === id); const d = j ? jobDrone(j) : null; if (d) droneId = d.id; } act({type:'claim', jobId:id, kind, both: !!both, droneId}); }
 
 function mineCard(j){
-  const redoOnly = j.redoMine && !j.scanMine && !j.reportMine;
-  let html = `<div class="card mine" id="job-${j.id}"><span class="tag ${j.scanMine||redoOnly?'t-scan':'t-rep'}">${j.scanMine?'scan':(redoOnly?'photos again':'report')}</span>${tradeTags(j)}<div class="jt">${esc(j.client)}</div><div class="jm">${esc(j.address)}${j.phone?' · '+esc(j.phone):''}</div>${j.siteContact?`<div class="jm">Site contact: ${esc(j.siteContact)}</div>`:''}<div class="jm">${esc(fmtWhen(j))}</div>`;
+  const redoOnly = j.redoMine && !j.scanMine && !j.reportMine, open = openJob === j.id;
+  // Every job's card is on the page; only the open job's card shows (its own screen). The others are folded and inert.
+  let html = `<div class="card mine${open ? '' : ' pw-off'}" id="job-${j.id}"${open ? '' : ' inert'}><span class="tag ${j.scanMine||redoOnly?'t-scan':'t-rep'}">${j.scanMine?'scan':(redoOnly?'photos again':'report')}</span>${tradeTags(j)}<div class="jt pw-jt">${esc(j.client)}</div><div class="jm">${esc(j.address)}${j.phone?' · '+esc(j.phone):''}</div>${j.siteContact?`<div class="jm">Site contact: ${esc(j.siteContact)}</div>`:''}<div class="jm">${esc(fmtWhen(j))}</div>`;
+  if (!j.pending && (j.address || j.phone)) html += `<div class="pw-jobbtns">${j.address && (j.scanMine || j.redoMine) ? `<a class="btn ghost" href="${esc(mapsLink(j.address))}" target="_blank" rel="noopener">Directions</a>` : ''}${j.phone ? `<a class="btn ghost" href="${esc(telLink(j.phone))}">Call client</a>` : ''}</div>`;
   const myPay = j.scanMine ? j.scanPay : j.reportPay;
   if (j.scheduleNote && /moved|stood down/i.test(j.scheduleNote)) html += `<div class="jm" style="color:var(--am,#B26A00);">Latest change: ${esc(j.scheduleNote.replace(/^\S+ \S+ UTC /,''))}</div>`;
-  if (myPay) html += `<div class="jm" style="color:var(--g);font-weight:600;">Your pay for this job: ${money(myPay)}${j.express?' · EXPRESS'+(j.reportMine?': the client gets it within 24 hours of paying the balance, write it as soon as you can':''):''}</div>`;
+  if (myPay) html += `<div class="jm" style="color:var(--rsa-ok);font-weight:600;">Your pay for this job: ${money(myPay)}${j.express?' · EXPRESS'+(j.reportMine?': the client gets it within 24 hours of paying the balance, write it as soon as you can':''):''}</div>`;
   if (j.scanReminder && j.scanMine) html += `<div class="banner b-amber" style="margin-top:8px;">Not marked done yet. If it auto-releases you miss out on up to ${money(j.scanAtRisk)}.</div>`;
   if (j.reportReminder && j.reportMine) html += `<div class="banner b-amber" style="margin-top:8px;">Report not marked done yet. If it auto-releases you miss out on up to ${money(j.reportAtRisk)}.</div>`;
   if (j.scanMine && (j.flexible || j.trade)) html += timePanel(j);
@@ -734,7 +1089,7 @@ function seenNotice(at){ const s = get('rs_seen_notices', {}); s[at] = 1; put('r
 function shotCount(st){ const s = st.shots || {}; return SHOTS.filter(x => s[x[0]]).length; }
 function shotList(id, st){
   const s = st.shots || {}, n = shotCount(st);
-  return `<details class="shots" id="shots-${id}" ${n < SHOTS.length ? 'open' : ''} style="margin:10px 0 4px;border:1px solid var(--br);border-radius:8px;padding:8px 12px;background:#fff;">
+  return `<details class="shots" id="shots-${id}" ${pwDet('shots-' + id, n < SHOTS.length)} style="margin:10px 0 4px;border:1px solid var(--br);border-radius:8px;padding:8px 12px;background:#fff;">
     <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--n);">Shot list while flying <span id="shotn-${id}" class="muted" style="font-weight:400;">(${n} of ${SHOTS.length} done)</span></summary>
     <div class="muted" style="font-size:11.5px;margin:4px 0 2px;">Tick each one as you take it. Items marked "if there is one": tick when done or when the roof has none.</div>
     ${SHOTS.map(x => `<label class="chk" style="padding:10px 0;font-size:14px;"><input type="checkbox" style="width:20px;height:20px;" ${s[x[0]]?'checked':''} onchange="setShot('${id}','${x[0]}',this.checked)"> <span>${esc(x[1])}${x[2]?' <em class="muted">(if there is one)</em>':''}</span></label>`).join('')}
@@ -756,7 +1111,7 @@ const SITE_FLAGS = [
   if (moved) put(LS.checks, c); })();
 function siteNotesPanel(id, st){
   const s = st.siteNotes || {};
-  return `<details class="shots" style="margin:10px 0 4px;border:1px solid var(--br);border-radius:8px;padding:8px 12px;background:#fff;">
+  return `<details class="shots" ${pwDet('site-' + id, false)} style="margin:10px 0 4px;border:1px solid var(--br);border-radius:8px;padding:8px 12px;background:#fff;">
     <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--n);">Site notes for the report <span class="muted" style="font-weight:400;">(tick any that apply)</span></summary>
     ${SITE_FLAGS.map(x => `<label class="chk" style="padding:8px 0;font-size:14px;"><input type="checkbox" style="width:20px;height:20px;" ${s[x[0]]?'checked':''} onchange="setSite('${id}','${x[0]}',this.checked)"> <span>${esc(x[1])}</span></label>`).join('')}
     <label style="display:block;font-size:12.5px;margin-top:6px;">Areas you could not photograph</label>
@@ -839,33 +1194,53 @@ async function setFlightTime(id){
     refresh(false);
   } catch(e) { if (e.message !== 'auth') notice('No connection. Try again when you have signal.'); }
 }
-function scanPanel(j){
-  const st = get(LS.checks, {})[j.id] || {};
-  const manual = ['batteries','docs','site'].map(k => `<label class="chk"><input type="checkbox" ${st[k]?'checked':''} onchange="setManual('${j.id}','${k}',this.checked)"> <span>${CK[k]}</span></label>`).join('');
+// A scan job, step by step: weather check, pre-flight checks, arrive and fly, shot list, upload photos, extras found,
+// then Mark scan done. Only the current step is open (tap any step to open it, or "All steps" for the long view).
+function pwScanSteps(j){
+  const id = j.id, st = get(LS.checks, {})[id] || {}, p = ph(id);
+  const fresh = st.checkedAt && (Date.now() - st.checkedAt) < 6*3600*1000;
+  const ticks = ['weather','airspace'].filter(k => st[k] === 'ok').length + ['batteries','docs','site'].filter(k => st[k] === true).length;
+  const list = j.thermal ? THERMAL_SHOTS : SHOTS, sh = st.shots || {}, shotN = list.filter(x => sh[x[0]]).length;
+  const tc = st.tc || {}, condOk = !j.thermal || ['tOut','wind','rain','surface'].every(k => tc[k]);
+  const manual = ['batteries','docs','site'].map(k => `<label class="chk"><input type="checkbox" ${st[k]?'checked':''} onchange="setManual('${id}','${k}',this.checked)"> <span>${CK[k]}</span></label>`).join('');
   const locked = k => `<div class="chk locked"><input type="checkbox" disabled ${st[k]==='ok'?'checked':''}> <span>${CK[k]} <em>(checked for you)</em></span></div>`;
   const w = st.weatherMsg ? `<div class="banner ${st.weather==='ok'?'b-green':(st.weather==='red'?'b-red':'b-amber')}" style="margin:8px 0;">${esc(st.weatherMsg)}</div>` : '';
   const a = st.airspaceMsg ? `<div class="banner ${st.airspace==='ok'?'b-green':(st.airspace==='red'?'b-red':'b-amber')}" style="margin:8px 0;">${esc(st.airspaceMsg)}</div>` : '';
-  const ready = canMarkScan(j.id);
   const blocked = st.weather==='red' || st.airspace==='red';
-  return `<div style="margin-top:12px;border-top:1px solid var(--br);padding-top:10px;"><div class="jt" style="font-size:13px;">Scan checklist <a href="photo-guide.html" target="_blank" rel="noopener" style="font-weight:400;font-size:12px;margin-left:8px;color:var(--muted);">What to photograph</a></div>
-  ${needsCheck(j, st) ? `<div class="banner b-amber" style="margin:8px 0;"><b>Check the weather before you leave home.</b> If the check says no-go, stand down from home. Standing down pays nothing for the job, including mileage, so do not travel without checking.</div>` : ''}
-  ${dronePicker(j)}
-  <div class="acts" style="margin-top:6px;"><button class="btn ${needsCheck(j, st)?'':'ghost'}" onclick="runChecks('${j.id}')">Check weather before you leave</button>${st.checkedAt?`<span class="muted" style="font-size:12px;align-self:center;">Last checked ${new Date(st.checkedAt).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
-  ${w}${a}${locked('weather')}${locked('airspace')}${manual}
-  <div class="acts" style="margin-top:8px;align-items:center;">
-    <button class="btn ${st.checkin?'ghost':''}" id="ci-${j.id}" onclick="checkIn('${j.id}')">${st.checkin?'Check in again':'I\'m on site'}</button>
-    <span class="muted" style="font-size:12px;">${st.checkin?esc(st.checkin.msg||'Checked in.')+' ('+new Date(st.checkin.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+')':'Press when you arrive. Your phone\'s location and the time are saved for RoofScan.'}</span>
+  const steps = [
+    { k:'weather', title:'Weather check', done: !!(fresh && st.weather==='ok' && st.airspace==='ok'), sub: fresh && st.weatherMsg ? st.weatherMsg : 'Check the weather before you leave home.',
+      html: () => `${needsCheck(j, st) ? `<div class="banner b-amber" style="margin:8px 0;"><b>Check the weather before you leave home.</b> If the check says no-go, stand down from home. Standing down pays nothing for the job, including mileage, so do not travel without checking.</div>` : ''}
+        ${dronePicker(j)}
+        <div class="acts" style="margin-top:6px;"><button class="btn ${needsCheck(j, st)?'':'ghost'}" onclick="runChecks('${id}')">Check weather before you leave</button>${st.checkedAt?`<span class="muted" style="font-size:12px;align-self:center;">Last checked ${new Date(st.checkedAt).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
+        ${w}${a}` },
+    { k:'checks', title:'Pre-flight checks', done: ticks === 5, sub: ticks + ' of 5 ticked', html: () => `${locked('weather')}${locked('airspace')}${manual}` },
+    { k:'onsite', title:'Arrive and fly', done: !!st.checkin, sub: st.checkin ? (st.checkin.msg || 'Checked in.') + ' (' + new Date(st.checkin.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + ')' : 'Press "I\'m on site" when you arrive. Your phone\'s location and the time are saved for RoofScan.',
+      html: () => `<div class="acts" style="margin-top:8px;align-items:center;">
+        <button class="btn ${st.checkin?'ghost':''}" id="ci-${id}" onclick="checkIn('${id}')">${st.checkin?'Check in again':'I\'m on site'}</button>
+        <span class="muted" style="font-size:12px;">${st.checkin?esc(st.checkin.msg||'Checked in.')+' ('+new Date(st.checkin.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+')':'Press when you arrive. Your phone\'s location and the time are saved for RoofScan.'}</span>
+      </div>` },
+    { k:'shots', title: j.thermal ? 'Thermal shot list' : 'Shot list', done: shotN === list.length && condOk, sub: shotN + ' of ' + list.length + ' done' + (j.thermal && !condOk ? ', conditions to fill in' : ''),
+      html: () => `${j.thermal ? thermalPanel(j, st) : shotList(id, st)}${siteNotesPanel(id, st)}` },
+    { k:'photos', title:'Upload photos', done: !!((p.count >= MIN_PHOTOS && !p.busy) || okLink(st.link)), sub: okLink(st.link) && !(p.count >= MIN_PHOTOS) ? 'Shared by link' : photoStatusText(p), html: () => photoBox(j, st) }
+  ];
+  if (j.extras || j.measure) steps.push({ k:'extras', title: j.extras ? 'Extras found' : 'Measured roof', done: (!j.extras || !!st.exOk) && (!j.measure || msOk(st)),
+    sub: j.extras ? 'Chimneys, extensions, dormers, outbuildings' : 'Footprint and roof shape', html: () => extrasPanel(j, st) + measurePanel(j, st) });
+  steps.push({ k:'finish', title:'Mark scan done', done:false, sub:'Sends the scan to RoofScan.',
+    html: () => `<div class="acts">
+    <button class="btn" id="scanbtn-${id}" ${canMarkScan(id)?'':'disabled'} onclick="completeScan('${id}')">Mark scan done</button>
+    ${blocked?`<button class="btn warn" onclick="standDown('${id}')">Unsafe to fly. Stand down</button>`:`<button class="btn ghost" onclick="standDown('${id}')">Stand down (unsafe)</button>`}
   </div>
-  ${j.thermal ? thermalPanel(j, st) : shotList(j.id, st)}
-  ${siteNotesPanel(j.id, st)}
-  ${photoBox(j, st)}
-  ${extrasPanel(j, st)}
-  ${measurePanel(j, st)}
-  <div class="acts">
-    <button class="btn" id="scanbtn-${j.id}" ${ready?'':'disabled'} onclick="completeScan('${j.id}')">Mark scan done</button>
-    ${blocked?`<button class="btn warn" onclick="standDown('${j.id}')">Unsafe to fly. Stand down</button>`:`<button class="btn ghost" onclick="standDown('${j.id}')">Stand down (unsafe)</button>`}
-  </div>
-  <div class="muted" style="font-size:11.5px;margin-top:6px;">Standing down is never a miss, but it pays nothing for the job, including mileage or fuel. Check the weather before you set off.</div></div>`;
+  <div class="muted" style="font-size:11.5px;margin-top:6px;">Standing down is never a miss, but it pays nothing for the job, including mileage or fuel. Check the weather before you set off.</div>` });
+  return steps;
+}
+// Every step's parts are on the page (folded when not open), so the ticks, buttons and pickers keep working.
+// The open step: the one the pilot tapped, else the first one not done yet.
+function pwCurStep(j, steps){ const want = pwOpenStep[j.id]; return steps.find(s => s.k === want) || steps.find(s => !s.done) || steps[steps.length - 1]; }
+function scanPanel(j){
+  const steps = pwScanSteps(j), cur = pwCurStep(j, steps), all = !!pwAllSteps[j.id], id = esc(j.id);
+  return `<div class="pw-section"><div class="pw-stephead"><div class="jt" style="font-size:13px;">Scan checklist <a href="photo-guide.html" target="_blank" rel="noopener" style="font-weight:400;font-size:12px;margin-left:8px;color:var(--muted);">What to photograph</a></div><button type="button" class="rsa-btn rsa-btn--quiet rsa-btn--sm" onclick="pwToggleAll('${id}')">${all ? 'One step at a time' : 'All steps'}</button></div>
+  <ol class="rsa-steps pw-steps${all ? ' pw-all' : ''}">${steps.map((s, i) => { const now = s === cur;
+    return `<li class="rsa-step ${now ? 'rsa-step--now' : (s.done ? 'rsa-step--done' : 'rsa-step--later')}" data-step="${s.k}"${now ? ' aria-current="step"' : ''}><button type="button" class="pw-steph" aria-expanded="${now || all}" onclick="pwStep('${id}','${s.k}')"><span class="rsa-step__n">${s.done && !now ? '<span class="pw-ico">' + ic('check') + '</span>' : i + 1}</span><span class="rsa-step__body"><span class="rsa-step__title">${esc(s.title)}</span><span class="pw-stepsub">${esc(s.sub)}</span></span></button><div class="rsa-step__detail">${s.html()}</div></li>`; }).join('')}</ol></div>`;
 }
 function setManual(id, k, v){ const c = get(LS.checks, {}); c[id] = c[id] || {}; c[id][k] = v; put(LS.checks, c); render(); }
 // A link must be a full https:// address (no spaces). The server checks it again.

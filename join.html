@@ -407,7 +407,7 @@ $('join-form').addEventListener('submit', function(e){
       clearTimeout(timer);
       if (r.status === 429) return fail('Too many sign ups from here just now. Please wait a few minutes and try again.');
       if (!r.ok || !r.data || !r.data.ok || !r.data.link) {
-        var m = r.data && r.data.error ? String(r.data.error) : '';
+        var m = r.status < 500 && r.data && r.data.error ? String(r.data.error) : '';   // 15 Dec 2026: never show a server fault's own text (for example "Airtable 503")
         return fail(m ? (m.charAt(0).toUpperCase() + m.slice(1) + '.').replace(/\.\.$/, '.') : 'Something went wrong on our side and your sign up was not saved. Please try again, or email info@roofscanuk.co.uk.');
       }
       teamLink = String(r.data.link);

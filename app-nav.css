@@ -1,0 +1,102 @@
+/* RoofScan UK app navigation (portal redesign phase 1, 10 Dec 2026, approved by Takhy Ndiaye Marrero).
+   Under 900 px (any phone, browser tab or installed app): Instagram-style bottom bar, white, icons with an 11 px label,
+   the active tab bold and dark, red count dots, More opens a sheet. 900 px and up: 248 px white sidebar on the left,
+   grouped links, the active item in navy soft, counts as red pills, the person and Log out at the foot.
+   Only switched on once someone is signed in (app-nav.js adds html.rs-nav-on). Breakpoint kept in step with WIDE_PX. */
+:root{--rs-an-h:60px;--rs-side-w:248px;}
+.rs-appnav,.rs-appside{display:none;}
+.rs-appnav[hidden],.rs-appside[hidden],.rs-an-scrim[hidden]{display:none !important;}
+.rs-appnav,.rs-appside{font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+
+/* ═══ phone: the bottom bar ═══ */
+@media (max-width:899.98px){
+  html.rs-nav-on .rs-appnav{display:flex;align-items:stretch;position:fixed;left:0;right:0;bottom:0;z-index:18;margin:0;box-sizing:border-box;
+    min-height:calc(var(--rs-an-h) + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E6E2D8;
+    padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));}
+  /* nothing hides behind the bar (or behind the report generator's save bar, which sits on top of it) */
+  html.rs-nav-on body{padding-bottom:calc(var(--rs-an-h) + var(--rs-an-extra,0px) + 12px + env(safe-area-inset-bottom)) !important;}
+  html.rs-nav-on .autosave-bar{bottom:calc(var(--rs-an-h) + env(safe-area-inset-bottom)) !important;z-index:17 !important;}
+  html.rs-nav-on .rs-an-scrim{display:block;position:fixed;inset:0;z-index:17;background:rgba(22,24,29,.28);}
+}
+#rs-appnav .rs-an-i,#rs-appnav .rs-an-morewrap{flex:1 1 0;min-width:0;}
+#rs-appnav .rs-an-morewrap{display:flex;position:relative;}
+#rs-appnav .rs-an-i{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:4px 2px;box-sizing:border-box;
+  color:#5A6069;text-decoration:none;background:none;border:0;border-radius:12px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;width:100%;}
+#rs-appnav .rs-an-i[hidden]{display:none;}
+#rs-appnav svg{width:24px;height:24px;stroke-width:1.7;flex:none;}
+#rs-appnav .rs-an-l{display:block;max-width:100%;font-size:11px;line-height:1.15;font-weight:500;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#rs-appnav .rs-an-i.on{color:#16181D;}
+#rs-appnav .rs-an-i.on svg{stroke-width:2.4;}
+#rs-appnav .rs-an-i.on .rs-an-l{font-weight:700;}
+#rs-appnav .rs-an-i:active{background:#F4F2EC;}
+#rs-appnav a:focus-visible,#rs-appnav button:focus-visible,#rs-appside a:focus-visible{outline:2px solid #1C2B4A;outline-offset:-2px;}
+#rs-appnav .rs-an-b{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#C8102E;color:#fff;
+  font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff;}
+#rs-appnav .rs-an-b[hidden]{display:none;}
+/* More: a sheet that rises from the bar, full width on a phone */
+#rs-appnav .rs-an-sheet{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(var(--rs-an-h) + env(safe-area-inset-bottom) + 8px);
+  max-width:480px;margin:0 auto;max-height:calc(100vh - var(--rs-an-h) - 40px);overflow:auto;display:flex;flex-direction:column;gap:2px;padding:6px 8px 8px;box-sizing:border-box;
+  background:#fff;border:1px solid #E6E2D8;border-radius:16px;box-shadow:0 18px 40px -16px rgba(22,24,29,.45);}
+#rs-appnav .rs-an-sheet[hidden]{display:none;}
+#rs-appnav .rs-an-handle{width:40px;height:5px;border-radius:3px;background:#D6D1C4;margin:4px auto 6px;flex:none;}
+#rs-appnav .rs-an-m{position:relative;display:flex;align-items:center;gap:14px;min-height:48px;padding:0 12px;border-radius:10px;color:#16181D;text-decoration:none;font-size:16px;font-weight:500;}
+#rs-appnav .rs-an-m[hidden]{display:none;}
+#rs-appnav .rs-an-m svg{width:22px;height:22px;stroke-width:1.8;color:#1C2B4A;}
+#rs-appnav .rs-an-ml{flex:1;min-width:0;}
+#rs-appnav .rs-an-m .rs-an-b-in{position:static;box-shadow:none;}
+#rs-appnav .rs-an-m.on{font-weight:700;background:#EEF0F5;color:#1C2B4A;}
+#rs-appnav .rs-an-m:active{background:#F4F2EC;}
+#rs-appnav .rs-an-m[data-k="logout"]{border-top:1px solid #E6E2D8;border-radius:0 0 10px 10px;margin-top:4px;}
+@media (prefers-reduced-motion:no-preference){#rs-appnav .rs-an-i,#rs-appnav .rs-an-m,#rs-appside .rs-as-i{transition:background-color .15s,color .15s;}}
+
+/* ═══ laptop and desktop: the sidebar ═══ */
+@media (min-width:900px){
+  html.rs-nav-on .rs-appside{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:18;width:var(--rs-side-w);box-sizing:border-box;
+    background:#fff;border-right:1px solid #E6E2D8;padding:20px 12px 12px max(12px,env(safe-area-inset-left));}
+  html.rs-nav-on body{padding-left:var(--rs-side-w) !important;}
+  html.rs-nav-on .autosave-bar{left:var(--rs-side-w) !important;}
+}
+#rs-appside .rs-as-mark{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:19px;color:#1C2B4A;letter-spacing:-.01em;padding:4px 12px 18px;}
+#rs-appside .rs-as-mark span{font-family:'Geist',-apple-system,sans-serif;font-size:11px;font-weight:600;color:#5A6069;letter-spacing:.06em;margin-left:5px;}
+#rs-appside .rs-as-scroll{flex:1;min-height:0;overflow:auto;}
+#rs-appside .rs-as-gl{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:#5A6069;padding:14px 12px 6px;}
+#rs-appside .rs-as-grp:first-child .rs-as-gl{padding-top:2px;}
+#rs-appside .rs-as-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:#2A2E35;text-decoration:none;font-size:15px;font-weight:550;}
+#rs-appside .rs-as-i[hidden]{display:none;}
+#rs-appside .rs-as-i svg{width:20px;height:20px;stroke-width:1.8;flex:none;color:#5A6069;}
+#rs-appside .rs-as-i:hover{background:#F4F2EC;}
+#rs-appside .rs-as-i.on{background:#EEF0F5;color:#1C2B4A;font-weight:700;}
+#rs-appside .rs-as-i.on svg{color:#1C2B4A;stroke-width:2.2;}
+#rs-appside .rs-as-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#rs-appside .rs-as-b{flex:none;font-size:12px;font-weight:700;background:#C8102E;color:#fff;border-radius:9px;padding:1px 7px;line-height:18px;}
+#rs-appside .rs-as-b[hidden]{display:none;}
+#rs-appside .rs-as-foot{display:flex;align-items:center;gap:10px;border-top:1px solid #E6E2D8;padding:12px 4px 4px 12px;margin-top:8px;font-size:14px;}
+#rs-appside .rs-as-av{width:36px;height:36px;border-radius:50%;background:#EEF0F5;color:#1C2B4A;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+#rs-appside .rs-as-who{flex:1;min-width:0;line-height:1.3;}
+#rs-appside .rs-as-who b{display:block;color:#16181D;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#rs-appside .rs-as-who small{display:block;color:#5A6069;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#rs-appside .rs-as-out{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#5A6069;flex:none;}
+#rs-appside .rs-as-out[hidden]{display:none;}
+#rs-appside .rs-as-out:hover{background:#F4F2EC;color:#1C2B4A;}
+#rs-appside .rs-as-out svg{width:20px;height:20px;stroke-width:1.8;}
+
+/* ═══ the nav replaces the pages' own menus (no menu twice) ═══ */
+html.rs-nav-on#rs #tabs,html.rs-nav-on #rep .tabs{display:none !important;}
+@media (min-width:960px){
+  /* the owner dashboard's own sidebar gives way to this one */
+  html.rs-nav-on#rs .shell{display:block !important;}
+  html.rs-nav-on#rs .shell > .side{display:none !important;}
+}
+/* the coverage map's layers stay under the bar */
+html.rs-nav-on #covmap{isolation:isolate;}
+
+/* ═══ Tidy-up for the app pages, in the app AND in a browser tab (9 Dec 2026, Takhy Ndiaye Marrero: "tidy both") ═══
+   Kept small: one header title size, header buttons big enough to tap on phones, 16 px side gutters on phones.
+   No wording, colours or layouts changed. */
+html .hdr .title,html .header .header-text h1,html .bar h1{font-size:22px !important;line-height:1.2 !important;}
+@media (max-width:640px){
+  html#rs .top .btn,html#rs .top .kbtn,html#rs .bar .btn,html .bar .btn,html#rs .out,html .header #homeLink{min-height:44px !important;height:auto !important;display:inline-flex !important;align-items:center;justify-content:center;}
+  html .header{padding-left:16px !important;padding-right:16px !important;}
+  html .hdr{padding-left:16px !important;padding-right:16px !important;}
+  body > main{padding-left:16px !important;padding-right:16px !important;}
+}

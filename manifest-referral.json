@@ -1,0 +1,17 @@
+{
+  "id": "/referral-portal.html",
+  "name": "RoofScan UK Referral Portal",
+  "short_name": "RoofScan Referrals",
+  "description": "Track your RoofScan UK referrals",
+  "start_url": "/referral-portal.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBFAF7",
+  "theme_color": "#1C2B4A",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
