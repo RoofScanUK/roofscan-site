@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111C33">
+<title>Your quote: one quick question | RoofScan UK</title>
+<!-- Opened from the quote follow-up email (16 Dec 2026). No tracking and no cookies here. Opening the page saves nothing:
+     the answer is only saved when the button is pressed, because email scanners open links by themselves. -->
+<style>
+:root{--n:#1C2B4A;--g:#C9A84C;--bg:#F8F6F0;--br:#E8E4D8;--mu:#5A687A;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--n);min-height:100vh;max-width:520px;margin:0 auto;}
+.hdr{padding:32px 20px 28px;text-align:center;}
+.hdr-sub{font-size:15px;line-height:1.5;margin-top:8px;}
+main{padding:16px;}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:12px;}
+fieldset{border:none;}
+legend{font-size:16px;font-weight:700;margin-bottom:10px;}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;border:1px solid var(--br);border-radius:14px;margin-bottom:8px;font-size:15px;cursor:pointer;}
+.opt:has(input:checked){border-color:#E59E1C;background:#FFF8E8;}
+.opt input{width:20px;height:20px;flex-shrink:0;accent-color:#E59E1C;}
+.opt input:focus-visible{outline:3px solid #E59E1C;outline-offset:2px;}
+.cta-btn{display:block;width:100%;min-height:50px;padding:14px 20px;font-size:16px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;margin-top:14px;}
+.cta-btn[disabled]{opacity:.6;cursor:default;}
+.cta-btn:focus-visible{outline:3px solid var(--n);outline-offset:3px;}
+.note{font-size:13px;line-height:1.6;color:var(--mu);margin-top:12px;}
+.err{color:#B3261E;font-size:14px;line-height:1.5;margin-top:12px;}
+#done h2{font-size:20px;line-height:1.3;margin-bottom:10px;}
+#done p{font-size:15px;line-height:1.6;margin-bottom:10px;}
+.contact{text-align:center;padding:16px;color:var(--mu);font-size:14px;line-height:2;}
+.contact a{color:var(--n);font-weight:600;}
+.note a{color:var(--n);font-weight:600;}
+#done:focus{outline:none;}
+[hidden]{display:none !important;}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="public.css">
+</head>
+<body>
+<div class="hdr">
+  <h1 class="hdr-title">One quick question</h1>
+  <div class="hdr-sub">About your RoofScan UK quote.</div>
+</div>
+<main>
+  <form class="card" id="ask" hidden>
+    <fieldset>
+      <legend>What made you look into your roof?</legend>
+      <label class="opt"><input type="radio" name="a" value="leak"> A leak or damp patch</label>
+      <label class="opt"><input type="radio" name="a" value="buying"> Buying or selling</label>
+      <label class="opt"><input type="radio" name="a" value="storm"> Storm damage</label>
+      <label class="opt"><input type="radio" name="a" value="roofer"> A roofer has quoted for work</label>
+      <label class="opt"><input type="radio" name="a" value="condition"> Just want to know its condition</label>
+      <label class="opt"><input type="radio" name="a" value="other"> Something else</label>
+    </fieldset>
+    <button type="submit" class="cta-btn" id="send">Send my answer</button>
+    <div class="err" id="err" role="alert" hidden></div>
+    <p class="note">We save your answer with your quote and use it to suggest the right inspection. See our <a href="privacy.html">privacy notice</a>.</p>
+  </form>
+  <div class="card" id="wait"><p>Checking your link…</p></div>
+  <div class="card" id="bad" hidden><p id="badmsg"></p></div>
+  <div class="card" id="done" tabindex="-1" hidden>
+    <h2>Thanks, that helps</h2>
+    <div id="msg"></div>
+    <a class="cta-btn" id="go" href="/">Back to my quote</a>
+  </div>
+  <div class="contact">
+    Any questions?<br>
+    <a href="tel:07498364197">07498 364197</a><br>
+    <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a>
+  </div>
+</main>
+<script>
+(function(){
+  var API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
+  var $ = function(id){ return document.getElementById(id); };
+  var q = new URLSearchParams(location.search), key = q.get('k') || '', busy = false;
+  var REPORT = '/?service=report#book', THERMAL = '/thermal-quote.html';
+  // Every message: plain facts already on the website. service = what they were quoted for, thermal = a thermal pilot covers them.
+  function message(a, service, thermal){
+    var own = service === 'report' ? REPORT : THERMAL, back = 'Back to booking';
+    var covers = 'A roof report gives you close-up drone photos of every part of the roof, a condition rating for each part and a schedule of works.';
+    if(a === 'leak' && thermal) return [['For a leak or damp patch you can\'t trace, a thermal leak scan may suit you. A drone with a thermal camera flies after dark, and the report shows patterns consistent with trapped moisture.',
+      'It works best on flat roofs, and we can\'t promise it will find the source of a leak. Scans start from £350.'], THERMAL, 'See thermal leak scans'];
+    if(a === 'leak') return [[covers, 'That shows the condition of the roof from the outside. We can\'t promise it will find the source of a leak.'], own, back];
+    if(a === 'buying') return [[covers + ' It is a visual inspection, not a structural survey.',
+      'If time is short, Express is £99 extra: we send your report within 24 hours of your balance payment, instead of within 5 working days.' + (service === 'report' ? '' : ' Express is for roof reports and is not available on thermal scans.')], REPORT, service === 'report' ? back : 'Get a roof report price'];
+    if(a === 'storm') return [['After a storm, a roof report gives you close-up photos of every part of the roof and a dated record of what was there on the day.',
+      'We can\'t say whether an insurer will accept it, so please ask yours what evidence they need.'], REPORT, service === 'report' ? back : 'Get a roof report price'];
+    if(a === 'roofer') return [['We don\'t do repairs, and we take no fee from anyone who does, so we have nothing to gain from what the report says.',
+      covers + ' You can compare that with the quote you have been given.'], REPORT, service === 'report' ? back : 'Get a roof report price'];
+    if(a === 'condition') return [[covers, 'It is a written record of your roof that you can keep, whether or not anything needs doing.'], service === 'thermal' ? REPORT : own, service === 'thermal' ? 'Get a roof report price' : back];
+    return [['If you would like to tell us a bit more, reply to the email and it comes straight to Takhy Ndiaye Marrero.', 'Your quote page is below if you want to carry on.'], own, back];
+  }
+  function bad(t){ $('wait').hidden = true; $('ask').hidden = true; $('badmsg').textContent = t; $('bad').hidden = false; }
+  function call(method, path, body){
+    return fetch(API + path, { method: method, headers: body ? { 'Content-Type':'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, status: r.status, d: d || {} }; }); });
+  }
+  function show(){ $('wait').hidden = true; $('ask').hidden = false; }
+  // The answer tapped in the email is already chosen; they can change it before pressing the button.
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=a]'), function(i){ i.checked = i.value === q.get('a'); });
+  if(!key) bad('This link is not complete. Please reply to the email instead.');
+  else call('GET', '/quote-why?k=' + encodeURIComponent(key)).then(function(r){
+    if(r.status === 400 || r.status === 410) bad(r.d.error || 'This link is not valid. Please reply to the email instead.'); else show();
+  }).catch(show);   // no signal: let them try, the button reports any problem
+  function fail(t){ $('err').textContent = t; $('err').hidden = false; }
+  $('ask').addEventListener('submit', function(e){
+    e.preventDefault(); if(busy) return;
+    var c = document.querySelector('input[name=a]:checked'); $('err').hidden = true;
+    if(!c) return fail('Please choose one of the answers.');
+    busy = true; $('send').disabled = true; $('send').textContent = 'Sending…';
+    call('POST', '/quote-why', { k: key, a: c.value }).then(function(r){
+      if(!r.ok) throw new Error(r.d.error || '');
+      var m = message(r.d.answer, r.d.service, r.d.thermal === true);
+      $('msg').textContent = ''; m[0].forEach(function(t){ var p = document.createElement('p'); p.textContent = t; $('msg').appendChild(p); });
+      $('go').href = m[1]; $('go').textContent = m[2];
+      $('ask').hidden = true; $('done').hidden = false; $('done').focus(); window.scrollTo(0, 0);
+    }).catch(function(x){ fail(x && x.message && !/fetch|network|load failed/i.test(x.message) ? x.message : 'That did not send. Please try again, or reply to the email.'); })
+      .then(function(){ busy = false; $('send').disabled = false; $('send').textContent = 'Send my answer'; });
+  });
+})();
+</script>
+</body>
+</html>

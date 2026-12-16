@@ -477,7 +477,7 @@ function captureLead(stage, total, breakdown){
   // Calls run one after another, so the "quoted" update always lands on the row the "details" call created.
   leadChain = leadChain.then(function(){
     return fetch(API + '/capture-lead', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ stage: stage, propertyType: st.prop, town: town, quoteTotal: total,
-      contact: contact, marketingOptOut: $('optout').checked, existingId: leadId || undefined, service: $('withRoof').checked ? 'both' : 'thermal', breakdown: stage === 'quoted' && breakdown ? breakdown : undefined }) })
+      contact: contact, marketingOptOut: $('optout').checked, existingId: leadId || undefined, service: $('withRoof').checked ? 'both' : 'thermal', breakdown: stage === 'quoted' && breakdown ? breakdown : undefined, reason: $('why').value || undefined }) })
       .then(function(r){ return r.json(); }).then(function(d){ if(d && d.quoteId) leadId = d.quoteId; });
   }).catch(function(){});
 }

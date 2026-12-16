@@ -378,6 +378,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
         <section><details class="fold"><summary><span class="fold-t">Booking hours (Cal.com)</span><span class="fold-s">When clients can book <span id="cal-name" class="small"></span></span></summary><div class="box pad" id="cal"><span class="muted small">Loading…</span></div></details></section>
         <section><details class="fold"><summary><span class="fold-t">Time off</span><span class="fold-s">Cal.com out of office dates</span></summary><div class="box pad" id="ooo"><span class="muted small">Loading…</span></div></details></section>
       </div>
+      <section id="qfu-sec"><div class="lbl"><span>Quote follow-up email</span><span id="qfu-n" class="small"></span></div><div class="box pad" id="qfu"><span class="muted small">Loading…</span></div></section>
       <section id="storm-sec"><div class="lbl"><span>Storm alerts and Storm Check ad links</span><span id="storm-n" class="small"></span></div><div class="box pad" id="storm"><span class="muted small">Loading…</span></div></section>
     </div>
   </div>
@@ -447,7 +448,7 @@ async function load(){
   if(!localStorage.getItem(TK)){showLogin();return;}
   const r=await api('/owner/overview');if(!r.ok){if(r.status!==401)showLogin('Could not load. Try again.');return;}
   data=r.data;$('login').style.display='none';$('app').style.display='block';
-  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();
+  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();
   const c=data.counts;
   $('stats').innerHTML=[['Scans open',c.scansOpen],['Reports open',c.reportsOpen],['Scans claimed',c.scansClaimed],['Reports claimed',c.reportsClaimed]].map(x=>`<div class="rsa-kpi"><div class="rsa-cap">${x[0]}</div><div class="rsa-num">${Number(x[1])||0}</div></div>`).join('');
   $('needs-n').textContent=data.needsYou.length?data.needsYou.length+' to sort':'';
@@ -910,6 +911,32 @@ async function exDecide(id, decision){
   if(!r.ok){ alert((r.data&&r.data.error)||'That did not go through.'); return; }
   alert(r.data.billed?'Done. The balance email will go to the client shortly.':'Saved. The balance email goes out once the rest of the job (for example a paired thermal scan) is finished.');
   loadExtras();
+}
+// Quote follow-up (16 Dec 2026): one email about a day after a price was shown and not booked. Off until turned on here.
+async function loadQfu(){
+  const el=$('qfu'); if(!el) return; const r=await api('/owner/quote-followup');
+  if(!r.ok){ el.innerHTML='<span class="muted small">Could not load the quote follow-up.</span>'; return; }
+  const d=r.data, when=v=>new Date(v).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('qfu-n').textContent=d.on?'On':'Off';
+  el.innerHTML=`<div class="small" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:${d.on?'#E8F5EC':'#F3F4F6'};">Follow-up emails: <b>${d.on?'On':'Off'}</b>. ${d.on?`One email about a day after someone sees a price and does not book, 9am to 6pm. Quotes made before ${esc(when(d.since))} are never emailed.`:'Nothing is sent.'} ${d.on||d.ready?`<button class="btn text" onclick="qfuToggle(${d.on?'false':'true'})">${d.on?'Turn off':'Turn on'}</button>`:'It is not set up yet.'}</div>`+
+    (d.paused?`<div class="small" style="color:var(--bad);margin-bottom:8px;">It turned itself off: ${esc(d.paused)}</div>`:'')+
+    (d.last?`<div class="small muted">Last run ${esc(when(d.last.at))}: ${Number(d.last.sent)||0} sent.${d.last.problem?' '+esc(d.last.problem):''}</div>`:'')+
+    `<div style="margin-top:8px;"><button class="btn" onclick="qfuPreview()">Show who would get it</button></div><div id="qfu-list"></div>`;
+}
+async function qfuToggle(on){
+  if(!confirm(on?'Turn on the quote follow-up? People who see a price from now on and do not book get ONE email about a day later. Quotes already made are never emailed.':'Turn off the quote follow-up? Nothing more is sent.')) return;
+  const r=await api('/owner/quote-followup','POST',{on});
+  if(!r.ok) alert((r.data&&r.data.error)||'Could not change the setting.');
+  loadQfu();
+}
+async function qfuPreview(){
+  const el=$('qfu-list'); el.innerHTML='<div class="small muted" style="margin-top:8px;">Checking…</div>';
+  const r=await api('/owner/quote-followup?dry=1');
+  if(!r.ok){ el.innerHTML=`<div class="small" style="margin-top:8px;color:var(--bad);">${esc((r.data&&r.data.error)||'Could not check.')}</div>`; return; }
+  const d=r.data, lab={send:d.on?'Next to be emailed':'Pass every check, but made before you turn it on, so never emailed',wait:'Too soon',before:'Made before it was turned on, never emailed',skip:'Left out'};
+  const part=k=>{ const x=d.list.filter(i=>i.decision===k); return x.length?`<div class="small" style="margin-top:10px;"><b>${lab[k]}: ${x.length}</b></div>`+x.map(i=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line,#E5E7EB);overflow-wrap:anywhere;">${esc(i.name||'No name')}, ${esc(i.email)}<br><span class="muted">${esc(i.service)}, £${Math.round(i.price)}${i.town?', '+esc(i.town):''}, ${esc(new Date(i.made).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${i.reason?'. Reason given: '+esc(i.reason):''}${k==='skip'?'. '+esc(i.why):''}</span></div>`).join(''):''; };
+  el.innerHTML='<div class="small muted" style="margin-top:8px;">Preview only, nothing was sent.</div>'+(d.list.length?['send','wait','before','skip'].map(part).join(''):'<div class="small muted">No quotes from the last 7 days to check.</div>')+(d.more?`<div class="small muted">And ${Number(d.more)} more.</div>`:'')+
+    (d.sample?`<div class="small" style="margin-top:10px;"><b>Example: ${esc(d.sample.subject)}</b></div><pre class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#F3F4F6;padding:10px;border-radius:8px;">${esc(d.sample.body)}</pre>`:'');
 }
 // Storm alerts: Met Office wind warnings in regions RoofScan covers, checked every hour. Send the storm email once it has passed.
 async function loadStorm(){
