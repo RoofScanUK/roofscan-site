@@ -291,6 +291,12 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
   <div id="err"></div>
 </div>
 
+<!-- Shown when the dashboard cannot load at all (no signal, or the Worker is down), so the app is never a blank screen -->
+<div id="loadfail" hidden style="padding:72px 18px;max-width:420px;margin:0 auto;text-align:center;">
+  <h1>Could not load</h1>
+  <p class="muted" id="loadfail-why" style="margin:8px 0 16px;"></p>
+  <button class="btn" id="loadfail-btn" style="min-height:44px;padding:12px 22px;" onclick="load()">Try again</button>
+</div>
 <div id="app" style="display:none;">
  <div class="shell">
   <aside class="side">
@@ -319,9 +325,10 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
         <div class="rsa-head__date" id="pg-date"></div>
         <a class="sysline" id="sysline" href="#settings" title="Open System health"></a>
       </div>
+      <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" data-rs-refresh style="display:none" aria-label="Refresh" title="Refresh"></button>
       <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" id="kbtn" aria-haspopup="dialog" aria-label="Search and quick actions" title="Search and quick actions"><svg class="rsa-icon rsa-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><kbd hidden>Ctrl K</kbd></button>
       <button type="button" class="rsa-avatar rsa-phone-only" id="own-av" aria-label="More: Sales Partners, settings, log out">TN</button>
-      <span class="own-hidden" hidden><button class="btn sec" onclick="logout()">Log out</button><button class="btn" onclick="load()">Refresh</button></span>
+      <span class="own-hidden" hidden><button class="btn sec" onclick="logout()">Log out</button><button class="btn" onclick="ownRefreshNow()">Refresh</button></span>
     </div>
   </header>
   <div class="wrap">
@@ -416,7 +423,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
         <section><div class="lbl"><span>Pay run: who you owe</span><span id="pr-n" class="small"></span></div><div class="box pad" id="payrun"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Trade accounts: automatic invoices (Stripe)</span></div><div class="box pad" id="trade-auto"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Client balances: automatic payment links (Stripe)</span></div><div class="box pad" id="balance-auto"><span class="muted small">Loading…</span></div></section>
-        <section><div class="lbl"><span>Trade accounts: monthly invoicing</span><span class="small"><input type="month" id="tm-month" class="dt" onchange="loadTradeMonth()" aria-label="Month to show"></span></div><div class="box pad" id="trade-month"><span class="muted small">Loading…</span></div></section>
+        <section><div class="lbl"><span>Trade accounts: monthly invoicing</span><span class="small"><input type="month" id="tm-month" class="dt" data-rs-nosave onchange="loadTradeMonth()" aria-label="Month to show"></span></div><div class="box pad" id="trade-month"><span class="muted small">Loading…</span></div></section>
       </div>
     </div>
 
@@ -490,7 +497,10 @@ const API='https://roofscan-api.tiny-voice-ac40.workers.dev', TK='rs_owner_token
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let email='', data=null;
-async function api(p,m,b,keep){const t=localStorage.getItem(TK);const r=await fetch(API+p,{method:m||'GET',headers:Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),body:b?JSON.stringify(b):undefined,keepalive:!!keep});let d={};try{d=await r.json();}catch(e){}if(r.status===401&&p.indexOf('/owner/verify')<0&&p.indexOf('request-code')<0){localStorage.removeItem(TK);showLogin();}return{ok:r.ok,status:r.status,data:d};}
+// Refresh (16 Dec 2026, app-refresh.js): while a list is being loaded again, _rf holds that refresh's rules for the call.
+let _rf=null, _saves=0, _saving=0;   // _saves goes up when a save starts and again when it ends, so a list read before it is thrown away
+async function api(p,m,b,keep){const g=_rf;if(g)return g.get(p);const w=m&&m!=='GET';if(w){_saves++;_saving++;}try{return await apiCall(p,m,b,keep);}finally{if(w){_saves++;_saving--;}}}
+async function apiCall(p,m,b,keep,sig,quiet){const t=localStorage.getItem(TK);const r=await fetch(API+p,{signal:sig,method:m||'GET',headers:Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),body:b?JSON.stringify(b):undefined,keepalive:!!keep});let d={};try{d=await r.json();}catch(e){}if(r.status===401&&!quiet&&p.indexOf('/owner/verify')<0&&p.indexOf('request-code')<0){localStorage.removeItem(TK);showLogin();}return{ok:r.ok,status:r.status,data:d};}
 function showLogin(msg){location.href='login.html?next=owner.html';return;$('app').style.display='none';$('login').style.display='block';const e=$('err');if(msg){e.textContent=msg;e.style.display='block';}else e.style.display='none';}
 async function sendCode(){email=$('email').value.trim().toLowerCase();await api('/owner/request-code','POST',{email});$('s1').style.display='none';$('s2').style.display='block';$('err').style.display='none';}
 async function verifyCode(){const r=await api('/owner/verify','POST',{email,code:$('otp').value.trim()});if(!r.ok){showLogin(r.data.error||'That code is not right.');return;}localStorage.setItem(TK,r.data.token);load();}
@@ -505,9 +515,18 @@ function dateState(d){
 }
 async function load(){
   if(!localStorage.getItem(TK)){showLogin();return;}
-  const r=await api('/owner/overview');if(!r.ok){if(r.status!==401)showLogin('Could not load. Try again.');return;}
-  data=r.data;$('login').style.display='none';$('app').style.display='block';
+  const fb=$('loadfail-btn');fb.disabled=true;
+  let r;try{r=await api('/owner/overview');}catch(e){r={ok:false,status:0};}
+  fb.disabled=false;
+  if(!r.ok||!r.data||!r.data.counts){if(r.status===401)return;
+    if(data){if(!ndWait)ndToast('Could not load the latest. Check your signal and refresh.');return;}
+    $('loadfail-why').textContent=navigator.onLine===false?'You are offline. Connect to the internet, then try again.':'The dashboard did not answer. Check your signal and try again.';$('loadfail').hidden=false;return;}
+  data=r.data;$('loadfail').hidden=true;$('login').style.display='none';$('app').style.display='block';
   loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();
+  drawOverview();
+}
+// keepCtrs: leave the contractor list alone, because something in it is being changed
+function drawOverview(keepCtrs){
   const c=data.counts;
   $('stats').innerHTML=[['Scans open',c.scansOpen],['Reports open',c.reportsOpen],['Scans claimed',c.scansClaimed],['Reports claimed',c.reportsClaimed]].map(x=>`<div class="rsa-kpi"><div class="rsa-cap">${x[0]}</div><div class="rsa-num">${Number(x[1])||0}</div></div>`).join('');
   $('needs-n').textContent=data.needsYou.length?data.needsYou.length+' to sort':'';
@@ -578,7 +597,7 @@ async function load(){
     </details>`;
   };
   const othersHtml=others.length?`<details id="ctrs-others"${window._ctrsOpen?' open':''} ontoggle="window._ctrsOpen=this.open" style="border-top:1px solid var(--line);"><summary class="small muted" style="cursor:pointer;padding:12px 16px;">Everyone else: applied, waiting, reserve and not right now (${others.length})</summary>${others.map(card).join('')}</details>`:'';
-  $('ctrs').innerHTML=(team.length?team.map(card).join(''):'<div class="empty">Nobody on the team yet.</div>')+othersHtml;
+  if(!keepCtrs) $('ctrs').innerHTML=(team.length?team.map(card).join(''):'<div class="empty">Nobody on the team yet.</div>')+othersHtml;
   const jl=(arr,f)=>arr.length?arr.map(f).join(''):'<div class="empty">None.</div>';
   const kv=rows=>'<dl class="kv">'+rows.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')+'</dl>';
   const jobName=j=>esc(j.client||j.address||'Job with no client name');
@@ -613,7 +632,9 @@ function evidenceHtml(e){
 async function loadReviews(){
   const r=await api('/owner/reports');
   if(!r.ok){$('reviews').innerHTML='<div class="empty">Could not load reports.</div>';return;}
+  const openId=openIdx>=0&&reviewList[openIdx]?reviewList[openIdx].id:'';
   reviewList=r.data.reports||[];
+  if(openId){ openIdx=reviewList.findIndex(x=>x.id===openId); if(openIdx<0){ closeReview(); alert('That report is no longer waiting for approval.'); } }
   $('rev-n').textContent=reviewList.length?reviewList.length+' to check':'';
   $('reviews').innerHTML=reviewList.length?reviewList.map((j,i)=>`<div class="item">
     <div class="ch"><span class="name">${esc(j.client||j.address||'Job with no client name')}</span><span class="chip ${j.earlierFeedback?'warn':''}">${j.earlierFeedback?'Resubmitted':'First submission'}</span></div>
@@ -820,11 +841,11 @@ async function loadHome(){
 // Coverage map: a circle around each flyer's base (green = can take jobs now, grey = switched off or documents/drone
 // not approved), the Brighton home area (dashed), and orange dots where people outside the area tried to get a quote.
 let covMap=null, covLayer=null;   // the map is given a starting view before circles are added, or Leaflet cannot place them
-async function loadCovMap(){
+async function loadCovMap(keepView){
   if(typeof L==='undefined'){ $('covkey').textContent='The map could not load. Check your connection and press Refresh.'; return; }
   const r=await api('/owner/coverage-map'); if(!r.ok){ $('covkey').textContent='Could not load the map data.'; return; }
   const d=r.data; window._covFlyers=d.flyers||[]; const MI=1609.34, toCircle=m=>m/d.roadFactor*MI;   // road miles -> straight-line metres, same as the quote page check
-  if(!covMap){ covMap=L.map('covmap',{scrollWheelZoom:false}).setView([50.8225,-0.1372],9); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(covMap); }
+  const had=keepView===true&&!!covMap; if(!covMap){ covMap=L.map('covmap',{scrollWheelZoom:false}).setView([50.8225,-0.1372],9); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(covMap); }
   if(covLayer) covLayer.remove();
   covLayer=L.featureGroup().addTo(covMap);
   if(d.home.range>0) L.circle([d.home.lat,d.home.lon],{radius:toCircle(d.home.range),color:'#1B4F8A',weight:2,dashArray:'6 6',fillOpacity:.05}).bindPopup('RoofScan home area: '+d.home.range+' road miles around Brighton').addTo(covLayer);
@@ -857,7 +878,7 @@ async function loadCovMap(){
   covMap.off('click'); covMap.on('click',()=>{ if(picked) picked.setStyle({weight:2,fillOpacity:picked._live?.10:.04}); picked=null; $('covcard').hidden=true; });
   d.demand.forEach(x=>L.circleMarker([x.lat,x.lon],{radius:Math.min(12,4+x.checks),color:'#C86B00',fillColor:'#F29A2E',fillOpacity:.85,weight:1})
     .bindPopup(esc(x.postcode)+': '+x.checks+' quote attempt'+(x.checks===1?'':'s')+(x.emails?', '+x.emails+' left an email':'')).addTo(covLayer));
-  const b=covLayer.getBounds(); if(b.isValid()) covMap.fitBounds(b,{padding:[20,20],maxZoom:10}); else covMap.setView([50.8225,-0.1372],9);
+  const b=covLayer.getBounds(); if(had){} else if(b.isValid()) covMap.fitBounds(b,{padding:[20,20],maxZoom:10}); else covMap.setView([50.8225,-0.1372],9);
   setTimeout(()=>covMap.invalidateSize(),50);
   const live=d.flyers.filter(f=>f.live).length, wanted=d.demand.reduce((n,x)=>n+x.checks,0);
   // Where to recruit next: out-of-area quote checks grouped by council area, most wanted first. Click one to zoom to it.
@@ -1007,7 +1028,7 @@ async function loadStorm(){
   el.innerHTML=promo+auto+'<div id="storm-list"></div>'+
     `<div class="small muted" style="margin-top:8px;">${last} <button class="btn text" onclick="stormScan()">Check now</button></div>`+
     `<div class="small muted">Send once the storm has passed, so the email lands when people are checking their roofs.${d.emailReady?'':' The client email Zap is not connected yet.'}</div>`+
-    `<div id="sc-links" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#E5E7EB);"><span class="small muted">Loading Storm Check links…</span></div>`;
+    `<div id="sc-links" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#E5E7EB);">${$('sc-links')?$('sc-links').innerHTML:'<span class="small muted">Loading Storm Check links…</span>'}</div>`;
   drawStormList();
   loadStormOffers();
 }
@@ -1105,6 +1126,7 @@ function stormDismissAll(ids){ndLater({keys:ids.map(x=>'storm:'+x),msg:'Dismisse
 async function loadStormOffers(){
   const el=$('sc-links'); if(!el) return;
   const r=await api('/owner/storm-offers');
+  if(!r.ok&&el.querySelector('button')) return;   // keep the links already showing
   const list=(r.ok&&r.data.offers)||[];
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><b class="small">Storm Check ad links (free Express)</b><button class="btn" onclick="stormOfferNew()">Make a new ad link</button></div>`+
     (list.length?list.map(o=>o.permanent
@@ -1910,9 +1932,9 @@ document.addEventListener('rsappnav:go',e=>{ if(e.detail&&e.detail.key==='notify
 // Notifications opened from another page (More or the sidebar there): open Settings and health, where the box now lives,
 // before app-nav.js looks for it (it only offers the item while the box is on screen).
 try{ const sp=sessionStorage.getItem('rs-an-pending')||''; if(sp==='owner|notify'||location.hash==='#push-box'){ const h=location.hash; showTab('settings'); if(h==='#push-box') history.replaceState(null,'','#push-box'); } }catch(e){}
-// No Refresh button: the dashboard reloads itself when you come back to it after two minutes or more
+// The dashboard also reloads itself when you come back to it after two minutes or more
 var _ownLoadedAt=Date.now();
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&Date.now()-_ownLoadedAt>120000&&localStorage.getItem(TK)&&$('app').style.display!=='none'){ _ownLoadedAt=Date.now(); load(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&Date.now()-_ownLoadedAt>120000&&localStorage.getItem(TK)&&$('app').style.display!=='none'){ _ownLoadedAt=Date.now(); if(!window.RSRefresh) load(); else if(!RSRefresh.running()) ownRefresh({}).catch(()=>{}); } });
 setInterval(refreshBadges,60000);   // so "Today" turns into "1 day" while the page stays open
 ndDrain();
 if(typeof refreshBadges==='function') refreshBadges();
@@ -1962,7 +1984,7 @@ if((location.hash||'')==='#settings') loadSysHealth();
   const filter=()=>{const t=q.value.trim().toLowerCase();items().forEach(b=>{b.hidden=!!t&&!b.textContent.toLowerCase().includes(t);});};
   const open=()=>{if($('app').style.display==='none')return;q.value='';filter();if(typeof dlg.showModal==='function'){if(!dlg.open)dlg.showModal();}else dlg.setAttribute('open','');q.focus();};
   const close=()=>{if(typeof dlg.close==='function'&&dlg.open)dlg.close();else dlg.removeAttribute('open');};
-  const go=k=>{close();if(/^href:/.test(k)){location.href=k.slice(5);return;}if(k==='notify'){showTab('settings');const pb=$('push-box');if(pb)pb.scrollIntoView({block:'start'});return;}if(k==='storm'){showTab('settings');const st=$('storm-sec');if(st)st.scrollIntoView({block:'start'});return;}if(k==='refresh'){load();return;}if(k==='health'){showTab('settings');loadSysHealth();const h=$('syshealth');if(h)h.scrollIntoView({block:'start'});return;}showTab(k);if(k==='settings')loadSysHealth();};
+  const go=k=>{close();if(/^href:/.test(k)){location.href=k.slice(5);return;}if(k==='notify'){showTab('settings');const pb=$('push-box');if(pb)pb.scrollIntoView({block:'start'});return;}if(k==='storm'){showTab('settings');const st=$('storm-sec');if(st)st.scrollIntoView({block:'start'});return;}if(k==='refresh'){ownRefreshNow();return;}if(k==='health'){showTab('settings');loadSysHealth();const h=$('syshealth');if(h)h.scrollIntoView({block:'start'});return;}showTab(k);if(k==='settings')loadSysHealth();};
   $('kbtn').addEventListener('click',open);
   q.addEventListener('input',filter);
   q.addEventListener('keydown',e=>{const first=items().find(b=>!b.hidden);if(e.key==='Enter'&&first){e.preventDefault();go(first.dataset.go);}if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus();}});
@@ -1972,6 +1994,63 @@ if((location.hash||'')==='#settings') loadSysHealth();
   document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();if(dlg.open)close();else open();}});
 })();
 </script>
+<script>
+// ═══ Refresh (16 Dec 2026): pull down, the button in the header, quick actions, and coming back after two minutes ═══
+// Every list is loaded again with its own loader. A list stays as it is when something in it is half filled in or open, and
+// keeps its old content when the answer is an error. A waiting Undo is never touched: hidden rows stay hidden (_ndGone).
+const RF_BOXES={loadExtras:['extras','nd-body'],loadCap:['cap'],loadDaylight:['dl'],loadHome:['homearea'],loadPayRun:['payrun'],loadTradeAuto:['trade-auto'],loadBalanceAuto:['balance-auto'],loadTradeMonth:['trade-month'],
+  loadCovMap:['covmap'],loadStorm:['storm'],loadQfu:['qfu'],loadSched:['sched'],loadHealth:['health'],loadSeats:['seatsline'],loadReviews:['reviews'],loadRedo:['redo'],loadSuggestions:['suggest'],loadCal:['cal'],loadOoo:['ooo'],loadPartners:['partners']};
+const rfFull=id=>{const e=$(id);return !!(e&&e.childNodes.length);};
+const rfCalChanged=()=>{const f=l=>JSON.stringify((l||[]).map(o=>[o.date,o.startTime,o.endTime]).sort());return !!calSched&&f(calOverrides)!==f(calSched.overrides);};
+const RF_OPEN={loadTradeAuto:()=>rfFull('trade-preview'),loadBalanceAuto:()=>rfFull('balance-preview'),loadQfu:()=>rfFull('qfu-list'),loadDaylight:()=>rfFull('dl-prev'),loadCal:rfCalChanged,
+  loadCovMap:()=>!$('covcard').hidden||!!document.querySelector('#covmap .leaflet-popup')};
+function ownRefreshNow(){ if(window.RSRefresh) RSRefresh.now(); else load(); }
+async function ownRefresh(x){
+  const RF=window.RSRefresh; let failed=0, held=0, out=false;
+  const HELD={}, STALE={}, BAD={}, OUT={};
+  const get=async(p,ids,open)=>{
+    const n=_saves, r=await apiCall(p,'GET',undefined,false,x.signal,true);
+    if(r.status===401) throw OUT;
+    if(r.status>=500||r.status===429||r.status===408) throw BAD;
+    if(_saves!==n||_saving) throw STALE;                                   // something was saved meanwhile: ask again
+    if((open&&open())||ids.some(i=>$(i)&&RF.held($(i)))) throw HELD;       // something in this box is being filled in
+    return r;
+  };
+  const one=async(name,ids,open,fn)=>{
+    for(let i=0;i<4;i++){
+      if((open&&open())||ids.some(b=>$(b)&&RF.held($(b)))){ held++; return; }
+      let back=()=>{}; const g={get:async p=>{const r=await get(p,ids,open); const k=ids.map(b=>RF.keepOpen($(b))); back=()=>k.forEach(f=>f()); return r;}};
+      let p; _rf=g; try{ p=fn(); }finally{ _rf=null; }                      // each loader asks for its data before its first pause
+      try{ await p; back(); return; }
+      catch(e){ if(e===OUT){ out=true; return; } if(e===HELD){ held++; return; } if(e===STALE){ await new Promise(k=>setTimeout(k,400)); continue; } if(e!==BAD&&(e||{}).name==='ReferenceError') console.error(e); failed++; return; }
+    }
+    failed++;
+  };
+  const fine=()=>!!data;
+  let got=false;
+  await one('overview',[],null,async()=>{ const r=await api('/owner/overview'); if(!r.ok||!r.data||!r.data.counts) throw BAD; got=true; data=r.data; const keep=RF.held($('ctrs')); if(keep) held++; drawOverview(keep); });
+  if(!out&&!got) return {ok:false};
+  if(!out){
+    await Promise.all(Object.keys(RF_BOXES).map(n=>one(n,RF_BOXES[n],RF_OPEN[n],()=>window[n](n==='loadCovMap')))
+      .concat($('tabs').querySelector('button.on[data-tab="settings"]')?[loadSysHealth()]:[]));
+    refreshBadges();
+  }
+  if(out){
+    if(RF.unsaved()||RF.typing()) return {ok:false,error:'You have been signed out. Copy anything you are typing, then refresh again to sign in.'};
+    localStorage.removeItem(TK); showLogin(); return {out:true};
+  }
+  _ownLoadedAt=Date.now();
+  return {ok:fine(),failed,held};
+}
+window.RS_REFRESH={
+  ready:()=>$('app').style.display==='block'&&!!data,
+  run:ownRefresh,
+  busy:()=>!!ndWait||_saving>0||openIdx>=0||!$('nd-sheet').hidden||Object.values(RF_OPEN).some(f=>f()),
+  save:()=>({open:window._ctrOpen||{},others:!!window._ctrsOpen,past:!!window._stormPast,jf:(document.querySelector('#jf button[aria-pressed="true"]')||{dataset:{}}).dataset.jf}),
+  restore:s=>{ if(!s) return; window._ctrOpen=s.open; window._ctrsOpen=s.others; window._stormPast=s.past; drawOverview(); const b=s.jf&&document.querySelector('#jf button[data-jf="'+s.jf+'"]'); if(b) b.click(); }
+};
+</script>
+<script src="app-refresh.js?v=20261216" defer></script>
 <script src="push-notify.js" defer></script>
 <script src="token-renew.js" data-keys="rs_owner_token"></script>
 </body>

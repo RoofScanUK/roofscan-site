@@ -161,7 +161,8 @@ table.lt select:disabled,table.lt input:disabled,table.lt textarea:disabled{back
 html body .bar h1{font-size:24px !important;}
 @media(min-width:900px){html body .bar h1{font-size:28px !important;} html.rs-nav-on .bar .brand{display:none;}}
 html.rs-nav-on #logout-btn{display:none !important;}
-.bar-in.rsa-head{margin:0 auto;align-items:flex-end;padding:16px 0 8px;}
+.bar-in.rsa-head>div:first-child{flex:1;min-width:0;}
+.bar-in.rsa-head{flex-wrap:nowrap;margin:0 auto;align-items:flex-end;padding:16px 0 8px;}
 /* keep a field or button that is scrolled to (Tab, or a link to it) clear of the phone bar */
 html.rs-nav-on{scroll-padding-bottom:calc(var(--rsa-bar,0px) + 16px);}
 .warn{background:var(--abg);border:0;color:var(--am);border-radius:14px;}
@@ -219,7 +220,7 @@ details.sc>summary:focus-visible{outline:2px solid var(--n);outline-offset:-2px;
 <body>
 <div class="bar"><div class="bar-in rsa-head">
   <div><div class="brand">RoofScan UK</div><h1 id="title">Sales Partner</h1><div class="who" id="who"></div></div>
-  <div class="row"><button class="btn sec small hide" id="logout-btn" type="button">Log out</button></div>
+  <div class="row"><button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" data-rs-refresh style="display:none" aria-label="Refresh" title="Refresh"></button><button class="btn sec small hide" id="logout-btn" type="button">Log out</button></div>
 </div></div>
 
 <div id="signin" class="wrap hide">
@@ -279,9 +280,16 @@ var params = new URLSearchParams(location.search);
 if (get(REP_KEY) && params.get('view') !== 'owner') { mode = 'rep'; token = get(REP_KEY); }
 else if (get(OWNER_KEY)) { mode = 'owner'; token = get(OWNER_KEY); }
 
+// Refresh (16 Dec 2026): _saves goes up when something starts saving and again when it ends, so a list read before it is thrown away.
+var _saves = 0, _saving = 0;
 function api(method, path, body){
-  return fetch(API + path, { method: method, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
+  if (method === 'GET') return apiCall(method, path, body);
+  _saves++; _saving++; var done = function(){ _saves++; _saving--; }, p = apiCall(method, path, body); p.then(done, done); return p;
+}
+function apiCall(method, path, body, signal){
+  return fetch(API + path, { signal: signal, method: method, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
     .then(function(r){
+      if (r.status === 401 && signal) throw new Error('signed out');
       if (r.status === 401) { del(mode === 'rep' ? REP_KEY : OWNER_KEY); signedOut('Your session has ended. Please log in again.'); throw new Error('auth'); }
       var ct = r.headers.get('content-type') || '';
       if (ct.indexOf('json') < 0) return r.text().then(function(t){ if (!r.ok) throw new Error('Something went wrong. Please try again.'); return { text: t }; });
@@ -411,14 +419,16 @@ function showTab(name){
   if (name === 'money') loadMoney();
 }
 function loadMe(){
-  return api('GET', '/rep/me').then(function(d){
+  return api('GET', '/rep/me').then(drawMe);
+}
+function drawMe(d){
+    var kind = ME ? ME.outreachType : null;
     ME = d; TODAY = d.today || TODAY;
     $('who').textContent = d.name + (d.firmType ? ' · ' + d.firmType : ''); headLine();
     try { if (window.RSAppNav) window.RSAppNav.user({ name: d.name, role: 'Sales Partner' }); } catch(e) {}
     if (d.warn) { $('warn').textContent = 'No call logged for ' + d.daysSinceCall + ' days. Log a call soon: at ' + d.stopAt + ' days without a call your account is paused and your leads go back to the pool. Commission already earned is still paid.'; $('warn').classList.remove('hide'); }
     else $('warn').classList.add('hide');
-    renderCode(); renderScript();
-  });
+    renderCode(); if (kind === null || kind !== ME.outreachType || !$('script').firstChild) renderScript();   // not drawn again, so the parts opened stay open
 }
 function loadLeads(){
   return api('GET', '/rep/leads').then(function(d){
@@ -562,7 +572,7 @@ function ltRender(p, list, emptyText){
   st.rows = [];
   if (!list.length) { box.innerHTML = '<p class="empty">' + esc(emptyText) + '</p>'; return; }
   var h = '<div class="lt-tools"><div class="f"><label for="' + p + '-q">Search firm, area or contact</label><input type="search" id="' + p + '-q" autocomplete="off" value="' + esc(st.q) + '"></div>' +
-    '<div><label for="' + p + '-fi">Interest</label><select id="' + p + '-fi"><option value="">All</option>' + INTEREST.map(function(v){ return '<option value="' + esc(v) + '"' + (st.i === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') +
+    '<div><label for="' + p + '-fi">Interest</label><select id="' + p + '-fi" data-rs-nosave><option value="">All</option>' + INTEREST.map(function(v){ return '<option value="' + esc(v) + '"' + (st.i === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') +
     '<option value="-"' + (st.i === '-' ? ' selected' : '') + '>Not set yet</option></select></div><div class="lt-count" id="' + p + '-n" role="status" aria-live="polite"></div></div>';
   h += '<div class="lt-box"><table class="lt" id="' + p + '-table"><thead><tr>' +
     LT_COLS.map(function(c){ return '<th scope="col" data-k="' + c[0] + '" aria-sort="none"><button type="button" class="lt-sort">' + esc(c[1]) + '<span class="lt-arr" aria-hidden="true"></span></button></th>'; }).join('') +
@@ -877,7 +887,9 @@ function startRep(){
 /* ════════════════ OWNER ════════════════ */
 var REPS = [];
 function loadOwner(){
-  return api('GET', '/owner/reps').then(function(d){
+  return api('GET', '/owner/reps').then(drawReps).catch(function(e){ if (e.message !== 'auth') flash($('omsg'), e.message); });
+}
+function drawReps(d){
     REPS = d.reps || [];
     var tb = $('reps-table').querySelector('tbody');
     tb.innerHTML = REPS.length ? REPS.map(function(r){
@@ -888,7 +900,6 @@ function loadOwner(){
         '<button type="button" class="btn sec small" data-o="status">' + (r.status === 'Active' || r.status === 'Warned' ? 'Set Inactive' : 'Set Active') + '</button></div></td></tr>';
     }).join('') : '<tr><td colspan="10" class="empty">No Sales Partners in Airtable yet.</td></tr>';
     tb.querySelectorAll('[data-o]').forEach(function(b){ b.addEventListener('click', function(){ ownerAct(b.getAttribute('data-o'), b.closest('[data-rep]').getAttribute('data-rep')); }); });
-  }).catch(function(e){ if (e.message !== 'auth') flash($('omsg'), e.message); });
 }
 function repById(id){ return REPS.filter(function(r){ return r.id === id; })[0] || { id: id, name: '' }; }
 function callsTable(calls, showRep){
@@ -979,8 +990,40 @@ function startOwner(){
   loadOwner();
 }
 if (mode === 'rep') startRep(); else startOwner();
+// ── Refresh: pull down, or the button at the top (app-refresh.js, 16 Dec 2026) ──
+// The lists keep what they show until the new answer arrives. A leads table with a call half typed in, or a row open, is left alone.
+window.RS_REFRESH = {
+  ready: function(){ return !$(mode).classList.contains('hide'); },
+  run: function(x){
+    token = get(mode === 'rep' ? REP_KEY : OWNER_KEY) || token;
+    var tries = 0, rep = mode === 'rep', wants = rep ? ['/rep/me', '/rep/leads', '/rep/followups', '/rep/earnings'] : ['/owner/reps'];
+    return (function go(){
+      var n = _saves, out = false, failed = 0, held = 0;
+      return Promise.all(wants.map(function(p){ return apiCall('GET', p, null, x.signal || null).catch(function(e){ if (e.message === 'signed out') out = true; failed++; return null; }); })).then(function(d){
+        if (out) {
+          if (RSRefresh.unsaved() || RSRefresh.typing() || _saving || $('sheet-bg').classList.contains('open')) return { ok: false, error: 'You have been signed out. Copy anything you are typing, then refresh again to sign in.' };
+          del(rep ? REP_KEY : OWNER_KEY); signedOut('Your session has ended. Please log in again.'); return { out: true };
+        }
+        if (failed === wants.length) return { ok: false };
+        if (_saves !== n || _saving) return ++tries > 4 ? { ok: false } : new Promise(function(k){ setTimeout(k, 400); }).then(go);   // a call was saved meanwhile: ask again
+        if (!rep) { drawReps(d[0]); return { ok: true }; }
+        var first = !ME, open = function(id){ return RSRefresh.held($(id)) || !!$(id).querySelector('.lt-more:not([hidden])'); };
+        if (d[0]) drawMe(d[0]);
+        if (d[1]) { LEADS = d[1].leads || []; LEADS_OK = true; if (open('leads')) { held++; renderToday(); } else renderLeads(); }
+        if (d[2]) { FOLLOW = d[2].due || []; if (open('follow')) held++; else renderFollow(); }
+        if (d[3]) $('money').innerHTML = earningsHtml(d[3]);
+        if (first && ME) { $('msg').innerHTML = ''; showTab(CUR_TAB); }
+        return { ok: true, failed: failed, held: held };
+      });
+    })();
+  },
+  busy: function(){ return _saving > 0 || $('sheet-bg').classList.contains('open') || (mode === 'owner' && !!$('odetail').firstChild) || !!$('rep').querySelector('.lt-more:not([hidden])'); },
+  save: function(){ return { cl: [CL.leads.f, CL.follow.f], lt: [LT.leads.q, LT.leads.i, LT.follow.q, LT.follow.i] }; },
+  restore: function(v){ if (!v || mode !== 'rep') return; CL.leads.f = v.cl[0]; CL.follow.f = v.cl[1]; LT.leads.q = v.lt[0]; LT.leads.i = v.lt[1]; LT.follow.q = v.lt[2]; LT.follow.i = v.lt[3]; if (LEADS_OK) renderLeads(); if (FOLLOW) renderFollow(); }
+};
 })();
 </script>
+<script src="app-refresh.js?v=20261216" defer></script>
 <script src="token-renew.js" data-keys="rs_rep_token,rs_owner_token"></script>
 </body>
 </html>

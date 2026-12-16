@@ -179,6 +179,7 @@ const AT = (function() {
     return null;
   }
   function toCache(key, data) { cache[key] = {data, ts: Date.now()}; }
+  function clearCache() { Object.keys(cache).forEach(k => { delete cache[k]; }); }   // used by Refresh (16 Dec 2026)
   // Core API request
   async function request(method, path, body) {
     const token = getToken();
@@ -959,7 +960,7 @@ const AT = (function() {
   return {
     TABLES, FIELDS, JOB_STATUSES, OUTREACH_STATUSES,
     getToken, setToken, hasToken, ownerLogin, ownerLogout, getAirspaceCheck, ensureAirspaceCheck, setAirspaceOverride,
-    listRecords, updateRecord, createRecord,
+    listRecords, updateRecord, createRecord, clearCache,
     getTodaysJobs, getActiveJobs, getRecentJobs, getJobsNeedingReport, getUpcomingJobs,
     getOutreachContacts, getRecentQuotes, getTradeAccounts,
     getUpcomingCarePlans, getStats,

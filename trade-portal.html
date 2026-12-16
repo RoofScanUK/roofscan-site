@@ -102,6 +102,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
         <h1 class="rsa-page-title" id="co">Your trade account</h1>
         <div class="rsa-head__date" id="who">Book inspections. One invoice at the end of each month.</div>
       </div>
+      <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" data-rs-refresh style="display:none" aria-label="Refresh" title="Refresh"></button>
       <button type="button" class="rsa-avatar rsa-phone-only" id="avatar" aria-label="Account" onclick="tradeShow('account')">RS</button>
     </header>
 
@@ -279,8 +280,8 @@ function money(n){ return '£' + Number(n || 0).toLocaleString('en-GB'); }
 function fmtDate(d){ if (!d) return ''; var x = new Date(d + 'T12:00:00Z'); return x.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); }
 function showGate(h, p){ $('app').classList.add('hide'); $('out').classList.add('hide'); $('gate').classList.remove('hide'); if (h) $('gate-h').textContent = h; if (p) $('gate-p').textContent = p; }
 function signOut(){ try{ localStorage.removeItem('rs_trade_email'); localStorage.removeItem('rs_trade_token'); }catch(e){} location.href = 'login.html'; }
-async function get(path){
-  var r = await fetch(API + path, { headers: { Authorization: 'Bearer ' + token } });
+async function get(path, signal){
+  var r = await fetch(API + path, { signal: signal, headers: { Authorization: 'Bearer ' + token } });
   var d = {}; try { d = await r.json(); } catch(e) {}
   return { ok: r.ok, status: r.status, data: d };
 }
@@ -422,6 +423,10 @@ async function loadAll(){
   var a = await get('/trade-account?email=' + encodeURIComponent(email));
   if (a.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
   if (!a.ok) { showGate('Trade account not found', a.data.error || 'This email is not set up as a trade account. Please contact info@roofscanuk.co.uk.'); return; }
+  drawAccount(a.data); loadJobs();
+}
+function drawAccount(d0){
+  var a = { data: d0 };
   prices = a.data.prices;
   $('co').textContent = a.data.company || 'Your trade account';
   $('who').textContent = (a.data.contact ? 'Signed in as ' + a.data.contact + '. ' : '') + 'One invoice at the end of each month.';
@@ -435,7 +440,7 @@ async function loadAll(){
   $('gate').classList.add('hide'); $('app').classList.remove('hide'); $('out').classList.remove('hide');
   renderBands();
   var d = new Date(Date.now() + 2 * 864e5); $('date').min = d.toISOString().slice(0, 10);
-  update(); loadJobs(); brandShow(a.data.cobrand);
+  update(); brandShow(a.data.cobrand);
   var h = HASH[(location.hash || '').slice(1)]; if (h && !opened) { opened = true; tradeShow(h); }
 }
 var opened = false;
@@ -451,11 +456,13 @@ function brandShow(c){
 }
 function brandMsg(err, ok){ $('brand-err').textContent = err || ''; $('brand-ok').textContent = ok || ''; $('brand-err').style.display = err ? 'block' : ''; $('brand-ok').style.display = ok ? 'block' : ''; }
 async function brandPost(path, body){
+  _saves++; _saving++;
   try {
     var r = await fetch(API + path, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + token }, body: JSON.stringify(body) });
     var d = {}; try { d = await r.json(); } catch(e) {}
     return { ok: r.ok, status: r.status, data: d };
   } catch(e) { return { ok:false, status:0, data:{ error:'Could not reach RoofScan. Check your connection and try again.' } }; }
+  finally { _saves++; _saving--; }
 }
 async function brandUpload(){
   brandMsg('', '');
@@ -497,7 +504,9 @@ function homeEmpty(){ return '<div class="rsa-empty rsa-card"><div class="rsa-em
 async function loadJobs(){
   var r = await get('/trade-jobs?email=' + encodeURIComponent(email));
   if (!r.ok) return;
-  var list = r.data.records || [];
+  drawJobs(r.data.records || []);
+}
+function drawJobs(list){
   $('jobs-empty').classList.toggle('hide', list.length > 0);
   $('jobs').innerHTML = list.length ? '<div class="rsa-list">' + list.map(jobRow).join('') + '</div>' : '';
   $('home-jobs').innerHTML = list.length ? '<div class="rsa-list">' + list.slice(0, 3).map(jobRow).join('') + '</div>' : homeEmpty();
@@ -509,7 +518,7 @@ async function book(){
   if (!/\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b/i.test(addr)) { tradeStep(1); showErr('Please enter the full site address, including the postcode.', 'addr'); return; }
   if (!fpVal()) { tradeStep(1); showErr('Please enter the roof footprint in m², for example 120.', 'fp'); return; }
   if (when === 'date' && !$('date').value) { tradeStep(2); showErr('Please choose a date, or pick Any time.', 'date'); return; }
-  var btn = $('book'); btn.disabled = true; btn.textContent = 'Booking…';
+  var btn = $('book'); btn.disabled = true; btn.textContent = 'Booking…'; _saves++; _saving++;
   try {
     var r = await fetch(API + '/trade-submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify({ email: email, address: addr, footprint: fpVal(), pitch: val('pitch') || 'pitched', timing: when, date: $('date').value, time: $('time').value,
@@ -523,14 +532,41 @@ async function book(){
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) {}
     loadAll();
   } catch(e) { err.textContent = 'Connection problem. Please try again.'; err.style.display = 'block'; }
-  finally { btn.disabled = false; btn.textContent = 'Book this inspection'; }
+  finally { btn.disabled = false; btn.textContent = 'Book this inspection'; _saves++; _saving--; }
 }
+// ── Refresh: pull down, or the button at the top (app-refresh.js, 16 Dec 2026). The booking form is never touched. ──
+var _saves = 0, _saving = 0;   // _saves goes up when a booking or logo starts saving and again when it ends
+window.RS_REFRESH = {
+  ready: function(){ return !!prices && !$('app').classList.contains('hide'); },
+  run: async function(x){
+    try { token = localStorage.getItem('rs_trade_token') || token; } catch(e) {}
+    for (var i = 0; i < 5; i++) {
+      var n = _saves, q = '?email=' + encodeURIComponent(email);
+      var got = await Promise.all([get('/trade-account' + q, x.signal), get('/trade-jobs' + q, x.signal)]);
+      if (got[0].status === 401 || got[1].status === 401) {
+        if (RSRefresh.unsaved() || RSRefresh.typing() || _saving) return { ok: false, error: 'You have been signed out. Copy anything you are typing, then refresh again to sign in.' };
+        showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return { out: true };
+      }
+      if (!got[0].ok || !got[0].data.month || !got[0].data.prices) return { ok: false };
+      if (_saves !== n || _saving) { await new Promise(function(k){ setTimeout(k, 400); }); continue; }   // a booking was saved meanwhile: ask again
+      drawAccount(got[0].data); if (got[1].ok) drawJobs(got[1].data.records || []);
+      return { ok: true, failed: got[1].ok ? 0 : 1 };
+    }
+    return { ok: false };
+  },
+  busy: function(){ return _saving > 0; },
+  // the choices left over from the last booking are not work in progress
+  stored: function(el){ return (el.type === 'radio' || el.id === 'nextday' || el.id === 'time') && !$('addr').value.trim() && !$('fp').value; },
+  save: function(){ return { cur: cur, step: stepNow }; },
+  restore: function(s){ if (!s) return; stepNow = s.step || 0; tradeShow(s.cur); }
+};
 (function(){
   try { email = localStorage.getItem('rs_trade_email') || ''; token = localStorage.getItem('rs_trade_token') || ''; } catch(e) {}
   if (!email || !token) { showGate(); return; }
-  loadAll();
+  loadAll().catch(function(){ showGate('Could not load', 'Check your signal, then open this page again. You are still signed in.'); });
 })();
 </script>
+<script src="app-refresh.js?v=20261216" defer></script>
 <script src="token-renew.js" data-keys="rs_trade_token"></script>
 </body>
 </html>

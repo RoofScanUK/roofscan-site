@@ -151,6 +151,7 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
     <h1 class="rsa-page-title title">RoofScan UK</h1>
     <div class="rsa-head__date"><span class="greeting" id="greeting">Good morning</span> · <span class="sub">Takhy Ndiaye Marrero</span></div>
   </div>
+  <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" data-rs-refresh style="display:none" aria-label="Refresh" title="Refresh"></button>
 </header>
 <div class="rsa-stack">
   <div class="push-prompt rsa-card" id="push-prompt">
@@ -221,6 +222,7 @@ async function initHub(){
     showToday(today,active);showAction(today,alerts,active);
   }catch(e){
     showToday(null,null);
+    document.getElementById('today-title').textContent='Could not load today\'s jobs';document.getElementById('today-detail').textContent='Check your signal, then refresh.';
     if(e.message&&e.message.includes('401')){AT.setToken('');}
   }
 }
@@ -283,7 +285,17 @@ function hubIcon(el,name){ if(!el) return; el.setAttribute('data-i',name); el.in
 function hubIcons(){ document.querySelectorAll('[data-i]').forEach(function(e){ if(!e.firstChild && window.RSAppNav) e.innerHTML=RSAppNav.icon(e.getAttribute('data-i')); }); }
 document.addEventListener('DOMContentLoaded', hubIcons);
 hubIcon(document.getElementById('action-icon'),'reports');
+// Refresh: pull down, or the button at the top (app-refresh.js, 16 Dec 2026). What is showing stays until the new answer arrives.
+window.RS_REFRESH={
+  ready:function(){return typeof AT!=='undefined'&&AT.hasToken();},
+  run:async function(){
+    if(AT.clearCache) AT.clearCache();   // the page keeps answers for 30 seconds
+    try{ var d=await Promise.all([AT.getTodaysJobs(),AT.getActiveJobs(),AT.getAlerts()]); showToday(d[0],d[1]); showAction(d[0],d[2],d[1]); return {ok:true}; }
+    catch(e){ return AT.hasToken()?{ok:false}:{out:true}; }
+  }
+};
 initHub();
 </script>
+<script src="app-refresh.js?v=20261216" defer></script>
 </body>
 </html>

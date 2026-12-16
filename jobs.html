@@ -205,6 +205,12 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
   <div id="login-err" class="banner b-red" style="display:none;margin-top:12px;"></div>
 </div>
 
+<!-- Shown when the first board cannot load and there is no saved copy, so the app is never a blank screen -->
+<div id="loadfail" hidden style="padding:72px 18px;max-width:420px;margin:0 auto;text-align:center;">
+  <h1>Could not load</h1>
+  <p style="margin:8px 0 16px;">Check your signal and try again.</p>
+  <button class="btn" style="min-height:44px;padding:12px 22px;" onclick="this.disabled=true;refresh(false).then(()=>{this.disabled=false;})">Try again</button>
+</div>
 <div id="app" style="display:none;">
   <!-- Portal redesign phase 2 (10 Dec 2026, approved by Takhy Ndiaye Marrero): one screen at a time. Today, My jobs, a job's
        own step screen, Find work, Pay, then Drones and documents, Calendar, Notifications and Profile (More and the avatar).
@@ -215,7 +221,7 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
         <div id="agree-title" style="font-size:18px;font-weight:700;margin-bottom:4px;">Please read and agree to the contractor agreement</div>
         <div id="agree-sub" class="muted" style="font-size:13.5px;margin-bottom:10px;">You need to agree before you can claim jobs. It covers how you work with us, insurance, pay and confidentiality.</div>
         <iframe src="contractor-agreement.html?embed=1" title="Contractor agreement" style="width:100%;height:55vh;border:1px solid #E8E4D8;border-radius:10px;"></iframe>
-        <label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px;cursor:pointer;"><input type="checkbox" id="agree-tick" style="width:18px;height:18px;margin-top:2px;flex:none;"> <span>I have read the contractor agreement and I agree to it.</span></label>
+        <label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px;cursor:pointer;"><input type="checkbox" id="agree-tick" data-rs-nosave style="width:18px;height:18px;margin-top:2px;flex:none;"> <span>I have read the contractor agreement and I agree to it.</span></label>
         <div id="agree-err" class="banner b-red" style="display:none;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" onclick="sendAgree()">I agree</button><button class="btn ghost" onclick="$('agree-ov').style.display='none'">Not now</button><a class="btn ghost" href="contractor-agreement.html" target="_blank" rel="noopener" style="text-decoration:none;">Open in a new tab</a></div>
       </div>
@@ -228,6 +234,7 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
         <h1 class="rsa-page-title" id="pw-title">Today</h1>
         <div class="rsa-head__date" id="pw-date"></div>
       </div>
+      <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" data-rs-refresh style="display:none" aria-label="Refresh" title="Refresh"></button>
       <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" id="pw-bell" aria-label="Notifications" onclick="show('notify')"><span class="pw-ico" data-i="alerts"></span></button>
       <button type="button" class="rsa-iconbtn" id="pw-me" aria-label="Profile, refresh and log out" onclick="show('profile')"><span class="rsa-avatar" id="pw-avatar" aria-hidden="true"></span></button>
     </header>
@@ -291,7 +298,7 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
         <div class="rsa-row-flex" style="gap:12px;"><span class="rsa-avatar" id="pw-avatar2" aria-hidden="true"></span><div><div class="rsa-title" id="who">Jobs</div><div class="rsa-small" id="who-sub"></div></div></div>
         <div class="rsa-row-flex rsa-wrap rsa-mt4"><span id="sync" class="s-ok">Synced</span><span class="rsa-small" id="sync-sub"></span></div>
         <div class="rsa-btnrow rsa-mt4">
-          <button class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="refresh(true)">Refresh</button>
+          <button class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="pwRefreshNow()">Refresh</button>
           <button class="rsa-btn rsa-btn--secondary rsa-btn--sm" onclick="logout()">Log out</button>
         </div>
       </div>
@@ -322,10 +329,18 @@ function renderNotices(){
 }
 
 // ── API with auth ──
-async function api(path, method, body){
+// _saves goes up when a change to a job starts saving and again when it ends, so a board read before it is thrown away.
+let _saves = 0, _saving = 0;
+const SAVE_PATH = /^\/contractor\/(claim|complete|standdown|report-pass|photo-redo|set-time|drone-save|agree)$/;
+async function api(path, method, body, opt){
+  if (method !== 'POST' || !SAVE_PATH.test(path)) return apiCall(path, method, body, opt);
+  _saves++; _saving++; try { return await apiCall(path, method, body, opt); } finally { _saves++; _saving--; }
+}
+async function apiCall(path, method, body, opt){
   const tok = localStorage.getItem(LS.tok);
-  const res = await fetch(API + path, { method: method||'GET', headers: Object.assign({'Content-Type':'application/json'}, tok ? {Authorization:'Bearer '+tok} : {}), body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(API + path, { signal: opt && opt.signal, method: method||'GET', headers: Object.assign({'Content-Type':'application/json'}, tok ? {Authorization:'Bearer '+tok} : {}), body: body ? JSON.stringify(body) : undefined });
   let data = {}; try { data = await res.json(); } catch(e){}
+  if (res.status === 401 && opt && opt.quiet && pwUnsaved()) throw new Error('signed out');   // do not leave the page while a form or an upload would be lost
   if (res.status === 401 && path !== '/contractor/login') { localStorage.removeItem(LS.tok); showLogin('Your session has ended. Please log in again.'); throw new Error('auth'); }
   return { ok: res.ok, status: res.status, data };
 }
@@ -393,7 +408,7 @@ function handleFail(a, r){
 }
 async function syncQueue(){
   const q = queue(); if(!q.length || !navigator.onLine) return;
-  const rest = [];
+  const rest = [], had = q.map(a => a.qid);
   for (const a of q) {
     try {
       const r = await sendAction(a);
@@ -401,7 +416,7 @@ async function syncQueue(){
       else if (!r.ok) handleFail(a, r);
     } catch(e){ if(e.message === 'auth') return; rest.push(a); }
   }
-  put(LS.queue, rest);
+  put(LS.queue, rest.concat(queue().filter(a => !had.includes(a.qid))));   // keep anything added while these were sending
 }
 function applyLocal(a){
   if(!board) return;
@@ -421,18 +436,37 @@ function applyLocal(a){
 }
 
 // ── Load / sync ──
-async function refresh(manual){
-  if (busy) return; busy = true;
+// One at a time: a second call while one is running waits for it. If a claim or other change is saved meanwhile, the board
+// is read again, so the answer from before it can never put a job back. opt.quiet: started by itself or by Refresh, not by
+// something the person just did, so it does not redraw under their typing.
+let refreshing = null;
+function refresh(manual, opt){
+  if (!refreshing) refreshing = doRefresh(manual, opt || {}).finally(() => { refreshing = null; });
+  else if (!(opt && opt.quiet)) return refreshing.then(() => { render(); });
+  return refreshing;
+}
+async function doRefresh(manual, opt){
+  busy = true; const out = { ok: false };
   try {
     await syncQueue();
-    if (navigator.onLine) {
-      const r = await api('/contractor/board');
-      if (r.ok) { board = r.data; put(LS.board, board); put(LS.synced, Date.now()); }
+    for (let i = 0; i < 5 && navigator.onLine && localStorage.getItem(LS.tok); i++) {
+      const n = _saves;
+      const r = await api('/contractor/board', 'GET', undefined, opt);
+      if (_saves !== n || _saving) { await new Promise(k => setTimeout(k, 300)); continue; }
+      if (!localStorage.getItem(LS.tok)) break;   // logged out while it was loading
+      if (r.ok && r.data && r.data.me) { board = r.data; put(LS.board, board); put(LS.synced, Date.now()); out.ok = true; }
       else if (manual) notice(r.data.error || 'Could not refresh.', 'amber');
+      break;
     }
-  } catch(e){ /* offline: keep showing the saved copy */ }
-  busy = false; render();
+  } catch(e){ /* offline: keep showing the saved copy */
+    if (e.message === 'auth') out.out = true;
+    if (e.message === 'signed out') out.error = 'You have been signed out. Finish or copy what you are doing, then refresh again to sign in.';
+  }
+  $('loadfail').hidden = !!board || !!out.out || !localStorage.getItem(LS.tok);
+  busy = false; out.held = !render(opt.quiet) && !!board;
+  return out;
 }
+function pwRefreshNow(){ if (window.RSRefresh) RSRefresh.now(); else refresh(true); }
 
 // ── Contractor agreement and bank details ──
 let agreeAsked = false;
@@ -456,12 +490,16 @@ async function setupPayouts(btn){
 }
 let myPayHtml = '';
 const money2 = n => '£' + Number(n||0).toFixed(2);
-async function showMyPay(){
+// opt (a refresh): keep what is showing until the new figures arrive, and if they do not. Returns false when they did not.
+async function showMyPay(opt){
   const box = $('mypay'); if (!box) return;
+  if (!opt) {
   if (box.innerHTML) { box.innerHTML = ''; myPayHtml = ''; return; }
   box.innerHTML = '<div class="card"><div class="muted">Loading…</div></div>';
+  }
   try {
-    const r = await api('/contractor/pay');
+    const r = await api('/contractor/pay', 'GET', undefined, opt);
+    if (opt && !r.ok) return false;
     if (!r.ok) { box.innerHTML = '<div class="card"><div class="muted">Could not load your pay.</div></div>'; return; }
     const d = r.data, item = x => `<div style="margin:6px 0;"><strong>${x.kind === 'scan' ? 'Flight' : 'Report'} ${esc(x.ref)}</strong>${x.address ? ', ' + esc(x.address) : ''}: ${money2(x.amount)}<div class="muted" style="font-size:13px;">${x.lines.map(l => esc(l.label) + ' ' + money2(l.amount)).join(' · ')}</div>${x.why ? `<div class="muted" style="font-size:12.5px;">${esc(x.why)}</div>` : ''}</div>`;
     box.innerHTML = `<div class="card"><div style="font-weight:700;">Due on the next pay day: ${money2(d.due.total)}</div>${d.due.items.map(item).join('') || '<div class="muted">Nothing due yet.</div>'}
@@ -469,7 +507,7 @@ async function showMyPay(){
       <div class="muted" style="font-size:12.5px;margin-top:8px;">Pay day is the 5th of each month (the next weekday if it falls on a weekend), for jobs where the client has paid and reports are approved.</div>
       <button class="btn ghost" style="margin-top:8px;" onclick="openPayoutsDash(this)">See past payouts on Stripe</button></div>`;
     myPayHtml = box.innerHTML;
-  } catch(e) { box.innerHTML = '<div class="card"><div class="muted">You need to be online to see your pay.</div></div>'; }
+  } catch(e) { if (opt) return false; box.innerHTML = '<div class="card"><div class="muted">You need to be online to see your pay.</div></div>'; }
 }
 async function openPayoutsDash(btn){
   btn.disabled = true;
@@ -575,8 +613,10 @@ async function saveDrone(){
     await refresh(false); drawMyDrones();
   } catch(e) { if (e.message !== 'auth') { show('Could not connect. Check your signal and try again.', 'red'); btn.disabled = false; btn.textContent = 'Save and check'; } }
 }
-function render(){
+// Returns true when it drew. quiet: not asked for by a tap on the page, so wait while someone is typing in a job.
+function render(quiet){
   if (!board || sliding) return;
+  if (quiet && window.RSRefresh && RSRefresh.typing($('mine'))) return;
   // The board refreshes itself every 2 minutes. Redrawing while someone is pasting a link would knock the cursor out of the box, so wait.
   const ae = document.activeElement;
   if (ae && /^(plink|rlink|bank|tc|redo)-/.test(ae.id || '')) return;
@@ -642,6 +682,7 @@ function render(){
   if (pwArrive && PW_LIT[pwArrive] !== undefined) { const k = pwArrive; pwArrive = ''; if (k === 'find') pwSeg.find = /reports-wrap/.test(location.hash) ? 'report' : pwSeg.find; show(k); }
   if (flashId) { const id = flashId; flashId = null; if (document.getElementById('job-'+id)) pwJob(id); }
   hashJob();
+  return true;
 }
 // A notification can open this page at one job (jobs.html#job-<id>): open that job's screen once it is on the page.
 let hashDone = '';
@@ -1597,8 +1638,8 @@ async function runChecks(id){
 }
 
 window.addEventListener('online', () => { refresh(false); });
-window.addEventListener('offline', render);
-setInterval(() => { if (navigator.onLine && !busy) refresh(false); }, 120000);
+window.addEventListener('offline', () => render());
+setInterval(() => { if (navigator.onLine && !busy) refresh(false, { quiet: true }); }, 120000);
 
 function boot(){
   if (!localStorage.getItem(LS.tok)) { showLogin(); return; }
@@ -1608,8 +1649,31 @@ function boot(){
 $('otp').addEventListener('keydown', e => { if(e.key === 'Enter') verifyCode(); });
 $('email').addEventListener('keydown', e => { if(e.key === 'Enter') sendCode(); });
 $('code').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+// ── Refresh: pull down, or the button at the top (app-refresh.js, 16 Dec 2026) ──
+// Things that live only on this page, which a full reload would lose. Links, notes, ticks and counts are saved on the phone as they are typed.
+function pwUnsaved(){
+  return droneFormFor !== null || sliding || _saving > 0 || !!$('sd-modal') || Object.keys(ftState).length > 0 ||
+    Object.values(PH).some(p => p.busy || p.sortBusy || p.queue.length || p.failed.length);
+}
+window.RS_REFRESH = {
+  ready: () => !!board && $('app').style.display === 'block',
+  run: async x => {
+    const opt = { quiet: true, signal: x.signal }, r = await refresh(false, opt);
+    if (!r || !r.ok) return r;
+    if (myPayHtml && $('mypay') && await showMyPay(opt) === false) r.failed = 1;
+    return r;
+  },
+  busy: () => pwUnsaved() || $('agree-ov').style.display === 'block',
+  stored: el => !!el.closest('#mine') || !!el.closest('#login'),   // the flight date and time are covered by ftState above
+  save: () => ({ screen, openJob, pwFrom, seg: pwSeg, step: pwOpenStep, all: pwAllSteps, pool: pwOpenPool, det: pwDetOpen, month: calMonth.getTime() }),
+  restore: s => { if (!s || !document.querySelector('#pw-main .pw-screen[data-screen="' + s.screen + '"]')) return;
+    openJob = s.openJob; pwFrom = s.pwFrom; Object.assign(pwSeg, s.seg); Object.assign(pwOpenStep, s.step); Object.assign(pwAllSteps, s.all); Object.assign(pwDetOpen, s.det); pwOpenPool = s.pool; calMonth = new Date(s.month);
+    if (openJob && !(board.mine || []).some(j => j.id === openJob)) { openJob = null; if (s.screen === 'job') s.screen = 'mine'; }
+    show(s.screen, true); render(); }
+};
 boot();
 </script>
+<script src="app-refresh.js?v=20261216" defer></script>
 <script src="push-notify.js" defer></script>
 <script src="token-renew.js" data-keys="rs_ct_token"></script>
 </body>

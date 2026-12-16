@@ -109,6 +109,7 @@ body{margin:0;background:var(--rsa-paper);}
       <h1 class="rsa-page-title" id="acct-name">Loading…</h1>
       <div class="rsa-head__date" id="acct-sub"></div>
     </div>
+    <button type="button" class="rsa-iconbtn rsa-iconbtn--boxed" data-rs-refresh style="display:none" aria-label="Refresh" title="Refresh"></button>
     <button type="button" class="rsa-avatar rsa-phone-only" id="avatar" aria-label="Account" onclick="refShow('account')">RS</button>
   </header>
 
@@ -246,8 +247,10 @@ function navReady(){
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navReady); else setTimeout(navReady, 0);
 
-async function fetchAgentAccount(email, token){
+// signal is only passed by a refresh; then a failed referrals call is an error too, not an empty list
+async function fetchAgentAccount(email, token, signal){
   var res = await fetch(API_BASE+'/agent-account?email='+encodeURIComponent(email), {
+    signal: signal,
     headers: { 'Authorization': 'Bearer ' + token }
   });
   if(!res.ok){
@@ -258,10 +261,12 @@ async function fetchAgentAccount(email, token){
   return res.json();
 }
 
-async function fetchAgentJobs(email, token){
+async function fetchAgentJobs(email, token, signal){
   var res = await fetch(API_BASE+'/agent-jobs?email='+encodeURIComponent(email), {
+    signal: signal,
     headers: { 'Authorization': 'Bearer ' + token }
   });
+  if(!res.ok && signal) { var err = new Error('agent-jobs failed'); err.status = res.status; throw err; }
   if(!res.ok) return [];
   var data = await res.json();
   return data.records||[];
@@ -349,17 +354,18 @@ async function loadPortal(email, token){
     } else if(e && e.status === 404){
       showLoginError('No referral account found for that email.<br><a href="join.html" style="font-weight:600;">Sign up your firm here</a>, or ask your firm for its staff signup link.');
     } else {
-      showLoginError('Something went wrong loading your account. Please log in again, or call 07498 364197 or email info@roofscanuk.co.uk if it keeps happening.');
+      showLoginError('Something went wrong loading your account. Check your signal and open this page again, or log in again below. Call 07498 364197 or email info@roofscanuk.co.uk if it keeps happening.', true);
     }
   }
 }
 
-function showLoginError(msg){
+function showLoginError(msg, keep){   // keep: no signal or a fault at our end, so stay signed in on this device
   document.getElementById('portal-section').style.display='none';
   document.getElementById('login-section').style.display='block';
   document.getElementById('login-step-code').style.display='none';
   document.getElementById('login-step-email').style.display='block';
   document.getElementById('login-err').innerHTML=msg;
+  if (keep) return;
   try{ localStorage.removeItem('rs_referral_email'); localStorage.removeItem('rs_referral_token'); }catch(e){}
 }
 
@@ -482,6 +488,39 @@ function doLogout(){
   document.getElementById('login-email').value='';
 }
 
+// ── Refresh: pull down, or the button at the top (app-refresh.js, 16 Dec 2026). The screen keeps what it shows until the
+// new answer arrives, and the referral that is open stays open even if the list has moved. ──
+function refKey(j){ return j ? (j.id || [j.address, j.propertyType, (j.steps || {}).booked || ''].join('|')) : ''; }
+window.RS_REFRESH = {
+  ready: function(){ return !!_email && document.getElementById('portal-section').style.display === 'block'; },
+  run: async function(x){
+    var token = ''; try { token = localStorage.getItem('rs_referral_token') || ''; } catch(e) {}
+    try {
+      var got = await Promise.all([fetchAgentAccount(_email, token, x.signal), fetchAgentJobs(_email, token, x.signal)]);
+      if (!got[0] || got[0].error) return { ok: false };
+      if (!RS_REFRESH.ready()) return { out: true };   // signed out while it was loading
+      var was = refKey(_jobs[selIdx]), open = document.getElementById('referrals').classList.contains('rf-open');
+      var at = got[1].findIndex(function(j){ return refKey(j) === was; });
+      selIdx = at < 0 ? 0 : at;
+      showPortal(got[0], _email); renderJobs(got[1]);
+      if (open && at < 0) document.getElementById('referrals').classList.remove('rf-open');
+      return { ok: true };
+    } catch(e) {
+      if (e && e.status === 401) { showLoginError('Your session has expired. Please log back in below to keep viewing your referrals.'); return { out: true }; }
+      return { ok: false };
+    }
+  },
+  stored: function(el){ return !!el.closest('#login-section'); },
+  save: function(){ return { cur: cur, sel: refKey(_jobs[selIdx]), open: document.getElementById('referrals').classList.contains('rf-open') }; },
+  restore: function(s){
+    if (!s) return; refShow(s.cur); var n = 0, t = setInterval(function(){   // the list arrives just after the account
+      var at = _jobs.findIndex(function(j){ return refKey(j) === s.sel; });
+      if (at >= 0 && selIdx !== at) { selIdx = at; renderJobs(_jobs); }
+      if (at >= 0 && s.open) document.getElementById('referrals').classList.add('rf-open');
+      if (at >= 0 || ++n > 40) clearInterval(t);
+    }, 100);
+  }
+};
 (function tryAutoLogin(){
   try{
     var email = localStorage.getItem('rs_referral_email');
@@ -490,6 +529,7 @@ function doLogout(){
   }catch(e){}
 })();
 </script>
+<script src="app-refresh.js?v=20261216" defer></script>
 <script src="token-renew.js" data-keys="rs_referral_token"></script>
 </body>
 </html>
