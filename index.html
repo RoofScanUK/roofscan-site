@@ -58,18 +58,13 @@ nav.topnav{background:var(--paper);border-bottom:1px solid var(--line);position:
 @media (max-width:720px){
   .nav-links span.nav-link-login{display:none;}
 }
-/* MOBILE HAMBURGER + DROPDOWN — replaces the old horizontal scrolling link strip with a
-   standard toggled menu, since a thin scrollable row of links is easy to miss on a phone. */
+/* MOBILE HAMBURGER: shows at 720px and under, opens the full screen menu (rules near the end of this style block). */
 .hamburger{display:none;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px;width:32px;height:32px;background:none;border:none;padding:0;flex-shrink:0;}
 .hamburger span{display:block;height:2px;width:100%;background:var(--navy);border-radius:1px;transition:transform .2s ease,opacity .2s ease;}
 .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
 .hamburger.open span:nth-child(2){opacity:0;}
 .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);width:100%;}
-.mobile-menu{display:none;flex-direction:column;background:rgba(251,250,247,0.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:4px;box-shadow:0 24px 64px rgba(28,43,74,.18);position:fixed;top:84px;right:16px;z-index:199;width:190px;overflow:hidden;}
-.mobile-menu.open{display:flex;}
-.mobile-menu-link{display:block;padding:12px 16px;font-size:14px;font-weight:500;color:var(--ink);border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s,color .15s;}
-.mobile-menu-link:hover{background:rgba(184,148,95,.1);color:var(--navy);}
-.mobile-menu-link:last-child{border-bottom:none;}
+.mobile-menu{display:none;}
 @media (max-width:720px){
   .hamburger{display:flex;}
 }
@@ -811,7 +806,6 @@ footer .footer-link{color:rgba(255,255,255,.7);transition:color .2s,transform .2
 footer .footer-link:hover{color:#fff;transform:translateX(3px);}
 footer .footer-bottom{border-top-color:rgba(255,255,255,.12);color:rgba(255,255,255,.5);}
 footer .brand-logo{filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));}
-.mobile-menu{border-radius:18px;}
 @media (prefers-reduced-motion:reduce){ #page-book [id^="book-step-"],#page-book .total-card .amt,.login-modal,#page-book #booking-confirmed{animation:none;} }
 
 /* Small phones: keep the top bar on one line and the progress labels inside the card */
@@ -823,7 +817,6 @@ footer .brand-logo{filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));}
   .brand-name{font-size:17px;}
   .nav-links{gap:12px;}
   .x-navbtn{padding:9px 14px !important;font-size:12.5px !important;}
-  .mobile-menu{top:72px;}
   #page-book .progress-label{font-size:0;letter-spacing:0;}
   #page-book .progress-label.active{font-size:10px;overflow:visible;}
 }
@@ -998,6 +991,52 @@ section[id],#how-it-works{scroll-margin-top:88px;}
   .sv-opt:has(input:checked){border-color:var(--ink,#1a1a1a);box-shadow:0 0 0 1px var(--ink,#1a1a1a);}
   .sv-opt em{font-style:normal;font-weight:500;color:var(--muted,#6b6b6b);font-size:13px;margin-left:4px;}
   .sv-sub{display:block;color:var(--muted,#6b6b6b);font-size:12.5px;margin-top:2px;}
+
+/* ===== Phone menu (15 Dec 2026, style B): full screen navy sheet under the top bar, Call button pinned at the bottom =====
+   Everything, including the page scroll lock, sits inside the 720px query, so nothing can stay stuck on a wider screen.
+   Pinned top and bottom (not 100vh), so on iPhone Safari it ends above the browser toolbar and the Call button stays visible. */
+@media (max-width:720px){
+  .mobile-menu.open{display:flex;flex-direction:column;position:fixed;top:76px;left:0;right:0;bottom:0;z-index:199;touch-action:none;
+    padding:22px 22px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(420px 320px at 100% 100%,rgba(242,182,64,.20),transparent 70%),#111C33;}
+  .mobile-menu-links{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}
+  .mobile-menu-link{display:flex;align-items:center;justify-content:space-between;padding:17px 4px;font-family:'Geist','Inter',sans-serif;font-size:29px;line-height:1.15;font-weight:600;letter-spacing:-.035em;color:#fff;border-bottom:1px solid rgba(255,255,255,.09);cursor:pointer;transition:color .15s;}
+  .mobile-menu-link::after{content:"\2192";display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--sun);font-size:16px;letter-spacing:0;transform:rotate(-45deg);}
+  .mobile-menu-link:last-child{border-bottom:none;}
+  .mobile-menu-link:active{color:var(--sun);}
+  .mobile-menu-link:focus-visible{outline-offset:-3px;}
+  .mobile-menu-call{display:flex;align-items:center;justify-content:center;flex:none;min-height:58px;margin-top:14px;padding:0 20px;background:var(--sun);color:var(--deep);font-family:'Geist','Inter',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.01em;border-radius:999px;}
+  .mobile-menu-call:focus-visible{border-radius:999px;}
+  /* The page behind: no scrolling, dark top bar, no "Get price" bar or progress line over the menu */
+  html.menu-open{overflow:hidden;}
+  html.menu-open nav.topnav{background:#111C33 !important;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html.menu-open nav.topnav .brand-name{color:#fff;}
+  html.menu-open nav.topnav .brand-sub{color:rgba(255,255,255,.65);}
+  html.menu-open .hamburger span{background:#fff;}
+  html.menu-open .x-sticky,html.menu-open .x-progress{display:none;}
+  /* Cookie bar (consent.js): pinned at the bottom, it stays usable and the menu ends above it. On short phones it sits
+     above the top bar instead, which would push the bar down over the menu, so it waits until the menu is closed. */
+  html.menu-open .rs-cookie-bottom .mobile-menu{bottom:var(--rs-cookie-h,0px);padding-bottom:20px;}
+  html.menu-open #rs-cookie.rs-top{display:none;}
+}
+@media (max-width:520px){ .mobile-menu.open{top:64px;} }
+/* Short screens (small phones, browser bars showing, phone on its side): tighter rows; the links scroll if they still do not fit */
+@media (max-width:720px) and (max-height:600px){
+  .mobile-menu.open{padding-top:10px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
+  html.menu-open .rs-cookie-bottom .mobile-menu{padding-bottom:12px;}
+  .mobile-menu-link{padding:10px 4px;font-size:25px;}
+  .mobile-menu-call{min-height:52px;margin-top:10px;}
+}
+@media (hover:hover) and (max-width:720px){ .mobile-menu-link:hover{color:var(--sun);} }
+@media (max-width:720px) and (prefers-reduced-motion:no-preference){
+  .mobile-menu.open .mobile-menu-link,.mobile-menu.open .mobile-menu-call{animation:mmIn .38s cubic-bezier(.2,.8,.2,1) both;}
+  .mobile-menu.open .mobile-menu-link:nth-child(2){animation-delay:.04s;}
+  .mobile-menu.open .mobile-menu-link:nth-child(3){animation-delay:.08s;}
+  .mobile-menu.open .mobile-menu-link:nth-child(4){animation-delay:.12s;}
+  .mobile-menu.open .mobile-menu-link:nth-child(5){animation-delay:.16s;}
+  .mobile-menu.open .mobile-menu-call{animation-delay:.2s;}
+}
+@media (prefers-reduced-motion:reduce){ .hamburger span{transition:none;} }
+@keyframes mmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1018,7 +1057,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
       <span class="nav-link" role="link" tabindex="0" onclick="go('contact')">Contact</span>
       <span class="nav-link nav-link-login" role="button" tabindex="0" style="color:var(--muted);" onclick="openLoginModal()">Client Login</span>
       <button class="btn small x-navbtn" onclick="go('book')">Instant estimate</button>
-      <button class="hamburger" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Menu" aria-expanded="false">
+      <button class="hamburger" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -1026,12 +1065,14 @@ section[id],#how-it-works{scroll-margin-top:88px;}
 </nav>
 
 <div class="mobile-menu" id="mobile-menu">
-  <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('services')">Services</span>
-  <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('pricing')">Pricing</span>
-  <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('about')">About</span>
-  <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('contact')">Contact</span>
-  <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavLogin()">Client Login</span>
-  <a class="mobile-menu-link" href="tel:07498364197">Call 07498 364197</a>
+  <div class="mobile-menu-links">
+    <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('services')">Services</span>
+    <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('pricing')">Pricing</span>
+    <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('about')">About</span>
+    <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavGo('contact')">Contact</span>
+    <span class="mobile-menu-link" role="link" tabindex="0" onclick="mobileNavLogin()">Client Login</span>
+  </div>
+  <a class="mobile-menu-call" href="tel:07498364197">Call 07498 364197</a>
 </div>
 
 <div class="login-overlay" id="login-overlay" onclick="if(event.target===this)closeLoginModal()">
@@ -1753,6 +1794,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
 <script>
 const VALID_PAGES = ['home','pricing','services','about','contact','book'];
 function renderPage(page){
+  closeMobileMenu();   // any move to another page (menu link, logo, Instant estimate, back button) closes the phone menu
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   window.scrollTo(0,0);
@@ -1799,26 +1841,33 @@ function go(page){
   renderPage(page);
   location.hash = page;
 }
-function toggleMobileMenu(){
-  const menu = document.getElementById('mobile-menu');
+// Phone menu: one place sets everything, so it always opens and closes completely. While it is open the page behind
+// cannot be scrolled, tapped or tabbed into.
+function setMobileMenu(open){
   const btn = document.getElementById('hamburger-btn');
-  const open = !menu.classList.contains('open');
-  menu.classList.toggle('open', open);
+  document.getElementById('mobile-menu').classList.toggle('open', open);
+  document.documentElement.classList.toggle('menu-open', open);
   btn.classList.toggle('open', open);
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.querySelectorAll('main, body > footer').forEach(el => { el.inert = open; });
 }
-function closeMobileMenu(){
-  document.getElementById('mobile-menu').classList.remove('open');
-  document.getElementById('hamburger-btn').classList.remove('open');
-  document.getElementById('hamburger-btn').setAttribute('aria-expanded','false');
-}
+function mobileMenuOpen(){ return document.getElementById('mobile-menu').classList.contains('open'); }
+function toggleMobileMenu(){ setMobileMenu(!mobileMenuOpen()); }
+function closeMobileMenu(){ if(mobileMenuOpen()) setMobileMenu(false); }
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && mobileMenuOpen()){ closeMobileMenu(); document.getElementById('hamburger-btn').focus(); }
+});
+// Screen widened or rotated past the hamburger size: close it, so nothing is left open or locked.
+(function(){
+  const wide = window.matchMedia('(min-width:720.02px)'), shut = () => { if(wide.matches) closeMobileMenu(); };
+  if(wide.addEventListener) wide.addEventListener('change', shut); else wide.addListener(shut);
+})();
 function mobileNavGo(page){
   go(page);
-  closeMobileMenu();
 }
 function mobileNavLogin(){
-  openLoginModal();
   closeMobileMenu();
+  openLoginModal();
 }
 window.addEventListener('hashchange', ()=>{
   const h = location.hash.replace('#','');
@@ -2358,6 +2407,7 @@ function formErr(stepId, msg, focusId){
 }
 
 function goStep(n){
+  if(paying) return;   // the card is being processed: stay here until it finishes
   bstep = n;
   if(n === 6 && window.rsTrack) rsTrack('InitiateCheckout', {value: window._rsLastTotal || 0, currency: 'GBP'});
   for(let i=1;i<=6;i++){ const el=document.getElementById('book-step-'+i); if(el) el.style.display = (i===n?'block':'none'); }
@@ -2628,11 +2678,13 @@ function renderTiers(roofPart, rest, expressOn, anyOn){
     + (t[4] ? '<span class="t-tag">' + t[4] + '</span>' : '') + '<span class="t-name">' + t[1] + '</span><span class="t-price">' + fmt(t[2]) + '</span><span class="t-sub">' + t[3] + '</span></button>').join('');
 }
 function chooseTier(k){
+  if(paying) return;
   const x = document.getElementById('express-opt'), a = document.getElementById('anytime-opt');
   if(x) x.checked = (k === 'express');
   if(a) a.checked = (k === 'anytime');
-  selectedSlot = null; renderPrice(); applyAnytime();
-  if(typeof step6Inited !== 'undefined' && step6Inited && k !== 'anytime') loadSlots();
+  selectedSlot = null; renderPrice();
+  if(step6Inited && k !== 'anytime') loadSlots();   // Express and Standard have different notice, so always fetch again
+  applyAnytime();
 }
 
 function estimateText(est, max){
@@ -2720,6 +2772,8 @@ function captureLead(stage, total, breakdown){
 const STRIPE_PK = 'pk_live_51Trv87QcApNGjNdfmHcSoqHDYS69kmFe7bFzYTEluYIgGZE4GPqGRQDap8ZQeYvPpCgVxhZUmDGkDpcvCq0tTC1H00a56fU5sw';
 let depositPaid = false, stripeClient = null, cardElement = null, selectedSlot = null, piClientSecret = null, piId = null, step6Inited = false;
 let weekOffset = 0;
+let slotReq = 0, slotBusy = false;   // newest request for times (an older reply that lands late is ignored), and whether it is still loading
+let paying = false;   // card or booking being processed: the chosen time and options are locked until it finishes
 let slotsByDay = {};
 
 // "Any time" option: no slot to pick, the pilot chooses a time in the next 5 working days and the client is emailed it.
@@ -2752,15 +2806,15 @@ function applyAnytime(){
     : on
     ? '<h2 style="font-size:1.15rem;margin:0 0 6px;">Confirm your booking</h2><p class="muted" style="font-size:13px;margin:0 0 22px;line-height:1.6;">You chose Any time, so there is no slot to pick. Our pilot will fly within the next 5 working days and we will email you the exact date and time at least 24 hours before. Pay your £50 deposit to confirm.</p>'
     : '<h2 style="font-size:1.15rem;margin:0 0 6px;">Pick your inspection date</h2><p class="muted" style="font-size:13px;margin:0 0 22px;line-height:1.6;">Choose an available slot, then pay your £50 deposit to confirm your booking. Inspections need at least 72 hours\' notice so we can plan the flight (48 hours with Express).</p>';
-  if(on){ ['slot-loading','slot-nav','slot-days','slot-times-wrap','slot-empty'].forEach(id => show(id,'none')); show('payment-section','block'); }
-  else if(!selectedSlot){ show('payment-section','none'); if(document.getElementById('slot-nav').style.display === 'none' && document.getElementById('slot-days').style.display === 'none') loadSlots(); }
+  if(on){ slotReq++; slotBusy = false;   // no slot to pick: drop any reply still on its way
+    ['slot-loading','slot-nav','slot-days','slot-times-wrap','slot-empty'].forEach(id => show(id,'none')); show('payment-section','block'); }
+  else if(!selectedSlot){ show('payment-section','none'); if(!slotBusy && document.getElementById('slot-nav').style.display === 'none' && document.getElementById('slot-days').style.display === 'none') loadSlots(); }
   updateEarly();
 }
 
 function initBookingStep(){
   if(step6Inited) return;
-  step6Inited = true;
-  loadSlots();
+  step6Inited = true;   // goStep(6) calls applyAnytime() next, which loads the times (once)
   createDepositIntent();
   mountStripeCard();
 }
@@ -2796,6 +2850,12 @@ function windowDates(offset){
 }
 
 async function loadSlots(){
+  if(paying) return;
+  const req = ++slotReq;
+  slotBusy = true;
+  // New times are coming, so the old choice no longer stands: pick again before paying.
+  selectedSlot = null;
+  document.getElementById('payment-section').style.display = 'none';
   document.getElementById('slot-loading').style.display = 'block';
   document.getElementById('slot-loading').textContent = 'Loading available times…';
   document.getElementById('slot-empty').style.display = 'none';
@@ -2807,14 +2867,20 @@ async function loadSlots(){
     const exp = document.getElementById('express-opt') && document.getElementById('express-opt').checked;
     const pcq = postcodeInfo && postcodeInfo.postcode ? '&postcode='+encodeURIComponent(postcodeInfo.postcode) : '';   // only times a nearby flyer is free
     const res = await fetch(`${LM_API_BASE}/available-slots?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}${exp?'&express=1':''}${pcq}${pcq?'&survey='+surveyType():''}`);
+    if(!res.ok) throw new Error('slots ' + res.status);
     const data = await res.json();
+    if(req !== slotReq) return;
+    slotBusy = false;
     renderSlots(data.slots || {}, start, end);
   }catch(e){
-    document.getElementById('slot-loading').textContent = 'Could not load availability. Please refresh and try again.';
+    if(req !== slotReq) return;
+    slotBusy = false;
+    document.getElementById('slot-loading').innerHTML = 'Could not load the available times. <button type="button" class="back-btn" style="width:auto;padding:8px 16px;font-size:13px;margin-left:6px;" onclick="loadSlots()">Try again</button>';
   }
 }
 
 function shiftWeek(dir){
+  if(paying) return;
   const next = weekOffset + dir;
   if(next < 0) return;
   weekOffset = next;
@@ -2870,6 +2936,7 @@ function renderSlots(raw, start, end){
 }
 
 function showTimesForDay(day){
+  if(paying) return;
   document.getElementById('slot-empty').style.display = 'none';
   document.querySelectorAll('[id^="day-"]').forEach(b=>b.classList.remove('sel'));
   const dayBtn = document.getElementById('day-'+day);
@@ -2896,6 +2963,7 @@ function showTimesForDay(day){
 }
 
 function selectSlot(iso, btn){
+  if(paying) return;
   formErr('book-step-6','');
   selectedSlot = iso;
   document.querySelectorAll('#slot-times-wrap .back-btn').forEach(b=>b.classList.remove('sel'));
@@ -2958,11 +3026,17 @@ function earlyOk(){
 }
 
 async function submitPayment(){
+  if(paying) return;
   if(!selectedSlot && !flexOn()){ formErr('book-step-6', 'Pick a date and time first.', 'slot-nav'); return; }
   const eOk = earlyOk(), tOk = termsOk();
   if(!eOk){ const b = document.getElementById('early-ok'); if(b){ b.focus(); try{ b.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} } }
   if(!eOk || !tOk) return;
   if(!piClientSecret){ document.getElementById('card-errors').textContent = 'Payment not ready yet. Please wait a moment and try again.'; return; }
+  paying = true;
+  try{ await payAndBook(selectedSlot); } finally { paying = false; }
+}
+// slot: the time chosen when the button was pressed (null for Any time).
+async function payAndBook(slot){
   const payBtn = document.getElementById('pay-btn');
   payBtn.disabled = true;
   payBtn.textContent = 'Processing…';
@@ -2987,7 +3061,7 @@ async function submitPayment(){
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({
         paymentIntentId: piId,
-        slotStart: flexOn() ? undefined : selectedSlot,
+        slotStart: flexOn() ? undefined : slot,
         flexible: flexOn(),
         surveyType: surveyType(),
         propertyType: prop,
@@ -3022,7 +3096,7 @@ async function submitPayment(){
       const dl = data.deadline ? new Date(data.deadline + 'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}) : 'the next 5 working days';
       document.getElementById('confirmed-slot-line').textContent = `Booked. Our pilot will fly by ${dl}${surveyType()!=='visual'?' (an evening, after dark)':''}, and we'll email you the exact date and time at least 24 hours before.`;
     } else {
-      const bookedDt = new Date(selectedSlot);
+      const bookedDt = new Date(slot);
       const dateLabel = bookedDt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
       const timeLabel = bookedDt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
       document.getElementById('confirmed-slot-line').textContent = `Inspection booked for ${dateLabel} at ${timeLabel}.`;
