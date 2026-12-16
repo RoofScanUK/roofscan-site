@@ -1628,7 +1628,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
           </div>
           <label style="display:flex;align-items:flex-start;gap:10px;margin:18px 0 4px;cursor:pointer;">
             <input type="checkbox" id="c-optout" style="margin-top:3px;width:16px;height:16px;flex-shrink:0;">
-            <span class="muted" style="font-size:12.5px;line-height:1.6;">We may follow up by email about your quote. Tick here if you'd rather we didn't. You can unsubscribe at any time either way.</span>
+            <span class="muted" style="font-size:12.5px;line-height:1.6;">We may email you about your quote. Tick this box if you do NOT want emails about your quote. You can unsubscribe at any time.</span>
           </label>
           <label style="display:flex;align-items:flex-start;gap:10px;margin:8px 0 4px;cursor:pointer;">
             <input type="checkbox" id="c-photos" style="margin-top:3px;width:16px;height:16px;flex-shrink:0;">
@@ -1842,14 +1842,23 @@ function go(page){
   location.hash = page;
 }
 // Phone menu: one place sets everything, so it always opens and closes completely. While it is open the page behind
-// cannot be scrolled, tapped or tabbed into.
+// cannot be scrolled, tapped or tabbed into. Closing puts the page back exactly where it was: on short phones the cookie
+// bar at the top of the page is hidden meanwhile, and the browser would shift the page when it comes back.
+let menuScroll = null;
 function setMobileMenu(open){
-  const btn = document.getElementById('hamburger-btn');
+  const btn = document.getElementById('hamburger-btn'), root = document.documentElement;
+  if(open) menuScroll = { y: window.scrollY, w: window.innerWidth };
+  else root.style.overflowAnchor = 'none';
   document.getElementById('mobile-menu').classList.toggle('open', open);
   document.documentElement.classList.toggle('menu-open', open);
   btn.classList.toggle('open', open);
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   document.querySelectorAll('main, body > footer').forEach(el => { el.inert = open; });
+  if(!open){
+    if(menuScroll && menuScroll.w === window.innerWidth) window.scrollTo({ top: menuScroll.y, behavior: 'instant' });
+    menuScroll = null;
+    requestAnimationFrame(() => requestAnimationFrame(() => { root.style.overflowAnchor = ''; }));
+  }
 }
 function mobileMenuOpen(){ return document.getElementById('mobile-menu').classList.contains('open'); }
 function toggleMobileMenu(){ setMobileMenu(!mobileMenuOpen()); }
