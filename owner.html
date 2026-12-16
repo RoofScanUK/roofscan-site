@@ -188,9 +188,6 @@ html#rs body{font-size:15px;}
 #rs .own-why[open]>summary{display:inline-block;margin-bottom:6px;}
 #rs .own-why .note{margin:6px 0 0;font-size:14px;}
 #rs details.own-why.rsa-mt4{display:block;}
-#rs .own-more{border-top:1px solid var(--rsa-line);padding:8px 16px;flex:none;}
-#rs .own-more .rsa-row{min-height:52px;}
-#rs .own-danger .rsa-row__title{color:var(--rsa-bad);}
 #rs .rsa-sheet__foot[hidden]{display:none;}
 #rs .rsa-notice details .note{color:var(--ink);}
 /* extras: the existing count box sits inside the detail, its own buttons replaced by the bar at the bottom */
@@ -224,6 +221,62 @@ html#rs .chip,html#rs .pill{font-size:12px !important;}
 html#rs .klist button span{font-size:14px;}
 html#rs .khint{font-size:12.5px;}
 html#rs .cc-r,html#rs .covcard{font-size:14px;}
+/* 16 Dec 2026 (asked for by Takhy Ndiaye Marrero): how long each item has waited, every option on show and coloured by what it
+   does, Later and Undo. Green: approve or done. Navy: opens something. Amber: asks for changes or sends something.
+   Grey: leaves it. Red: takes something away, always on its own row at the bottom. */
+#rs .nd-chip{display:inline-block;max-width:100%;box-sizing:border-box;padding:2px 9px;border-radius:999px;font:650 13px/1.4 var(--rsa-sans);background:#EFEDE6;color:var(--rsa-text);overflow-wrap:anywhere;}
+#rs .nd-chip--late{background:var(--rsa-bad-bg);color:var(--rsa-bad);}
+#rs .nd-chip--soon{background:var(--rsa-warn-bg);color:var(--rsa-warn);}
+#rs .nd-chip--none{background:none;color:var(--rsa-mute);font-weight:500;padding-left:0;}
+#rs .rsa-row__body .nd-chip{margin-top:5px;}
+#rs .nd-when{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--rsa-text);}
+#rs .nd-when .nd-chip{margin-right:6px;}
+#rs .nd-miss{border-left:3px solid #85878C;padding-left:12px;margin-top:14px;}
+#rs .nd-miss .rsa-cap{margin-top:0;}
+#rs #nd-body{min-height:110px;}
+#rs #nd-sheet .own-dhead{max-height:30vh;overflow:auto;}   /* a very long name scrolls here, so it cannot push the buttons off */
+#rs #nd-foot:not([hidden]){display:block;padding-top:10px;}
+#rs .nd-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#rs .nd-grp+.nd-grp{margin-top:8px;}
+#rs .nd-grp--1{grid-template-columns:minmax(0,1fr);}
+#rs .nd-grp--3{grid-template-columns:repeat(3,minmax(0,1fr));}
+#rs .nd-grp .nd-wide{grid-column:1/-1;}
+#rs .nd-grp+.nd-grp--stop{margin-top:20px;}
+#rs #nd-foot .nd-b{width:100%;min-height:44px;padding:6px 8px;gap:6px;font-size:15px;line-height:1.2;border-width:1px;border-style:solid;overflow-wrap:anywhere;}
+#rs #nd-foot .nd-grp--3 .nd-b{font-size:14px;padding:6px 4px;gap:5px;}
+#rs #nd-foot .nd-b .rsa-icon{width:17px;height:17px;flex:none;}
+#rs #nd-foot .nd-b.nd-main{min-height:48px;font-size:16px;}
+#rs .nd-go{background:var(--rsa-ok-bg);color:var(--rsa-ok);border-color:var(--rsa-ok);}
+#rs .nd-open{background:var(--rsa-navy-soft);color:var(--rsa-navy);border-color:#6F7B95;}
+#rs .nd-ask{background:var(--rsa-warn-bg);color:var(--rsa-warn);border-color:var(--rsa-warn);}
+#rs .nd-skip{background:#F1EFE9;color:var(--rsa-text);border-color:#85878C;}
+#rs .nd-stop{background:var(--rsa-bad-bg);color:var(--rsa-bad);border-color:var(--rsa-bad);}
+#rs .nd-go.nd-main{background:var(--rsa-ok);color:#fff;}
+#rs .nd-open.nd-main{background:var(--rsa-navy);color:#fff;border-color:var(--rsa-navy);}
+#rs .nd-ask.nd-main{background:var(--rsa-warn);color:#fff;}
+#rs .nd-b:not(:disabled):hover{filter:brightness(.96);}
+@media(max-width:430px){#rs #nd-foot .nd-b[data-a^="later"]{font-size:14px;padding:6px 4px;}#rs #nd-foot .nd-b[data-a^="later"] .rsa-icon{display:none;}}
+/* a very short screen (a phone on its side): the whole panel scrolls, so the buttons never hide the details */
+@media(max-height:520px){#rs #nd-sheet .rsa-sheet__panel{overflow:auto;}#rs #nd-body{flex:none;overflow:visible;}}
+#rs .nd-line{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid var(--rsa-line-2);border-radius:12px;background:#fff;color:var(--rsa-text);font:500 14.5px/1.35 var(--rsa-sans);text-align:left;cursor:pointer;}
+#rs .nd-line[hidden],#rs #nd-later-list[hidden],#rs #nd-claude-list[hidden],#rs #nd-n[hidden]{display:none;}
+#rs .nd-line[aria-expanded]::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 4px auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);}
+#rs .nd-line[aria-expanded="true"]::after{transform:rotate(225deg);margin-bottom:-4px;}
+#rs #nd-claude{margin-top:16px;background:none;color:var(--rsa-mute);}
+#rs #nd-claude-list,#rs #nd-later-list{margin-top:8px;}
+#rs .nd-line b{font-weight:650;}
+#rs .nd-line:focus-visible,#rs .nd-back:focus-visible{outline:2px solid var(--rsa-navy);outline-offset:2px;}
+#rs .nd-lrow{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--rsa-line);}
+#rs .nd-lrow:first-child{border-top:0;}
+#rs .nd-back{flex:none;min-height:44px;padding:0 14px;border:1px solid #6F7B95;border-radius:10px;background:var(--rsa-navy-soft);color:var(--rsa-navy);font:600 14px/1.1 var(--rsa-sans);cursor:pointer;}
+#nd-toast{position:fixed;left:12px;right:12px;bottom:calc(var(--rs-an-h,60px) + 12px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;min-height:44px;border-radius:12px;background:#16181D;color:#fff;font:500 15px/1.35 'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 8px 30px -8px rgba(0,0,0,.5);}
+#nd-toast[hidden]{display:none;}
+#nd-toast-m{flex:1;min-width:0;padding:6px 0;}
+#nd-undo{flex:none;min-width:72px;min-height:44px;border:1px solid #fff;border-radius:10px;background:#fff;color:#16181D;font:650 15px/1 'Geist',-apple-system,sans-serif;cursor:pointer;}
+#nd-undo[hidden]{display:none;}
+#nd-undo:focus-visible{outline:3px solid #F2C879;outline-offset:2px;}
+@media(min-width:900px){#nd-toast{bottom:24px;}}
+#rs .nd-spot{outline:3px solid var(--rsa-warn);outline-offset:4px;border-radius:6px;}
 @media(max-width:899.98px){html#rs .wrap input,html#rs .wrap select,html#rs .wrap textarea{font-size:16px;}}
 </style>
 <script src="app-nav.js" data-page="owner" defer></script>
@@ -273,16 +326,22 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
   </header>
   <div class="wrap">
     <div class="panel" data-panel="today">
-      <!-- Today (portal redesign, 10 Dec 2026): 4 numbers and ONE "Needs you" list. Each row opens its own detail with one
-           main button and the rest under "More". The old sections below stay in the page, hidden, as the place each list is
+      <!-- Today (portal redesign, 10 Dec 2026): 4 numbers and ONE "Needs you" list. Each row opens its own detail with every
+           button on show, coloured by what it does (16 Dec 2026). The old sections below stay in the page, hidden, as the place each list is
            loaded into (their counters and buttons are what the rows and details use). -->
       <div class="rsa">
         <div class="rsa-kpis rsa-kpis--four" id="stats"></div>
         <div class="rsa-split own-split rsa-mt6">
           <div class="own-left">
             <div class="own-sech"><h2 class="rsa-cap" id="nd-h">Needs you</h2><span class="rsa-badge rsa-badge--bad" id="nd-n" hidden></span></div>
+            <div class="rsa-small" id="nd-load" role="status">Loading your list…</div>
             <div class="rsa-list" id="nd-list" role="list" aria-labelledby="nd-h"></div>
             <div id="allclear" class="rsa-card rsa-empty" style="display:none;"><div class="rsa-empty__icon"><svg class="rsa-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg></div><p class="rsa-empty__text"><b class="rsa-ink">All clear.</b> Nothing is waiting for you right now.</p></div>
+            <button type="button" class="nd-line" id="nd-storm-note" hidden></button>
+            <button type="button" class="nd-line" id="nd-later" aria-expanded="false" aria-controls="nd-later-list" hidden></button>
+            <div class="rsa-list" id="nd-later-list" role="list" aria-label="Hidden for now" hidden></div>
+            <button type="button" class="nd-line" id="nd-claude" aria-expanded="false" aria-controls="nd-claude-list" hidden></button>
+            <div class="rsa-list" id="nd-claude-list" role="list" aria-label="Claude is handling" hidden></div>
           </div>
           <div class="own-right">
             <div class="rsa-desk-only" id="nd-claimed-wrap">
@@ -298,7 +357,6 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
                   <button type="button" class="rsa-iconbtn" id="nd-close" aria-label="Close"><svg class="rsa-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </header>
                 <div class="rsa-sheet__body" id="nd-body"></div>
-                <div class="own-more" id="nd-more" hidden><div class="rsa-list" id="nd-more-list"></div></div>
                 <footer class="rsa-sheet__foot" id="nd-foot"></footer>
               </section>
             </div>
@@ -385,6 +443,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
   </div>
  </div>
 </div>
+<div id="nd-toast" role="status" aria-live="polite" hidden><span id="nd-toast-m"></span><button type="button" id="nd-undo">Undo</button></div>
 <dialog id="kdlg" class="kdlg" aria-label="Quick actions">
   <input id="kq" type="search" placeholder="Jump to a section or action" autocomplete="off" aria-label="Search quick actions">
   <div id="klist" class="klist">
@@ -431,7 +490,7 @@ const API='https://roofscan-api.tiny-voice-ac40.workers.dev', TK='rs_owner_token
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let email='', data=null;
-async function api(p,m,b){const t=localStorage.getItem(TK);const r=await fetch(API+p,{method:m||'GET',headers:Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),body:b?JSON.stringify(b):undefined});let d={};try{d=await r.json();}catch(e){}if(r.status===401&&p.indexOf('/owner/verify')<0&&p.indexOf('request-code')<0){localStorage.removeItem(TK);showLogin();}return{ok:r.ok,status:r.status,data:d};}
+async function api(p,m,b,keep){const t=localStorage.getItem(TK);const r=await fetch(API+p,{method:m||'GET',headers:Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),body:b?JSON.stringify(b):undefined,keepalive:!!keep});let d={};try{d=await r.json();}catch(e){}if(r.status===401&&p.indexOf('/owner/verify')<0&&p.indexOf('request-code')<0){localStorage.removeItem(TK);showLogin();}return{ok:r.ok,status:r.status,data:d};}
 function showLogin(msg){location.href='login.html?next=owner.html';return;$('app').style.display='none';$('login').style.display='block';const e=$('err');if(msg){e.textContent=msg;e.style.display='block';}else e.style.display='none';}
 async function sendCode(){email=$('email').value.trim().toLowerCase();await api('/owner/request-code','POST',{email});$('s1').style.display='none';$('s2').style.display='block';$('err').style.display='none';}
 async function verifyCode(){const r=await api('/owner/verify','POST',{email,code:$('otp').value.trim()});if(!r.ok){showLogin(r.data.error||'That code is not right.');return;}localStorage.setItem(TK,r.data.token);load();}
@@ -499,7 +558,8 @@ async function load(){
     if((flyer&&ct.thermal)||ct.thermalWriter) pills.push(ct.thermalApproved?'<span class="pill ok">Thermal</span>':(thermAuto(ct)&&!ct.approved?'<span class="pill warn">Thermal: approves with the drone</span>':'<span class="pill warn">Thermal: check</span>'));
     if(!inTeam&&ct.stage) pills.push(`<span class="pill mut">${esc(ct.stage.replace(/^\d\.\s*/,''))}</span>`);
     const meta=[ct.role, ct.basePostcode?(ct.basePostcode+(ct.travelRange?' · '+ct.travelRange+' mi':'')):'', flyer&&ct.droneModel?ct.droneModel:''].filter(Boolean).map(esc).join(' · ');
-    const sumTodo=inTeam&&(t.you.length||t.them.length)?`<div class="ctr-sum-todo">${t.you.length?`<b style="color:#9A3412;">You:</b> ${t.you.map(esc).join(' · ')}`:''}${t.you.length&&t.them.length?' &nbsp; ':''}${t.them.length?`<b style="color:#6B5A1E;">Them:</b> ${t.them.map(esc).join(' · ')}`:''}</div>`:'';
+    const pt=ndParty(ct,t.you);   // document and drone checks are Claude's, so they are not marked "You"
+    const sumTodo=inTeam&&(t.you.length||t.them.length)?`<div class="ctr-sum-todo">${pt.his.length?`<b style="color:#9A3412;">You:</b> ${pt.his.map(esc).join(' · ')}`:''}${pt.his.length&&pt.rest.length?' &nbsp; ':''}${pt.rest.length?`<b style="color:var(--mute);">Claude:</b> ${pt.rest.map(esc).join(' · ')}`:''}${t.you.length&&t.them.length?' &nbsp; ':''}${t.them.length?`<b style="color:#6B5A1E;">Them:</b> ${t.them.map(esc).join(' · ')}`:''}</div>`:'';
     const isOpen=(window._ctrOpen||{})[ct.id];
     return `<details class="ctr" data-id="${ct.id}"${isOpen?' open':''} ontoggle="(window._ctrOpen=window._ctrOpen||{})['${ct.id}']=this.open">
       <summary><span class="ctr-sum-name">${esc(ct.name)}</span><span class="ctr-sum-meta">${meta}</span><span>${pills.join(' ')}</span>${sumTodo}</summary>
@@ -633,9 +693,7 @@ async function redoTick(i){
 async function redoClear(i){
   const j=(window._redo||[])[i];if(!j)return;
   if(!confirm('Clear "Photos need redoing" for this job? If it is marked again later, the pilot is told again.'))return;
-  const r=await api('/owner/photo-redo','POST',{jobId:j.id,action:'clear'});
-  if(!r.ok)alert(r.data.error||'Could not save.');
-  loadRedo();loadReviews();
+  ndLater({keys:['redo:'+j.id],msg:'Cleared.',calls:[{p:'/owner/photo-redo',b:{jobId:j.id,action:'clear'}}],reload:()=>Promise.all([loadRedo(),loadReviews()])});
 }
 async function loadSuggestions(){
   const r=await api('/owner/suggestions');
@@ -665,7 +723,7 @@ async function partnerApprove(kind,id,withStaff){
   alert('Approved. The sign up page told them they are waiting for approval and will be emailed, so email them now to say they are approved'+(kind==='agency'&&r.data.agentsApproved?' (and the '+r.data.agentsApproved+' staff approved with the firm)':'')+'.');
   loadPartners();
 }
-async function sugDone(i){const s=(window._sug||[])[i];if(!s)return;await api('/owner/suggestion-done','POST',{key:s.key});loadSuggestions();}
+async function sugDone(i){const s=(window._sug||[])[i];if(!s)return;ndLater({keys:['sug:'+(s.key||s.at)],msg:'Marked as done.',calls:[{p:'/owner/suggestion-done',b:{key:s.key}}],reload:loadSuggestions,box:true});}
 // ── Booking hours on Cal.com ───────────────────────────────────────────────
 const CAL_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 let calSched=null, calOverrides=[];
@@ -765,7 +823,7 @@ let covMap=null, covLayer=null;   // the map is given a starting view before cir
 async function loadCovMap(){
   if(typeof L==='undefined'){ $('covkey').textContent='The map could not load. Check your connection and press Refresh.'; return; }
   const r=await api('/owner/coverage-map'); if(!r.ok){ $('covkey').textContent='Could not load the map data.'; return; }
-  const d=r.data, MI=1609.34, toCircle=m=>m/d.roadFactor*MI;   // road miles -> straight-line metres, same as the quote page check
+  const d=r.data; window._covFlyers=d.flyers||[]; const MI=1609.34, toCircle=m=>m/d.roadFactor*MI;   // road miles -> straight-line metres, same as the quote page check
   if(!covMap){ covMap=L.map('covmap',{scrollWheelZoom:false}).setView([50.8225,-0.1372],9); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(covMap); }
   if(covLayer) covLayer.remove();
   covLayer=L.featureGroup().addTo(covMap);
@@ -869,7 +927,7 @@ async function loadSched(){
     (items||'<div class="small muted">Nothing to check.</div>')+
     (d.clientEmailReady?'':'<div class="small muted" style="margin-top:6px;">The weather reschedule email to clients is not connected yet.</div>');
 }
-async function schedDone(id){ await api('/owner/schedule-done','POST',{id}); loadSched(); }
+async function schedDone(id){ ndLater({keys:['sch:'+id],msg:'Marked as done.',calls:[{p:'/owner/schedule-done',b:{id}}],reload:loadSched,box:true}); }
 async function connectCal(){ const r=await api('/owner/cal-webhook','POST'); if(!r.ok||r.data.ok===false){ alert((r.data&&r.data.error)||'Could not connect Cal.com.'); } else alert('Connected. Client reschedules and cancellations will now update the job automatically.'); loadSched(); }
 // On-site extras check: the pilot counted different extras from the booking, so the client's balance email is on hold
 // until you approve the new price (you can correct the counts first) or keep the original price.
@@ -885,7 +943,7 @@ async function loadExtras(){
     const p=j.pilot||j.booked, ai=j.ai;
     const rows=EX_ROWS.map(([k,l])=>{const diff=p[k]!==j.booked[k];return `<tr><td>${l}</td><td style="text-align:center;">${j.booked[k]}</td>
       <td style="text-align:center;"><input type="number" min="0" max="8" value="${p[k]}" id="ex-${j.id}-${k}" oninput="exRecalc('${j.id}')" style="width:52px;${diff?'font-weight:700;':''}" aria-label="${l} to charge for"></td>
-      <td style="text-align:center;" class="muted">${ai?ai[k]:'–'}</td></tr>`;}).join('');
+      <td style="text-align:center;" class="muted">${ai?ai[k]:'None'}</td></tr>`;}).join('');
     return `<div style="border-left:4px solid var(--bad);padding:8px 10px;margin:8px 0;background:#FAFBFC;" data-booked='${esc(JSON.stringify(j.booked))}' id="exj-${j.id}">
       <div><b>${esc(j.client||'Client')}</b>${j.address?' · '+esc(j.address):''}${j.ref?' <span class="muted small">'+esc(j.ref)+'</span>':''}</div>
       <table class="small" style="margin:6px 0;border-collapse:collapse;"><tr class="muted"><td style="padding-right:12px;"></td><td style="padding:0 10px;">Booked</td><td style="padding:0 10px;">Charge for</td><td style="padding:0 10px;">AI count</td></tr>${rows}</table>
@@ -945,24 +1003,104 @@ async function loadStorm(){
   const d=r.data, ls=d.lastScan; window._stormD=d;
   const last=ls?`Last checked ${new Date(ls.at).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} (${ls.regions.length} region${ls.regions.length===1?'':'s'})${ls.errors&&ls.errors.length?`. <span style="color:var(--bad);">Feed problem: ${esc(ls.errors[0])}</span>`:''}`:'Not checked yet.';
   const promo=d.promoUntil&&Date.parse(d.promoUntil)>Date.now()?`<div class="small" style="margin-bottom:8px;">Storm offer showing on the website until ${new Date(d.promoUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}.</div>`:'';
-  $('storm-n').textContent=d.alerts.length?d.alerts.length+' new':'';
-  const items=d.alerts.map(a=>{
-    const col=a.level==='red'?'var(--bad)':(a.level==='amber'?'#C86B00':'#9A7B00');
-    const who=a.clients==null?'Could not count past clients.':`${a.clients} past client${a.clients===1?'':'s'} in this region${a.sent?`, ${a.sent} already emailed`:''}.`;
-    const left=(a.clients||0)-(a.sent||0);
-    return `<div style="border-left:4px solid ${col};padding:6px 10px;margin:8px 0;background:#FAFBFC;">
-      <div><b style="color:${col};text-transform:capitalize;">${esc(a.level||'Wind')}</b> ${esc(a.title)}</div>
-      <div class="small muted">${esc(a.regionName)} · ${esc(String(a.issued).slice(0,22))}${a.link?` · <a href="${esc(a.link)}" target="_blank" rel="noopener">Met Office</a>`:''}</div>
-      <div class="small" style="margin:4px 0;">${who}</div>${stormStateLine(a.storm,d.autoSend)}
-      <div>${left>0?`<button class="btn" onclick="stormSend('${a.id}',${left})" ${d.emailReady?'':'disabled title="Storm email Zap not connected yet"'}>Email ${left} client${left===1?'':'s'}</button>`:''}
-      <button class="btn text" onclick="stormDismiss('${a.id}')">Dismiss</button></div></div>`;}).join('');
   const auto=`<div class="small" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:${d.autoSend?'#E8F5EC':'#F3F4F6'};">Automatic storm emails: <b>${d.autoSend?'On':'Off'}</b>. ${d.autoSend?'Past clients in the region are emailed once per storm from 9am the morning after it ends, and you get a summary.':'Nothing is sent unless you press Email clients.'} <button class="btn text" onclick="stormAutoToggle(${d.autoSend?'false':'true'})">${d.autoSend?'Turn off':'Turn on'}</button></div>`;
-  el.innerHTML=promo+auto+(items||'<div class="small muted">No wind warnings in your areas.</div>')+
+  el.innerHTML=promo+auto+'<div id="storm-list"></div>'+
     `<div class="small muted" style="margin-top:8px;">${last} <button class="btn text" onclick="stormScan()">Check now</button></div>`+
     `<div class="small muted">Send once the storm has passed, so the email lands when people are checking their roofs.${d.emailReady?'':' The client email Zap is not connected yet.'}</div>`+
     `<div id="sc-links" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#E5E7EB);"><span class="small muted">Loading Storm Check links…</span></div>`;
+  drawStormList();
   loadStormOffers();
 }
+// Dates on Today (16 Dec 2026): real dates only, UK time, readable ("Sat 7 Nov, 11:00"). Anything that is not a real date gives 0 or ''.
+const ND_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], ND_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAY_MS=864e5;
+const ND_FMT=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function ndParts(ms){const p={};ND_FMT.formatToParts(new Date(ms)).forEach(x=>{p[x.type]=Number(x.value);});return p;}
+function ndUk(y,m,d,h,mi){const want=Date.UTC(y,m-1,d,h,mi);let t=want;for(let i=0;i<2;i++){const p=ndParts(t);t-=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-want;}return t;}
+const ndDateOnly=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||'').trim());
+function ndMs(v){const s=String(v==null?'':v).trim(), iso=s.match(/^(20\d{2}-\d{2}-\d{2})(T\d{2}:\d{2}.*)?$/);
+  if(iso){const a=iso[1].split('-').map(Number),u=new Date(Date.UTC(a[0],a[1]-1,a[2]));if(a[0]<2020||u.getUTCMonth()!==a[1]-1||u.getUTCDate()!==a[2])return 0;if(!iso[2])return u.getTime();}
+  else if(!/^([A-Za-z]{3},?\s+)?\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2}\s+\d{1,2}:\d{2}/.test(s))return 0;   // the Met Office feed: Sat, 07 Nov 2026 11:00:00 GMT
+  const t=Date.parse(s);return isNaN(t)||t<Date.UTC(2020,0,1)?0:t;}
+// The UK calendar day as a whole number, so "3 days" counts days, not hours, and clock changes cannot shift it.
+function ndDayNo(v){const ms=typeof v==='number'?v:ndMs(v);if(!ms)return 0;if(typeof v!=='number'&&ndDateOnly(v))return Math.round(ms/DAY_MS);const p=ndParts(ms);return Math.round(Date.UTC(p.year,p.month-1,p.day)/DAY_MS);}
+const ndToday=()=>ndDayNo(Date.now());
+const ndDayIso=n=>new Date(n*DAY_MS).toISOString().slice(0,10);
+function ndWhen(v){const n=ndDayNo(v);if(!n)return '';const d=new Date(n*DAY_MS),y=d.getUTCFullYear(),now=new Date(ndToday()*DAY_MS).getUTCFullYear();
+  let s=ND_WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+ND_MON[d.getUTCMonth()]+(y!==now?' '+y:'');
+  if(typeof v==='number'||!ndDateOnly(v)){const p=ndParts(typeof v==='number'?v:ndMs(v));s+=', '+String(p.hour).padStart(2,'0')+':'+String(p.minute).padStart(2,'0');}return s;}
+// Dates inside a sentence from the Worker ("Insurance expires 2026-12-20") become readable too.
+const ndDates=s=>String(s==null?'':s).replace(/\b20\d{2}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?/g,x=>ndWhen(x)||x);
+// Documents and drone checks are Claude's job (Takhy Ndiaye Marrero, 16 Dec 2026), so they are never in "Needs you". His part is
+// a real decision: asked to do both, or documents that truly do not match. The one exception is insurance or an Operator ID
+// not in force for a flying job they have today or in the next 7 days, because the job is at risk.
+const ND_HIS=/^(Asked to do both|Documents do not match|You took this drone off)/, ND_JOB_DAYS=7;
+// Other things he approved Claude taking over (16 Dec 2026): photos being redone, booking changes with no warning, new referral
+// partners, drones approved automatically. Only things Claude can read in Airtable: suggestions and amber system problems are
+// kept in the Worker alone, so they stay in "Needs you". After ND_CLAUDE_DAYS anything not cleared comes back to him.
+const ND_CLAUDE_DAYS=5, ND_PARTNER_DAYS=2;
+const ndDaysSince=v=>{const n=ndDayNo(v);return n?ndToday()-n:null;};
+const ndNewPartner=a=>{const d=ndDaysSince(a.created);return d!==null&&d<=ND_PARTNER_DAYS;};   // no date: stays with him
+// is this cover or Operator ID out, with no date, or running out before that job?
+function ndOff(x,ct,job){if(/^(Insurance|Operator ID) expired|^No (insurance|Operator ID) date/.test(x))return true;
+  const m=x.match(/^(Insurance|Operator ID) expires(?: (\d{4}-\d{2}-\d{2}))?/);if(!m)return false;
+  const e=ndDayNo(m[2]||(ct||{})[m[1]==='Insurance'?'insuranceExpiry':'operatorIdExpiry']);return !!e&&e<ndDayNo(job.date);}
+function ndJobsSoon(ct){const n=String((ct||{}).name||'').trim().toLowerCase(),t=ndToday();
+  return ((typeof data!=='undefined'&&data&&data.claimed)||[]).filter(j=>{const d=ndDayNo(j.date);if(!d||d<t||d>t+ND_JOB_DAYS||/report/i.test(j.kind||''))return false;
+    return Array.isArray(j.byIds)?j.byIds.includes((ct||{}).id):!!n&&String(j.by||'').toLowerCase().split(',').map(x=>x.trim()).includes(n);}).sort((a,b)=>ndDayNo(a.date)-ndDayNo(b.date));}
+function ndParty(ct,needs){const job=ndJobsSoon(ct).find(j=>needs.some(x=>ndOff(x,ct,j)))||null, mine=x=>ND_HIS.test(x)||!!(job&&ndOff(x,ct,job)), his=needs.filter(mine);
+  let rest=needs.filter(x=>!mine(x));if(rest.some(x=>/^Check their documents/.test(x)))rest=rest.filter(x=>!/^Drone not approved/.test(x));return {his,rest,job};}
+// Storm warnings (16 Dec 2026). The Worker keeps a warning when the letters "wind" are anywhere in its text, and fog warnings
+// for the South East name Windsor, so fog got in. The page decides by the warning's own type: wind, gale, storm, thunder,
+// lightning, hail, tornado, hurricane and blizzard can damage a roof. Fog, rain, snow, ice and heat alone do not count.
+// If the type cannot be read it counts, so nothing is lost by a guess.
+const STORM_RISK=/\b(wind|winds|windy|gales?|storms?|thunder\w*|lightning|hail\w*|tornado\w*|hurricanes?|blizzards?)\b/i;
+const STORM_KEEP_DAYS=7, STORM_KEEP_NO_END=14;   // days after it ends; or after it was issued when no end is known
+function stormType(a){const m=String(a.title||'').match(/warning of ([a-z ,&]+?)(?: affecting\b| for\b|:|$)/i);if(m)return m[1].trim().toLowerCase();
+  const t=String(a.title||'');if(STORM_RISK.test(t))return '';const o=t.match(/\b(fog|mist|ice|snow|rain|heat|cold|frost)\b/i);return o?o[1].toLowerCase():'';}
+const stormIsRisk=a=>{const t=stormType(a);return !t||STORM_RISK.test(t);};
+// When it ends: the Worker's own record, else "valid from ... to 1000 Sun 08 Nov" in the warning itself (UK time), else 0.
+function stormEnd(a){const e=ndMs((a.storm||{}).end);if(e)return e;
+  const m=(String(a.title||'')+' '+String(a.description||'')).match(/\bto\s+(\d{1,2}):?(\d{2})\s*(?:[A-Za-z]{3,9}\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})/i);if(!m)return 0;
+  const mon=ND_MON.findIndex(x=>x.toLowerCase()===m[4].toLowerCase());if(mon<0||+m[1]>23||+m[2]>59||+m[3]<1||+m[3]>31)return 0;
+  const base=ndMs(a.issued)||ndMs(a.seenAt);if(!base)return 0;const y=ndParts(base).year;let t=ndUk(y,mon+1,+m[3],+m[1],+m[2]);if(t<base-60*DAY_MS)t=ndUk(y+1,mon+1,+m[3],+m[1],+m[2]);return isNaN(t)?0:t;}
+// One entry per warning: the same warning again in the same region (same title within 72 hours, the Worker's own rule for
+// one storm) is merged. The entry keeps the alert that has been emailed most, so nobody is emailed twice.
+function stormGroups(d){
+  const gone=window._ndGone||{}, norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim(), out=[];
+  const list=((d&&d.alerts)||[]).filter(a=>a&&!gone['storm:'+a.id]).map(a=>({a,t:ndMs(a.issued)||ndMs(a.seenAt)})).sort((x,y)=>y.t-x.t);
+  list.forEach(x=>{const g=out.find(o=>norm(o.list[0].a.region||o.list[0].a.regionName)===norm(x.a.region||x.a.regionName)&&norm(o.list[0].a.title)===norm(x.a.title)
+      &&o.list.some(y=>x.t&&y.t&&Math.abs(x.t-y.t)<=72*36e5));if(g)g.list.push(x);else out.push({list:[x]});});
+  const now=Date.now();
+  return out.map(g=>{
+    const known=x=>x.a.clients!=null, rep=g.list.slice().sort((x,y)=>(known(y)-known(x))||((y.a.sent||0)-(x.a.sent||0))||(y.t-x.t))[0].a;
+    const end=Math.max(0,...g.list.map(x=>stormEnd(x.a))), issued=Math.max(0,...g.list.map(x=>x.t));
+    const risk=stormIsRisk(rep), counted=rep.clients!=null, left=counted?Math.max(0,(Number(rep.clients)||0)-(Number(rep.sent)||0)):0;
+    const old=end?now>end+STORM_KEEP_DAYS*DAY_MS:(issued?now>issued+STORM_KEEP_NO_END*DAY_MS:false);
+    const newest=g.list.find(x=>x.t===issued);
+    return {a:rep,found:!!newest&&Math.abs(newest.t-ndMs(newest.a.seenAt))<2000,ids:g.list.map(x=>x.a.id),list:g.list.map(x=>x.a),end,issued,risk,type:stormType(rep),counted,left,old,need:risk&&!old&&(!counted||left>0)};});
+}
+const stormWho=g=>!g.counted?'Could not count past clients.':`${g.a.clients} past client${g.a.clients===1?'':'s'} in this region${g.a.sent?`, ${g.a.sent} already emailed`:''}.`;
+const stormEndText=g=>g.end?(g.end>Date.now()?'Ends ':'Ended ')+ndWhen(g.end):'';
+function stormWhy(g){const t=g.type||'this';
+  if(!g.risk)return t.charAt(0).toUpperCase()+t.slice(1)+' does not damage roofs, so there is no storm email to send.';
+  if(g.old)return g.left?'This one is over. '+g.left+' past client'+(g.left===1?' was':'s were')+' not emailed.':'This one is over.';
+  if(!g.need)return g.a.clients?'Everyone has been emailed. Nothing to do.':'Nobody to email here. Nothing to do.';return '';}
+function stormListHtml(d){
+  const gs=window._stormG=stormGroups(d);
+  const row=(g,i)=>{const a=g.a, col=a.level==='red'?'var(--bad)':(a.level==='amber'?'#C86B00':'#9A7B00'), link=safeUrl(a.link);
+    const many=g.ids.length>1?` · ${g.ids.length} warnings`:'';
+    return `<div style="border-left:4px solid ${g.risk?col:'var(--line)'};padding:6px 10px;margin:8px 0;background:#FAFBFC;">
+      <div><b style="color:${col};text-transform:capitalize;">${esc(a.level||'Wind')}</b> ${esc(a.title)}</div>
+      <div class="small muted">${esc([a.regionName,g.issued?(g.found?'First seen ':'Issued ')+ndWhen(g.issued):'No date',stormEndText(g)].filter(Boolean).join(' · '))}${many}${link?` · <a href="${link}" target="_blank" rel="noopener">Met Office</a>`:''}</div>
+      <div class="small" style="margin:4px 0;">${stormWho(g)}${stormWhy(g)?' '+esc(stormWhy(g)):''}</div>${stormStateLine(a.storm,d.autoSend)}
+      <div>${g.risk&&g.left>0?`<button class="btn" onclick="stormSend(window._stormG[${i}].a.id,${g.left})" ${d.emailReady?'':'disabled title="Storm email Zap not connected yet"'}>Email ${g.left} client${g.left===1?'':'s'}</button>`:''}
+      <button class="btn text" onclick="stormDismissAll(window._stormG[${i}].ids)">Dismiss</button></div></div>`;};
+  const each=f=>gs.map((g,i)=>f(g)?row(g,i):'').join(''), past=gs.filter(g=>g.old||!g.risk).length;
+  return each(g=>g.need)+each(g=>g.risk&&!g.old&&!g.need)+(past?`<details id="storm-past"${window._stormPast?' open':''} ontoggle="window._stormPast=this.open" style="margin:8px 0;"><summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center;">Over, or not a roof risk (${past})</summary>${each(g=>g.old||!g.risk)}</details>`:'');
+}
+function drawStormList(){const el=$('storm-list'),d=window._stormD;if(!d)return;const n=stormGroups(d).filter(g=>g.need).length;$('storm-n').textContent=n?n+' to look at':'';
+  if(el)el.innerHTML=stormListHtml(d)||'<div class="small muted">No wind or storm warnings in your areas.</div>';}
+function stormDismissAll(ids){ndLater({keys:ids.map(x=>'storm:'+x),msg:'Dismissed.',calls:ids.map(id=>({p:'/owner/storm-dismiss',b:{id}})),draw:drawStormList,reload:loadStorm,box:true});}
 // Storm Check ad links: free Express only for people who arrive through one of these links. Each lasts 14 days.
 async function loadStormOffers(){
   const el=$('sc-links'); if(!el) return;
@@ -984,7 +1122,6 @@ async function stormOfferNew(){
 async function stormMetaToggle(on){ if(!confirm(on?'Turn free Express back on for people clicking the Facebook/Instagram ads?':'Turn off free Express for the Facebook/Instagram ads? Ad clicks will pay £99 for Express until you turn it back on.')) return; await api('/owner/storm-offer-end','POST',{code:'SCMETA',on}); loadStormOffers(); }
 async function stormOfferEnd(code){ if(!confirm('End this Storm Check link now? People using it will pay for Express again.')) return; await api('/owner/storm-offer-end','POST',{code}); loadStormOffers(); }
 async function stormScan(){ const r=await api('/owner/storm-scan','POST'); if(!r.ok) alert('Could not check the Met Office feed.'); else if(r.data.errors&&r.data.errors.length) alert('Feed problem: '+r.data.errors.join(', ')); loadStorm(); }
-async function stormDismiss(id){ await api('/owner/storm-dismiss','POST',{id}); loadStorm(); }
 function stormStateLine(s,on){
   if(!s) return '';
   const when=v=>v?new Date(v).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -1257,9 +1394,9 @@ function refreshBadges(){
   document.querySelectorAll('[data-today]').forEach(sec=>{const n=counts[sec.dataset.today]||0; sec.style.display=n?'':'none'; total+=n;});
   // Today's count is the number of rows in the one "Needs you" list (10 Dec 2026).
   if(typeof buildNeeds==='function'){ try{ total=buildNeeds(); }catch(e){ console.error(e); } }
-  $('allclear').style.display=total?'none':'';
+  $('allclear').style.display=total||(typeof ndReady==='function'&&!ndReady())?'none':'';
   setBadge('tb-today',total);
-  setBadge('tb-team',window._teamYou||0);
+  setBadge('tb-team',window._teamHis||0);   // only his decisions, not document checks
   setBadge('tb-jobs',window._missed||0);
   setBadge('tb-money',($('pr-n')&&$('pr-n').textContent.trim())?1:0);
   $('sysline').textContent=healthTxt?('System: '+healthTxt):'';
@@ -1268,8 +1405,8 @@ new MutationObserver(()=>{clearTimeout(_badgeT);_badgeT=setTimeout(refreshBadges
 </script>
 <script>
 // ═══ Portal redesign (10 Dec 2026, approved by Takhy Ndiaye Marrero): Today's one "Needs you" list and its detail views ═══
-// Every row comes from a list the page already loads (same Worker calls as before). A row opens a detail with ONE main
-// button; the other actions sit under "More". The buttons call the page's existing functions (reviewReport, exDecide,
+// Every row comes from a list the page already loads (same Worker calls as before). A row opens a detail with every button
+// on show (16 Dec 2026), in the same order and colours each time. The buttons call the page's existing functions (reviewReport, exDecide,
 // partnerApprove, upd, schedDone, stormSend, sugDone, redoClear ...), so nothing new is sent to the Worker.
 var ND_ICONS={
   report:'<path d="M7 3.5h7l4.5 4.5v12.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/>',
@@ -1285,22 +1422,181 @@ var ND_ICONS={
   camera:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>',
   chev:'<path d="m9 6 6 6-6 6"/>',
-  more:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'
+  tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', cross:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  later:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  phone:'<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4z"/>',
+  mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>'
 };
 function ndIcon(n,cls){return '<svg class="rsa-icon '+(cls||'rsa-icon--sm')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ND_ICONS[n]||'')+'</svg>';}
 var ndItems=[], ndMap={}, ndOpenKey=null, ndLastHtml='', ndLastList='', ndActs=[];
-const ndDay=d=>{const m=Date.parse(d||'');return isNaN(m)?'':new Date(m).toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
 const ndKv=rows=>'<dl class="rsa-kv">'+rows.filter(x=>x&&x[1]!=null&&x[1]!=='').map(x=>`<dt>${esc(x[0])}</dt><dd>${x[2]?x[1]:esc(x[1])}</dd>`).join('')+'</dl>';
 const ndList=(title,arr)=>arr&&arr.length?`<div class="rsa-cap rsa-mt4">${esc(title)}</div><ul class="own-ul">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
-// Each item: key, icon, lead ('' | warn | bad), kind (small label), title, sub, badge [cls,text], detail() -> {body, main, second, more}
-// main/second/more entries: {label, fn, href, danger}
+// ── 16 Dec 2026 (asked for by Takhy Ndiaye Marrero): how long each item has waited, every option on show, Later and Undo ──
+// when: {lvl:'late'|'soon'|'wait'|'none', text (the chip), why (one line in the detail), at (sort), lock (why it cannot be hidden)}
+const ndAgo=n=>n<14?n+' day'+(n===1?'':'s'):(n<56?Math.floor(n/7)+' weeks':Math.floor(n/30.44)+' month'+(Math.floor(n/30.44)===1?'':'s'));
+const ndIn=n=>n===0?'today':(n===1?'tomorrow':'in '+ndAgo(n));
+const ND_NONE={lvl:'none',text:'No date',why:'',at:0};
+// waiting since v. A date more than a day ahead is a mistake in the data, so it counts as no date.
+function ndSince(v,label,word){const n=ndDayNo(v);if(!n)return ND_NONE;const d=Math.max(0,ndToday()-n);if(n-ndToday()>1)return ND_NONE;
+  return {lvl:d>=7?'soon':'wait',aged:d>=7,text:word?(d?word+' '+ndAgo(d)+(word==='Job'?' ago':''):word+' today'):(d?'Waiting '+ndAgo(d):'Today'),why:label+' '+ndWhen(v)+'.',at:n};}
+// a real deadline. verb: 'Due' or 'Runs out'
+function ndDue(v,label,verb){const n=ndDayNo(v);if(!n)return null;const d=n-ndToday(), ms=ndMs(v), over=d<0||(!ndDateOnly(v)&&ms<Date.now());
+  const run=verb==='Runs out';
+  const text=over?(run?(d<0?'Ran out '+ndAgo(-d)+' ago':'Ran out today'):(d<0?ndAgo(-d)+' late':'Late, was due today')):verb+' '+ndIn(d);
+  return {lvl:over?'late':(d<=2||run?'soon':'wait'),due:true,text,why:label+' '+ndWhen(v)+'.',at:n};}
+// the inspection date of the job: not how long it waited, so it says "Job"
+function ndJob(v){const n=ndDayNo(v);if(!n)return ND_NONE;const d=n-ndToday();if(d>=0)return {lvl:d<=1?'soon':'wait',due:d<=1,text:'Job '+ndIn(d),why:'The job is on '+ndWhen(v)+'.',at:n};return ndSince(v,'The job was on','Job');}
+const ndJobLock=v=>{const n=ndDayNo(v),d=n?n-ndToday():9;return n&&d>=0&&d<=1?'the job is '+ndIn(d):'';};
+const ndFirstOf=(...a)=>a.find(x=>x&&x.lvl!=='none')||a.find(Boolean)||ND_NONE;
+const ndCtr=id=>((typeof data!=='undefined'&&data&&data.contractors)||[]).find(c=>c.id===id)||null;
+// An extra drone's id is made from the moment it was sent in ('d', then the time in base 36), so it carries a real date.
+const ndDroneAt=d=>{const m=String((d||{}).id||'').match(/^d([0-9a-z]{8})/),t=m?parseInt(m[1],36):0;return t>Date.UTC(2026,0,1)&&t<=Date.now()+DAY_MS?t:0;};
+const ndIso=t=>t?new Date(t).toISOString():'';
+function ndTeamWhen(r,ct){
+  const needs=r.you.concat(r.docs), has=re=>needs.some(x=>re.test(x)), ends=[], since=[];
+  const textDate=re=>{const x=needs.find(y=>re.test(y));const m=x&&x.match(/20\d{2}-\d{2}-\d{2}/);return m?m[0]:'';};
+  if(has(/^Insurance expire/))ends.push([(ct&&ct.insuranceExpiry)||textDate(/^Insurance expire/),'Insurance']);
+  if(has(/^Operator ID expire/))ends.push([(ct&&ct.operatorIdExpiry)||textDate(/^Operator ID expire/),'Operator ID']);
+  const due=ends.filter(x=>ndDayNo(x[0])).sort((a,b)=>ndDayNo(a[0])-ndDayNo(b[0])).map(x=>{const w=ndDue(x[0],x[1]+(ndDayNo(x[0])<ndToday()?' ran out':' runs out'),'Runs out');if(ndDayNo(x[0])<=ndToday())w.lock=x[1]==='Insurance'?'the insurance runs out today or has run out':'the Operator ID runs out today or has run out';return w;})[0];
+  if(has(/^Insurance expired/)&&!(due&&due.lock))return Object.assign({},due||ND_NONE,{lvl:'late',text:due?due.text:'Insurance ran out, no date',lock:'the insurance has run out'});
+  if(due)return due;
+  const mc=ct&&ct.mainCheck;
+  if(mc&&mc.at&&has(/Check their documents|^Documents do not match|pass every check|^Claude to chase first/))since.push([mc.at,'Documents checked']);
+  if(ct)(ct.otherDrones||[]).filter(d=>!d.approved).forEach(d=>{if(d.coverChecked?(d.coverStatus==='pending'&&d.checkedAt&&has(/^Drone cover/)):has(/^Extra drone/)){const t=d.coverChecked?d.checkedAt:ndIso(ndDroneAt(d));if(t)since.push([t,d.coverChecked?'Drone cover checked':'Extra drone sent in']);}});
+  const old=since.filter(x=>ndDayNo(x[0])).sort((a,b)=>ndMs(a[0])-ndMs(b[0]))[0];
+  if(old)return ndSince(old[0],old[1]);
+  // "added" comes from the newer Worker: the day their record was made. Not how long they waited, so it says "On file".
+  if(ct&&ct.added&&has(/Check their documents/))return ndSince(ct.added,'Their application came in','On file');
+  return ND_NONE;
+}
+// What is missing before a drone can be approved, from what the page already holds. Nothing is approved here.
+function ndMissList(ct,needs){
+  const miss=[], have=[]; if(!ct)return {miss,have};
+  const put=(ok,yes,no)=>{(ok?have:miss).push(ok?yes:no);};
+  if(ct.role!=='Report Writer'&&!ct.approved&&needs.some(x=>/Check their documents|^Documents do not match|pass every check/.test(x))){
+    const n=l=>(ct.docs||[]).filter(d=>d.label===l).length, files=k=>k+' file'+(k===1?'':'s');
+    put(n('Insurance'),'Insurance document ('+files(n('Insurance'))+')','No insurance document');
+    put(n('CAA'),'CAA documents ('+files(n('CAA'))+')','No CAA documents (Operator ID, Flyer ID, A2 CofC or GVC)');
+    const date=(v,l)=>{const k=ndDayNo(v);put(k&&k>=ndToday(),l.charAt(0).toUpperCase()+l.slice(1)+' to '+ndWhen(v),k?l.charAt(0).toUpperCase()+l.slice(1)+' ran out '+ndWhen(v):'No '+l+' date');};
+    date(ct.insuranceExpiry,'insurance');date(ct.operatorIdExpiry,'Operator ID');
+    put(ct.droneModel,'Drone: '+ct.droneModel,'No drone model');put(ct.basePostcode,'Base postcode '+ct.basePostcode,'No base postcode');
+    const res=(ct.mainCheck&&ct.mainCheck.results)||[];
+    res.filter(x=>!x.ok).forEach(x=>miss.push(x.label+(x.detail?': '+x.detail:'')));
+    if(!res.length)have.push('The automatic check has not read these documents, so each one has to be read');
+  }
+  (ct.otherDrones||[]).filter(d=>!d.approved&&d.coverStatus!=='ended'&&needs.some(x=>/^(Extra drone|Drone cover)/.test(x)&&x.includes(d.model))).forEach(d=>{
+    if(!d.serial)miss.push('No serial number for the '+d.model);
+    if(!d.coverChecked)have.push('No cover of its own for the '+d.model+', so the main insurance has to cover it');
+    else (d.results||[]).filter(x=>!x.ok).forEach(x=>miss.push(d.model+': '+x.label+(x.detail?' ('+x.detail+')':'')));
+    have.push(d.model+(d.serial?', serial '+d.serial:'')+(Number(d.wind)?', rated to '+Number(d.wind)+' m/s':''));});
+  return {miss,have};
+}
+function ndMissing(ct,r){
+  const {miss,have}=ndMissList(ct,r.you.concat(r.docs)); if(!miss.length&&!have.length)return '';
+  return (miss.length?'<div class="nd-miss">'+ndList('Missing or wrong',miss.map(ndDates))+'</div>':'<p class="rsa-body rsa-mt4"><b>Nothing is missing.</b> Each document still has to be read before approval.</p>')+ndList('On file',have.map(ndDates));
+}
+// The day the oldest of these began, only from a true date ("On file" is the age of the record, not of the wait).
+function ndTeamFrom(needs,ct){const t=ndToday(),a=needs.map(x=>ndTeamWhen({you:[x],docs:[]},ct)).filter(w=>w.at&&w.at<=t&&!/^On file/.test(w.text)).map(w=>w.at);return a.length?Math.min(...a):0;}
+// One plain line for "Claude is handling": what is being checked, or who we are waiting on.
+const ndCheckTitle=x=>/^Check their documents/.test(x)?'documents and drone check':/^Claude to chase first/.test(x)?'documents to put right':ndDates(x);
+function ndClaudeSays(ct,needs){const x=needs[0]||'', miss=ndMissList(ct,needs).miss;
+  if(/^Claude to chase first: /.test(x))return 'Waiting on them: '+x.slice(23);
+  if(/^Insurance expire/.test(x))return 'Waiting on them for new insurance'; if(/^Operator ID expire/.test(x))return 'Waiting on them for a new Operator ID';
+  if(/^No insurance date/.test(x))return 'Checking the insurance date'; if(/Operator ID/.test(x))return 'Checking the Operator ID'; if(/^No base postcode/.test(x))return 'Waiting on them for a base postcode';
+  if(miss.length)return 'Waiting on them: '+miss[0]+(miss.length>1?', and '+(miss.length-1)+' more':'');
+  return /^Extra drone/.test(x)?'Checking their insurance covers this drone':/^Drone cover/.test(x)?'Checking the cover for this drone':'Checking their documents';}
+// Opens the person's row in Team at the part that needs doing, not at the top.
+const ndSpotOf=t=>/^(Insurance expire|No insurance date)/.test(t)?'ins':/^(Operator ID|No Operator ID)/.test(t)?'op':/^No base postcode/.test(t)?'base':/^(Extra drone|Drone cover)/.test(t)?'drones':/Make both/.test(t)?'both':/^(Documents do not match|You took this drone off)/.test(t)?'check':'docs';
+function ndGoto(id,spot){
+  ndClose();openCtr(id);
+  const row=document.querySelector('details.ctr[data-id="'+CSS.escape(id)+'"]');if(!row)return;
+  const fold=row.closest('#ctrs-others');if(fold)fold.open=true;
+  const lbl=t=>{const x=[...row.querySelectorAll('.ctr-lbl')].find(e=>e.textContent.trim()===t);return x&&x.parentElement;}, inp=t=>{const x=row.querySelector('input[title="'+t+'"]');return x&&x.closest('.ctr-doc');};
+  const el={ins:()=>inp('Insurance expiry'),op:()=>inp('Operator ID expiry'),base:()=>{const x=row.querySelector('#bpc-'+CSS.escape(id));return x&&x.closest('.ctr-doc');},drones:()=>lbl('Other drones'),check:()=>lbl('Main drone check'),
+    both:()=>{const x=[...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='Make both');return x&&x.parentElement;},docs:()=>null}[spot]()||row.querySelector('.ctr-body').firstElementChild;
+  if(!el)return;
+  const dt=spot==='check'&&el.querySelector('details');if(dt)dt.open=true;
+  setTimeout(()=>{el.scrollIntoView({behavior:'auto',block:'center'});el.classList.add('flash','nd-spot');try{el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}catch(e){}setTimeout(()=>el.classList.remove('flash','nd-spot'),2600);},140);
+}
+// Call and Email open the phone's own apps. They send nothing.
+function ndContact(phone,mail){const out=[],t=String(phone||'').replace(/[^\d+]/g,''),m=String(mail||'').trim();
+  if(/^\+?\d{7,15}$/.test(t))out.push({k:'open',icon:'phone',label:'Call',url:'tel:'+t});
+  if(/^[^\s@<>"'()?&]+@[^\s@<>"'()?&]+\.[^\s@<>"'()?&]+$/.test(m))out.push({k:'open',icon:'mail',label:'Email',url:'mailto:'+encodeURIComponent(m).replace(/%40/g,'@')});return out;}
+const ndPhoneOf=id=>{const f=(window._covFlyers||[]).find(x=>x.id===id);return f&&f.phone||'';};
+function ndPerson(id){const c=ndCtr(id);return ndContact(ndPhoneOf(id),c&&c.email);}
+function ndPersonByName(n){const s=String(n||'').trim().toLowerCase(),l=s?((data&&data.contractors)||[]).filter(c=>String(c.name||'').trim().toLowerCase()===s):[];return l.length===1?ndPerson(l[0].id):[];}
+
+// ── Later: hidden on this device until a UK day. Only the item's key, that day and a short fingerprint are kept, no names. ──
+const ND_SNOOZE='rs_owner_later';
+function ndStore(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:d;}catch(e){return d;}}
+function ndSave(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+const ndHash=s=>{let h=2166136261;for(const c of String(s)){h=Math.imul(h^c.codePointAt(0),16777619)>>>0;}return h.toString(36);};
+const ndMonday=()=>{const t=ndToday(),wd=new Date(t*DAY_MS).getUTCDay();return t+((8-wd)%7||7);};   // the next Monday
+function ndHidden(it){const s=ndStore(ND_SNOOZE,{})[it.key];return !!(s&&!it.when.lock&&s.h===ndHash(it.sig||it.title)&&Number(s.u)>ndToday()&&Number(s.u)<=ndToday()+8);}
+function ndHide(it,until){const s=ndStore(ND_SNOOZE,{});Object.keys(s).forEach(k=>{if(!(Number((s[k]||{}).u)>ndToday()))delete s[k];});s[it.key]={u:until,h:ndHash(it.sig||it.title)};
+  if(!ndSave(ND_SNOOZE,s)){ndToast('Could not save that on this device, so it stays in the list.');return;}
+  refreshBadges();ndToast('Hidden on this device until '+ndWhen(ndDayIso(until))+'.',()=>ndUnhide(it.key));}
+function ndUnhide(k){const s=ndStore(ND_SNOOZE,{});delete s[k];ndSave(ND_SNOOZE,s);refreshBadges();}
+
+// ── Undo: Dismiss, Done and Clear wait 7 seconds before the call is made. Leaving the page makes the call straight away. ──
+// Dismiss and Done are also kept in a short list on this device (ids only) until the Worker answers, so if the phone closes the
+// page too fast they are sent next time it opens. Clear is not: the same job could have been marked again since.
+const ND_UNDO_MS=7000, ND_BOX='rs_owner_unsent'; window._ndGone=window._ndGone||{}; let ndWait=null, ndToastT=null;
+function ndToast(msg,undo,ms){const t=$('nd-toast');clearTimeout(ndToastT);$('nd-toast-m').textContent=msg;const b=$('nd-undo');b.hidden=!undo;b.onclick=undo?()=>{ndToastOff();undo();}:null;t.hidden=false;ndToastT=setTimeout(ndToastOff,ms||ND_UNDO_MS);
+  if(undo&&ndKey){try{b.focus({preventScroll:true});}catch(e){}}}
+function ndToastOff(){clearTimeout(ndToastT);const h=$('nd-h'),on=document.activeElement===$('nd-undo');$('nd-toast').hidden=true;if(on){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+function ndBox(f){const v=ndStore(ND_BOX,[]);const n=f(Array.isArray(v)?v:[]);ndSave(ND_BOX,n);return n;}
+const ndSame=(x,c)=>x&&x.p===c.p&&JSON.stringify(x.b)===JSON.stringify(c.b);
+function ndLater(o){
+  ndFlush(false);   // only one at a time can be undone: the one before goes now
+  o.keys.forEach(k=>{window._ndGone[k]=1;}); ndWait=o;
+  if(o.box)ndBox(l=>l.concat(o.calls.map(c=>({t:Date.now(),p:c.p,b:c.b}))).slice(-40));
+  o.timer=setTimeout(()=>{if(ndWait===o)ndFlush(false);},ND_UNDO_MS);
+  if(o.draw)o.draw(); refreshBadges();
+  o.undo=()=>{if(ndWait!==o)return;clearTimeout(o.timer);ndWait=null;o.keys.forEach(k=>{delete window._ndGone[k];});if(o.box)ndBox(l=>l.filter(x=>!o.calls.some(c=>ndSame(x,c))));if(o.draw)o.draw();refreshBadges();};
+  ndToast(o.msg,o.undo);
+}
+async function ndCall(c){try{const r=await api(c.p,'POST',c.b,true);return r.ok?'ok':(r.status>=400&&r.status<500?'no':'fail');}catch(e){return 'fail';}}
+async function ndFlush(leaving){
+  const o=ndWait;if(!o)return;ndWait=null;clearTimeout(o.timer);ndToastOff();
+  let res=[];
+  if(leaving)res=await Promise.all(o.calls.map(ndCall));else for(const c of o.calls)res.push(await ndCall(c));
+  if(o.box)ndBox(l=>l.filter(x=>!o.calls.some((c,i)=>ndSame(x,c)&&(res[i]!=='fail'||!leaving))));
+  const ok=res.every(x=>x==='ok');
+  if(!ok&&!(leaving&&o.box)){o.keys.forEach(k=>{delete window._ndGone[k];});if(o.draw)o.draw();refreshBadges();if(ndWait)ndToast('The one before did not save, so it is back. '+ndWait.msg,ndWait.undo);else ndToast('That did not save, so it is back in your list. Try again.');}
+  try{await o.reload();}catch(e){}
+  if(ok&&!o.box)o.keys.forEach(k=>{delete window._ndGone[k];});   // a cleared job can be marked again later
+  refreshBadges();
+}
+// Anything a closed page did not get through. Young ones are left alone: another tab may still be offering Undo.
+let ndDraining=false;
+async function ndDrain(){
+  if(ndDraining||!localStorage.getItem(TK))return;const all=ndStore(ND_BOX,[]);if(!Array.isArray(all)||!all.length)return;
+  const now=Date.now(),okPath=/^\/owner\/(storm-dismiss|schedule-done|suggestion-done)$/;
+  ndBox(l=>l.filter(x=>x&&okPath.test(x.p)&&now-x.t<7*DAY_MS));
+  const due=all.filter(x=>x&&okPath.test(x.p)&&now-x.t>=15000&&now-x.t<7*DAY_MS);
+  if(all.some(x=>x&&now-x.t<15000))setTimeout(ndDrain,16000);
+  if(!due.length)return;ndDraining=true;let sent=0;
+  try{for(const x of due){const r=await ndCall(x);if(r!=='fail'){sent++;ndBox(l=>l.filter(y=>!(ndSame(y,x)&&y.t===x.t)));}}}finally{ndDraining=false;}
+  if(sent){for(const f of [loadStorm,loadSched,loadSuggestions]){try{await f();}catch(e){}}}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')ndFlush(true);else{refreshBadges();ndDrain();}});
+window.addEventListener('pagehide',()=>{ndFlush(true);});
+let ndKey=false;document.addEventListener('keydown',()=>{ndKey=true;},true);document.addEventListener('pointerdown',()=>{ndKey=false;},true);
+
+// The list waits until every list behind it has answered once (4 seconds at most), so rows do not jump under a thumb.
+const ND_LOADERS=['loadReviews','loadRedo','loadExtras','loadPartners','loadSched','loadStorm','loadSuggestions','loadHealth'], ndSeen={}; let ndT0=0, ndReadyNow=false;
+ND_LOADERS.forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=async function(){try{return await f.apply(this,arguments);}finally{ndSeen[n]=1;setTimeout(refreshBadges,0);}};});
+function ndReady(){if(ndReadyNow)return true;if(typeof data==='undefined'||!data)return false;if(!ndT0){ndT0=Date.now();setTimeout(refreshBadges,4050);}ndReadyNow=ND_LOADERS.every(n=>ndSeen[n])||Date.now()-ndT0>=4000;return ndReadyNow;}
+// Each item: key, icon, lead ('' | warn | bad), kind (small label), title, sub, badge [cls,text], when (see above), detail()
 function ndCollect(){
   const out=[];
   // 1. reports to approve
   (typeof reviewList!=='undefined'?reviewList:[]).forEach(j=>{
     const name=j.client||j.address||'Job with no client name';
     out.push({key:'rev:'+j.id,icon:'report',lead:'',kind:'Report to approve',title:'Approve report: '+name,sub:[j.address&&j.address!==name?j.address:'',j.writer].filter(Boolean).join(' · '),
-      badge:j.earlierFeedback?['warn','Resubmitted']:['info','First'],detail:()=>ndReview(j)});
+      badge:j.earlierFeedback?['warn','Resubmitted']:['info','First'],
+      when:ndFirstOf(ndDue(j.dueAt,'The report is due to the client','Due'),ndSince(j.submittedAt,'Sent in'),ndJob(j.date)),job:j.date,detail:()=>ndReview(j)});
   });
   // 2. extras to price before billing
   (window._exJobs||[]).forEach(j=>{
@@ -1308,186 +1604,245 @@ function ndCollect(){
     const diff=EX_ROWS.reduce((t,[k])=>t+((Number(p[k])||0)-(Number(b[k])||0))*(EX_UNITS[k]||0),0);
     const what=EX_ROWS.filter(([k])=>(p[k]||0)!==(b[k]||0)).map(([k,l])=>l.toLowerCase()).join(', ');
     out.push({key:'ex:'+j.id,icon:'money',lead:'warn',kind:'Extras to price',title:'Extras to price: '+(j.client||'Client'),sub:[what?'Counted: '+what:'',diff?(diff>0?'+':'−')+'£'+Math.abs(diff):'No price change'].filter(Boolean).join(' · '),
-      detail:()=>ndExtras(j)});
+      when:ndFirstOf(ndSince(j.foundAt,'The pilot sent this count'),ndJob(j.date)),job:j.date,detail:()=>ndExtras(j)});
   });
   // 3. referral partners and partner staff to approve
   (window._pAg||[]).forEach(a=>{
     const staff=(window._pSt||[]).filter(s=>s.agencyId===a.id||s.agency===a.name);
-    out.push({key:'pag:'+a.id,icon:'firm',lead:'',kind:'Referral partner to approve',title:'New partner: '+a.name,sub:['Firm'+(staff.length?' and '+staff.length+' staff':''),a.created?'signed up '+ndDay(a.created):''].filter(Boolean).join(' · '),detail:()=>ndFirm(a,staff)});
+    out.push({key:'pag:'+a.id,icon:'firm',lead:'',kind:'Referral partner to approve',title:'New partner: '+a.name,sub:['Firm'+(staff.length?' and '+staff.length+' staff':''),a.contact||''].filter(Boolean).join(' · '),when:ndSince(a.created,'Signed up'),claude:ndNewPartner(a),from:ndDayNo(a.created),detail:()=>ndFirm(a,staff)});
   });
   (window._pSt||[]).forEach(a=>{
-    out.push({key:'pst:'+a.id,icon:'person',lead:'',kind:'Partner staff to approve',title:'Partner staff: '+a.name,sub:[a.agency,a.branch].filter(Boolean).join(', '),detail:()=>ndStaff(a)});
+    out.push({key:'pst:'+a.id,icon:'person',lead:'',kind:'Partner staff to approve',title:'Partner staff: '+a.name,sub:[a.agency,a.branch].filter(Boolean).join(', '),when:ndSince(a.created,'Signed up'),claude:ndNewPartner(a),from:ndDayNo(a.created),detail:()=>ndStaff(a)});
   });
   // 4. team: waiting on you, merged with contractor documents (one row per person)
-  (window._teamRows||[]).forEach(r=>{
-    const first=r.you[0]||r.docs[0]||'Check their details', n=r.you.length+r.docs.length;
-    const docLike=/insurance|operator|expire|document|cover/i.test(first);
-    out.push({key:'team:'+r.id,icon:docLike?'shield':'person',lead:docLike?'warn':'',kind:'Team',title:r.name+': '+first,sub:[r.role,n>1?(n-1)+' more to do':''].filter(Boolean).join(' · ')||'Team',detail:()=>ndTeam(r)});
+  // Split 16 Dec 2026: his decisions stay in "Needs you"; every document and drone check goes to "Claude is handling".
+  const people=(window._teamRows||[]).map(r=>Object.assign({},r,{all:r.you.concat(r.docs)}));
+  ((typeof data!=='undefined'&&data&&data.claudeFirst)||[]).forEach(c=>{const t=(c.reasons||[]).join('; ');if(!t)return;let r=people.find(x=>x.id===c.id);if(!r){r={id:c.id,name:c.name,role:(ndCtr(c.id)||{}).role||'',you:[],docs:[],them:[],all:[]};people.push(r);}r.all=r.all.concat('Claude to chase first: '+t);});
+  people.forEach(r=>{
+    const ct=ndCtr(r.id), pt=ndParty(ct||r,r.all), {job}=pt; let {his,rest}=pt;
+    const from=rest.length?ndTeamFrom(rest,ct):0, stale=!!from&&ndToday()-from>ND_CLAUDE_DAYS;   // not cleared in time: back to him, on one row
+    if(stale){his=his.concat(rest);rest=[];}
+    const row=(needs,claude)=>{const p={id:r.id,name:r.name,role:r.role,you:needs,docs:[],them:r.them||[],claude,job:claude?null:job}, first=needs[0], bad=!claude&&!!job, only=!claude&&stale&&!pt.his.length, w=ndTeamWhen(p,ct);
+      out.push({key:(claude?'cteam:':'team:')+r.id,claude,icon:claude||!/^Asked/.test(first)?'shield':'person',lead:claude?'':(bad?'bad':'warn'),kind:'Team',title:r.name+': '+(claude||only?ndCheckTitle(first):ndDates(first)),
+        stale:!claude&&stale,sub:claude||only?ndClaudeSays(ct,needs):[bad?'Job '+ndIn(ndDayNo(job.date)-ndToday())+' is at risk':r.role,needs.length>1?(needs.length-1)+' more to do':''].filter(Boolean).join(' · ')||'Team',
+        when:bad?Object.assign({},w.due?w:ndJob(job.date),{lock:'they have a job coming up and this has to be in force for it'}):w,sig:needs.join('|'),detail:()=>ndTeam(p)});};
+    if(his.length)row(his,false); if(rest.length)row(rest,true);
   });
   // 5. drones approved automatically, to look over
   ((typeof data!=='undefined'&&data&&data.droneAudit)||[]).forEach(d=>{
-    out.push({key:'da:'+d.contractorId+':'+d.id,icon:'drone',lead:d.status==='starts'?'warn':'',kind:'Drone approved automatically',title:'Check drone: '+d.name,sub:[d.model,'approved automatically'].filter(Boolean).join(' · '),detail:()=>ndDrone(d)});
+    out.push({key:'da:'+d.contractorId+':'+d.id,icon:'drone',lead:'',kind:'Drone approved automatically',title:d.name+': drone approved automatically',sub:[d.model,'looking it over'].filter(Boolean).join(' · '),claude:true,from:ndDayNo(d.checkedAt),when:ndSince(d.checkedAt,'Approved automatically'),detail:()=>ndDrone(d)});
   });
   // 6. photos being redone
   (window._redo||[]).forEach(j=>{
-    out.push({key:'redo:'+j.id,icon:'camera',lead:j.pilot?'':'warn',kind:'Photos being redone',title:'Photos being redone: '+(j.client||j.address||'Job'),sub:j.pilot?(j.pilot+' · '+(j.told?'Pilot told':'Pilot told within the hour')):'No pilot linked',detail:()=>ndRedo(j)});
+    out.push({key:'redo:'+j.id,icon:'camera',lead:j.pilot?'':'warn',kind:'Photos being redone',title:'Photos being redone: '+(j.client||j.address||'Job'),sub:j.pilot?(j.pilot+' · '+(j.told?'Pilot told':'Pilot told within the hour')):'No pilot linked',when:ndFirstOf(ndSince(j.toldAt,'Pilot told'),ndJob(j.date)),job:j.date,claude:!!j.pilot,from:ndDayNo(j.toldAt),detail:()=>ndRedo(j)});
   });
   // 7. booking changes, and Cal.com not connected
   const sd=window._schedD;
   if(sd){
     (sd.changes||[]).forEach(c=>{
       const lab=(window._schedIcon||{})[c.kind]||'Change';
-      out.push({key:'sch:'+c.id,icon:'calendar',lead:c.warn?'bad':'',kind:'Booking change',title:lab+': '+(c.client||c.address||'Booking'),sub:c.text||'',detail:()=>ndSched(c,lab,sd)});
+      out.push({key:'sch:'+c.id,icon:'calendar',lead:c.warn?'bad':'',kind:'Booking change',title:lab+': '+(c.client||c.address||'Booking'),sub:ndDates(c.text||''),when:ndSchedWhen(c),job:c.kind==='cancel'?'':ndSchedJob(c),claude:!!c.jobId&&!c.warn,from:ndDayNo(c.at),detail:()=>ndSched(c,lab,sd)});
     });
-    if(!sd.calConnected) out.push({key:'calconn',icon:'settings',lead:'bad',kind:'Booking changes',title:'Cal.com booking changes not connected',sub:'Cal.com is not sending booking changes here yet.',detail:()=>ndCal(sd)});
+    if(!sd.calConnected) out.push({key:'calconn',icon:'settings',lead:'bad',kind:'Booking changes',title:'Cal.com booking changes not connected',sub:'Cal.com is not sending booking changes here yet.',when:{lvl:'late',text:'Not connected, no date',why:'',at:0,lock:'booking changes are not reaching this page'},detail:()=>ndCal(sd)});
   }
   // 8. storm alerts
   const sm=window._stormD;
-  if(sm)(sm.alerts||[]).forEach(a=>{
-    out.push({key:'storm:'+a.id,icon:'storm',lead:a.level==='red'?'bad':'warn',kind:'Storm alert',title:'Storm alert: '+(a.title||a.regionName||'Wind warning'),sub:[a.regionName,a.clients==null?'':a.clients+' past client'+(a.clients===1?'':'s')].filter(Boolean).join(' · '),detail:()=>ndStorm(a,sm)});
+  if(sm)stormGroups(sm).filter(g=>g.need).forEach(g=>{const a=g.a;
+    out.push({key:'storm:'+a.id,icon:'storm',lead:a.level==='red'?'bad':'warn',kind:'Storm alert',title:'Storm alert: '+(a.title||a.regionName||'Wind warning'),sub:[a.regionName,stormEndText(g),g.counted?g.left+' past client'+(g.left===1?'':'s')+' to email':'Could not count past clients'].filter(Boolean).join(' · '),
+      when:ndSince(g.issued?ndIso(g.issued):'',g.found?'First seen':'Issued'),sig:g.ids.join()+'|'+g.left,detail:()=>ndStorm(g,sm)});
   });
   // 9. suggestions from contractors
   (window._sug||[]).forEach(x=>{
-    out.push({key:'sug:'+(x.key||x.at),icon:'chat',lead:'',kind:'Suggestion',title:'Suggestion from '+(x.from||'Unknown'),sub:String(x.text||'').replace(/\s+/g,' ').slice(0,90),detail:()=>ndSug(x)});
+    out.push({key:'sug:'+(x.key||x.at),icon:'chat',lead:'',kind:'Suggestion',title:'Suggestion from '+(x.from||'Unknown'),sub:String(x.text||'').replace(/\s+/g,' ').slice(0,90),when:ndSince(x.at,'Sent'),detail:()=>ndSug(x)});
   });
   // 10. system health problems (everything that is fine stays in Settings and health)
   const hd=window._healthD;
   const calRow=out.some(x=>x.key==='calconn');
   if(hd&&Array.isArray(hd.checks))hd.checks.filter(c=>c.level!=='green'&&!(calRow&&/cal\.com/i.test(c.name||'')&&/booking/i.test((c.name||'')+' '+(c.detail||'')))).forEach(c=>{
-    out.push({key:'hl:'+(c.key||c.name),icon:'warn',lead:c.level==='red'?'bad':'warn',kind:'System health',title:c.name||'System check',sub:c.detail||'',detail:()=>ndHealth(c)});
+    out.push({key:'hl:'+(c.key||c.name),icon:'warn',lead:c.level==='red'?'bad':'warn',kind:'System health',title:c.name||'System check',sub:ndDates(c.detail||''),
+      when:c.level==='red'?{lvl:'late',text:'Not working now',why:'The check does not say when it started.',at:0,lock:'it is not working'}:{lvl:'none',text:'No date',why:'The check does not say when it started.',at:0},detail:()=>ndHealth(c)});
   });
-  return out;
+  // A job today or tomorrow keeps its item in the list, whatever else the item's date says.
+  const today=ndToday();
+  out.forEach((it,n)=>{it.n=n;const l=it.when.lock||ndJobLock(it.job);if(l)it.when=Object.assign({},it.when,{lock:l});});
+  // Most urgent first, then a real deadline before a wait, then the oldest. Ties keep the fixed order above, so rows do not jump.
+  const R={late:0,soon:1,wait:2,none:3}, T=x=>x.when.at||9e9, K=x=>R[x.when.lvl];
+  // Not cleared in time: back to him. Only where the start date is a true one.
+  out.forEach(it=>{if(it.claude&&it.from&&ndToday()-it.from>ND_CLAUDE_DAYS){it.claude=false;it.stale=true;}if(it.stale){it.lead=it.lead||'warn';it.sub='Claude has not cleared this'+(it.sub?' · '+it.sub:'');}});
+  const list=out.filter(it=>!(window._ndGone||{})[it.key]).sort((a,b)=>K(a)-K(b)||(b.when.due?1:0)-(a.when.due?1:0)||T(a)-T(b)||a.n-b.n);
+  // Claude's list is quiet: the same words, never red or amber
+  list.forEach(it=>{if(it.claude)it.when=Object.assign({},it.when,{lvl:it.when.lvl==='none'?'none':'wait',lock:''});});
+  return list;
 }
+function ndSchedJob(c){if(ndDayNo(c.start))return c.start;const j=((typeof data!=='undefined'&&data&&data.claimed)||[]).find(x=>c.jobId&&x.id===c.jobId);return j?j.date:'';}
+function ndSchedWhen(c){const w=ndSince(c.at,'Changed'),d=c.kind==='cancel'?'':ndSchedJob(c),l=ndJobLock(d);
+  if(l){const j=ndJob(d);return Object.assign({},j,{why:(w.why+' '+j.why).trim()});}
+  return c.warn&&w.lvl==='wait'?Object.assign({},w,{lvl:'soon'}):w;}
 function ndRowHtml(it){
   const lead=it.lead?' rsa-row__lead--'+it.lead:'';
   const badge=it.badge?`<span class="rsa-row__end"><span class="rsa-badge rsa-badge--${it.badge[0]}">${esc(it.badge[1])}</span></span>`:'';
-  return `<button type="button" class="rsa-row" role="listitem" data-nd="${esc(it.key)}"${ndOpenKey===it.key?' aria-current="true"':''}><span class="rsa-row__lead${lead}">${ndIcon(it.icon)}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(it.title)}</span>${it.sub?`<span class="rsa-row__sub">${esc(it.sub)}</span>`:''}</span>${badge}<span class="rsa-row__chev">${ndIcon('chev','')}</span></button>`;
+  return `<button type="button" class="rsa-row" role="listitem" data-nd="${esc(it.key)}"${ndOpenKey===it.key?' aria-current="true"':''}><span class="rsa-row__lead${lead}">${ndIcon(it.icon)}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(it.title)}</span>${it.sub?`<span class="rsa-row__sub">${esc(it.sub)}</span>`:''}${ndChip(it.when)}</span>${badge}<span class="rsa-row__chev">${ndIcon('chev','')}</span></button>`;
 }
 // Builds the list (called from refreshBadges). Only touches the page when something changed. Returns the row count.
+let ndLaterHtml='', ndLaterOpen=false, ndClaudeHtml='', ndClaudeOpen=false;
 function buildNeeds(){
-  ndItems=ndCollect(); ndMap={}; ndItems.forEach(it=>{ndMap[it.key]=it;});
+  const ready=ndReady(), every=ready?ndCollect():[], his=every.filter(it=>!it.claude), cl=every.filter(it=>it.claude), off=his.filter(ndHidden);
+  ndItems=his.filter(it=>!off.includes(it)); ndMap={}; window._teamHis=his.filter(it=>/^team:/.test(it.key)).length; ndItems.concat(cl).forEach(it=>{ndMap[it.key]=it;});
+  if($('nd-load').hidden!==ready)$('nd-load').hidden=ready;
   const html=ndItems.map(ndRowHtml).join('');
-  if(html!==ndLastList){ndLastList=html;$('nd-list').innerHTML=html;}
+  if(html!==ndLastList){const f=document.activeElement,k=f&&f.dataset&&$('nd-list').contains(f)?f.dataset.nd:'';ndLastList=html;$('nd-list').innerHTML=html;
+    if(k){const b=[...$('nd-list').children].find(x=>x.dataset.nd===k);if(b)b.focus({preventScroll:true});}}
   $('nd-list').hidden=!ndItems.length;
   const nb=$('nd-n'); const t=ndItems.length?String(ndItems.length):''; if(nb.textContent!==t)nb.textContent=t; nb.hidden=!ndItems.length;
-  if(ndOpenKey){ if(ndMap[ndOpenKey]) ndRender(ndMap[ndOpenKey]); else ndClose(); }
+  // Hidden for now: what was put off on this device, each with a button to bring it back
+  const s=ndStore(ND_SNOOZE,{}), lh=off.length?`<b>Hidden for now (${off.length})</b> on this device|`+off.map(it=>`<div class="nd-lrow" role="listitem"><span class="rsa-row__body"><span class="rsa-row__title">${esc(it.title)}</span><span class="rsa-small">Back ${esc(ndWhen(ndDayIso(s[it.key].u)))}</span></span><button type="button" class="nd-back" data-back="${esc(it.key)}" aria-label="Bring back: ${esc(it.title)}">Bring back</button></div>`).join(''):'';
+  if(lh!==ndLaterHtml){ndLaterHtml=lh;const i=lh.indexOf('|');$('nd-later').innerHTML=lh.slice(0,i<0?0:i);$('nd-later-list').innerHTML=lh.slice(i+1);}
+  if(!off.length)ndLaterOpen=false;
+  $('nd-later').hidden=!off.length; $('nd-later').setAttribute('aria-expanded',String(ndLaterOpen)); $('nd-later-list').hidden=!ndLaterOpen;
+  // Claude is handling: document and drone checks, closed until opened, with no badge
+  const ch=cl.map(ndRowHtml).join(''), ct='Claude is handling ('+cl.length+')', cb=$('nd-claude');
+  if(ch!==ndClaudeHtml){ndClaudeHtml=ch;$('nd-claude-list').innerHTML=ch;}
+  if(cb.textContent!==ct)cb.textContent=ct; cb.hidden=!cl.length; if(!cl.length)ndClaudeOpen=false;
+  cb.setAttribute('aria-expanded',String(ndClaudeOpen)); $('nd-claude-list').hidden=!ndClaudeOpen;
+  // Warnings that are over or not a roof risk are in Settings. Say so here while any past client was not emailed.
+  const away=ready&&window._stormD?stormGroups(window._stormD).filter(g=>!g.need&&(g.left>0||!g.counted)):[], n=away.reduce((x,g)=>x+g.left,0), u=away.filter(g=>!g.counted).length;
+  const sn=away.length?`${away.length} storm warning${away.length===1?' is':'s are'} over or not a roof risk. `+[n?n+' past client'+(n===1?' was':'s were')+' not emailed.':'',u?'Past clients could not be counted for '+u+'.':''].filter(Boolean).join(' ')+' See storm alerts':'';
+  if($('nd-storm-note').textContent!==sn)$('nd-storm-note').textContent=sn; $('nd-storm-note').hidden=!sn;
+  if(ndOpenKey){ if(ndMap[ndOpenKey]) ndRender(ndMap[ndOpenKey]); else if(ready) ndClose(); }
   ownTitle();
   return ndItems.length;
 }
-// ── detail views ──
+// ── detail views ── each returns {body, acts, note}. acts: {k, label, icon, fn | url | href, main, disabled, a}
+// k says what it does and sets the colour: go (green), open (navy), ask (amber), skip (grey), stop (red).
+const ndNote=t=>'<p class="rsa-small rsa-mt4">'+esc(t)+'</p>';
 function ndReview(j){
   const i=()=>reviewList.findIndex(x=>x.id===j.id);
-  const e=j.evidence, ok=e&&(!e.warnings||!e.warnings.length);
+  const e=j.evidence, ok=e&&(!e.warnings||!e.warnings.length), two=!!safeUrl(j.thermalLink);
   const flight=e?`<div class="rsa-notice${ok?' rsa-notice--info':''} rsa-mt4">${ndIcon(ok?'shield':'warn')}<div><b>Flight check:</b> ${ok?'the flight checks out.':'check the flight.'} <details class="own-why"><summary>Why?</summary>${evidenceHtml(e)}</details></div></div>`:'';
-  const more=[];
-  if(j.photoRedo) more.push({label:'Photos being redone (already marked)',disabled:true});
-  else more.push({label:'Photos need redoing',fn:()=>redoTick(i())});
-  if(safeUrl(j.photosLink)) more.push({label:'Open photos',href:j.photosLink});
-  const body=ndKv([['Property',j.address||'Not on file'],['Job date',j.date||'Not on file'],['Written by',j.writer||'Unknown'],
+  const acts=[{k:'go',main:true,icon:'tick',label:'Approve',fn:()=>reviewReport(i(),'approve')}];
+  if(safeUrl(j.reportLink))acts.push({k:'open',icon:'report',label:two?'Open the roof report':'Open the report',a:'open-roof',fn:()=>openReview(i(),'roof')});
+  if(two)acts.push({k:'open',icon:'report',label:'Open the thermal report',a:'open-thermal',fn:()=>openReview(i(),'thermal')});
+  if(safeUrl(j.photosLink))acts.push({k:'open',icon:'camera',label:'Open photos',href:j.photosLink});
+  ndPersonByName(j.writer).forEach(x=>acts.push(Object.assign(x,{label:x.label+' writer'})));
+  acts.push({k:'ask',icon:'chat',label:'Request changes',a:'second',fn:()=>reviewReport(i(),'changes')});
+  if(!j.photoRedo)acts.push({k:'ask',icon:'camera',label:'Photos need redoing',fn:()=>redoTick(i())});
+  const body=ndKv([['Property',j.address||'Not on file'],['Job date',ndWhen(j.date)||'Not on file'],['Written by',j.writer||'Unknown'],
       j.surveyType&&j.surveyType!=='Roof report'?['Survey',j.surveyType+(j.surveyType==='Report + thermal'?' (two reports: check both)':'')]:null,
       ['Reference',j.ref],j.score>0?['RoofScore',String(j.score)]:null,
-      ['Submission',`<span class="rsa-badge rsa-badge--${j.earlierFeedback?'warn':'info'}">${j.earlierFeedback?'Resubmitted':'First submission'}</span>`,1]])+
-    (j.earlierFeedback?`<div class="rsa-notice rsa-notice--info rsa-mt4"><div><b>Your earlier note:</b> ${esc(j.earlierFeedback)}</div></div>`:'')+
-    `<div class="rsa-btnrow rsa-mt4">${safeUrl(j.reportLink)?`<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block" data-a="open-roof">${ndIcon('report')} ${safeUrl(j.thermalLink)?'Open the roof report':'Open the report'}</button>`:''}${safeUrl(j.thermalLink)?`<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block" data-a="open-thermal">${ndIcon('report')} Open the thermal report</button>`:''}</div>`+flight;
-  return {body,local:{'open-roof':()=>openReview(i(),'roof'),'open-thermal':()=>openReview(i(),'thermal')},
-    main:{label:'Approve',fn:()=>reviewReport(i(),'approve')},second:{label:'Request changes',fn:()=>reviewReport(i(),'changes')},more};
+      ['Submission',`<span class="rsa-badge rsa-badge--${j.earlierFeedback?'warn':'info'}">${j.earlierFeedback?'Resubmitted':'First submission'}</span>`,1],
+      j.photoRedo?['Photos','Being redone (already marked)']:null])+
+    (j.earlierFeedback?`<div class="rsa-notice rsa-notice--info rsa-mt4"><div><b>Your earlier note:</b> ${esc(j.earlierFeedback)}</div></div>`:'')+flight;
+  return {body,acts};
 }
 function ndExtras(j){
-  return {body:'<div class="own-exhost" data-ex="'+esc(j.id)+'"></div>',ex:j.id,
-    main:{label:'Approve new price',fn:()=>exDecide(j.id,'approve')},second:{label:'Keep original price',fn:()=>exDecide(j.id,'keep')}};
+  return {body:'<div class="own-exhost" data-ex="'+esc(j.id)+'"></div>',ex:j.id,acts:[
+    {k:'go',main:true,icon:'tick',label:'Approve new price',fn:()=>exDecide(j.id,'approve')},
+    {k:'ask',icon:'money',label:'Keep original price',a:'second',fn:()=>exDecide(j.id,'keep')}]};
 }
 function ndFirm(a,staff){
-  return {body:ndKv([['Type',a.type||'Firm'],['Contact',a.contact],['Email',a.email],['Phone',a.phone],['Pays to',a.payee],['Signed up',ndDay(a.created)]])+
-      (staff.length?ndList('Staff waiting with this firm',staff.map(s=>s.name+(s.branch?', '+s.branch:''))):'')+
-      '<p class="rsa-small rsa-mt4">Check the firm and its bank details first. Its referrals can then earn the fee.</p>',
-    main:{label:'Approve firm and its staff',fn:()=>partnerApprove('agency',a.id,true)},second:{label:'Approve firm only',fn:()=>partnerApprove('agency',a.id,false)}};
+  return {body:ndKv([['Type',a.type||'Firm'],['Contact',a.contact],['Email',a.email],['Phone',a.phone],['Pays to',a.payee],['Signed up',ndWhen(a.created)]])+
+      (staff.length?ndList('Staff waiting with this firm',staff.map(s=>s.name+(s.branch?', '+s.branch:''))):'')+ndNote('Check the firm and its bank details first. Its referrals can then earn the fee.'),
+    acts:[{k:'go',main:true,icon:'tick',label:'Approve firm and its staff',fn:()=>partnerApprove('agency',a.id,true)},
+      {k:'go',icon:'firm',label:'Approve firm only',a:'second',fn:()=>partnerApprove('agency',a.id,false)},...ndContact(a.phone,a.email)]};
 }
 function ndStaff(a){
-  return {body:ndKv([['Firm',a.agency],['Branch',a.branch],['Email',a.email],['Code',a.code],['Signed up',ndDay(a.created)]]),
-    main:{label:'Approve',fn:()=>partnerApprove('agent',a.id,false)}};
+  return {body:ndKv([['Firm',a.agency],['Branch',a.branch],['Email',a.email],['Code',a.code],['Signed up',ndWhen(a.created)]]),
+    acts:[{k:'go',main:true,icon:'tick',label:'Approve',fn:()=>partnerApprove('agent',a.id,false)},...ndContact(a.phone,a.email)]};
 }
+const ND_SPOT={docs:'Check documents in Team',ins:'Fix insurance in Team',op:'Fix Operator ID in Team',base:'Add base postcode in Team',drones:'Check the drone in Team',both:'Go to Make both in Team',check:'See the check in Team'};
 function ndTeam(r){
-  return {body:(r.role?ndKv([['Role',r.role]]):'')+ndList('You',r.you)+ndList('Documents',r.docs)+ndList('Waiting on them',r.them)+
-      '<p class="rsa-small rsa-mt4">Their documents, drone approval, area and switches are on their row in Team.</p>',
-    main:{label:'Open '+r.name+' in Team',fn:()=>{ndClose();openCtr(r.id);}}};
+  const ct=ndCtr(r.id), spot=ndSpotOf(r.you[0]||r.docs[0]||''), j=r.job;
+  return {body:(r.role?ndKv([['Role',r.role]]):'')+(j?`<div class="rsa-notice rsa-notice--bad rsa-mt4">${ndIcon('warn')}<div><b>Job at risk.</b> They have a job ${esc(ndIn(ndDayNo(j.date)-ndToday()))}, ${esc(ndWhen(j.date))}${j.client?', for '+esc(j.client):''}.</div></div>`:'')+
+      ndList(r.claude?'Claude is checking':'You',r.you.map(ndDates))+ndMissing(ct,r)+ndList('Waiting on them',r.them.filter(x=>!r.you.includes(x)).map(ndDates))+
+      ndNote('Nothing is approved from here. The button takes you to the right part of their row in Team.'),
+    acts:[{k:'open',main:true,icon:'shield',label:ND_SPOT[spot],fn:()=>ndGoto(r.id,spot)},...ndPerson(r.id)]};
 }
 function ndDrone(d){
-  const res=d.results||[], more=[];
-  if((d.cover||{}).hasDoc) more.push({label:'Open cover document',fn:()=>openDroneDoc(d.contractorId,d.id,'doc')});
-  if((d.cover||{}).hasPhoto) more.push({label:'Open serial label photo',fn:()=>openDroneDoc(d.contractorId,d.id,'photo')});
-  more.push({label:'Open '+d.name+' in Team',fn:()=>{ndClose();openCtr(d.contractorId);}});
-  more.push({label:'Revoke this drone',danger:true,fn:()=>upd(d.contractorId,{extraDrone:{id:d.id,approved:false}})});
+  const res=d.results||[], acts=[{k:'go',main:true,icon:'tick',label:'Mark checked',fn:()=>upd(d.contractorId,{auditDrone:{id:d.id}})}];
+  if((d.cover||{}).hasDoc) acts.push({k:'open',icon:'shield',label:'Cover document',fn:()=>openDroneDoc(d.contractorId,d.id,'doc')});
+  if((d.cover||{}).hasPhoto) acts.push({k:'open',icon:'camera',label:'Serial photo',fn:()=>openDroneDoc(d.contractorId,d.id,'photo')});
+  acts.push({k:'open',icon:'person',label:'Open in Team',fn:()=>ndGoto(d.contractorId,d.id==='main'?'check':'drones')},...ndPerson(d.contractorId));
+  acts.push({k:'stop',icon:'cross',label:'Revoke this drone',fn:()=>{if(!confirm('Revoke the '+(d.model||'drone')+' for '+(d.name||'this pilot')+'? They cannot fly jobs with it until you approve it again.'))return;return upd(d.contractorId,{extraDrone:{id:d.id,approved:false}});}});
   return {body:ndKv([['Drone',d.model],['Serial',d.serial],['Cover',droneCoverLine(d),1],['Checks',res.filter(x=>x.ok).length+' of '+res.length+' passed']])+
       (d.status==='starts'?`<div class="rsa-notice rsa-mt4">${ndIcon('warn')}<div>Cover starts ${esc(coverDay((d.cover||{}).start))}.</div></div>`:'')+
-      (res.length?`<details class="own-why rsa-mt4"><summary>Check results</summary><ul class="own-ul">${res.map(x=>`<li>${x.ok?'Pass':'Fail'}: ${esc(x.label)}${!x.ok&&x.detail?' ('+esc(x.detail)+')':''}</li>`).join('')}</ul></details>`:''),
-    main:{label:'Mark checked',fn:()=>upd(d.contractorId,{auditDrone:{id:d.id}})},more};
+      (res.length?`<details class="own-why rsa-mt4"><summary>Check results</summary><ul class="own-ul">${res.map(x=>`<li>${x.ok?'Pass':'Fail'}: ${esc(x.label)}${!x.ok&&x.detail?' ('+esc(ndDates(x.detail))+')':''}</li>`).join('')}</ul></details>`:''),acts};
 }
 function ndRedo(j){
   const i=()=>(window._redo||[]).findIndex(x=>x.id===j.id);
-  return {body:ndKv([['Property',j.address||'Not on file'],['Pilot',j.pilot||'None yet'],['Pilot told',j.pilot?(j.told?'Yes':'Within the hour'):'No pilot linked'],['What is needed',j.note||'No note']]),
-    main:{label:'Clear (photos are fine)',fn:()=>redoClear(i())}};
+  return {body:ndKv([['Property',j.address||'Not on file'],['Job date',ndWhen(j.date)],['Pilot',j.pilot||'None yet'],['Pilot told',j.pilot?(j.told?(ndWhen(j.toldAt)||'Yes'):'Within the hour'):'No pilot linked'],['What is needed',j.note||'No note']]),
+    acts:[{k:'go',main:true,icon:'tick',label:'Clear (photos are fine)',fn:()=>redoClear(i())},...ndPersonByName(j.pilot).map(x=>Object.assign(x,{label:x.label+' pilot'}))]};
 }
 function ndSched(c,lab,sd){
-  const at=Date.parse(c.at||'');
-  return {body:ndKv([['Change',lab],['Client',c.client],['Property',c.address],['When',isNaN(at)?'':new Date(at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})]])+
-      (c.text?`<p class="rsa-body rsa-mt4">${esc(c.text)}</p>`:'')+(c.warn?`<div class="rsa-notice rsa-notice--bad rsa-mt4">${ndIcon('warn')}<div>${esc(c.warn)}</div></div>`:'')+
-      (sd.clientEmailReady?'':'<p class="rsa-small rsa-mt4">The weather reschedule email to clients is not connected yet.</p>'),
-    main:{label:'Done',fn:()=>schedDone(c.id)}};
+  return {body:ndKv([['Change',lab],['Client',c.client],['Property',c.address],['When',ndWhen(c.at)]])+
+      (c.text?`<p class="rsa-body rsa-mt4">${esc(ndDates(c.text))}</p>`:'')+(c.warn?`<div class="rsa-notice rsa-notice--bad rsa-mt4">${ndIcon('warn')}<div>${esc(ndDates(c.warn))}</div></div>`:'')+
+      (sd.clientEmailReady?'':ndNote('The weather reschedule email to clients is not connected yet.')),
+    acts:[{k:'go',main:true,icon:'tick',label:'Done',fn:()=>schedDone(c.id)}]};
 }
 function ndCal(sd){
   return {body:'<p class="rsa-body">Cal.com is not sending booking changes here yet.</p><p class="rsa-small rsa-mt2">Once connected, client reschedules and cancellations will update the job automatically.</p>'+
-      (sd.clientEmailReady?'':'<p class="rsa-small rsa-mt4">The weather reschedule email to clients is not connected yet.</p>'),
-    main:{label:'Connect Cal.com',fn:()=>connectCal()}};
+      (sd.clientEmailReady?'':ndNote('The weather reschedule email to clients is not connected yet.')),
+    acts:[{k:'go',main:true,icon:'calendar',label:'Connect Cal.com',fn:()=>connectCal()}]};
 }
-function ndStorm(a,d){
-  const left=(a.clients||0)-(a.sent||0);
-  const who=a.clients==null?'Could not count past clients.':`${a.clients} past client${a.clients===1?'':'s'} in this region${a.sent?`, ${a.sent} already emailed`:''}.`;
-  const more=[{label:'Dismiss',fn:()=>stormDismiss(a.id)},{label:'Storm settings and ad links',fn:()=>{ndClose();showTab('settings');const s=$('storm-sec');if(s)s.scrollIntoView({block:'start'});}}];
-  if(a.link) more.unshift({label:'Open on the Met Office site',href:a.link});
-  return {body:ndKv([['Level',a.level||'Wind'],['Region',a.regionName],['Issued',String(a.issued||'').slice(0,22)]])+`<p class="rsa-body rsa-mt4">${esc(who)}</p><div class="rsa-small rsa-mt2">${stormStateLine(a.storm,d.autoSend)}</div>`+
-      '<p class="rsa-small rsa-mt4">Send once the storm has passed, so the email lands when people are checking their roofs.'+(d.emailReady?'':' The client email Zap is not connected yet.')+'</p>',
-    main:left>0?{label:`Email ${left} client${left===1?'':'s'}`,fn:()=>stormSend(a.id,left),disabled:!d.emailReady}:null,more};
+const ndStormGo=()=>{ndClose();showTab('settings');const s=$('storm-sec');if(s)s.scrollIntoView({block:'start'});};
+function ndStorm(g,d){
+  const a=g.a, left=g.left, acts=[];
+  if(left>0)acts.push({k:'ask',main:true,icon:'mail',label:`Email ${left} client${left===1?'':'s'}`,fn:()=>stormSend(a.id,left),disabled:!d.emailReady});
+  if(safeUrl(a.link))acts.push({k:'open',icon:'storm',label:'Open Met Office site',href:a.link});
+  acts.push({k:'open',icon:'settings',label:'Storm settings',fn:ndStormGo},{k:'skip',icon:'cross',label:'Dismiss',fn:()=>stormDismissAll(g.ids)});
+  return {body:ndKv([['Level',a.level||'Wind'],['Region',a.regionName],[g.found?'First seen':'Issued',ndWhen(g.issued)],g.end?[g.end>Date.now()?'Ends':'Ended',ndWhen(g.end)]:null,g.ids.length>1?['Warnings',g.ids.length+' for the same weather, shown as one']:null])+
+      `<p class="rsa-body rsa-mt4">${esc(stormWho(g))}</p><div class="rsa-small rsa-mt2">${stormStateLine(a.storm,d.autoSend)}</div>`+
+      ndNote('Send once the storm has passed, so the email lands when people are checking their roofs.'+(d.emailReady?'':' The client email Zap is not connected yet.')),acts};
 }
 function ndSug(x){
-  const at=Date.parse(x.at||'');
-  return {body:ndKv([['From',x.from||'Unknown'],['Role',x.role],['Page',x.page],['Sent',isNaN(at)?'':new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})]])+`<p class="rsa-body rsa-mt4 own-pre">${esc(x.text)}</p>`,
-    main:{label:'Done',fn:()=>{const i=(window._sug||[]).indexOf(x);return sugDone(i<0?(window._sug||[]).findIndex(y=>y.key===x.key):i);}}};
+  return {body:ndKv([['From',x.from||'Unknown'],['Role',x.role],['Page',x.page],['Sent',ndWhen(x.at)]])+`<p class="rsa-body rsa-mt4 own-pre">${esc(x.text)}</p>`,
+    acts:[{k:'go',main:true,icon:'tick',label:'Done',fn:()=>{const i=(window._sug||[]).indexOf(x);return sugDone(i<0?(window._sug||[]).findIndex(y=>y.key===x.key):i);}},...ndPersonByName(x.from)]};
 }
 function ndHealth(c){
-  return {body:`<div class="rsa-notice${c.level==='red'?' rsa-notice--bad':''}">${ndIcon('warn')}<div><b>${c.level==='red'?'Not working':'Needs a look'}.</b> ${esc(c.detail||'')}</div></div>`,
-    main:{label:'Open Settings and health',fn:()=>{ndClose();showTab('settings');if(typeof loadSysHealth==='function')loadSysHealth();}}};
+  return {body:`<div class="rsa-notice${c.level==='red'?' rsa-notice--bad':''}">${ndIcon('warn')}<div><b>${c.level==='red'?'Not working':'Needs a look'}.</b> ${esc(ndDates(c.detail||''))}</div></div>`,
+    acts:[{k:'open',main:true,icon:'settings',label:'Open Settings and health',fn:()=>{ndClose();showTab('settings');if(typeof loadSysHealth==='function')loadSysHealth();}}]};
 }
 // ── the detail panel: a sheet on a phone, the right-hand column on a desktop ──
 const ndWide=()=>window.matchMedia('(min-width:900px)').matches;
-function ndBtn(b,cls,a){return b?`<button type="button" class="rsa-btn ${cls}" data-a="${a}"${b.disabled?' disabled':''}>${esc(b.label)}</button>`:'';}
+const ND_ORDER=['go','open','ask','skip','stop'];   // the same order on every item
+function ndFoot(acts){
+  const btn=(b,n)=>{b.a=b.a||(b.main?'main':'b'+n);const cls=`rsa-btn nd-b nd-${b.k}${b.main?' nd-main nd-wide':''}`, inner=ndIcon(b.icon||'chev')+'<span>'+esc(b.label)+'</span>';
+    if(b.href)return `<a class="${cls}" data-l="${b.a}" href="${safeUrl(b.href)||'#'}" target="_blank" rel="noopener">${inner}</a>`;
+    if(b.url)return `<a class="${cls}" data-l="${b.a}" href="${esc(b.url)}">${inner}</a>`;
+    ndActs[b.a]=b.fn;return `<button type="button" class="${cls}" data-a="${b.a}"${b.disabled?' disabled':''}>${inner}</button>`;};
+  acts.forEach((b,n)=>{b.n=n;});
+  return ND_ORDER.map(k=>{const g=acts.filter(b=>b.k===k).sort((x,y)=>(y.main?1:0)-(x.main?1:0));if(!g.length)return '';
+    const rest=g.filter(b=>!b.main).length, cols=rest<=1?1:(rest===3||rest>=5?3:2);
+    return `<div class="nd-grp nd-grp--${cols}${k==='stop'?' nd-grp--stop':''}">${g.map(b=>btn(b,b.n)).join('')}</div>`;}).join('');
+}
+const ndChip=w=>`<span class="nd-chip nd-chip--${w.lvl}">${esc(w.text)}</span>`;
 function ndRender(it){
-  const d=it.detail()||{}; ndActs={};
-  const local=d.local||{}; Object.keys(local).forEach(k=>{ndActs[k]=local[k];});
-  if(d.main)ndActs.main=d.main.fn; if(d.second)ndActs.second=d.second.fn;
-  const more=d.more||[]; more.forEach((m,k)=>{ndActs['m'+k]=m.fn;});
-  const foot=ndBtn(d.second,'rsa-btn--secondary','second')+ndBtn(d.main,'rsa-btn--primary','main')+(more.length?`<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--icon" data-a="more" aria-label="More actions" aria-expanded="${!$('nd-more').hidden}" title="More actions">${ndIcon('more')}</button>`:'');
-  const moreHtml=more.map((m,k)=>m.href?`<a class="rsa-row own-mrow" href="${safeUrl(m.href)||'#'}" target="_blank" rel="noopener"><span class="rsa-row__body"><span class="rsa-row__title">${esc(m.label)}</span></span></a>`
-      :`<button type="button" class="rsa-row own-mrow${m.danger?' own-danger':''}" data-a="m${k}"${m.disabled?' disabled':''}><span class="rsa-row__body"><span class="rsa-row__title">${esc(m.label)}</span></span></button>`).join('');
-  const sig=it.key+'|'+it.title+'|'+it.sub+'|'+d.body+'|'+foot+'|'+moreHtml;
+  const d=it.detail()||{}, acts=(d.acts||[]).slice(); ndActs={};
+  if(it.stale)d.body+=ndNote('Claude has not cleared this in '+ND_CLAUDE_DAYS+' days, so it is back in your list.');
+  if(it.claude)d.body+=ndNote('Claude is handling this. You do not need to do anything.');
+  else if(it.when.lock)d.body+=ndNote('This stays in your list because '+it.when.lock+'.');
+  else{ acts.push({k:'skip',icon:'later',label:'Remind me tomorrow',a:'later1',fn:()=>ndHide(ndMap[it.key]||it,ndToday()+1)},{k:'skip',icon:'later',label:'Remind me next week',a:'later7',fn:()=>ndHide(ndMap[it.key]||it,ndMonday())});
+    d.body+=ndNote('Remind me hides this on this device only, until that morning. Next week means Monday.'); }
+  const body=`<p class="nd-when">${ndChip(it.when)} ${esc(it.when.why)}</p>`+(d.body||''), foot=ndFoot(acts);
+  const sig=it.key+'|'+it.title+'|'+it.sub+'|'+body+'|'+foot;
   if(sig===ndLastHtml) return;
-  const keepMore=ndLastHtml.split('|')[0]===it.key&&!$('nd-more').hidden;
+  const held=ndLastHtml.split('|')[0]===it.key&&document.activeElement&&$('nd-foot').contains(document.activeElement)?(document.activeElement.dataset.a||document.activeElement.dataset.l):'';
   ndLastHtml=sig;
   $('nd-kind').textContent=it.kind||''; $('nd-title').textContent=it.title; $('nd-sub').textContent=it.sub||'';
   // the extras box keeps its count boxes (and anything typed) by moving the box itself, not copying it
   const host0=$('nd-body').querySelector('.own-exhost'), oldEx=host0&&host0.firstElementChild;
-  $('nd-body').innerHTML=d.body||'';
+  $('nd-body').innerHTML=body;
   if(d.ex){ const host=$('nd-body').querySelector('.own-exhost'); const fresh=$('extras').querySelector('#exj-'+CSS.escape(d.ex));
     const node=fresh||oldEx; if(fresh&&oldEx&&oldEx!==fresh)oldEx.remove(); if(node&&host)host.appendChild(node); if(node)exRecalc(d.ex); }
   else if(oldEx&&!$('extras').querySelector('#'+CSS.escape(oldEx.id))) $('extras').appendChild(oldEx);
   $('nd-foot').innerHTML=foot; $('nd-foot').hidden=!foot;
-  $('nd-more-list').innerHTML=moreHtml; $('nd-more').hidden=!(keepMore&&moreHtml);
+  if(held){const f=$('nd-foot').querySelector(`[data-a="${held}"],[data-l="${held}"]`);if(f)f.focus({preventScroll:true});}
 }
 function ndOpen(key){
   const it=ndMap[key]; if(!it) return;
   const sh=$('nd-sheet'); const same=ndOpenKey===key;
-  ndOpenKey=key; if(!same){ndLastHtml='';$('nd-more').hidden=true;}
+  ndOpenKey=key; if(!same)ndLastHtml='';
   ndRender(it);
-  document.querySelectorAll('#nd-list .rsa-row').forEach(r=>r.setAttribute('aria-current',r.dataset.nd===key?'true':'false'));
+  document.querySelectorAll('#nd-list .rsa-row,#nd-claude-list .rsa-row').forEach(r=>r.setAttribute('aria-current',r.dataset.nd===key?'true':'false'));
   if(ndWide()){ sh.classList.add('rsa-sheet--inline'); $('nd-claimed-wrap').hidden=true; sh.hidden=false; sh.classList.add('rsa-open'); const p=sh.querySelector('.rsa-sheet__panel'); try{p.setAttribute('tabindex','-1');p.focus({preventScroll:true});}catch(e){}
     const r=sh.getBoundingClientRect(); if(r.top<0||r.top>window.innerHeight*0.6) sh.scrollIntoView({block:'start'}); }
   else { sh.classList.remove('rsa-sheet--inline'); if(window.RSAppNav&&RSAppNav.openSheet) RSAppNav.openSheet(sh); else { sh.hidden=false; sh.classList.add('rsa-open'); document.documentElement.classList.add('rsa-sheet-open'); } }
@@ -1498,8 +1853,8 @@ function ndCleanup(){
   if(ex&&!$('extras').querySelector('#'+CSS.escape(ex.id))) $('extras').appendChild(ex);
   sh.classList.remove('rsa-sheet--inline','rsa-open'); sh.hidden=true; $('nd-claimed-wrap').hidden=false;
   if(!document.querySelector('.rsa-sheet.rsa-open')) document.documentElement.classList.remove('rsa-sheet-open');
-  ndOpenKey=null; ndLastHtml=''; $('nd-body').innerHTML=''; $('nd-more').hidden=true;
-  document.querySelectorAll('#nd-list .rsa-row[aria-current]').forEach(r=>r.removeAttribute('aria-current'));
+  ndOpenKey=null; ndLastHtml=''; $('nd-body').innerHTML='';
+  document.querySelectorAll('#nd-list .rsa-row[aria-current],#nd-claude-list .rsa-row[aria-current]').forEach(r=>r.removeAttribute('aria-current'));
 }
 function ndClose(){
   if(!ndOpenKey&&$('nd-sheet').hidden) return;
@@ -1515,16 +1870,19 @@ $('nd-list').addEventListener('click',e=>{const r=e.target.closest('[data-nd]');
 $('nd-sheet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;
   const a=b.dataset.a;
-  if(a==='more'){ const m=$('nd-more'); m.hidden=!m.hidden; b.setAttribute('aria-expanded',String(!m.hidden)); if(!m.hidden){const f=m.querySelector('.rsa-row');if(f)f.focus({preventScroll:true});m.scrollIntoView({block:'nearest'});} return; }
   const fn=ndActs[a]; if(typeof fn!=='function') return;
-  if(/^m\d/.test(a)) $('nd-more').hidden=true;
   try{ await fn(); }catch(err){ console.error(err); }
 });
+$('nd-later').addEventListener('click',()=>{ndLaterOpen=!ndLaterOpen;refreshBadges();});
+$('nd-later-list').addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){ndUnhide(b.dataset.back);const f=$('nd-later-list').querySelector('.nd-back')||$('nd-list').querySelector('[data-nd]');if(f)f.focus({preventScroll:true});}});
+$('nd-claude').addEventListener('click',()=>{ndClaudeOpen=!ndClaudeOpen;refreshBadges();});
+$('nd-claude-list').addEventListener('click',e=>{const r=e.target.closest('[data-nd]');if(r)ndOpen(r.dataset.nd);});
+$('nd-storm-note').addEventListener('click',()=>{window._stormPast=true;const f=$('storm-past');if(f)f.open=true;ndStormGo();});
 // desktop right column: who has claimed what right now (all of it is in Jobs)
 function drawClaimedSide(){
   const el=$('nd-claimed'); if(!el||!data) return;
   const list=(data.claimed||[]).slice(0,6);
-  el.innerHTML=list.length?list.map(j=>`<button type="button" class="rsa-row" data-go-jobs="1"><span class="rsa-row__lead">${ndIcon(/report/i.test(j.kind||'')?'report':'drone')}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(j.client||j.address||'Job with no client name')}${j.date?', '+esc(j.date):''}</span><span class="rsa-row__sub">${esc([j.by,j.kind].filter(Boolean).join(' · '))}</span></span><span class="rsa-row__chev">${ndIcon('chev','')}</span></button>`).join('')
+  el.innerHTML=list.length?list.map(j=>`<button type="button" class="rsa-row" data-go-jobs="1"><span class="rsa-row__lead">${ndIcon(/report/i.test(j.kind||'')?'report':'drone')}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(j.client||j.address||'Job with no client name')}${j.date?', '+esc(ndWhen(j.date)||j.date):''}</span><span class="rsa-row__sub">${esc([j.by,j.kind].filter(Boolean).join(' · '))}</span></span><span class="rsa-row__chev">${ndIcon('chev','')}</span></button>`).join('')
     :'<div class="rsa-row own-norow"><span class="rsa-row__body"><span class="rsa-row__sub">Nothing claimed right now.</span></span></div>';
 }
 $('nd-claimed').addEventListener('click',e=>{if(e.target.closest('[data-go-jobs]'))showTab('jobs');});
@@ -1555,6 +1913,8 @@ try{ const sp=sessionStorage.getItem('rs-an-pending')||''; if(sp==='owner|notify
 // No Refresh button: the dashboard reloads itself when you come back to it after two minutes or more
 var _ownLoadedAt=Date.now();
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&Date.now()-_ownLoadedAt>120000&&localStorage.getItem(TK)&&$('app').style.display!=='none'){ _ownLoadedAt=Date.now(); load(); } });
+setInterval(refreshBadges,60000);   // so "Today" turns into "1 day" while the page stays open
+ndDrain();
 if(typeof refreshBadges==='function') refreshBadges();
 </script>
 <script>
