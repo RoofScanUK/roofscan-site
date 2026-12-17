@@ -380,7 +380,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
         <section data-today="team"><div class="lbl"><span>Team: waiting on you</span><span id="teamact-n" class="small"></span></div><div class="box" id="teamact"></div></section>
         <section data-today="droneaudit"><div class="lbl"><span>Drones approved automatically</span><span id="da-n" class="small"></span></div><div class="box" id="droneaudit"></div></section>
         <section data-today="needs"><div class="lbl"><span>Contractor documents</span><span id="needs-n" class="small"></span></div><div id="needs"></div></section>
-        <section data-today="suggest"><div class="lbl"><span>Suggestions from contractors</span><span id="sug-n"></span></div><div class="box" id="suggest"><div class="empty">Loading…</div></div></section>
+        <section data-today="suggest"><div class="lbl"><span>Ideas from people using the portals</span><span id="sug-n"></span></div><div class="box" id="suggest"><div class="empty">Loading…</div></div></section>
         <section data-today="health"><div class="lbl"><span>System health</span><span id="health-n" class="small"></span></div><div class="box pad" id="health"><span class="muted small">Checking…</span></div></section>
       </div>
       </div>
@@ -718,10 +718,10 @@ async function redoClear(i){
 }
 async function loadSuggestions(){
   const r=await api('/owner/suggestions');
-  if(!r.ok){$('suggest').innerHTML='<div class="empty">Could not load suggestions.</div>';return;}
+  if(!r.ok){$('suggest').innerHTML='<div class="empty">Could not load ideas.</div>';return;}
   const list=r.data.suggestions||[];
   $('sug-n').textContent=list.length?list.length:'';
-  $('suggest').innerHTML=list.length?list.map((s,i)=>`<div class="item"><div class="ch"><span class="name">${esc(s.from||'Unknown')}</span><span class="chip">${esc(s.role||'')}</span></div><div class="muted small" style="margin-bottom:6px;">${esc(new Date(s.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} &middot; ${esc(s.page||'')}</div><div style="white-space:pre-line;font-size:13.5px;">${esc(s.text)}</div><div class="btnrow" style="margin-top:10px;"><span class="grow"></span><button class="btn sec" onclick="sugDone(${i})">Done</button></div></div>`).join(''):'<div class="empty">No suggestions yet.</div>';
+  $('suggest').innerHTML=list.length?list.map((s,i)=>`<div class="item"><div class="ch"><span class="name">${esc(s.from||'Unknown')}</span><span class="chip">${esc(s.portal||s.role||'')}</span></div><div class="muted small" style="margin-bottom:6px;">${esc(new Date(s.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} &middot; ${esc((s.portal?[s.role,s.part]:[s.page]).filter(Boolean).join(', '))}${s.state&&s.state!=='Sent'?' &middot; '+esc(s.state):''}</div><div style="white-space:pre-line;font-size:13.5px;overflow-wrap:anywhere;">${esc(s.text)}</div>${s.comment?`<div class="muted small" style="white-space:pre-line;margin-top:8px;overflow-wrap:anywhere;"><b>Claude:</b> ${esc(s.comment)}</div>`:''}<div class="btnrow" style="margin-top:10px;"><span class="grow"></span><button class="btn sec" onclick="sugDone(${i})">Done</button></div></div>`).join(''):'<div class="empty">No ideas yet.</div>';
   window._sug=list;
 }
 // ── Referral partners (13 Nov 2026): new firms and their staff sign up as Pending and earn nothing until approved here ──
@@ -1673,9 +1673,9 @@ function ndCollect(){
     out.push({key:'storm:'+a.id,icon:'storm',lead:a.level==='red'?'bad':'warn',kind:'Storm alert',title:'Storm alert: '+(a.title||a.regionName||'Wind warning'),sub:[a.regionName,stormEndText(g),g.counted?g.left+' past client'+(g.left===1?'':'s')+' to email':'Could not count past clients'].filter(Boolean).join(' · '),
       when:ndSince(g.issued?ndIso(g.issued):'',g.found?'First seen':'Issued'),sig:g.ids.join()+'|'+g.left,detail:()=>ndStorm(g,sm)});
   });
-  // 9. suggestions from contractors
+  // 9. ideas from people using the portals
   (window._sug||[]).forEach(x=>{
-    out.push({key:'sug:'+(x.key||x.at),icon:'chat',lead:'',kind:'Suggestion',title:'Suggestion from '+(x.from||'Unknown'),sub:String(x.text||'').replace(/\s+/g,' ').slice(0,90),when:ndSince(x.at,'Sent'),detail:()=>ndSug(x)});
+    out.push({key:'sug:'+(x.key||x.at),icon:'chat',lead:'',kind:'Idea from a portal',title:x.page==='automatic alert'?'Automatic alert from the report generator':'Idea from '+(x.from||'Unknown'),sub:(x.portal?x.portal+': ':'')+String(x.text||'').replace(/\s+/g,' ').slice(0,90),when:ndSince(x.at,'Sent'),detail:()=>ndSug(x)});
   });
   // 10. system health problems (everything that is fine stays in Settings and health)
   const hd=window._healthD;
@@ -1816,7 +1816,7 @@ function ndStorm(g,d){
       ndNote('Send once the storm has passed, so the email lands when people are checking their roofs.'+(d.emailReady?'':' The client email Zap is not connected yet.')),acts};
 }
 function ndSug(x){
-  return {body:ndKv([['From',x.from||'Unknown'],['Role',x.role],['Page',x.page],['Sent',ndWhen(x.at)]])+`<p class="rsa-body rsa-mt4 own-pre">${esc(x.text)}</p>`,
+  return {body:ndKv([['From',x.from||'Unknown'],['Portal',x.portal],['Role',x.role],x.portal?['Part',x.part]:['Page',x.page],['Status',x.state],['Sent',ndWhen(x.at)],["Claude's comment",x.comment]])+`<p class="rsa-body rsa-mt4 own-pre">${esc(x.text)}</p>`,
     acts:[{k:'go',main:true,icon:'tick',label:'Done',fn:()=>{const i=(window._sug||[]).indexOf(x);return sugDone(i<0?(window._sug||[]).findIndex(y=>y.key===x.key):i);}},...ndPersonByName(x.from)]};
 }
 function ndHealth(c){
@@ -2050,7 +2050,7 @@ window.RS_REFRESH={
   restore:s=>{ if(!s) return; window._ctrOpen=s.open; window._ctrsOpen=s.others; window._stormPast=s.past; drawOverview(); const b=s.jf&&document.querySelector('#jf button[data-jf="'+s.jf+'"]'); if(b) b.click(); }
 };
 </script>
-<script src="app-refresh.js?v=20261216" defer></script>
+<script src="app-refresh.js?v=20261216b" defer></script>
 <script src="push-notify.js" defer></script>
 <script src="token-renew.js" data-keys="rs_owner_token"></script>
 </body>

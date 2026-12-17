@@ -180,6 +180,7 @@ body{margin:0;background:var(--rsa-paper);}
       <div class="rsa-card"><dl class="rsa-kv"><dt>Name</dt><dd id="acct-kv-name">-</dd><dt>Firm</dt><dd id="acct-kv-firm">-</dd><dt>Email</dt><dd id="acct-kv-email">-</dd></dl></div>
       <button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block" id="account" onclick="doLogout()">Sign out</button>
       <div class="rsa-card"><div class="rsa-cap">Referral fee</div><p class="rf-fee rsa-mt2">Your firm receives the referral fee once your referral's inspection is complete and paid: £50, or 10% of the job on bigger jobs, whichever is higher. Nothing is paid to individuals.</p></div>
+      <div data-rs-notes="referral"></div>
     </div>
   </section>
 </main>
@@ -529,7 +530,8 @@ window.RS_REFRESH = {
   }catch(e){}
 })();
 </script>
-<script src="app-refresh.js?v=20261216" defer></script>
+<script src="app-refresh.js?v=20261216b" defer></script>
+<script src="portal-notes.js?v=20261216" defer></script>
 <script src="token-renew.js" data-keys="rs_referral_token"></script>
 </body>
 </html>

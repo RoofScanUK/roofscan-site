@@ -246,6 +246,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
           <button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block hide" id="out" onclick="signOut()">Sign out</button>
         </div>
       </div>
+      <div class="rsa-mt5" data-rs-notes="trade" style="max-width:640px"></div>
     </section>
   </div>
 </main>
@@ -566,7 +567,8 @@ window.RS_REFRESH = {
   loadAll().catch(function(){ showGate('Could not load', 'Check your signal, then open this page again. You are still signed in.'); });
 })();
 </script>
-<script src="app-refresh.js?v=20261216" defer></script>
+<script src="app-refresh.js?v=20261216b" defer></script>
+<script src="portal-notes.js?v=20261216" defer></script>
 <script src="token-renew.js" data-keys="rs_trade_token"></script>
 </body>
 </html>
