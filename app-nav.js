@@ -99,6 +99,8 @@
           { k: 'team', l: 'Team', icon: 'team', g: 'business', href: 'owner.html#team', page: 'owner', tab: 'team', badge: '#tb-team' },
           { k: 'money', l: 'Money', icon: 'money', g: 'business', href: 'owner.html#money', page: 'owner', tab: 'money', badge: '#tb-money' }],
         more: [
+          // Quotes (17 Dec 2026): every quote, in and out of area. In the More sheet on a phone, under Daily in the sidebar.
+          { k: 'quotes', l: 'Quotes', icon: 'leads', g: 'daily', href: 'owner.html#quotes', page: 'owner', tab: 'quotes' },
           { k: 'reps', l: 'Sales Partners', icon: 'reps', g: 'business', href: 'sales.html?view=owner', page: 'sales' },
           { k: 'gen', l: 'Report generator', icon: 'reports', g: 'business', href: 'reports.html', page: 'reports', top: 1 },
           { k: 'settings', l: 'Settings and health', icon: 'settings', g: 'system', href: 'owner.html#settings', page: 'owner', tab: 'settings', badge: '#tb-settings' },

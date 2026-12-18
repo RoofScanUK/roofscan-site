@@ -120,6 +120,21 @@ details.ctr>summary:hover{background:#FAF8F2;}
 .ctr-sum-meta{color:var(--muted);font-size:12.5px;}
 .ctr-sum-todo{flex-basis:100%;font-size:12.5px;line-height:1.45;margin-top:-2px;}
 .ctr-body{padding:4px 16px 14px;border-top:1px dashed var(--line);}
+/* Quotes tab (17 Dec 2026) */
+#qf{margin:0 0 12px;}
+#qf .rsa-seg,#qf{max-width:none;}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+.qchips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#E5E1D8);background:#fff;color:var(--navy,#1B2A4A);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+.qchips button[aria-pressed="true"]{background:var(--navy,#1B2A4A);color:#fff;border-color:var(--navy,#1B2A4A);}
+.qchips button span{font-weight:500;opacity:.75;margin-left:4px;}
+.qnote{margin:0 0 10px;line-height:1.5;max-width:680px;}
+#quotes .ctr-sum-name,#quotes dd{overflow-wrap:anywhere;word-break:break-word;min-width:0;}
+#quotes .ctr-sum-name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+#quotes .qacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+#quotes .qacts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;text-decoration:none;}
+#quotes .qnone{margin-top:8px;font-size:12.5px;line-height:1.5;}
+#quotes .qbd{white-space:pre-wrap;font-size:12.5px;line-height:1.5;margin-top:8px;}
+#quotes details.qbd-wrap>summary{cursor:pointer;font-size:13px;font-weight:600;margin-top:8px;}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;}
 .pill.ok{background:#EAF2EC;color:var(--ok);}.pill.warn{background:#F7EFDD;color:#7A5410;}.pill.bad{background:#F6E6E4;color:var(--bad);}.pill.mut{background:#EEF1F6;color:var(--navy);}
 .flash{animation:flashbg 1.6s ease;}@keyframes flashbg{0%,40%{background:#FFF4D6;}100%{background:transparent;}}
@@ -279,7 +294,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
 #rs .nd-spot{outline:3px solid var(--rsa-warn);outline-offset:4px;border-radius:6px;}
 @media(max-width:899.98px){html#rs .wrap input,html#rs .wrap select,html#rs .wrap textarea{font-size:16px;}}
 </style>
-<script src="app-nav.js" data-page="owner" defer></script>
+<script src="app-nav.js?v=20261217a" data-page="owner" defer></script>
 </head>
 <body>
 <div id="login" style="display:none;padding:60px 18px;max-width:420px;margin:0 auto;">
@@ -307,6 +322,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
       <span class="navlbl">Daily</span>
       <button role="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>Today<span class="tb" id="tb-today"></span></button>
       <button role="tab" data-tab="jobs"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Jobs<span class="tb" id="tb-jobs"></span></button>
+      <button role="tab" data-tab="quotes"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>Quotes</button>
       <span class="navlbl">Business</span>
       <button role="tab" data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>Team<span class="tb" id="tb-team"></span></button>
       <button role="tab" data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6.5A4 4 0 0 0 9 9v9M6 13h7M6 18h11"/></svg>Money<span class="tb" id="tb-money"></span></button>
@@ -418,6 +434,19 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
       </div>
     </div>
 
+    <div class="panel" data-panel="quotes" hidden>
+      <!-- Quotes (17 Dec 2026, Takhy Ndiaye Marrero: "How about a general quote tab?"): every quote, newest first. Tap one for the details. -->
+      <div class="qchips" id="qf" role="group" aria-label="Show quotes">
+        <button type="button" data-qf="all" aria-pressed="true">All<span id="qf-all-n"></span></button>
+        <button type="button" data-qf="in" aria-pressed="false">In area<span id="qf-in-n"></span></button>
+        <button type="button" data-qf="out" aria-pressed="false">Out of area<span id="qf-out-n"></span></button>
+        <button type="button" data-qf="booked" aria-pressed="false">Booked<span id="qf-booked-n"></span></button>
+        <button type="button" data-qf="notbooked" aria-pressed="false">Not booked<span id="qf-notbooked-n"></span></button>
+      </div>
+      <div class="muted small qnote" id="q-note"></div>
+      <div class="box" id="quotes"></div>
+    </div>
+
     <div class="panel" data-panel="money" hidden>
       <div class="grid2">
         <section><div class="lbl"><span>Pay run: who you owe</span><span id="pr-n" class="small"></span></div><div class="box pad" id="payrun"><span class="muted small">Loading…</span></div></section>
@@ -456,6 +485,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
   <div id="klist" class="klist">
     <button type="button" data-go="today">Today <span>Things waiting on you</span></button>
     <button type="button" data-go="jobs">Jobs <span>Claimed, stand-downs, missed</span></button>
+    <button type="button" data-go="quotes">Quotes <span>Every quote, in and out of area, booked or not</span></button>
     <button type="button" data-go="team">Team <span>Contractors and coverage map</span></button>
     <button type="button" data-go="money">Money <span>Pay run and trade invoicing</span></button>
     <button type="button" data-go="settings">Settings <span>Notifications, capacity, flight times, booking hours, time off</span></button>
@@ -522,7 +552,7 @@ async function load(){
     if(data){if(!ndWait)ndToast('Could not load the latest. Check your signal and refresh.');return;}
     $('loadfail-why').textContent=navigator.onLine===false?'You are offline. Connect to the internet, then try again.':'The dashboard did not answer. Check your signal and try again.';$('loadfail').hidden=false;return;}
   data=r.data;$('loadfail').hidden=true;$('login').style.display='none';$('app').style.display='block';
-  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();
+  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();loadQuotes();
   drawOverview();
 }
 // keepCtrs: leave the contractor list alone, because something in it is being changed
@@ -736,6 +766,69 @@ async function loadPartners(){
   const firm=a=>`<div class="item"><div class="ch"><span class="name">${esc(a.name)}</span><span class="chip">${esc(a.type||'Firm')}</span></div><div class="muted small" style="margin:2px 0 6px;">${esc(a.contact)} &middot; ${esc(a.email)}${a.phone?' &middot; '+esc(a.phone):''} &middot; pays to ${esc(a.payee)} &middot; signed up ${when(a.created)}</div><button class="btn" onclick="partnerApprove('agency','${esc(a.id)}',true)">Approve firm and its staff</button> <button class="btn sec" onclick="partnerApprove('agency','${esc(a.id)}',false)">Approve firm only</button></div>`;
   const staff=a=>`<div class="item"><div class="ch"><span class="name">${esc(a.name)}</span><span class="chip">Staff</span></div><div class="muted small" style="margin:2px 0 6px;">${esc(a.agency)}${a.branch?', '+esc(a.branch):''} &middot; ${esc(a.email)} &middot; code ${esc(a.code)} &middot; signed up ${when(a.created)}</div><button class="btn" onclick="partnerApprove('agent','${esc(a.id)}',false)">Approve</button></div>`;
   $('partners').innerHTML=n?ag.map(firm).join('')+st.map(staff).join(''):'<div class="empty">No referral partners waiting.</div>';
+}
+// ── Quotes (17 Dec 2026, Takhy Ndiaye Marrero): every quote from the Quotes table, newest first, with filters ──
+// Shows only what each row holds. Call and Email appear only when the row has a usable phone or email.
+let qList=[], qFilter='all', qMeta={};
+const qMatch={all:()=>true,in:q=>q.area==='in',out:q=>q.area==='out',booked:q=>q.booked,notbooked:q=>q.area==='in'&&!q.booked};
+function qSet(f){ if(!qMatch[f]) f='all'; qFilter=f; document.querySelectorAll('#qf button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.qf===f))); qDraw(); }
+document.querySelectorAll('#qf button').forEach(b=>b.addEventListener('click',()=>qSet(b.dataset.qf)));
+async function loadQuotes(){
+  // A dropped connection shows the message below. During a refresh (_rf set) errors go back to the refresh, which keeps the old list.
+  const inRf=!!_rf; let r;
+  try{ r=await api('/owner/quotes'); }catch(e){ if(inRf) throw e; r={ok:false,status:0}; }
+  if(!r.ok||!r.data||!Array.isArray(r.data.quotes)){ if(r.status===401) return; qList=[]; qMeta={failed:true}; qDraw(); return; }
+  qList=r.data.quotes; qMeta={total:Number(r.data.total)||qList.length,jobsChecked:r.data.jobsChecked!==false,partial:!!r.data.partial,counts:r.data.counts||{}};
+  qDraw();
+}
+function qDraw(){
+  const box=$('quotes'); if(!box) return;
+  const keep=window.RSRefresh?RSRefresh.keepOpen(box):()=>{};
+  const counts={all:qList.length,in:0,out:0,booked:0,notbooked:0}; qList.forEach(q=>{['in','out','booked','notbooked'].forEach(k=>{if(qMatch[k](q))counts[k]++;});});
+  Object.keys(counts).forEach(k=>{const e=$('qf-'+k+'-n');if(e)e.textContent=qMeta.failed?'':' '+counts[k];});
+  if(qMeta.failed){ box.innerHTML='<div class="empty">Could not load the quotes. Pull down or press refresh to try again.</div>'; $('q-note').textContent=''; return; }
+  const notes=[];
+  if(qMeta.total>qList.length) notes.push('Newest '+qList.length+' of '+qMeta.total+' shown.');
+  if(!qMeta.jobsChecked) notes.push('Bookings could not be checked just now, so Booked only counts quotes marked Converted.');
+  if(qMeta.partial) notes.push('Some extra details (breakdown, job description) could not be read.');
+  if(qFilter==='out') notes.push('Outside our area people can see their price (without travel) and save it for 10% off if we start covering them within 6 months. Name, email, phone, price and offer are there only when they saved the quote.');
+  if(qFilter==='booked'||qFilter==='notbooked') notes.push('Booked means a job exists with the same email, made after the quote, or the quote is marked Converted.');
+  $('q-note').textContent=notes.join(' ');
+  const when=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});};
+  const short=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});};
+  const okMail=e=>/^[^@\s<>"']+@[^@\s<>"']+\.[^@\s<>"']+$/.test(e||'');
+  const telOf=p=>String(p||'').replace(/[^0-9+]/g,'');
+  const money=n=>'£'+(Math.round(n*100)%100?Number(n).toFixed(2):String(Math.round(n)));
+  const kv=rows=>'<dl class="kv">'+rows.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')+'</dl>';
+  const ukDay=d=>{const t=new Date(String(d)+'T12:00:00Z');return isNaN(t)?'':t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});};
+  const offerTxt=q=>q.offerPct&&q.offerExpires?q.offerPct+'% off'+(q.price!=null?' ('+money(q.price*(100-q.offerPct)/100)+' instead of '+money(q.price)+')':'')+' if we cover the area by '+ukDay(q.offerExpires)+(q.offerExpires<new Date().toISOString().slice(0,10)?'. Ended.':''):'';
+  const stPill=q=>q.booked?'<span class="pill ok">Booked</span>':q.area==='out'?(q.offerPct?'<span class="pill warn">Out of area, quote saved</span>':'<span class="pill warn">Out of area</span>'):`<span class="pill mut">${esc(q.status||'No status')}</span>`;
+  const row=q=>{
+    const place=[q.town,q.area==='out'&&q.region&&q.region!==q.town?q.region:''].filter(Boolean).join(', ');
+    const pc=q.postcode||(q.area==='out'?q.address:'');
+    const mail=okMail(q.email)?q.email:'', tel=telOf(q.phone).length>=6?telOf(q.phone):'';
+    const miles=q.miles==null?'':(q.miles+' mile'+(q.miles===1?'':'s'));
+    const title=(q.name?q.name+', ':'')+(place||pc||q.address||'Place not known')+(pc&&place?' ('+pc+')':'');
+    const acts=(tel?`<a class="btn" href="tel:${esc(tel)}">Call ${esc(q.phone)}</a>`:'')+(mail?`<a class="btn${tel?' sec':''}" href="mailto:${esc(mail)}">Email ${esc(mail)}</a>`:'');
+    const jobs=(q.jobs||[]).map(j=>`<a class="btn sec" href="${esc(j.link)}" target="_blank" rel="noopener">Open job${j.ref?' '+esc(j.ref):''} in Airtable${j.date?', '+esc(j.date):''}</a>`).join('');
+    return `<details class="item ctr" data-id="${esc(q.id)}"><summary><span class="ctr-sum-name">${esc(title)}</span>`
+      +`<span class="pill mut">${esc(q.service||'Service not given')}</span>${stPill(q)}`
+      +`<span class="ctr-sum-meta">${esc(short(q.at))}${q.price!=null?' &middot; '+esc(money(q.price))+(q.area==='out'?' plus travel':''):''}${q.offerExpires?' &middot; Offer expires '+esc(ukDay(q.offerExpires)):''}${q.area==='out'&&miles?' &middot; '+esc(miles)+' outside':''}</span></summary>`
+      +`<div class="ctr-body">${kv([['Asked on',esc(when(q.at))],['Status',esc(q.booked&&q.status!=='Converted'?(q.status?q.status+', then booked':'Booked'):q.status)],['Name',esc(q.name)],
+        ['Email',mail?`<a href="mailto:${esc(mail)}">${esc(mail)}</a>`:esc(q.email)],['Phone',tel?`<a href="tel:${esc(tel)}">${esc(q.phone)}</a>`:esc(q.phone)],
+        ['Property',esc(q.address)],['Town',esc(q.town)],['Area',esc(q.area==='out'&&q.region!==q.town?q.region:'')],['Service',esc(q.service)],['Property type',esc(q.area==='in'||q.price!=null?q.propertyType:'')],
+        ['Price quoted',q.price!=null?esc(money(q.price)+(q.area==='out'?', plus travel (not known until we cover the area)':'')):(q.area==='out'?'None: they did not save a quote':'Not reached: they left before the price')],
+        ['Offer',esc(offerTxt(q))],['Offer expires',esc(q.offerExpires?ukDay(q.offerExpires):'')],
+        ['What the job is',esc(q.job)],['Details left',esc(q.contactAt?when(q.contactAt):'')],['Reason for the scan',esc(q.reason)],
+        ['Outside coverage by',q.area==='out'&&miles?esc('About '+miles):''],['Nearest pilot',esc(q.area==='out'?q.nearest:'')],['No marketing',q.noMarketing&&q.area==='in'?'Ticked: no marketing emails':'']])}`
+      +(q.breakdown?`<details class="qbd-wrap"><summary>Price breakdown</summary><div class="qbd">${esc(q.breakdown)}</div></details>`:'')
+      +(acts||jobs?`<div class="qacts">${acts}${jobs}</div>`:'')
+      +(!acts?`<div class="muted qnone">No way to contact them: no ${q.email?'usable ':''}email or phone on this quote.</div>`:'')
+      +`</div></details>`;
+  };
+  const list=qList.filter(qMatch[qFilter]);
+  box.innerHTML=list.length?list.map(row).join(''):`<div class="empty">${qList.length?'No quotes in this view.':'No quotes yet.'}</div>`;
+  keep();
 }
 async function partnerApprove(kind,id,withStaff){
   if(!confirm(kind==='agency'?'Approve this firm? Check the firm and its bank details first. Its referrals can then earn the fee.':'Approve this staff member? Their referral link will then work.'))return;
@@ -1363,7 +1456,7 @@ function tmCsv(i){
 
 // ═══ Tabs, badges and the Today view ═══
 // Today only shows sections that have something waiting; the badges on each tab say where action is needed.
-const TABS=['today','team','jobs','money','settings'];
+const TABS=['today','team','jobs','quotes','money','settings'];
 function showTab(name){
   if(!TABS.includes(name)) name='today';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
@@ -1374,7 +1467,9 @@ function showTab(name){
   if(name==='team'&&typeof covMap!=='undefined'&&covMap) setTimeout(()=>covMap.invalidateSize(),60);
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-showTab((location.hash||'').slice(1));
+// An out of area alert opens owner.html#outofarea: the Quotes tab, on Out of area (17 Dec 2026).
+const oaHash=location.hash==='#outofarea';
+showTab(oaHash?'quotes':(location.hash||'').slice(1));
 // Per-drone cover (24 Nov 2026): what the pilot typed, what the automatic check found, and the saved document.
 const gbp=n=>'£'+Number(n||0).toLocaleString('en-GB');
 // Cover dates as 2 Dec 2026 (25 Nov 2026).
@@ -1915,7 +2010,7 @@ document.querySelectorAll('#jf button').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('[data-jf-sec]').forEach(s=>{s.hidden=s.dataset.jfSec!==b.dataset.jf;});
 }));
 // page title and date line in the header
-var OWN_TITLES={today:'Today',jobs:'Jobs',team:'Team',money:'Money',settings:'Settings and health'};
+var OWN_TITLES={today:'Today',jobs:'Jobs',quotes:'Quotes',team:'Team',money:'Money',settings:'Settings and health'};
 function ownTitle(name){
   if(!name){const on=document.querySelector('#tabs button.on');name=on?on.dataset.tab:'today';}
   const t=OWN_TITLES[name]||'Today'; if($('pg-title').textContent!==t)$('pg-title').textContent=t;
@@ -1993,13 +2088,17 @@ if((location.hash||'')==='#settings') loadSysHealth();
   dlg.addEventListener('click',e=>{if(e.target===dlg)close();});
   document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();if(dlg.open)close();else open();}});
 })();
+// Run last, once ownTitle and its titles exist (17 Dec 2026).
+function oaGo(){showTab('quotes');qSet('out');}
+if(oaHash) oaGo();
+window.addEventListener('hashchange',()=>{if(location.hash==='#outofarea')oaGo();});
 </script>
 <script>
 // ═══ Refresh (16 Dec 2026): pull down, the button in the header, quick actions, and coming back after two minutes ═══
 // Every list is loaded again with its own loader. A list stays as it is when something in it is half filled in or open, and
 // keeps its old content when the answer is an error. A waiting Undo is never touched: hidden rows stay hidden (_ndGone).
 const RF_BOXES={loadExtras:['extras','nd-body'],loadCap:['cap'],loadDaylight:['dl'],loadHome:['homearea'],loadPayRun:['payrun'],loadTradeAuto:['trade-auto'],loadBalanceAuto:['balance-auto'],loadTradeMonth:['trade-month'],
-  loadCovMap:['covmap'],loadStorm:['storm'],loadQfu:['qfu'],loadSched:['sched'],loadHealth:['health'],loadSeats:['seatsline'],loadReviews:['reviews'],loadRedo:['redo'],loadSuggestions:['suggest'],loadCal:['cal'],loadOoo:['ooo'],loadPartners:['partners']};
+  loadCovMap:['covmap'],loadStorm:['storm'],loadQfu:['qfu'],loadSched:['sched'],loadHealth:['health'],loadSeats:['seatsline'],loadReviews:['reviews'],loadRedo:['redo'],loadSuggestions:['suggest'],loadCal:['cal'],loadOoo:['ooo'],loadPartners:['partners'],loadQuotes:['quotes']};
 const rfFull=id=>{const e=$(id);return !!(e&&e.childNodes.length);};
 const rfCalChanged=()=>{const f=l=>JSON.stringify((l||[]).map(o=>[o.date,o.startTime,o.endTime]).sort());return !!calSched&&f(calOverrides)!==f(calSched.overrides);};
 const RF_OPEN={loadTradeAuto:()=>rfFull('trade-preview'),loadBalanceAuto:()=>rfFull('balance-preview'),loadQfu:()=>rfFull('qfu-list'),loadDaylight:()=>rfFull('dl-prev'),loadCal:rfCalChanged,
@@ -2046,8 +2145,8 @@ window.RS_REFRESH={
   ready:()=>$('app').style.display==='block'&&!!data,
   run:ownRefresh,
   busy:()=>!!ndWait||_saving>0||openIdx>=0||!$('nd-sheet').hidden||Object.values(RF_OPEN).some(f=>f()),
-  save:()=>({open:window._ctrOpen||{},others:!!window._ctrsOpen,past:!!window._stormPast,jf:(document.querySelector('#jf button[aria-pressed="true"]')||{dataset:{}}).dataset.jf}),
-  restore:s=>{ if(!s) return; window._ctrOpen=s.open; window._ctrsOpen=s.others; window._stormPast=s.past; drawOverview(); const b=s.jf&&document.querySelector('#jf button[data-jf="'+s.jf+'"]'); if(b) b.click(); }
+  save:()=>({open:window._ctrOpen||{},others:!!window._ctrsOpen,past:!!window._stormPast,jf:(document.querySelector('#jf button[aria-pressed="true"]')||{dataset:{}}).dataset.jf,qf:qFilter}),
+  restore:s=>{ if(!s) return; window._ctrOpen=s.open; window._ctrsOpen=s.others; window._stormPast=s.past; drawOverview(); const b=s.jf&&document.querySelector('#jf button[data-jf="'+s.jf+'"]'); if(b) b.click(); if(s.qf) qSet(s.qf); }
 };
 </script>
 <script src="app-refresh.js?v=20261216b" defer></script>

@@ -264,6 +264,18 @@ textarea{resize:vertical;}
 .svc-grid .prop-btn{min-width:0;}
 .oa-box{margin-top:4px;padding:16px;border:1.5px solid #E6D3A8;border-radius:14px;background:#FCF6E6;color:var(--navy);font-size:14px;line-height:1.6;}
 .oa-box b{display:block;font-size:15px;margin-bottom:2px;}
+/* 17 Dec 2026: out of area saved quote (price shown, no booking, 10% off offer if we cover the area within 6 months). */
+#oa-save{display:none;margin-top:14px;padding:16px;border:1.5px solid #E6D3A8;border-radius:14px;background:#FCF6E6;color:var(--navy);}
+#book-step-5.oa-mode #oa-save{display:block;}
+#book-step-5.oa-mode.oa-big #oa-save,#book-step-5.oa-mode #tier-grid,#book-step-5.oa-mode #express-wrap,#book-step-5.oa-mode #anytime-wrap,#book-step-5.oa-mode #book-cta-link,#book-step-5.oa-mode #balance-note,#book-step-5.oa-mode .agent-disc,#book-step-5.oa-mode #big-roof label,#book-step-5.oa-mode #big-roof-note,#book-step-5.oa-mode #big-roof-btn{display:none !important;}
+#oa-save h3{font-size:1.05rem;margin:0 0 6px;}
+#oa-save p{font-size:14px;line-height:1.6;margin:0 0 12px;}
+#oa-save label{display:block;font-size:12px;font-weight:600;color:#6B7A8D;margin:10px 0 5px;}
+#oa-save input{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--navy);}
+#oa-save .oa-consent{font-size:12.5px;line-height:1.6;margin:12px 0 0;color:#5B6676;}
+#oa-save .oa-err{display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#FDECEC;color:#8A1F1F;font-size:13.5px;line-height:1.5;}
+#oa-save .btn{width:100%;margin-top:14px;min-height:48px;}
+#oa-save .oa-done{font-size:15px;line-height:1.6;font-weight:600;}
 .oa-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
 .oa-row input{flex:1 1 180px;min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px;background:#fff;color:var(--navy);}
 .oa-row .btn{flex:0 0 auto;padding:12px 18px;font-size:14px;}
@@ -1605,7 +1617,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
           <h2 style="font-size:1.15rem;margin:0 0 6px;">Does your roof have any of these?</h2>
           <p class="muted" style="font-size:13px;margin:0 0 22px;line-height:1.6;">Add any that apply. Skip if none. Our pilot checks these on the day, and if the count is different we adjust your balance up or down and tell you why before you pay.</p>
           <div class="addon-list" id="addon-card"></div>
-          <div class="row-btns"><button class="back-btn" onclick="goStep(2)">← Back</button><button class="btn full" onclick="goStep(4)">Next: your details →</button></div>
+          <div class="row-btns"><button class="back-btn" onclick="goStep(2)">← Back</button><button class="btn full" id="step3-next" onclick="goStep(oaQuote()?5:4)">Next: your details →</button></div>
         </div>
 
         <div id="book-step-4" style="display:none;">
@@ -1643,7 +1655,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
 
         <div id="book-step-5" style="display:none;">
           <h2 style="font-size:1.15rem;margin:0 0 6px;">Your inspection price</h2>
-          <p class="muted" style="font-size:13px;margin:0 0 16px;line-height:1.6;">Here's your full breakdown. Ready to book whenever you are.</p>
+          <p class="muted" id="step5-intro" style="font-size:13px;margin:0 0 16px;line-height:1.6;">Here's your full breakdown. Ready to book whenever you are.</p>
           <div class="sv-grid" role="radiogroup" aria-label="Survey type">
             <label class="sv-opt"><input type="radio" name="survey" value="visual" checked onchange="onSurveyChange()"><span><strong>Roof report</strong><span class="sv-sub">Close-up photos of every part of the roof, condition ratings and a written report.</span></span></label>
             <label class="sv-opt"><input type="radio" name="survey" value="thermal" onchange="onSurveyChange()"><span><strong>Thermal leak scan <em id="sv-th-price"></em></strong><span class="sv-sub">For a damp patch or leak you can't trace. Its own report: a heat map showing where water may be getting in. Flown after dark, priced by roof size.</span></span></label>
@@ -1683,10 +1695,26 @@ section[id],#how-it-works{scroll-margin-top:88px;}
             <button type="button" class="btn full" id="big-roof-btn" style="margin-top:10px;" onclick="sendBigRoof()">Request my personal quote</button>
             <div id="big-roof-ok" role="status" style="display:none;font-size:14px;line-height:1.6;margin-top:10px;"></div>
           </div>
+          <div id="oa-save" aria-labelledby="oa-save-h">
+            <div id="oa-form">
+              <h3 id="oa-save-h">We don't cover your area yet</h3>
+              <p>Save your quote and if we start covering your area within 6 months, you'll get 10% off this price.</p>
+              <label for="oa-name">Name</label>
+              <input id="oa-name" type="text" autocomplete="name" maxlength="120" required>
+              <label for="oa-email">Email</label>
+              <input id="oa-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" maxlength="160" required placeholder="you@example.com">
+              <label for="oa-phone">Phone (optional)</label>
+              <input id="oa-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="e.g. 07700 900123">
+              <p class="oa-consent">We'll only use these details to contact you about this quote. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>
+              <div class="oa-err" id="oa-err" role="alert"></div>
+              <button type="button" class="btn" id="oa-btn" onclick="oaSave()">Save my quote</button>
+            </div>
+            <div class="oa-done" id="oa-done" role="status" hidden>Thanks, your quote is saved. We'll email you if we start covering your area.</div>
+          </div>
           <div class="agent-disc" style="display:none;background:#F8F6F0;border:1px solid #E8E4D8;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:14px;"></div>
           <button class="book-cta" id="book-cta-link" onclick="goStep(6)" style="width:100%;border:none;cursor:pointer;font-family:inherit;">Pick your date &amp; pay £50 deposit →</button>
           <div class="muted" style="text-align:center;font-size:12px;line-height:1.8;" id="balance-note"></div>
-          <div style="margin-top:22px;"><button class="back-btn" style="width:auto;padding:9px 18px;font-size:12px;" onclick="goStep(4)">← Edit details</button></div>
+          <div style="margin-top:22px;"><button class="back-btn" id="step5-back" style="width:auto;padding:9px 18px;font-size:12px;" onclick="goStep(oaQuote()?3:4)">← Edit details</button></div>
         </div>
 
         <div id="book-step-6" style="display:none;">
@@ -1817,10 +1845,9 @@ async function heroCheck(){
       out.innerHTML = '<div class="x-pc-ok"><span>Good news, we cover <b>'+pc+'</b>'+(town?' in '+town.replace(/[<>&]/g,''):'')+'.</span>'
         + '<button type="button" class="x-btn" onclick="startFromHero(\''+pc+'\')">Get your price <span class="x-btn-i">&rarr;</span></button></div>';
     } else {
-      out.innerHTML = '<div class="x-pc-no">We don\'t cover '+pc+' yet, but we\'re growing. Leave your email and we\'ll tell you when we do.'
-        + '<div style="display:flex;gap:8px;margin-top:10px;"><input id="hero-wait" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Email for coverage updates">'
-        + '<button type="button" class="x-btn" style="padding:6px 6px 6px 16px;font-size:14px;" onclick="heroWait(\''+pc+'\',\''+town.replace(/[^A-Za-z \-]/g,'')+'\')">Notify me <span class="x-btn-i" style="width:32px;height:32px;">&rarr;</span></button></div>'
-        + '<div class="rs-priv" style="font-size:12px;line-height:1.5;margin-top:8px;">We use your email to tell you when we cover your area. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</div></div>';
+      // 17 Dec 2026: out of area visitors carry on to their exact price and can save it (10% off if we cover them within 6 months).
+      out.innerHTML = '<div class="x-pc-ok"><span>We don\'t cover <b>'+pc+'</b> yet, but you can still see your exact price and save it.</span>'
+        + '<button type="button" class="x-btn" onclick="startFromHero(\''+pc+'\')">See your price <span class="x-btn-i">&rarr;</span></button></div>';
     }
   }catch(e){ out.textContent = "We couldn't check that just now. Please try again in a moment."; }
   finally{ btn.disabled = false; }
@@ -2262,14 +2289,15 @@ async function checkPostcode(raw){
       return;
     }
     if(!cov.covered){
-      postcodeInfo = null;
-      // Outside the area: one short message and ONE email box, so joining the waiting list is a single tap.
-      const pcSafe = String(postcode).replace(/[^A-Z0-9 ]/gi,''), townSafe = String(admin_district||'').replace(/[^A-Za-z \-]/g,'');
-      info.innerHTML = '<div class="oa-box" id="oa-box"><b>We don\'t reach '+pcSafe+' yet.</b>We work across the UK and are adding pilots all the time. Leave your email and we\'ll tell you when we reach you.'
-        + '<div class="oa-row"><input id="wait-email" type="email" inputmode="email" aria-label="Email for coverage updates" autocomplete="email" spellcheck="false" autocapitalize="off" placeholder="you@email.com" onkeydown="if(event.key===\'Enter\'){event.preventDefault();joinWaitlist(\''+pcSafe+'\',\''+townSafe+'\');}">'
-        + '<button type="button" class="btn" id="wait-btn" onclick="joinWaitlist(\''+pcSafe+'\',\''+townSafe+'\')">Notify me</button></div>'
-        + '<div class="rs-priv" style="font-size:12px;line-height:1.5;margin-top:8px;">We use your email to tell you when we cover your area. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</div></div>';
+      // 17 Dec 2026 (Takhy Ndiaye Marrero): outside the area they still see their exact price (without travel, which needs a
+      // pilot), cannot book, and can save the quote for 10% off if we start covering the area within 6 months.
+      postcodeInfo = {postcode, charge: 0, town: admin_district || '', out: true};
+      document.getElementById('postcode-clear').style.display='block';
+      const pcSafe = String(postcode).replace(/[^A-Z0-9 ]/gi,'');
+      info.innerHTML = '<div class="oa-box" id="oa-note"><b>We don\'t cover '+pcSafe+' yet.</b>You can still see your exact price and save your quote. It cannot be booked until we cover your area.</div>';
       info.style.display = 'block';
+      startRoofLookup(latitude, longitude, false);
+      loadAddressList(postcode, latitude, longitude);
       return;
     }
     const charge = cov.travel || 0;
@@ -2415,8 +2443,11 @@ function formErr(stepId, msg, focusId){
   if(f){ const t = f.matches('input,select,textarea,button') ? f : f.querySelector('button,input,select'); if(t){ t.focus({preventScroll:true}); } (t||f).scrollIntoView({behavior:'smooth', block:'center'}); }
 }
 
+// Out of area quote: price shown, no booking (17 Dec 2026).
+function oaQuote(){ return !!(postcodeInfo && postcodeInfo.out); }
 function goStep(n){
   if(paying) return;   // the card is being processed: stay here until it finishes
+  if(oaQuote()){ if(n === 6) return; if(n === 4) n = 5; }   // never booked; no details step (the save form asks instead)
   bstep = n;
   if(n === 6 && window.rsTrack) rsTrack('InitiateCheckout', {value: window._rsLastTotal || 0, currency: 'GBP'});
   for(let i=1;i<=6;i++){ const el=document.getElementById('book-step-'+i); if(el) el.style.display = (i===n?'block':'none'); }
@@ -2429,8 +2460,12 @@ function goStep(n){
     5:["Your inspection price","Here's your full breakdown, ready to book whenever you are."],
     6:["Pick your date","Choose a slot and pay your £50 deposit to confirm."],
   };
+  if(oaQuote()) titles[5] = ["Your price","Your exact price for this roof. We don't cover your area yet, so it cannot be booked today."];
   document.getElementById('book-step-title').textContent = titles[n][0];
   document.getElementById('book-step-sub').textContent = titles[n][1];
+  const s3 = document.getElementById('step3-next'); if(s3) s3.textContent = oaQuote() ? 'Next: see your price →' : 'Next: your details →';
+  const s5b = document.getElementById('step5-back'); if(s5b) s5b.textContent = oaQuote() ? '← Change roof features' : '← Edit details';
+  const s5i = document.getElementById('step5-intro'); if(s5i) s5i.textContent = oaQuote() ? 'Your exact price for this roof, without travel. We don\'t cover your area yet.' : 'Here\'s your full breakdown. Ready to book whenever you are.';
   if(n===3){
     syncExtensionsVisibility();
     // If the lookup is still running when they land on this step, update the row live the
@@ -2596,15 +2631,16 @@ function renderPrice(){
   showBigRoof(bigRoofM2);
   if(bigRoofM2) return;
   const roofPrice = roofPriceForArea(area);
-  const travCharge = postcodeInfo ? postcodeInfo.charge : 0;
+  const oa = oaQuote(), s5 = document.getElementById('book-step-5'); if(s5) s5.classList.toggle('oa-mode', oa);
+  const travCharge = postcodeInfo && !oa ? postcodeInfo.charge : 0;
   const addonTotal = AD.reduce((s,a)=>s+counts[a.id]*a.unit,0);
   const sv = surveyType(), thPrice = thermalPriceForArea(area);
-  const expressOn = !!(document.getElementById('express-opt') && document.getElementById('express-opt').checked) && sv !== 'thermal';   // express is a 24-hour roof report: none on thermal only (same in the Worker)
+  const expressOn = !oa && !!(document.getElementById('express-opt') && document.getElementById('express-opt').checked) && sv !== 'thermal';   // express is a 24-hour roof report: none on thermal only (same in the Worker)
   const thermalPart = sv === 'visual' ? 0 : thPrice;
   const roofPart = sv === 'thermal' ? 0 : roofPrice + addonTotal;   // thermal only has no roof report or roof add-ons
-  const anyOn = anytimeOn() && sv === 'visual';
+  const anyOn = !oa && anytimeOn() && sv === 'visual';
   const anyOff = anyOn ? anytimeOffFor(roofPart) : 0;
-  const lOn = launchOn() && !anyOn, lOff = lOn ? launchOffFor(roofPart) : 0;
+  const lOn = !oa && launchOn() && !anyOn, lOff = lOn ? launchOffFor(roofPart) : 0;
   const total = roofPart + thermalPart + travCharge + (expressOn ? expressFee() : 0) - anyOff - lOff;
   // The most it can be: the same footprint at the mixed pitch factor, same extras, travel, Express and discounts.
   const roofPartMax = sv === 'thermal' ? 0 : roofPriceForArea(area, PITCH_FOR_MAX) + addonTotal;
@@ -2620,6 +2656,7 @@ function renderPrice(){
   if(sv!=='thermal') lines.push(['Roof report'+areaTxt, roofPrice]);
   if(sv!=='visual') lines.push(['Thermal leak scan'+areaTxt+', flown after dark', thPrice]);
   if(travCharge>0) lines.push(['Mileage'+(postcodeInfo?', '+postcodeInfo.postcode:''), travCharge]);
+  if(oa) lines.push(['Plus travel, confirmed when we cover your area', '']);
   if(sv!=='thermal') AD.forEach(a=>{ if(counts[a.id]>0) lines.push([a.label+' ×'+counts[a.id], counts[a.id]*a.unit]); });
   if(expressOn) lines.push([STORM_OFFER ? 'Express (free with Storm Check, £99 saved): report within 24 hours' : expressIncludedOn() ? 'Express included: report within 24 hours of your balance payment' : 'Express: report within 24 hours of your balance payment', expressFee()]);
   if(anyOn) lines.push([anyOff ? 'Any time booking: pilot picks the time' : 'Any time booking: pilot picks the time (already at the £255 minimum)', -anyOff]);
@@ -2629,7 +2666,7 @@ function renderPrice(){
   if(inc) inc.innerHTML = (sv==='thermal' ? 'Thermal drone scan after dark · heat map of likely water ingress · short written findings' : sv==='both' ? 'Drone survey · full written report · photos · condition ratings · Schedule of Works · thermal heat map' : 'Drone survey · full written report · photos · condition ratings · Schedule of Works') + ' · <span id="delivery-line">report 5 working days after payment</span> · checked pilots';
   const dl = document.getElementById('delivery-line'); if(dl) dl.textContent = expressOn ? 'report 24 hours after payment' : 'report 5 working days after payment';
   document.getElementById('total-lines').innerHTML = lines.map(([l,v])=>
-    `<div class="total-row"><span class="l">${l}</span><span class="v">${v<0?'−'+fmt(-v):fmt(v)}</span></div>`).join('');
+    `<div class="total-row"><span class="l">${l}</span><span class="v">${typeof v === 'string' ? v : v<0?'−'+fmt(-v):fmt(v)}</span></div>`).join('');
 
   // Offer the manual "exact price" option whenever we're not fully confident in the area we're
   // pricing from — either because automation couldn't confirm it (isEstimate) or because it did
@@ -2667,6 +2704,7 @@ function renderPrice(){
     express: expressOn, expressFee: expressOn ? expressFee() : 0, expressWhy: expressOn ? (STORM_OFFER ? 'storm' : (expressIncludedOn() ? 'included' : '')) : '',
     anytime: anyOn, anytimeOff: anyOff, launchOff: lOff, travel: travCharge, postcode: postcodeInfo ? postcodeInfo.postcode : '', max: maxTotal
   }; } catch(e) { bd = null; }
+  if(oa){ oaPrice({ total, area, areaSrc: bd ? bd.areaSrc : (isEstimate ? 'estimate' : 'measured') }); return; }   // out of area: saved only through the form below
   captureLead('quoted', total, bd);
 }
 
@@ -2723,11 +2761,12 @@ function showBigRoof(fp){
   hide.forEach(id => { const el = document.getElementById(id); if(el) el.style.display = fp ? 'none' : ''; });
   if(tc) tc.style.display = fp ? 'none' : '';
   box.style.display = fp ? 'block' : 'none';
+  const s5 = document.getElementById('book-step-5'); if(s5) s5.classList.toggle('oa-big', !!fp);
   if(!fp) return;
   const from = bigRoofFrom(fp);
   document.getElementById('big-roof-msg').innerHTML = 'Your roof is about <b>' + fp.toLocaleString('en-GB') + 'm²</b> of footprint, bigger than we price online. '
     + (from ? 'Roofs this size are usually <b>from ' + fmt(from) + '</b>' : 'Roofs over 3,000m² are always quoted personally')
-    + '. Send us the details and we will reply with a personal quote. This cannot be booked online.';
+    + (oaQuote() ? '. We do not cover your area yet. Once we do, we can give you a personal quote.' : '. Send us the details and we will reply with a personal quote. This cannot be booked online.');
   const t = document.getElementById('total-amt'); if(t) t.textContent = from ? 'From ' + fmt(from) : 'Quote';
 }
 async function sendBigRoof(){
@@ -2740,6 +2779,7 @@ async function sendBigRoof(){
     const d = await r.json().catch(()=>({}));
     if(!r.ok){ btn.disabled = false; formErr('book-step-5', d.error || 'That did not send. Please try again in a moment.', 'big-roof-note'); return; }
     ok.textContent = 'Thanks, your request is with us. We will email you a personal quote, usually within 2 working days.'; ok.style.display = 'block'; btn.style.display = 'none';
+    rsLeadOnce('Personal quote request');
   }catch(e){ btn.disabled = false; formErr('book-step-5', 'That did not send. Please try again in a moment.', 'big-roof-note'); }
 }
 
@@ -2752,10 +2792,19 @@ async function sendBigRoof(){
 // which left three rows for one quote. A save made while another is on its way now waits for it, and if several wait only
 // the newest is sent, so every save lands on the same row.
 let leadRecordId = null, leadBusy = false, leadNext = null;
+// 17 Dec 2026: Lead goes to Google and Meta once per page visit, the first time a visitor hands over contact details
+// (quote details step or a personal quote request). It used to rely on leadRecordId, which is only set once the save
+// replies, so going back and forward before that (or a failed save) could send Lead twice. Never a name, email or postcode.
+let rsLeadSent = false;
+function rsLeadOnce(what){
+  if(rsLeadSent || !window.rsTrack) return;
+  rsLeadSent = true;
+  rsTrack('Lead', {content_name: what});
+}
 function captureLead(stage, total, breakdown){
   if(!(contact.name && contact.email && contact.phone && contact.address)) return;
   if(stage === 'details' && leadRecordId) return; // already captured this session
-  if(stage === 'details' && window.rsTrack) rsTrack('Lead', {content_name: 'Quote details entered'});
+  if(stage === 'details') rsLeadOnce('Quote details entered');
   const job = {
     stage,
     propertyType: prop,
@@ -2792,6 +2841,49 @@ function leadSend(job, leaving){
     const next = leadNext; leadNext = null;
     if(next && !(next.stage === 'details' && leadRecordId)) leadSend(next, false);
   });
+}
+// ── Out of area saved quote (17 Dec 2026, Takhy Ndiaye Marrero: "10% off, 6 months", "No promise of when") ──
+// The Worker checks the postcode is outside the area and works the price out again itself before saving it.
+let oaLast = null, oaBusy = false, oaSavedKey = '';
+function oaKey(){ return (postcodeInfo ? postcodeInfo.postcode : '') + '|' + (oaLast ? oaLast.total : ''); }
+function oaPrice(q){
+  oaLast = q;
+  const form = document.getElementById('oa-form'), done = document.getElementById('oa-done');
+  if(!form || !done) return;
+  const saved = !!oaSavedKey && oaSavedKey === oaKey();   // a different postcode or price needs saving again
+  form.hidden = saved; done.hidden = !saved;
+}
+function oaErr(msg, focusId){
+  const e = document.getElementById('oa-err'); if(!e) return;
+  e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none';
+  ['oa-name','oa-email','oa-phone'].forEach(id => { const f = document.getElementById(id); if(f) f.setAttribute('aria-invalid', id === focusId ? 'true' : 'false'); });
+  if(focusId){ const f = document.getElementById(focusId); if(f){ try{ f.focus({preventScroll:true}); }catch(x){} f.scrollIntoView({block:'center'}); } }
+}
+async function oaSave(){
+  if(oaBusy || !oaQuote() || !oaLast) return;
+  if(oaSavedKey && oaSavedKey === oaKey()) return;   // this quote is already saved: never sent twice
+  const v = id => (document.getElementById(id).value || '').trim();
+  const name = v('oa-name'), email = v('oa-email'), phone = v('oa-phone');
+  if(name.length < 2) return oaErr('Enter your name.', 'oa-name');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) return oaErr('Check your email address, for example you@example.com.', 'oa-email');
+  if(phone && !/^(?:\+44|0044|0)[1-9]\d{8,9}$/.test(phone.replace(/[\s().-]/g, ''))) return oaErr('Check your phone number, for example 07700 900123.', 'oa-phone');
+  oaErr('');
+  const btn = document.getElementById('oa-btn'), key = oaKey();
+  oaBusy = true; btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await fetch(LM_API_BASE + '/area-quote-save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      name, email, phone, postcode: postcodeInfo.postcode, address: selectedAddress ? addressLine(selectedAddress.label, postcodeInfo.postcode) : '',
+      propertyType: prop, pitch: pitchType, area: oaLast.area, areaSrc: oaLast.areaSrc, addons: Object.assign({}, counts), shownTotal: oaLast.total }) });
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok){
+      oaErr(r.status === 429 ? 'Too many tries from this connection. Please try again in an hour, or email info@roofscanuk.co.uk.'
+        : (d && typeof d.error === 'string' && r.status < 500 ? d.error : 'We could not save your quote just now. Please try again in a moment.'));
+      return;
+    }
+    oaSavedKey = key;
+    oaPrice(oaLast);
+  }catch(e){ oaErr('We could not save your quote just now. Please check your connection and try again.'); }
+  finally{ oaBusy = false; btn.disabled = false; btn.textContent = 'Save my quote'; }
 }
 // Closing the page while a save is waiting: send it now, so the price is not lost (the Worker puts it on the same row).
 window.addEventListener('pagehide', () => { const next = leadNext; leadNext = null; if(next) leadSend(next, true); });
@@ -3110,7 +3202,13 @@ async function payAndBook(slot){
     });
     const data = await res.json();
     if(!res.ok){ const err = new Error(data.error || 'booking failed'); err.outsideWindow = !!data.outsideWindow; err.termsRequired = !!data.termsRequired; throw err; }
-    if(window.rsTrack) rsTrack('Purchase', {value: window._rsLastTotal || 0, currency: 'GBP'});
+    // Purchase: only here, after the £50 deposit has been taken (depositPaid) AND the Worker confirmed the booking. Once per visit.
+    // Value is the quote total the Worker saved, else the total shown on the page. No personal details.
+    if(window.rsTrack && depositPaid && !window._rsPurchaseSent){
+      window._rsPurchaseSent = true;
+      const pv = (typeof data.quoteTotal === 'number' && data.quoteTotal > 0) ? data.quoteTotal : (window._rsLastTotal || 0);
+      rsTrack('Purchase', {value: pv, currency: 'GBP', content_name: 'Inspection booked, deposit paid'});
+    }
     document.getElementById('payment-section').style.display = 'none';
     document.getElementById('slot-nav').style.display = 'none';
     document.getElementById('slot-days').style.display = 'none';
@@ -3307,7 +3405,7 @@ async function xContactSend(f){
     const r = await fetch('https://roofscan-api.tiny-voice-ac40.workers.dev/contact-message', { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ name:v('name'), email:v('email'), phone:v('phone'), msg:v('msg'), website:v('website'), page:'contact' }) });
     const d = await r.json().catch(() => ({}));
-    if (r.ok && d.ok) { f.innerHTML = '<h2 class="x-h2 x-h2-sm">Thanks, ' + (v('name').split(' ')[0] || 'we got it').replace(/[<>&]/g,'') + '</h2><p class="x-p">Your message is with us. We reply the same working day, usually by email.</p>'; return; }
+    if (r.ok && d.ok) { if (window.rsTrack) rsTrack('Contact', {content_name: 'Contact form'}); f.innerHTML = '<h2 class="x-h2 x-h2-sm">Thanks, ' + (v('name').split(' ')[0] || 'we got it').replace(/[<>&]/g,'') + '</h2><p class="x-p">Your message is with us. We reply the same working day, usually by email.</p>'; return; }
     if (r.status === 400 || r.status === 429) { if (note) { note.textContent = d.error || 'Please check the form.'; note.style.color = '#C2341F'; } if (btn) { btn.disabled = false; btn.firstChild.textContent = 'Send message '; } return; }
     mailto();
   } catch (e) { mailto(); }

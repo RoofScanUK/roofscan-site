@@ -1,10 +1,16 @@
 /* RoofScan UK: cookie consent + Google Ads tag + Meta (Facebook) pixel.
-   Meta pixel: paste the Pixel ID from Meta Events Manager into PIXEL below. While it is empty, no Meta code loads.
+   Meta pixel: ID set in PIXEL below (17 Dec 2026). Meta, like Google, only loads after the visitor clicks Accept.
    The Google tag only loads after the visitor clicks Accept (UK PECR).
    Choice is remembered for 6 months. window.rsCookieSettings() reopens the banner. */
 (function () {
   var TAG = 'AW-18532768672';
-  var PIXEL = '';   // Meta Pixel ID, e.g. '123456789012345'
+  // ==================== META PIXEL ID ====================
+  // Given by Takhy Ndiaye Marrero on 17 Dec 2026: Events Manager dataset "RoofScan Ads Tool".
+  // Digits only. If it is ever emptied (or is not a 10 to 20 digit number) no Meta code loads and nothing breaks.
+  var PIXEL = '4444272962567817';
+  // =======================================================
+  PIXEL = String(PIXEL == null ? '' : PIXEL).replace(/\s+/g, '');
+  if (!/^\d{10,20}$/.test(PIXEL)) PIXEL = '';
   var KEY = 'rs_cookie_choice';
   var MAX_AGE = 1000 * 60 * 60 * 24 * 182;
 
@@ -46,12 +52,29 @@
   // One call for every step of the quote, sent to Google and Meta only if the visitor accepted cookies.
   // Standard Meta events (Lead, InitiateCheckout, Purchase) use fbq('track'); anything else is a custom event.
   var STANDARD = { Lead: 1, InitiateCheckout: 1, Purchase: 1, ViewContent: 1, Contact: 1 };
+  // 17 Dec 2026: check mode. Open any page with ?rscheck=1 (remembered for this tab) and every rsTrack call is
+  // written to the browser console with where it went, so Lead and Purchase can be checked together with
+  // Meta's Test events once the Pixel ID is in. It only logs on this device; it never sends anything extra.
+  var CHECK = false;
+  try {
+    if (/[?&]rscheck=1(&|$)/.test(location.search)) sessionStorage.setItem('rs_check', '1');
+    CHECK = sessionStorage.getItem('rs_check') === '1';
+  } catch (e) {}
+  function note(name, params, where) {
+    if (!CHECK) return;
+    try { console.log('[RoofScan tracking] ' + name + ' -> ' + where, params); } catch (e) {}
+  }
   window.rsTrack = function (name, params) {
-    if (!loaded) return;
     params = params || {};
-    try { if (window.gtag) gtag('event', name, params); } catch (e) {}
-    try { if (window.fbq) fbq(STANDARD[name] ? 'track' : 'trackCustom', name, params); } catch (e) {}
+    if (!loaded) { note(name, params, 'not sent (no cookie Accept)'); return; }
+    var sent = [];
+    try { if (window.gtag) { gtag('event', name, params); sent.push('Google'); } } catch (e) {}
+    try { if (window.fbq) { fbq(STANDARD[name] ? 'track' : 'trackCustom', name, params); sent.push('Meta ' + (STANDARD[name] ? 'standard' : 'custom')); } } catch (e) {}
+    note(name, params, sent.length ? sent.join(' + ') : 'not sent (no tag loaded)');
   };
+  if (CHECK) {
+    try { console.log('[RoofScan tracking] check mode on. Meta Pixel ' + (PIXEL ? 'set (' + PIXEL + ')' : 'NOT SET: paste the ID into consent.js') + '. Cookie choice: ' + (read() || 'none yet')); } catch (e) {}
+  }
 
   // 15 Dec 2026: the banner is a slim bar pinned to the bottom edge. While it shows, the body gets the same
   // bottom padding (so the end of the page is never hidden) and the home page "Get price" bar sits above it.
