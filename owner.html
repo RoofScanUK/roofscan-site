@@ -152,6 +152,36 @@ details.ctr>summary:hover{background:#FAF8F2;}
 @media(max-width:960px){.grid2{grid-template-columns:1fr;}}
 @media(min-width:520px){html .metrics{grid-template-columns:repeat(4,1fr) !important;}html .metric{border-right:1px solid var(--line) !important;border-bottom:none !important;}html .metric:last-child{border-right:none !important;}}
 @media(max-width:960px){.cols{grid-template-columns:1fr;gap:8px;}.metrics{grid-template-columns:repeat(2,1fr);}.metric:nth-child(2){border-right:none;}.metric:nth-child(-n+2){border-bottom:1px solid var(--line);}.wrap,.top-in{padding-left:16px;padding-right:16px;}.hide-m{display:none;}}
+/* ═══ MAP VIEWS START (18 Dec 2026): pilot map at the top of Team, one view at a time ═══ */
+.mapsec{margin-bottom:22px;}
+.mv-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+#rs .mv-seg,.mv-seg{margin:0;flex:1 1 440px;max-width:640px;font-size:14px;}
+.mv-seg>button{min-height:40px;}
+.mv-find{display:flex;gap:6px;align-items:center;flex:0 1 260px;}
+.mv-find input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;text-transform:uppercase;}
+.mv-find .btn{height:40px;}
+.mv-msg{font-size:12.5px;margin:-6px 0 10px;min-height:0;}
+.mv-msg:empty{display:none;}
+.mv-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start;}
+#covmap{height:460px;border-radius:12px;overflow:hidden;background:#EEF1F4;}
+.mv-side{max-height:520px;overflow:auto;font-size:13px;}
+.mv-h{font-weight:700;color:var(--navy);margin:0 0 6px;font-size:13.5px;}
+.mv-row{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;}
+.mv-row:first-of-type{border-top:none;}
+.mv-row button.mv-go{background:none;border:none;padding:0;font:inherit;color:var(--navy);font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px;}
+.mv-lv{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;text-transform:capitalize;}
+.mv-lv.yellow{background:#FCF1C7;color:#6B5200;}.mv-lv.amber{background:#FBE0C8;color:#8A3D00;}.mv-lv.red{background:#F8D4D4;color:#8F1D1D;}.mv-lv.none{background:#EEF1F6;color:var(--navy);}
+.mvb{display:inline-block;min-width:46px;text-align:center;font-size:11px;font-weight:700;padding:2px 5px;border-radius:6px;line-height:1.3;}
+.mvb.mvb-go{background:#E3F1E8;color:#1B5E3B;}.mvb.mvb-marginal{background:#FBEFD5;color:#7A5410;}.mvb.mvb-nofly{background:#F8DADA;color:#8F1D1D;}.mvb.mvb-none,.mvb.mvb-over{background:#EEF1F6;color:var(--muted);}
+.mv-wxwrap{overflow-x:auto;}
+.mv-wx{width:100%;border-collapse:collapse;font-size:12.5px;}
+.mv-wx td,.mv-wx th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center;background:none;letter-spacing:0;text-transform:none;font-size:11.5px;}
+.mv-wx td:first-child,.mv-wx th:first-child{text-align:left;}
+.mv-note{color:var(--muted);font-size:11.5px;line-height:1.5;margin-top:8px;}
+.mv-hide{display:none !important;}
+@media(max-width:960px){.mv-grid{grid-template-columns:1fr;}.mv-side{max-height:none;}}
+@media(max-width:600px){#covmap{height:340px;}#mv.mv-seg{flex-basis:100%;flex-wrap:wrap;}#mv.mv-seg>button{flex:1 1 30%;padding:0 4px;font-size:14px;}.mv-find{flex:1 1 100%;}}
+/* ═══ MAP VIEWS END ═══ */
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -403,18 +433,42 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
     </div>
 
     <div class="panel" data-panel="team" hidden>
-      <div class="cols">
-        <section><div class="lbl"><span>Contractors</span><span id="ctrs-n"></span></div><div class="box" id="ctrs"></div></section>
-        <div>
-          <section><div class="lbl">Coverage map</div><div class="box pad">
+      <!-- ═══ MAP VIEWS START (18 Dec 2026, Takhy Ndiaye Marrero: pilot map at the top of Team, one view at a time) ═══ -->
+      <section class="mapsec"><div class="lbl"><span>Pilot map</span><span id="mv-when" class="small"></span></div><div class="box pad">
+        <div class="mv-bar">
+          <div class="rsa rsa-seg own-seg mv-seg" id="mv" role="group" aria-label="Map view">
+            <button type="button" data-mv="team" aria-pressed="true">Team</button>
+            <button type="button" data-mv="weather" aria-pressed="false">Weather</button>
+            <button type="button" data-mv="demand" aria-pressed="false">Demand</button>
+            <button type="button" data-mv="airspace" aria-pressed="false">Airspace</button>
+            <button type="button" data-mv="business" aria-pressed="false">Business</button>
+          </div>
+          <form class="mv-find" id="mv-find" autocomplete="off"><input id="mv-pc" maxlength="10" placeholder="Find a postcode" aria-label="Find a postcode on the map" enterkeyhint="search"><button class="btn sec" type="submit">Find</button></form>
+        </div>
+        <div class="mv-msg" id="mv-msg" role="status"></div>
+        <div class="mv-grid">
+          <div>
             <div style="position:relative;">
-              <div id="covmap" style="height:340px;border-radius:12px;overflow:hidden;background:#EEF1F4;"></div>
+              <div id="covmap"></div>
               <div id="covcard" class="covcard" hidden></div>
             </div>
             <div class="muted small" id="covkey" style="margin-top:8px;line-height:1.7;"></div>
-            <div id="demandlist" style="margin-top:12px;"></div>
-            <div class="muted small" id="seatsline" style="margin-top:6px;line-height:1.7;"></div>
-          </div></section>
+            <div class="muted small mv-hide" id="mv-key" style="margin-top:8px;line-height:1.7;"></div>
+          </div>
+          <div class="mv-side">
+            <div id="mv-team">
+              <div id="mv-ins"></div>
+              <div id="demandlist" style="margin-top:12px;"></div>
+              <div class="muted small" id="seatsline" style="margin-top:6px;line-height:1.7;"></div>
+            </div>
+            <div id="mv-list" class="mv-hide"></div>
+          </div>
+        </div>
+      </div></section>
+      <!-- ═══ MAP VIEWS END ═══ -->
+      <div class="cols">
+        <section><div class="lbl"><span>Contractors</span><span id="ctrs-n"></span></div><div class="box" id="ctrs"></div></section>
+        <div>
           <section><div class="lbl">Area covered</div><div class="box pad" id="homearea"><span class="muted small">Loading…</span></div></section>
         </div>
       </div>
@@ -452,6 +506,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
         <section><div class="lbl"><span>Pay run: who you owe</span><span id="pr-n" class="small"></span></div><div class="box pad" id="payrun"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Trade accounts: automatic invoices (Stripe)</span></div><div class="box pad" id="trade-auto"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Client balances: automatic payment links (Stripe)</span></div><div class="box pad" id="balance-auto"><span class="muted small">Loading…</span></div></section>
+        <section><div class="lbl"><span>Trade accounts: payment terms</span></div><div class="box pad" id="trade-terms"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Trade accounts: monthly invoicing</span><span class="small"><input type="month" id="tm-month" class="dt" data-rs-nosave onchange="loadTradeMonth()" aria-label="Month to show"></span></div><div class="box pad" id="trade-month"><span class="muted small">Loading…</span></div></section>
       </div>
     </div>
@@ -552,7 +607,7 @@ async function load(){
     if(data){if(!ndWait)ndToast('Could not load the latest. Check your signal and refresh.');return;}
     $('loadfail-why').textContent=navigator.onLine===false?'You are offline. Connect to the internet, then try again.':'The dashboard did not answer. Check your signal and try again.';$('loadfail').hidden=false;return;}
   data=r.data;$('loadfail').hidden=true;$('login').style.display='none';$('app').style.display='block';
-  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();loadQuotes();
+  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadTradeTerms();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();loadQuotes();
   drawOverview();
 }
 // keepCtrs: leave the contractor list alone, because something in it is being changed
@@ -935,12 +990,12 @@ async function loadHome(){
 // not approved), the Brighton home area (dashed), and orange dots where people outside the area tried to get a quote.
 let covMap=null, covLayer=null;   // the map is given a starting view before circles are added, or Leaflet cannot place them
 async function loadCovMap(keepView){
-  if(typeof L==='undefined'){ $('covkey').textContent='The map could not load. Check your connection and press Refresh.'; return; }
-  const r=await api('/owner/coverage-map'); if(!r.ok){ $('covkey').textContent='Could not load the map data.'; return; }
+  if(typeof L==='undefined'){ $('covkey').textContent='The map could not load. Check your connection and press Refresh.'; mvAfterCov(keepView); return; }   // MAP VIEWS: lists still load
+  const r=await api('/owner/coverage-map'); if(!r.ok){ $('covkey').textContent='Could not load the map data.'; mvAfterCov(keepView); return; }   // MAP VIEWS
   const d=r.data; window._covFlyers=d.flyers||[]; const MI=1609.34, toCircle=m=>m/d.roadFactor*MI;   // road miles -> straight-line metres, same as the quote page check
   const had=keepView===true&&!!covMap; if(!covMap){ covMap=L.map('covmap',{scrollWheelZoom:false}).setView([50.8225,-0.1372],9); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(covMap); }
   if(covLayer) covLayer.remove();
-  covLayer=L.featureGroup().addTo(covMap);
+  covLayer=L.featureGroup().addTo(covMap); window._covDots=[];   // MAP VIEWS: pilot pins, recoloured by insurance in the Team view
   if(d.home.range>0) L.circle([d.home.lat,d.home.lon],{radius:toCircle(d.home.range),color:'#1B4F8A',weight:2,dashArray:'6 6',fillOpacity:.05}).bindPopup('RoofScan home area: '+d.home.range+' road miles around Brighton').addTo(covLayer);
   // Every pilot's base dot sits on its own top layer, so it can always be clicked even inside someone else's circle.
   // Clicking a dot opens that pilot's card. Clicking inside circles lists every pilot covering that spot to pick from.
@@ -956,6 +1011,7 @@ async function loadCovMap(keepView){
   rows.forEach(r=>{
     const col=r.f.live?'#1B7F4B':'#8A94A0';
     const dot=L.circleMarker([r.f.lat,r.f.lon],{pane:'pilotDots',radius:7,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).bindTooltip(esc(r.f.name)).addTo(covLayer);
+    window._covDots.push({id:r.f.id,name:r.f.name,live:r.f.live,dot});   // MAP VIEWS
     dot.on('click',e=>{ L.DomEvent.stopPropagation(e); choose(r); });
     r.circ.on('click',e=>{ L.DomEvent.stopPropagation(e);
       const here=rows.filter(x=>covMap.distance(e.latlng,[x.f.lat,x.f.lon])<=x.circ.getRadius());
@@ -988,6 +1044,8 @@ async function loadCovMap(keepView){
     <div class="muted small" style="margin-top:6px;">Ranked by quote checks, with people who left an email counting double. Recruit pilots in the top areas first.</div>`
     :'<div class="muted small">No out-of-area quote checks yet. When someone outside our pilots\' areas checks a postcode, it shows up here.</div>';
   $('covkey').innerHTML=`<span style="color:#1B7F4B;">&#9679;</span> ${live} flyer${live===1?'':'s'} taking jobs &nbsp; <span style="color:#8A94A0;">&#9679;</span> not taking jobs &nbsp; <span style="color:#1B4F8A;">- - -</span> home area &nbsp; <span style="color:#F29A2E;">&#9679;</span> ${wanted} out-of-area quote attempt${wanted===1?'':'s'}. Flyers with no base postcode are not shown.`;
+  $('covkey').innerHTML+=' Circles show who is taking jobs; pilot pins are coloured by insurance (see the list).';   // MAP VIEWS
+  mvAfterCov(keepView);   // MAP VIEWS
 }
 // Details card for the pilot clicked on the coverage map.
 function showCovCard(f){
@@ -1014,6 +1072,157 @@ function showCovCard(f){
     <button class="btn sec" style="margin-top:10px;width:100%;" onclick="openCtr('${f.id}')">Open their row</button>`;
   $('covcard').hidden=false;
 }
+// ═══ MAP VIEWS START (18 Dec 2026, Takhy Ndiaye Marrero: upgraded pilot map) ═══
+// One view at a time above the map, remembered on this device: Team (coverage circles, out of area pins, pilot pins coloured by
+// insurance), Weather (Met Office warnings by region, pilots inside one, flying weather for each live pilot), Demand (where quotes
+// come from, and where to hire next), Airspace (approximate airport zones, booked jobs inside one) and Business (referral partners
+// and trade accounts). The postcode box works in every view. All data comes from the Worker (/owner/map-layer), never a third party.
+const MV_VIEWS=['team','weather','demand','airspace','business'], MV_KEY='rs_owner_mapview';
+const MV_LV={yellow:'#E5B800',amber:'#E07A1F',red:'#C62828'}, MV_B={go:'#1B7F4B',marginal:'#C98A00',nofly:'#B42318',none:'#8A94A0',over:'#8A94A0'};
+const MV_INS={ok:'#1B7F4B',soon:'#C98A00',bad:'#B42318'};
+const MV_BW={go:'Go',marginal:'Marginal',nofly:'No-fly',none:'No data',over:'Day over'};
+let mvView=(()=>{try{const v=localStorage.getItem(MV_KEY);return MV_VIEWS.includes(v)?v:'team';}catch(e){return 'team';}})();
+let mvLayer=null, mvSeq=0, mvFindDot=null, mvCovOn=true; const mvData={};
+const mvDay=s=>{const d=new Date(String(s||'')+'T12:00:00Z');return isNaN(d)?'':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});};
+const mvAgo=s=>{const t=Date.parse(s||'');if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago';};
+function mvButtons(){document.querySelectorAll('#mv button[data-mv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mv===mvView)));}
+function mvSet(v){ if(!MV_VIEWS.includes(v)) v='team'; mvView=v; try{localStorage.setItem(MV_KEY,v);}catch(e){} mvButtons(); mvDraw(false,true); }
+// Coverage circles and pins (the Team layer) are shown in Team and Demand, hidden in the other views.
+function mvCov(on){ if(typeof covMap==='undefined'||!covMap||!covLayer) return; try{ const was=typeof covMap.hasLayer==='function'?covMap.hasLayer(covLayer):mvCovOn; if(on&&!was) covLayer.addTo(covMap); if(!on&&was) covLayer.remove(); mvCovOn=on; }catch(e){} }
+async function mvGet(view,force){
+  const c=mvData[view]; if(!force&&c&&Date.now()-c._got<5*60e3) return c;
+  const r=await api('/owner/map-layer?view='+view);
+  if(!r.ok||!r.data||r.data.ok!==true) throw new Error((r.data&&r.data.error)||'Could not load this view.');
+  r.data._got=Date.now(); mvData[view]=r.data; return r.data;
+}
+// Called at the end of loadCovMap (the coverage layer is rebuilt there, shown again, and its pilot pins listed in _covDots).
+function mvAfterCov(refresh){ try{ mvDraw(refresh===true); }catch(e){} }
+async function mvDraw(force,fit){
+  mvButtons();
+  const seq=++mvSeq, team=mvView==='team';
+  $('mv-team').classList.toggle('mv-hide',!team); $('mv-list').classList.toggle('mv-hide',team);
+  $('covkey').classList.toggle('mv-hide',!team); $('mv-key').classList.toggle('mv-hide',team);
+  if($('covcard')) $('covcard').hidden=true;
+  const map=typeof covMap!=='undefined'&&covMap;
+  if(mvLayer){ try{mvLayer.remove();}catch(e){} mvLayer=null; }
+  mvCov(team||mvView==='demand');
+  if(!team){ $('mv-list').innerHTML='<div class="muted small">Loading&hellip;</div>'; $('mv-key').innerHTML=''; }
+  let d; try{ d=await mvGet(mvView,force); }catch(e){
+    if(seq!==mvSeq) return;
+    if(team){ $('mv-ins').innerHTML='<div class="muted small">Could not load the insurance colours. Press Refresh to try again.</div>'; mvPaintTeam(null); }
+    else $('mv-list').innerHTML='<div class="small" style="color:var(--bad);">Could not load this view. Press Refresh to try again.</div>';
+    return; }
+  if(seq!==mvSeq) return;
+  $('mv-when').textContent=d.at&&!team?'Updated '+mvAgo(d.at):'';
+  if(team){ mvPaintTeam(d); if(fit) mvFit(covLayer); return; }
+  if(!map||typeof L==='undefined'){ $('mv-key').textContent='The map could not load. The list still works.'; }
+  else { try{ mvLayer=L.featureGroup().addTo(map); }catch(e){ mvLayer=null; } }
+  try{ ({weather:mvWeather,demand:mvDemand,airspace:mvAir,business:mvBiz})[mvView](d); if(fit) mvFit(mvLayer); }
+  catch(e){ $('mv-list').innerHTML='<div class="small" style="color:var(--bad);">Could not show this view. Press Refresh to try again.</div>'; }
+}
+const mvAdd=x=>{ if(mvLayer&&x) try{x.addTo(mvLayer);}catch(e){} return x; };
+const mvCircle=(lat,lon,o)=>typeof L!=='undefined'&&mvLayer?mvAdd(L.circle([lat,lon],o)):null;
+const mvDot=(lat,lon,o)=>typeof L!=='undefined'&&mvLayer?mvAdd(L.circleMarker([lat,lon],o)):null;
+// When the owner switches view, the map moves to show that view's layer (not on a refresh, so his own zoom is kept).
+function mvFit(layer){ try{ const b=layer&&layer.getBounds&&layer.getBounds(); if(b&&b.isValid()&&covMap) covMap.fitBounds(b,{padding:[20,20],maxZoom:10}); }catch(e){} }
+function mvZoom(lat,lon,z){ try{ if(typeof covMap!=='undefined'&&covMap) covMap.setView([lat,lon],z||10); }catch(e){} }
+// Team: pilot pins coloured by insurance (green fine, amber ends within 30 days, red ended or no date). Rolling monthly cover is green.
+function mvPaintTeam(d){
+  const by={}; ((d&&d.pilots)||[]).forEach(p=>{by[p.id]=p;});
+  (window._covDots||[]).forEach(x=>{ const p=by[x.id]; try{ x.dot.setStyle({fillColor:p?MV_INS[p.ins]||'#8A94A0':(x.live?'#1B7F4B':'#8A94A0')}); if(p&&x.dot.setTooltipContent) x.dot.setTooltipContent(esc(x.name)+' · '+esc(p.insWhy)); }catch(e){} });
+  if(!d){ return; }
+  const ps=(d.pilots||[]), soon=ps.filter(p=>p.ins==='soon'), bad=ps.filter(p=>p.ins==='bad'), name=id=>((window._covFlyers||[]).find(f=>f.id===id)||{}).name||'';
+  $('mv-ins').innerHTML=`<div class="mv-h">Insurance on the map</div><div class="small"><span style="color:${MV_INS.ok};">&#9679;</span> in date &nbsp; <span style="color:${MV_INS.soon};">&#9679;</span> ends within 30 days &nbsp; <span style="color:${MV_INS.bad};">&#9679;</span> ended or no date</div>`+
+    (soon.length||bad.length?[...bad,...soon].map(p=>`<div class="mv-row"><button class="mv-go" onclick="openCtr('${esc(p.id)}')">${esc(name(p.id)||'Pilot')}</button> <span class="pill ${p.ins==='bad'?'bad':'warn'}">${esc(p.insWhy)}</span></div>`).join(''):'<div class="muted small" style="margin-top:6px;">Every pilot on the map has insurance in date for at least 30 days.</div>');
+}
+// Weather: warnings shaded by region (approximate), pilots inside one, and go / marginal / no-fly for each live pilot.
+function mvWeather(d){
+  const ws=d.warnings||[], sh=d.shapes||{}, th=d.thresholds||{};
+  const top={}; ws.forEach(w=>(w.regions||[]).forEach(c=>{ if(!top[c]||({yellow:1,amber:2,red:3}[w.level]||0)>({yellow:1,amber:2,red:3}[top[c].level]||0)) top[c]=w; }));
+  Object.keys(top).forEach(c=>{ const s=sh[c]; if(!s) return; const w=top[c], col=MV_LV[w.level]||'#8A94A0';
+    const x=mvCircle(s[0],s[1],{radius:s[2]*1000,color:col,weight:2,fillColor:col,fillOpacity:.18,dashArray:'4 4'}); if(x) x.bindPopup(`<b>${esc((d.regionNames||{})[c]||c)}</b><br>${esc(w.title)}<br><span class="small">Region shading is approximate, not the exact warning area.</span>`); });
+  const inW={}; (d.pilotsInWarning||[]).forEach(p=>{inW[p.id]=p;});
+  (d.pilots||[]).forEach(p=>{ const t=p.forecast&&p.forecast.days&&p.forecast.days[0], b=p.live?(t?t.badge:'none'):'none';
+    const x=mvDot(p.lat,p.lon,{radius:p.live?8:5,color:inW[p.id]?(MV_LV[inW[p.id].highest]||'#fff'):'#fff',weight:inW[p.id]?3:2,fillColor:p.live?MV_B[b]:'#B8BEC6',fillOpacity:1});
+    if(x) x.bindTooltip(esc(p.name)+(p.live?' · today: '+MV_BW[b]:' · not taking jobs')+(inW[p.id]?' · inside a '+esc(inW[p.id].highest||'')+' warning':'')); });
+  const wsLine=d.warningsOk===false?`<div class="small" style="color:var(--bad);">Met Office warnings could not be read just now (${esc(d.warningsError||'feed down')}). Try again in a few minutes.</div>`
+    :(d.warningsStale?`<div class="small" style="color:#7A5410;">Showing the last copy from ${esc(mvAgo(d.warningsAt))}: the Met Office feed is not answering.</div>`:'')+(d.warningsError&&!d.warningsStale&&d.warningsOk!==false?`<div class="muted small">${esc(d.warningsError)}</div>`:'');
+  const pin=(d.pilotsInWarning||[]);
+  const wRows=ws.length?ws.map(w=>{ const who=pin.filter(p=>(p.warnings||[]).includes(w.id)).map(p=>esc(p.name)); return `<div class="mv-row"><span class="mv-lv ${esc(w.level||'none')}">${esc(w.level||'warning')}</span> <b>${esc(w.type?w.type[0].toUpperCase()+w.type.slice(1):'Weather warning')}</b>
+      <div class="small" style="margin-top:3px;">${esc((w.regionNames||[]).join(', ')||'Area not given')}</div>
+      ${w.validFrom?`<div class="small muted">Valid ${esc(w.validFrom)} to ${esc(w.validTo)}</div>`:''}
+      <div class="small" style="margin-top:3px;">${esc(w.description)}</div>
+      <div class="small" style="margin-top:3px;"><b>Pilots inside:</b> ${who.length?who.join(', '):'none'}</div>
+      <a class="small" href="${esc(w.link)}" target="_blank" rel="noopener">Open on the Met Office site</a></div>`; }).join('')
+    :(d.warningsOk===false?'':'<div class="muted small">No Met Office weather warnings in force for the UK right now.</div>');
+  const days=((d.pilots||[]).find(p=>p.forecast&&p.forecast.days)||{forecast:{days:[]}}).forecast.days.map(x=>x.day);
+  const live=(d.pilots||[]).filter(p=>p.live);
+  let fly;
+  if(d.forecastSource!=='metno') fly='<div class="small" style="padding:8px 10px;border:1px dashed var(--line);border-radius:8px;"><b>Flying weather needs a data source.</b> Takhy Ndiaye Marrero to choose one (see the notes for this build).</div>';
+  else if(!live.length) fly='<div class="muted small">No live pilots, so no flying weather to show.</div>';
+  else fly=`<div class="mv-wxwrap"><table class="mv-wx"><tr><th>Pilot</th>${(days.length?days:[0,1,2,3].map(()=>'')).map(x=>`<th>${esc(mvDay(x).replace(/ \w+$/,''))}</th>`).join('')}</tr>${live.map(p=>{ const f=p.forecast;
+      return `<tr><td>${esc(p.name)}</td>${f&&f.days?f.days.map(x=>`<td><span class="mvb mvb-${esc(x.badge)}" title="${esc(x.maxGust!=null?'Gusts up to '+x.maxGust+' km/h'+(x.gustEstimated?' (estimated)':'')+', mean wind '+x.maxMean+' km/h, rain up to '+x.maxRain+' mm/h':'No forecast hours')}">${MV_BW[x.badge]||esc(x.badge)}</span></td>`).join(''):'<td colspan="4" class="muted">Forecast not available</td>'}</tr>`; }).join('')}</table></div>
+    <div class="mv-note">Counted ${String(Number(th.from)||8).padStart(2,'0')}:00 to ${String(Number(th.to)||16).padStart(2,'0')}:00 UK time; a day is Go with 2 hours in a row inside the limits. No-fly: gusts over ${Number(th.gustNoFly)} km/h or rain over ${Number(th.rainNoFly)} mm/h. Marginal: gusts over ${Number(th.gustMarginal)} km/h or rain from ${Number(th.rainMarginal)} mm/h. The UK forecast has no gust figure, so gusts are estimated as the mean wind x ${Number(th.gustFactor)}. These limits can be changed in the Worker. The pilot still decides on the day.</div>`;
+  $('mv-list').innerHTML=`<div class="mv-h">Met Office weather warnings</div>${wsLine}${wRows}
+    <div class="mv-h" style="margin-top:14px;">Pilots inside a warning (${pin.length})</div>${pin.length?pin.map(p=>`<div class="mv-row"><button class="mv-go" onclick="mvZoom(${Number(p.lat)},${Number(p.lon)},10)">${esc(p.name)}</button> <span class="mv-lv ${esc(p.highest||'none')}">${esc(p.highest||'')}</span>${p.live?'':' <span class="muted small">not taking jobs</span>'}</div>`).join(''):'<div class="muted small">None.</div>'}
+    <div class="mv-h" style="margin-top:14px;">Flying weather, next 4 days</div>${fly}
+    <div class="mv-note">Warnings: Met Office Weather Warnings, from the Met Office public feed. ${d.forecastSource==='metno'?'Forecast: MET Norway (CC BY 4.0), turned into go, marginal and no-fly by RoofScan.':''}</div>`;
+  $('mv-key').innerHTML=`Shaded areas: Met Office warning regions (approximate, <span style="color:${MV_LV.yellow};">&#9679;</span> yellow <span style="color:${MV_LV.amber};">&#9679;</span> amber <span style="color:${MV_LV.red};">&#9679;</span> red). Pilot pins: today's flying weather (<span style="color:${MV_B.go};">&#9679;</span> go <span style="color:${MV_B.marginal};">&#9679;</span> marginal <span style="color:${MV_B.nofly};">&#9679;</span> no-fly), ringed when inside a warning.`;
+}
+// Demand: every quote by postcode district as a heat spot, and the areas with most quotes and no pilot covering them.
+function mvDemand(d){
+  const pts=d.points||[], max=Math.max(1,...pts.map(p=>p.n));
+  pts.forEach(p=>{ const k=p.n/max, col=k>.66?'#C62828':k>.33?'#E07A1F':'#F2B53A';
+    const x=mvCircle(p.lat,p.lon,{radius:2500+Math.sqrt(p.n)*2200,stroke:false,fillColor:col,fillOpacity:.25+.35*k}); if(x) x.bindPopup(`<b>${esc(p.code)}</b>: ${p.n} quote${p.n===1?'':'s'}${p.out?`, ${p.out} outside our area`:''}${p.saved?`, ${p.saved} saved with an email`:''}`); });
+  const hn=d.hireNext||[];
+  $('mv-list').innerHTML=`<div class="mv-h">Quotes on the map</div><div class="small">${Number(d.total)||0} quotes, ${Number(d.thisWeek)||0} in the last 7 days.${d.noPostcode?` ${Number(d.noPostcode)} had no postcode`:''}${d.notFound?`${d.noPostcode?',':''} ${Number(d.notFound)} had a postcode that was not found`:''}${d.noPostcode||d.notFound?', so they are not on the map.':''}</div>
+    <div class="mv-h" style="margin-top:14px;">Hire next here</div>
+    ${hn.length?`<table class="mv-wx"><tr><th>Area</th><th>Quotes</th><th>Saved</th></tr>${hn.map(a=>`<tr><td><button class="mv-go" style="background:none;border:none;padding:0;font:inherit;font-weight:600;color:var(--navy);cursor:pointer;text-decoration:underline;" onclick="mvZoom(${Number(a.lat)},${Number(a.lon)},10)">${esc(a.area)}</button>${a.region&&a.region!==a.area?` <span class="muted">${esc(a.region)}</span>`:''}</td><td>${Number(a.n)}</td><td>${Number(a.saved)}</td></tr>`).join('')}</table>
+      <div class="mv-note">Areas where no live pilot (or the home area) covers the middle of the area, ranked by quotes, with saved out of area quotes counting double.</div>`
+      :'<div class="muted small">No quotes outside pilot coverage yet.</div>'}`;
+  $('mv-key').innerHTML='Heat spots: quotes by postcode district (bigger and redder = more). Circles: pilot coverage, as in Team.';
+}
+// Airspace: approximate airport and airfield zones, and booked jobs inside or near one.
+function mvAir(d){
+  (d.zones||[]).forEach(z=>{ const x=mvCircle(z.lat,z.lon,{radius:z.km*1000,color:'#B42318',weight:1.5,dashArray:'5 5',fillColor:'#B42318',fillOpacity:.08}); if(x) x.bindTooltip(esc(z.name)+': about '+Number(z.km)+' km (approximate)'); });
+  const jobs=d.jobs||[], inside=jobs.filter(j=>j.zone&&j.zone.inside), near=jobs.filter(j=>j.zone&&!j.zone.inside), noLoc=jobs.filter(j=>j.noLocation);
+  jobs.filter(j=>!j.noLocation).forEach(j=>{ const col=j.zone?(j.zone.inside?'#B42318':'#C98A00'):'#1B4F8A';
+    const x=mvDot(j.lat,j.lon,{radius:7,color:'#fff',weight:2,fillColor:col,fillOpacity:1}); if(x) x.bindTooltip(esc(j.ref||'Job')+' · '+esc(mvDay(j.date))+(j.zone?' · '+(j.zone.inside?'inside ':'near ')+esc(j.zone.name):'')); });
+  const row=j=>`<div class="mv-row"><button class="mv-go" onclick="mvZoom(${Number(j.lat)},${Number(j.lon)},12)">${esc(j.ref||'Job')}</button> <span class="muted small">${esc(mvDay(j.date))}</span><div class="small">${esc(j.address)}</div><div class="small">${j.zone.inside?'Inside':'Near'} ${esc(j.zone.name)} (${Number(j.zone.km)} km from the airfield)</div></div>`;
+  $('mv-list').innerHTML=`<div class="mv-h">Booked jobs inside a zone (${inside.length})</div>${inside.length?inside.map(row).join(''):'<div class="muted small">None.</div>'}
+    <div class="mv-h" style="margin-top:14px;">Within 2 km of a zone (${near.length})</div>${near.length?near.map(row).join(''):'<div class="muted small">None.</div>'}
+    ${noLoc.length?`<div class="small" style="margin-top:10px;">${noLoc.length} booked job${noLoc.length===1?' has':'s have'} no location, so could not be checked: ${noLoc.map(j=>esc(j.ref||'Job')).join(', ')}.</div>`:''}
+    <div class="mv-note">${jobs.length} upcoming booked job${jobs.length===1?'':'s'} checked. Zones are APPROXIMATE circles round ${(d.zones||[]).length} UK airports and airfields, not the official flight restriction zones, which have runway strips and other shapes. The pilot must check NATS Drone Assist and get any permission needed before flying.</div>`;
+  $('mv-key').innerHTML='Red dashed circles: approximate airfield zones. Job pins: <span style="color:#B42318;">&#9679;</span> inside <span style="color:#C98A00;">&#9679;</span> near <span style="color:#1B4F8A;">&#9679;</span> clear.';
+}
+// Business: referral partners (branch postcodes) and trade accounts (postcode in their notes, or their latest job).
+function mvBiz(d){
+  const pins=d.pins||[];
+  pins.forEach(p=>{ const x=mvDot(p.lat,p.lon,{radius:7,color:'#fff',weight:2,fillColor:p.kind==='partner'?'#1B4F8A':'#7B3FA0',fillOpacity:1});
+    if(x) x.bindTooltip(esc(p.name)+' · '+(p.kind==='partner'?'referral partner':'trade account')+(p.status?' · '+esc(p.status):'')+' · '+esc(p.postcode)+' ('+esc(p.from)+')'); });
+  const list=k=>{ const a=pins.filter(p=>p.kind===k); return a.length?a.map(p=>`<div class="mv-row"><button class="mv-go" onclick="mvZoom(${Number(p.lat)},${Number(p.lon)},12)">${esc(p.name||'No name')}</button> <span class="muted small">${esc(p.status)}</span><div class="small">${esc(p.postcode)} (${esc(p.from)})${p.contact?' · '+esc(p.contact):''}</div></div>`).join(''):'<div class="muted small">None with a postcode.</div>'; };
+  $('mv-list').innerHTML=`<div class="mv-h">Referral partners (${Number(d.partners)||0})</div>${list('partner')}${d.partnersNoPlace?`<div class="muted small">${Number(d.partnersNoPlace)} with no branch postcode, not shown.</div>`:''}
+    <div class="mv-h" style="margin-top:14px;">Trade accounts (${Number(d.trade)||0})</div>${list('trade')}${d.tradeNoPlace?`<div class="muted small">${Number(d.tradeNoPlace)} with no postcode or job, not shown.</div>`:''}`;
+  $('mv-key').innerHTML='Pins: <span style="color:#1B4F8A;">&#9679;</span> referral partner branches <span style="color:#7B3FA0;">&#9679;</span> trade accounts.';
+}
+// Postcode search, shared by every view. Checked here first, then looked up by the Worker (owner only, never saved as a quote).
+const MV_PC=/^\s*[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\s*$/i;
+async function mvFind(e){
+  if(e) e.preventDefault();
+  const v=($('mv-pc').value||'').trim(), msg=$('mv-msg');
+  if(!MV_PC.test(v)){ msg.innerHTML='<span style="color:var(--bad);">Enter a full UK postcode, for example BN1 1AA.</span>'; return false; }
+  msg.textContent='Looking up '+v.toUpperCase()+'…';
+  let r; try{ r=await api('/owner/map-layer?view=find&postcode='+encodeURIComponent(v)); }catch(x){ r={ok:false,data:{}}; }
+  if(!r.ok||!r.data||!r.data.ok){ msg.innerHTML='<span style="color:var(--bad);">'+esc((r.data&&r.data.error)||'Could not look that postcode up. Try again.')+'</span>'; return false; }
+  const p=r.data;
+  try{ if(typeof L!=='undefined'&&typeof covMap!=='undefined'&&covMap){ if(mvFindDot) mvFindDot.remove(); mvFindDot=L.circleMarker([p.lat,p.lon],{radius:9,color:'#111C33',weight:3,fillColor:'#FFFFFF',fillOpacity:1}).bindTooltip(esc(p.postcode)).addTo(covMap); covMap.setView([p.lat,p.lon],11); } }catch(x){}
+  msg.innerHTML=`<b>${esc(p.postcode)}</b>${p.district?' ('+esc(p.district)+')':''}: ${p.covered===true?'<span style="color:var(--ok);">covered</span>':p.covered===false?'<span style="color:var(--bad);">not covered</span>':'cover not checked'}${p.nearest&&p.covered===false?'. Nearest: '+esc(p.nearest):''}.`;
+  return false;
+}
+document.querySelectorAll('#mv button[data-mv]').forEach(b=>b.addEventListener('click',()=>mvSet(b.dataset.mv)));
+if($('mv-find')) $('mv-find').addEventListener('submit',mvFind);
+mvButtons();
+// ═══ MAP VIEWS END ═══
 // System health: green, amber or red for each part the business depends on. Red ones also email info@ once a day.
 async function loadHealth(){
   const el=$('health'); const r=await api('/owner/health');
@@ -1392,9 +1601,32 @@ async function loadTradeMonth(){
   if(!r.ok){box.innerHTML='<span class="muted small">Could not load trade jobs.</span>';return;}
   tmData=r.data;
   if(!r.data.accounts.length){box.innerHTML='<span class="muted small">No trade jobs this month.</span>';return;}
-  box.innerHTML=r.data.accounts.map((a,i)=>`<div class="item"><div class="ch"><span class="name">${esc(a.company)}</span><span class="chip">${a.jobs.length} job${a.jobs.length===1?'':'s'} &middot; &pound;${a.total.toLocaleString('en-GB')}${a.unpriced?` + ${a.unpriced} to quote`:''}</span></div>
+  box.innerHTML=r.data.accounts.map((a,i)=>`<div class="item"><div class="ch"><span class="name">${esc(a.company)}</span><span class="chip">${a.jobs.length} job${a.jobs.length===1?'':'s'} &middot; &pound;${a.total.toLocaleString('en-GB')}${a.unpriced?` + ${a.unpriced} to quote`:''}${a.card?` &middot; ${a.card} paid by card`:''}</span></div>
     <div class="muted small" style="margin:6px 0 8px;">${esc(a.email)}</div>
     <button class="btn sec" onclick="tmCsv(${i})">Download invoice lines (CSV)</button></div>`).join('');
+}
+// ═══ TRADE PAYMENT TERMS (18 Dec 2026): which terms each trade account is on. Reads only; change one by hand with
+// Payment terms on its Trade Accounts row in Airtable (Auto, Upfront or Invoice; blank = the default). ═══
+function ttLine(a){
+  const t=a.terms;
+  if(a.error||!t) return '<span class="muted">'+esc(a.error||'Not worked out.')+'</span>';
+  const by=t.basis==='hand'?' (set by hand)':t.basis==='existing'?' (existing account, kept its terms)':'';
+  if(t.mode==='invoice') return `<b>Invoiced monthly</b>, due in ${t.netDays} days${by}.`+(t.room!=null?` Unpaid on account &pound;${Number(t.unpaid).toLocaleString('en-GB')} of &pound;${Number(t.limit).toLocaleString('en-GB')}; a booking over the rest is paid by card.`:'');
+  if(t.reason==='new') return `<b>Pays by card at booking</b>: ${t.paidJobs} of ${t.needJobs} paid jobs, then monthly invoicing.`;
+  if(t.reason==='overdue') return `<b>Paused: pays by card</b> until ${t.overdue.length===1?'an invoice is':t.overdue.length+' invoices are'} paid (`+t.overdue.map(o=>`${esc(o.month)}${o.total?' &pound;'+Number(o.total).toLocaleString('en-GB'):''}, ${o.daysOver} days overdue${o.byHand?', invoiced by hand':''}`).join('; ')+').';
+  if(t.reason==='refunded'||t.reason==='disputed') return `<b>Pays by card at booking</b>: a card payment was ${t.reason}. Set Trade Payment back to Paid by card on the job, or Payment terms to Invoice, to change it.`;
+  return `<b>Pays by card at booking</b>${by}.`;
+}
+let ttRules=null;
+async function loadTradeTerms(){
+  const box=$('trade-terms'); const r=await api('/owner/trade-terms');
+  const d=r.data||{};
+  if(!r.ok||!Array.isArray(d.accounts)||!d.rules){box.innerHTML='<span class="muted small">Could not load the trade payment terms.</span>';return;}
+  ttRules=d.rules;
+  const R=ttRules, head=`<div class="small muted" style="margin-bottom:8px;">New accounts pay by card for their first ${R.upfrontJobs} jobs, then are invoiced monthly (${R.netDays} days to pay) up to &pound;${Number(R.limit).toLocaleString('en-GB')} unpaid, and go back to card while an invoice is ${R.overdueDays} or more days overdue. ${d.from?'Accounts set up before '+esc(new Date(d.from).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))+' keep their terms.':''} Change one by hand with Payment terms in Airtable.</div>`;
+  if(!d.accounts.length){box.innerHTML=head+'<span class="muted small">No trade accounts yet.</span>';return;}
+  box.innerHTML=head+d.accounts.map(a=>`<div class="item"><div class="ch"><span class="name">${esc(a.company||'Unnamed account')}</span><span class="chip">${esc(a.setting||'Default')}${a.status!=='Active'?' &middot; '+esc(a.status):''}</span></div>
+    <div class="small" style="margin:6px 0 2px;">${ttLine(a)}${a.pendingCard?` <span class="muted">${a.pendingCard} card payment${a.pendingCard===1?'':'s'} started, not finished yet.</span>`:''}</div></div>`).join('');
 }
 // Pay run: paid automatically through Stripe on the 5th of each month (first weekday on or after). Flyers are owed once
 // the client pays; writers once their report is approved (commercial: once the client pays too).
@@ -1448,7 +1680,7 @@ function prStatement(i){
 function tmCsv(i){
   const a=tmData.accounts[i];
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=[['Date','Site address','Your reference','Roof size','Thermal','Next-day report','Status','Price (GBP)']].concat(a.jobs.map(j=>[j.date,j.address,j.ref,j.band,j.thermal?'Yes':'No',j.nextDay?'Yes':'No',j.stage,j.price==null?'To quote':j.price]));
+  const rows=[['Date','Site address','Your reference','Roof size','Thermal','Next-day report','Status','Price (GBP)']].concat(a.jobs.filter(j=>!j.card).map(j=>[j.date,j.address,j.ref,j.band,j.thermal?'Yes':'No',j.nextDay?'Yes':'No',j.stage,j.price==null?'To quote':j.price]));
   rows.push(['','','','','','','Total',a.total]);
   const blob=new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});
   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`RoofScan-${a.company.replace(/[^a-z0-9]+/gi,'-')}-${tmData.month}.csv`;link.click();
@@ -2097,7 +2329,7 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#outofarea')oaGo()
 // ═══ Refresh (16 Dec 2026): pull down, the button in the header, quick actions, and coming back after two minutes ═══
 // Every list is loaded again with its own loader. A list stays as it is when something in it is half filled in or open, and
 // keeps its old content when the answer is an error. A waiting Undo is never touched: hidden rows stay hidden (_ndGone).
-const RF_BOXES={loadExtras:['extras','nd-body'],loadCap:['cap'],loadDaylight:['dl'],loadHome:['homearea'],loadPayRun:['payrun'],loadTradeAuto:['trade-auto'],loadBalanceAuto:['balance-auto'],loadTradeMonth:['trade-month'],
+const RF_BOXES={loadExtras:['extras','nd-body'],loadCap:['cap'],loadDaylight:['dl'],loadHome:['homearea'],loadPayRun:['payrun'],loadTradeAuto:['trade-auto'],loadBalanceAuto:['balance-auto'],loadTradeMonth:['trade-month'],loadTradeTerms:['trade-terms'],
   loadCovMap:['covmap'],loadStorm:['storm'],loadQfu:['qfu'],loadSched:['sched'],loadHealth:['health'],loadSeats:['seatsline'],loadReviews:['reviews'],loadRedo:['redo'],loadSuggestions:['suggest'],loadCal:['cal'],loadOoo:['ooo'],loadPartners:['partners'],loadQuotes:['quotes']};
 const rfFull=id=>{const e=$(id);return !!(e&&e.childNodes.length);};
 const rfCalChanged=()=>{const f=l=>JSON.stringify((l||[]).map(o=>[o.date,o.startTime,o.endTime]).sort());return !!calSched&&f(calOverrides)!==f(calSched.overrides);};

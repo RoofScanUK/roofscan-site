@@ -110,11 +110,12 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
     <section class="tp-screen" id="scr-home" data-screen="home" aria-label="Home">
       <div class="rsa-split rsa-split--side">
         <div class="rsa-stack">
+          <div class="ok" id="home-ok" role="status"></div><div class="err" id="home-err" role="alert"></div>
           <button type="button" class="rsa-btn rsa-btn--primary rsa-btn--block" id="home-book" onclick="tradeShow('book')"><span class="tp-i" data-i="book"></span>Book an inspection</button>
           <div class="rsa-kpis">
             <div class="rsa-kpi"><div class="rsa-cap">This month</div><div class="rsa-num" id="t-count">0</div></div>
             <div class="rsa-kpi"><div class="rsa-cap">So far</div><div class="rsa-num" id="t-total">£0</div></div>
-            <div class="rsa-kpi"><div class="rsa-cap">Invoice date</div><div class="rsa-num" id="t-month">-</div></div>
+            <div class="rsa-kpi"><div class="rsa-cap" id="t-month-l">Invoice date</div><div class="rsa-num" id="t-month">-</div></div>
           </div>
           <div>
             <div class="rsa-section-h" style="margin-top:8px"><span class="rsa-cap">Your inspections</span><button type="button" id="home-all" onclick="tradeShow('jobs')">See all</button></div>
@@ -122,6 +123,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
           </div>
         </div>
         <div class="rsa-stack tp-side">
+          <div class="rsa-card hide" id="terms-card"><div class="rsa-cap">Payment terms</div><p class="rsa-small rsa-mt2" id="terms-line"></p></div>
           <div class="rsa-card"><div class="rsa-cap">Your logo on reports</div><p class="rsa-small rsa-mt2" id="home-brand">Off: no logo uploaded yet.</p><button type="button" class="rsa-btn rsa-btn--quiet rsa-mt1" style="padding:0" onclick="tradeShow('account')">Logo settings</button></div>
           <div class="rsa-card"><p class="tp-note" id="resell-note">You can pass your reports to your own clients and charge what you like, and we can add your logo to them. See <a href="terms.html#trade-reports">section 13 of our terms</a>.</p></div>
         </div>
@@ -193,7 +195,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 
           <div class="rsa-stack tp-step" data-step="3" hidden>
             <div class="rsa-card"><dl class="rsa-kv" id="summary"></dl></div>
-            <p class="tp-note">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a schedule of works. The price is added to this month's invoice.</p>
+            <p class="tp-note">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a schedule of works. <span id="pay-note">The price is added to this month's invoice.</span></p>
           </div>
         </div>
 
@@ -203,7 +205,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
             <div class="tp-price__v" id="price">£0</div>
             <div class="tp-price__l" id="price-l">Price</div>
           </div>
-          <dl class="rsa-kv tp-price__more rsa-mt4"><dt>Invoiced</dt><dd id="price-inv">End of the month</dd></dl>
+          <dl class="rsa-kv tp-price__more rsa-mt4"><dt id="price-inv-l">Invoiced</dt><dd id="price-inv">End of the month</dd></dl>
           <button type="button" class="rsa-btn rsa-btn--primary" id="next" onclick="stepNext()">Continue</button>
           <button type="button" class="rsa-btn rsa-btn--primary hide" id="book" onclick="book()">Book this inspection</button>
         </aside>
@@ -254,7 +256,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 <script>
 var API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
 var $ = function(id){ return document.getElementById(id); };
-var email = '', token = '', prices = null;
+var email = '', token = '', prices = null, terms = null;
 // Trade prices (19 Nov 2026): the home price list at the same footprint less 15%, rounded to the nearest 5, floors 250
 // (report) and 335 (thermal), the same 10% bundle rule. Mirrors the Worker (tradeQuote), which works out the real price.
 // An account's own agreed prices (prices.own) win, by the size band of the footprint.
@@ -413,10 +415,29 @@ function update(){
   thermalLabel();
   if (stepNow === 3) summary();
   setTimeout(barRoom, 0);
-  if (!fp) { $('price').textContent = '-'; $('price-l').textContent = 'Enter the roof footprint to see the price'; return; }
+  var up = !!terms && terms.mode === 'upfront';
+  if (!fp) { $('price').textContent = '-'; $('price-l').textContent = 'Enter the roof footprint to see the price'; payBits(up); return; }
   var q = quoteFor(fp, val('pitch') || 'pitched', service, $('nextday').checked);
-  if (q.total == null) { $('price').textContent = q.from ? 'From ' + money(q.from) : 'We quote'; $('price-l').textContent = fp > 3000 ? 'Over 3,000 m²: we quote before flying' : 'Over 400 m²: we confirm the price before flying'; return; }
-  $('price').textContent = money(q.total); $('price-l').textContent = 'Added to this month\'s invoice' + (q.bundle ? ' (£' + q.bundle + ' bundle saving)' : '');
+  if (q.total == null) { $('price').textContent = q.from ? 'From ' + money(q.from) : 'We quote'; $('price-l').textContent = up ? 'Over 400 m²: please email info@roofscanuk.co.uk for a price first' : fp > 3000 ? 'Over 3,000 m²: we quote before flying' : 'Over 400 m²: we confirm the price before flying'; payBits(up); return; }
+  var card = byCard(q.total);
+  $('price').textContent = money(q.total); $('price-l').textContent = (card ? 'Paid by card when you book' : 'Added to this month\'s invoice') + (q.bundle ? ' (£' + q.bundle + ' bundle saving)' : '');
+  payBits(card);
+}
+// ── TRADE PAYMENT TERMS (18 Dec 2026): card at booking for a new account's first jobs, then the monthly invoice. The Worker
+// decides; this only explains it. terms is null when the Worker could not work it out (the old wording is shown). ──
+function byCard(total){ return !!terms && (terms.mode === 'upfront' || (terms.room != null && total != null && total > terms.room)); }
+function payBits(card){
+  $('price-inv-l').textContent = card ? 'Payment' : 'Invoiced';
+  $('price-inv').textContent = card ? 'By card when you book' : 'End of ' + new Date().toLocaleDateString('en-GB', {month:'long'});
+  $('pay-note').textContent = card ? 'You pay by card on the next page, then the inspection is booked.' : 'The price is added to this month\'s invoice.';
+  $('book').textContent = card ? 'Pay by card and book' : 'Book this inspection';
+}
+function termsText(t){
+  if (!t) return '';
+  if (t.mode === 'invoice') return 'Invoiced monthly, due in ' + t.netDays + ' days.' + (t.limit != null && t.room != null ? ' A booking that takes your unpaid work over ' + money(t.limit) + ' is paid by card.' : '');
+  if (t.reason === 'new') return 'Pay by card for your first ' + t.needJobs + ' jobs, then monthly invoicing. Paid jobs so far: ' + Math.min(t.paidJobs, t.needJobs) + ' of ' + t.needJobs + '.';
+  if (t.reason === 'overdue') return 'Card payment at booking for now, because an invoice is overdue. Monthly invoicing starts again once it is paid.';
+  return 'Pay by card when you book.';
 }
 
 function initials(s){ return String(s || '').split(/\s+/).filter(function(w){ return /^[A-Za-z]/.test(w); }).slice(0, 2).map(function(w){ return w[0].toUpperCase(); }).join('') || 'RS'; }
@@ -430,13 +451,18 @@ function drawAccount(d0){
   var a = { data: d0 };
   prices = a.data.prices;
   $('co').textContent = a.data.company || 'Your trade account';
-  $('who').textContent = (a.data.contact ? 'Signed in as ' + a.data.contact + '. ' : '') + 'One invoice at the end of each month.';
+  terms = a.data.terms || null;
+  var tl = termsText(terms);
+  $('who').textContent = (a.data.contact ? 'Signed in as ' + a.data.contact + '. ' : '') + (terms ? (terms.mode === 'invoice' ? 'One invoice at the end of each month.' : 'Pay by card when you book.') : 'One invoice at the end of each month.');
+  $('terms-card').classList.toggle('hide', !tl); $('terms-line').textContent = tl;
   $('avatar').textContent = initials(a.data.contact || a.data.company);
   if (window.RSAppNav) RSAppNav.user({ name: a.data.contact || a.data.company || '', role: 'Trade account' });
   $('t-count').textContent = a.data.month.count;
   $('t-total').textContent = money(a.data.month.total) + (a.data.month.quotesPending ? '+' : '');
   var now = new Date(), last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  $('t-month').textContent = last.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+  var upfront = !!terms && terms.mode === 'upfront';
+  $('t-month-l').textContent = upfront ? 'Payment' : 'Invoice date';
+  $('t-month').textContent = upfront ? 'Card' : last.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
   $('price-inv').textContent = 'End of ' + now.toLocaleDateString('en-GB', {month:'long'});
   $('gate').classList.add('hide'); $('app').classList.remove('hide'); $('out').classList.remove('hide');
   renderBands();
@@ -519,13 +545,18 @@ async function book(){
   if (!/\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b/i.test(addr)) { tradeStep(1); showErr('Please enter the full site address, including the postcode.', 'addr'); return; }
   if (!fpVal()) { tradeStep(1); showErr('Please enter the roof footprint in m², for example 120.', 'fp'); return; }
   if (when === 'date' && !$('date').value) { tradeStep(2); showErr('Please choose a date, or pick Any time.', 'date'); return; }
-  var btn = $('book'); btn.disabled = true; btn.textContent = 'Booking…'; _saves++; _saving++;
+  var btn = $('book'), going = false; btn.disabled = true; btn.textContent = 'Booking…'; _saves++; _saving++;
   try {
     var r = await fetch(API + '/trade-submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify({ email: email, address: addr, footprint: fpVal(), pitch: val('pitch') || 'pitched', timing: when, date: $('date').value, time: $('time').value,
         service: svc(), thermal: svc() === 'both', nextDay: svc() !== 'thermal' && $('nextday').checked, siteContact: $('contact').value, ref: $('ref').value, notes: $('notes').value }) });
     var d = {}; try { d = await r.json(); } catch(e) {}
-    if (!r.ok) { err.textContent = d.error || 'That did not go through. Please try again.'; err.style.display = 'block'; return; }
+    if (!r.ok) { err.textContent = d.error || 'That did not go through. Please try again.'; err.style.display = 'block'; if (r.status === 400 && d.needsQuote) loadAll(); return; }
+    if (d.pay) {
+      // Card booking: Stripe's own payment page. The inspection is booked once the payment goes through.
+      if (typeof d.url !== 'string' || !/^https:\/\/checkout\.stripe\.com\//.test(d.url)) { err.textContent = 'Card payment is not available right now, so nothing has been booked or charged. Please try again in a few minutes.'; err.style.display = 'block'; return; }
+      going = true; btn.textContent = 'Opening card payment…'; location.assign(d.url); return;
+    }
     ok.textContent = 'Booked. ' + (when === 'flexible' ? 'We will fly it by ' + fmtDate(d.date) + '.' : 'Booked for ' + fmtDate(d.date) + '.') + (d.price == null ? ' We will send you a price before flying' + (d.from ? ' (from ' + money(d.from) + ')' : '') + '.' : ' ' + money(d.price) + ' added to this month\'s invoice.');
     ['addr','fp','contact','ref','notes'].forEach(function(id){ $(id).value = ''; }); document.querySelector('input[name=svc][value=report]').checked = true; $('nextday').checked = false;
     tradeStep(1); update();
@@ -533,7 +564,30 @@ async function book(){
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) {}
     loadAll();
   } catch(e) { err.textContent = 'Connection problem. Please try again.'; err.style.display = 'block'; }
-  finally { btn.disabled = false; btn.textContent = 'Book this inspection'; _saves++; _saving--; }
+  finally { if (!going) { btn.disabled = false; payBits(fpVal() ? byCard(quoteFor(fpVal(), val('pitch') || 'pitched', svc(), $('nextday').checked).total) : !!terms && terms.mode === 'upfront'); } _saves++; _saving--; }
+}
+// Back from Stripe: ?tradepaid=<checkout id> (paid) or ?paycancel=1. The Worker makes the booking once, whoever asks first.
+function homeMsg(okText, errText){ var o = $('home-ok'), e = $('home-err'); o.textContent = okText || ''; o.style.display = okText ? 'block' : 'none'; e.textContent = errText || ''; e.style.display = errText ? 'block' : 'none'; }
+async function payReturn(){
+  var q = new URLSearchParams(location.search), sid = q.get('tradepaid'), cancelled = q.get('paycancel');
+  if (!sid && !cancelled) return;
+  if ($('app').classList.contains('hide')) return;   // signed out: the link is kept, so it is checked after signing in
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
+  if (cancelled) { homeMsg('', 'Card payment cancelled. Nothing was booked or charged.'); return; }
+  if (!/^cs_[A-Za-z0-9_]{4,200}$/.test(sid)) { homeMsg('', 'That payment link is not valid. If you paid, email info@roofscanuk.co.uk.'); return; }
+  homeMsg('Checking your payment…', '');
+  _saves++; _saving++;
+  try {
+    for (var i = 0; i < 6; i++) {
+      var r = null, d = {};
+      try { r = await fetch(API + '/trade-pay-confirm', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ email: email, session: sid }) }); try { d = await r.json(); } catch(e) {} } catch(e) { r = null; }
+      if (r && r.status === 200 && d.paid && d.ok) { homeMsg('Paid and booked. ' + (d.date ? 'Booked for ' + fmtDate(d.date) + '.' : '') + (d.price != null ? ' ' + money(d.price) + ' paid by card.' : ''), ''); return; }
+      if (r && r.status === 200 && d.paid === false) { homeMsg('', 'Your card payment has not gone through, so nothing was booked. Please try booking again.'); return; }
+      if (r && (r.status === 200 || r.status === 400 || r.status === 404 || r.status === 401)) { homeMsg('', d.error || 'We could not confirm that payment. If you paid, email info@roofscanuk.co.uk.'); return; }
+      await new Promise(function(k){ setTimeout(k, 1500); });   // busy (another check is saving it) or connection problem: ask again
+    }
+    homeMsg('', 'Your payment is being checked. If you paid, your booking will show here shortly. You will not be charged twice.');
+  } finally { _saves++; _saving--; loadAll().catch(function(){}); }
 }
 // ── Refresh: pull down, or the button at the top (app-refresh.js, 16 Dec 2026). The booking form is never touched. ──
 var _saves = 0, _saving = 0;   // _saves goes up when a booking or logo starts saving and again when it ends
@@ -564,7 +618,7 @@ window.RS_REFRESH = {
 (function(){
   try { email = localStorage.getItem('rs_trade_email') || ''; token = localStorage.getItem('rs_trade_token') || ''; } catch(e) {}
   if (!email || !token) { showGate(); return; }
-  loadAll().catch(function(){ showGate('Could not load', 'Check your signal, then open this page again. You are still signed in.'); });
+  loadAll().then(payReturn).catch(function(){ showGate('Could not load', 'Check your signal, then open this page again. You are still signed in.'); });
 })();
 </script>
 <script src="app-refresh.js?v=20261216b" defer></script>
