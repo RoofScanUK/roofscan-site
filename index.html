@@ -1669,6 +1669,13 @@ section[id],#how-it-works{scroll-margin-top:88px;}
             <div id="estimate-note" style="margin-top:12px;font-size:12.5px;line-height:1.6;color:rgba(251,250,247,.8);"></div>
             <div id="sv-includes" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(251,250,247,.12);color:rgba(251,250,247,.5);font-size:12px;line-height:1.7;">Drone survey · full written report · photos · condition ratings · Schedule of Works · <span id="delivery-line">report 5 working days after payment</span> · checked pilots</div>
           </div>
+          <div id="promo-wrap" style="margin-top:10px;font-size:13px;line-height:1.6;">
+            <button type="button" id="promo-link" class="textlink" style="font-size:13px;cursor:pointer;padding:2px 0 1px;font-family:inherit;" aria-expanded="false" aria-controls="promo-box" onclick="promoOpen()">Have a code?</button>
+            <div id="promo-box" hidden style="margin-top:8px;">
+              <div style="display:flex;gap:8px;"><label for="promo-code" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Discount code</label><input id="promo-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="e.g. SCAN10" style="flex:1;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;text-transform:uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyPromoCode();}"><button type="button" class="btn" id="promo-apply" style="flex:none;padding:9px 14px;font-size:13px;" onclick="applyPromoCode()">Apply</button></div>
+            </div>
+            <div id="promo-msg" role="status" aria-live="polite" style="margin-top:6px;"></div>
+          </div>
           <label id="express-wrap" style="display:none;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;">
             <input type="checkbox" id="express-opt" onchange="selectedSlot=null;renderPrice();if(step6Inited)loadSlots();" style="width:20px;height:20px;margin-top:2px;flex:none;">
             <span style="font-size:14px;line-height:1.5;"><strong id="express-title">Express, +£99</strong><br><span class="muted" style="font-size:13px;">Book from 48 hours ahead instead of 72, and get your report within 24 hours of your balance payment instead of 5 working days. Handy for house sales and insurance deadlines.</span></span>
@@ -1973,7 +1980,7 @@ window.addEventListener('resize', checkReveals);
 var OFFER_SRC = (function(){
   var src = '', code = '';
   try { var u = new URLSearchParams(location.search), o = (u.get('offer') || '').trim(), c = (u.get('code') || '').trim();
-    if (o) { src = 'link'; code = o; } else if (c) { src = 'link'; code = c; }
+    if (o) { src = 'link'; code = o; } else if (c && !promoCodeP(c)) { src = 'link'; code = c; }
     if (src) { sessionStorage.setItem('rs_offer_src', src); sessionStorage.setItem('rs_offer_code', code); }
     else { src = sessionStorage.getItem('rs_offer_src') || ''; code = sessionStorage.getItem('rs_offer_code') || ''; } } catch(e) {}
   return { src: src, code: code, status: null };
@@ -1998,6 +2005,7 @@ function checkOfferSource(){
 function applyOfferCode(){
   var inp = document.getElementById('offer-code'), msg = document.getElementById('offer-code-msg'), v = (inp && inp.value || '').trim();
   if (!v) { msg.textContent = 'Type the code, for example BLACKFRIDAY.'; return; }
+  if (promoCodeP(v)) { promoSet(v); msg.textContent = 'Code noted. You will see it taken off on your price.'; if (bstep === 5) renderPrice(); return; }   // DISCOUNT CODES
   msg.textContent = 'Checking…';
   fetch(offerApi() + '/launch-offer?code=' + encodeURIComponent(v)).then(function(r){ if (!r.ok) throw new Error('offer ' + r.status); return r.json(); }).then(function(d){
     var c = d && d.code;
@@ -2613,6 +2621,84 @@ function syncExtensionsVisibility(){
   }
 }
 
+// ── DISCOUNT CODES (19 Dec 2026, Takhy Ndiaye Marrero: "comment scan for 10% off") ── SCAN10 (or SCAN, any case) from the
+// Instagram DM. The Worker (/promo-code) says whether it is good for this email; it checks again at booking and works out the
+// real price itself, so this only changes what the page shows. ?code=SCAN10 in the link fills it in. Mirrors promoOff in the
+// Worker: 10% in pence, rounded up to the whole pound, so the saving is never under 10%.
+function promoCodeP(c){ const k = String(c == null ? '' : c).trim().toUpperCase().replace(/\s+/g, ''); return (k === 'SCAN10' || k === 'SCAN') ? 'SCAN10' : ''; }   // a function only (no const), as OFFER_SRC above calls it while the page loads
+function promoOffP(amount){ const pence = Math.round(Math.max(0, Number(amount) || 0) * 100); return pence ? Math.ceil(pence * 10 / 10000 - 1e-9) : 0; }
+function promoEsc(t){ return String(t == null ? '' : t).replace(/[<>&"']/g, function(c){ return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var PROMO = (function(){
+  var p = { code: '', state: '', msg: '', reason: '', email: '' };
+  try { var u = new URLSearchParams(location.search).get('code'); if (u && promoCodeP(u)) { p.code = promoCodeP(u); p.state = 'pending'; }
+    else { var sv = JSON.parse(sessionStorage.getItem('rs_promo') || 'null'); if (sv && promoCodeP(sv.code)) { p.code = promoCodeP(sv.code); p.state = sv.state === 'bad' ? 'bad' : 'pending'; p.msg = sv.state === 'bad' ? String(sv.msg || '') : ''; p.reason = sv.state === 'bad' ? String(sv.reason || '') : ''; p.email = sv.state === 'bad' ? String(sv.email || '') : ''; } } } catch(e) {}
+  return p;
+})();
+function promoSave(){ try { sessionStorage.setItem('rs_promo', JSON.stringify({ code: PROMO.code, state: PROMO.state, msg: PROMO.msg, reason: PROMO.reason, email: PROMO.email })); } catch(e) {} }
+function promoSet(v){ PROMO.code = promoCodeP(v); PROMO.state = PROMO.code ? 'pending' : ''; PROMO.msg = ''; PROMO.reason = ''; PROMO.email = ''; promoSave(); }
+function promoOpen(){
+  const box = document.getElementById('promo-box'), l = document.getElementById('promo-link'), i = document.getElementById('promo-code');
+  if (box) box.hidden = false; if (l) { l.setAttribute('aria-expanded', 'true'); l.style.display = 'none'; }
+  if (i) { if (PROMO.code && !i.value) i.value = PROMO.code; try { i.focus(); } catch(e) {} }
+}
+// Good to use on this booking right now? (Any time, free Storm Check Express, a running offer or a referral rule it out.)
+function promoBlock(expressOn, anyOn){
+  if (referralCode()) return 'referral';
+  if (anyOn) return 'anytime';
+  if (expressOn && STORM_OFFER) return 'storm';
+  if (launchOn() || (expressOn && expressIncludedOn())) return 'offer';
+  return '';
+}
+function promoUsable(expressOn, anyOn){ return PROMO.state === 'ok' && !promoBlock(expressOn, anyOn); }
+function promoSend(){
+  const sv = surveyType(), ex = !!(document.getElementById('express-opt') && document.getElementById('express-opt').checked) && sv !== 'thermal';
+  return promoUsable(ex, anytimeOn() && sv === 'visual') ? PROMO.code : '';
+}
+const PROMO_BLOCK_MSG = {
+  referral: 'Codes are for direct bookings, so they do not apply to bookings made through a referral.',
+  anytime: 'Your code does not apply to Any time bookings. Pick Standard or Express to use it.',
+  storm: 'Your code cannot be used with free Express from Storm Check. One offer per booking.',
+  offer: 'Another offer is already on this booking, and only one can be used.'
+};
+function promoShow(pOn, total, expressOn, anyOn, oa){
+  const m = document.getElementById('promo-msg'), w = document.getElementById('promo-wrap'); if (!m || !w) return;
+  w.style.display = oa ? 'none' : '';
+  if (PROMO.code && PROMO.state) promoOpenQuiet();
+  let t = '', cls = '';
+  if (PROMO.state === 'checking' || PROMO.state === 'pending') t = 'Checking your code…';
+  else if (PROMO.state === 'ok') { const b = promoBlock(expressOn, anyOn); if (b) { t = PROMO_BLOCK_MSG[b]; cls = 'bad'; } else { t = '<b>10% off applied.</b> Your new estimated price is ' + fmt(total) + '.'; cls = 'ok'; } }
+  else if (PROMO.state === 'bad') { t = promoEsc(PROMO.msg) || 'That code is not recognised. Check the spelling, for example SCAN10.'; cls = 'bad'; }
+  m.innerHTML = t; m.className = cls ? 'promo-' + cls : '';
+  m.style.color = cls === 'bad' ? '#B3261E' : (cls === 'ok' ? '#1E7A46' : '');
+  promoSync();
+}
+function promoOpenQuiet(){ const box = document.getElementById('promo-box'), l = document.getElementById('promo-link'), i = document.getElementById('promo-code');
+  if (box && box.hidden) { box.hidden = false; if (l) { l.setAttribute('aria-expanded', 'true'); l.style.display = 'none'; } }
+  if (i && !i.value && PROMO.code) i.value = PROMO.code; }
+// Asks the Worker about the code for the email on the booking. Asks again if the email changes.
+let promoReq = 0;
+function promoSync(){
+  if (!PROMO.code) return;
+  const em = String(contact && contact.email || '').trim().toLowerCase();
+  const need = PROMO.state === 'pending' || ((PROMO.state === 'ok' || (PROMO.state === 'bad' && PROMO.reason === 'used')) && PROMO.email !== em);
+  if (!need || PROMO.state === 'checking') return;
+  const my = ++promoReq; PROMO.state = 'checking';
+  fetch(LM_API_BASE + '/promo-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, agentCode: referralCode() || undefined, surveyType: surveyType() }) })
+    .then(r => { if (!r.ok) throw new Error('promo ' + r.status); return r.json(); })
+    .then(d => { if (my !== promoReq) return;
+      if (d && d.valid) { PROMO.state = 'ok'; PROMO.msg = ''; PROMO.reason = ''; }
+      else { PROMO.state = 'bad'; PROMO.reason = (d && d.reason) || 'unknown'; PROMO.msg = (d && d.message) || ''; }
+      PROMO.email = em; promoSave(); if (bstep === 5) renderPrice(); })
+    .catch(() => { if (my !== promoReq) return; PROMO.state = 'bad'; PROMO.reason = 'network'; PROMO.msg = "We couldn't check that code just now. Please try again in a moment."; PROMO.email = ''; if (bstep === 5) renderPrice(); });
+}
+function applyPromoCode(){
+  const i = document.getElementById('promo-code'), v = (i && i.value || '').trim();
+  if (!v) { PROMO.state = 'bad'; PROMO.reason = 'empty'; PROMO.msg = 'Type your code, for example SCAN10.'; PROMO.code = PROMO.code || ''; renderPromoOnly(); return; }
+  if (!promoCodeP(v)) { PROMO.code = ''; PROMO.state = 'bad'; PROMO.reason = 'unknown'; PROMO.msg = 'That code is not recognised. Check the spelling, for example SCAN10.'; promoSave(); renderPromoOnly(); return; }
+  promoSet(v); renderPrice();
+}
+function renderPromoOnly(){ const m = document.getElementById('promo-msg'); if (m) { m.textContent = PROMO.msg; m.className = 'promo-bad'; m.style.color = '#B3261E'; } if (bstep === 5) renderPrice(); }
+
 function renderPrice(){
   // The lookup started back on step 1, so by now it's almost always already resolved. On the
   // rare chance it hasn't, show a short, purposeful "calculating" state rather than a wrong
@@ -2641,10 +2727,12 @@ function renderPrice(){
   const anyOn = !oa && anytimeOn() && sv === 'visual';
   const anyOff = anyOn ? anytimeOffFor(roofPart) : 0;
   const lOn = !oa && launchOn() && !anyOn, lOff = lOn ? launchOffFor(roofPart) : 0;
-  const total = roofPart + thermalPart + travCharge + (expressOn ? expressFee() : 0) - anyOff - lOff;
+  // DISCOUNT CODES: 10% off the report, extras and Express (not travel), when the Worker said the code is good for this email.
+  const pOn = !oa && promoUsable(expressOn, anyOn), pR = pOn ? promoOffP(roofPart) : 0, pE = pOn && expressOn ? promoOffP(expressFee()) : 0;
+  const total = roofPart + thermalPart + travCharge + (expressOn ? expressFee() : 0) - anyOff - lOff - pR - pE;
   // The most it can be: the same footprint at the mixed pitch factor, same extras, travel, Express and discounts.
   const roofPartMax = sv === 'thermal' ? 0 : roofPriceForArea(area, PITCH_FOR_MAX) + addonTotal;
-  const maxTotal = roofPartMax + thermalPart + travCharge + (expressOn ? expressFee() : 0) - (anyOn ? anytimeOffFor(roofPartMax) : 0) - (lOn ? launchOffFor(roofPartMax) : 0);
+  const maxTotal = roofPartMax + thermalPart + travCharge + (expressOn ? expressFee() : 0) - (anyOn ? anytimeOffFor(roofPartMax) : 0) - (lOn ? launchOffFor(roofPartMax) : 0) - (pOn ? promoOffP(roofPartMax) : 0) - pE;
   window._rsEstimate = { total, max: maxTotal };
   const thEl = document.getElementById('sv-th-price'), bothEl = document.getElementById('sv-both-price');
   if(thEl) thEl.textContent = fmt(thPrice);
@@ -2661,6 +2749,7 @@ function renderPrice(){
   if(expressOn) lines.push([STORM_OFFER ? 'Express (free with Storm Check, £99 saved): report within 24 hours' : expressIncludedOn() ? 'Express included: report within 24 hours of your balance payment' : 'Express: report within 24 hours of your balance payment', expressFee()]);
   if(anyOn) lines.push([anyOff ? 'Any time booking: pilot picks the time' : 'Any time booking: pilot picks the time (already at the £255 minimum)', -anyOff]);
   if(lOn) lines.push(['Launch offer: ' + Number(LAUNCH.pct || 20) + '% off (bookings made 27 to 30 Nov)', -lOff]);
+  if(pOn) lines.push([promoEsc(PROMO.code) + ' code: 10% off' + (pE ? ' (report, extras and Express)' : ''), -(pR + pE)]);
   const ctaBtn = document.getElementById('book-cta-link'); if(ctaBtn) ctaBtn.textContent = flexOn() ? 'Pay £50 deposit & book →' : 'Pick your date & pay £50 deposit →';
   const inc = document.getElementById('sv-includes');
   if(inc) inc.innerHTML = (sv==='thermal' ? 'Thermal drone scan after dark · heat map of likely water ingress · short written findings' : sv==='both' ? 'Drone survey · full written report · photos · condition ratings · Schedule of Works · thermal heat map' : 'Drone survey · full written report · photos · condition ratings · Schedule of Works') + ' · <span id="delivery-line">report 5 working days after payment</span> · checked pilots';
@@ -2692,6 +2781,7 @@ function renderPrice(){
   window._rsLastTotal = total;
   if(!window._rsPriceTracked && window.rsTrack){ window._rsPriceTracked = true; rsTrack('ViewContent', {value: total, currency: 'GBP', content_name: 'Roof report price'}); }
   renderTiers(roofPart, thermalPart + travCharge, expressOn, anyOn);
+  promoShow(pOn, total, expressOn, anyOn, oa);
 
   // 24 Nov 2026: the same figures, line by line, so the Worker can save a Quote Breakdown with the quote (text only, no price change).
   let bd = null;
@@ -2716,10 +2806,11 @@ function renderTiers(roofPart, rest, expressOn, anyOn){
   const g = document.getElementById('tier-grid'); if(!g) return;
   const pick = expressOn ? 'express' : (anyOn ? 'anytime' : 'standard');
   const aOff = anytimeOffFor(roofPart), lOff = launchOn() ? launchOffFor(roofPart) : 0, base = roofPart + rest;
+  const pS = promoUsable(false, false) ? promoOffP(roofPart) : 0, pX = promoUsable(true, false) ? promoOffP(roofPart) + promoOffP(expressFee()) : 0;   // DISCOUNT CODES
   const T = [
-    ['anytime', 'Any time', base - aOff, 'Our pilot picks a time in the next 5 working days. Nobody needs to be home. Report within 5 working days of payment.' + (aOff ? '' : ' Same price: your report is already at the £255 minimum.') + (lOff ? ' The launch offer does not apply to Any time.' : ''), lOff ? '' : 'Most popular'],
-    ['standard', 'Standard', base - lOff, 'You pick the date (from 72 hours ahead). Report within 5 working days of payment.' + (lOff ? ' Includes the 20% launch offer.' : ''), lOff ? 'Launch offer' : ''],
-    ['express', 'Express', base - lOff + expressFee(), (STORM_OFFER ? 'Free with Storm Check. ' : '') + 'Pick a date from 48 hours ahead. Report within 24 hours of your balance payment.', STORM_OFFER ? 'Free upgrade' : 'Fastest']
+    ['anytime', 'Any time', base - aOff, 'Our pilot picks a time in the next 5 working days. Nobody needs to be home. Report within 5 working days of payment.' + (aOff ? '' : ' Same price: your report is already at the £255 minimum.') + (lOff ? ' The launch offer does not apply to Any time.' : '') + (PROMO.state === 'ok' ? ' Your code does not apply to Any time.' : ''), lOff ? '' : 'Most popular'],
+    ['standard', 'Standard', base - lOff - pS, 'You pick the date (from 72 hours ahead). Report within 5 working days of payment.' + (lOff ? ' Includes the 20% launch offer.' : ''), lOff ? 'Launch offer' : ''],
+    ['express', 'Express', base - lOff + expressFee() - pX, (STORM_OFFER ? 'Free with Storm Check. ' : '') + 'Pick a date from 48 hours ahead. Report within 24 hours of your balance payment.', STORM_OFFER ? 'Free upgrade' : 'Fastest']
   ];
   g.innerHTML = T.map(t => '<button type="button" role="radio" aria-checked="' + (pick === t[0]) + '" class="tier' + (pick === t[0] ? ' on' : '') + '" onclick="chooseTier(\'' + t[0] + '\')">'
     + (t[4] ? '<span class="t-tag">' + t[4] + '</span>' : '') + '<span class="t-name">' + t[1] + '</span><span class="t-price">' + fmt(t[2]) + '</span><span class="t-sub">' + t[3] + '</span></button>').join('');
@@ -3195,13 +3286,14 @@ async function payAndBook(slot){
         areaFlagged: lastAreaFlagged,
         agentCode: referralAgentCode || undefined,
         offerSource: OFFER_SRC.src || undefined, offerCode: OFFER_SRC.src ? OFFER_SRC.code : undefined,
+        promoCode: promoSend() || undefined,
         photoConsent: !!(document.getElementById('c-photos') && document.getElementById('c-photos').checked),
         termsAccepted: !!(document.getElementById('terms-ok') && document.getElementById('terms-ok').checked),
         earlyStart: earlyNeeded() && !!(document.getElementById('early-ok') && document.getElementById('early-ok').checked)
       })
     });
     const data = await res.json();
-    if(!res.ok){ const err = new Error(data.error || 'booking failed'); err.outsideWindow = !!data.outsideWindow; err.termsRequired = !!data.termsRequired; throw err; }
+    if(!res.ok){ const err = new Error(data.error || 'booking failed'); err.outsideWindow = !!data.outsideWindow; err.termsRequired = !!data.termsRequired; err.promoRefused = !!data.promoRefused; err.promoReason = data.promoReason || ''; throw err; }
     // Purchase: only here, after the £50 deposit has been taken (depositPaid) AND the Worker confirmed the booking. Once per visit.
     // Value is the quote total the Worker saved, else the total shown on the page. No personal details.
     if(window.rsTrack && depositPaid && !window._rsPurchaseSent){
@@ -3237,8 +3329,24 @@ async function payAndBook(slot){
       const el = document.getElementById('confirmed-slot-line');
       el.textContent += ' The launch offer was not applied because this home has already used it. Your total is ' + fmt(data.quoteTotal) + ', with the balance due on completion.';
     }
+    if(data.promoApplied && typeof data.discount === 'number'){
+      document.getElementById('confirmed-slot-line').textContent += ' Your ' + data.promoApplied + ' code took ' + fmt(data.discount) + ' off.';
+    } else if(data.promoRefused){
+      document.getElementById('confirmed-slot-line').textContent += ' Your code was not applied because it has already been used with this email address' + (typeof data.estimate === 'number' ? ', so your estimated price is ' + fmt(data.estimate) : '') + '.';
+    }
+    try{ if(data.promoApplied) sessionStorage.removeItem('rs_promo'); }catch(x){}
     document.getElementById('booking-confirmed').style.display = 'block';
   }catch(e){
+    // DISCOUNT CODES: the Worker refused the code before booking anything. Show why, take it off the price, and let them book
+    // without it on the same deposit (never charged twice).
+    if(e && e.promoRefused){
+      PROMO.state = 'bad'; PROMO.reason = e.promoReason || ''; PROMO.msg = e.message; promoSave();
+      try{ renderPrice(); }catch(x){}
+      document.getElementById('card-errors').textContent = e.message + ' Your deposit is paid and safe. Press the button to book at the price shown without the code (you will not be charged again).';
+      payBtn.disabled = false;
+      payBtn.textContent = 'Book without the code →';
+      return;
+    }
     // The time is outside the flight window (for example the calendar was open a long time): say why and let them pick again.
     if(e && e.outsideWindow){
       document.getElementById('card-errors').textContent = e.message + ' Your deposit is paid and safe. Pick another time above, then press the button again (you will not be charged again).';
