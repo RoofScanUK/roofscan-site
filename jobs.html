@@ -332,7 +332,7 @@ function renderNotices(){
 // ── API with auth ──
 // _saves goes up when a change to a job starts saving and again when it ends, so a board read before it is thrown away.
 let _saves = 0, _saving = 0;
-const SAVE_PATH = /^\/contractor\/(claim|complete|standdown|report-pass|photo-redo|set-time|drone-save|agree)$/;
+const SAVE_PATH = /^\/contractor\/(claim|complete|standdown|report-pass|photo-redo|set-time|drone-save|agree|cover-proof)$/;
 async function api(path, method, body, opt){
   if (method !== 'POST' || !SAVE_PATH.test(path)) return apiCall(path, method, body, opt);
   _saves++; _saving++; try { return await apiCall(path, method, body, opt); } finally { _saves++; _saving--; }
@@ -768,6 +768,7 @@ function pwJobChrome(){
     if (j.scanMine) {
       const steps = pwScanSteps(j), cur = pwCurStep(j, steps), nx = steps[steps.indexOf(cur) + 1];
       if (cur.k === 'weather') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="runChecks('${id}')">Check weather before you leave</button>`;
+      else if (cur.k === 'cover' && !cur.done) a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwChooseCover('${id}')">Upload today's insurance proof</button>`;
       else if (cur.k === 'onsite') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="checkIn('${id}')">${ic('pin')}I'm on site</button>`;
       else if (cur.k === 'photos' && !cur.done) a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwChoose('${id}')">Choose photos</button>`;
       else if (cur.k === 'finish') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwFinish('${id}')">Mark scan done</button>`;
@@ -801,6 +802,7 @@ function pwRowJob(j){
   else if ((j.scanReminder && j.scanMine) || (j.reportReminder && j.reportMine)) badge = '<span class="rsa-badge rsa-badge--bad">Not marked done</span>';
   else if (j.redoMine && !j.scanMine && !j.reportMine) badge = '<span class="rsa-badge rsa-badge--warn">Photos again</span>';
   else if (j.reportFeedback && j.reportMine) badge = '<span class="rsa-badge rsa-badge--warn">Changes asked</span>';
+  else if (j.coverProofNeeded && j.scanMine && !j.coverProof) badge = '<span class="rsa-badge rsa-badge--warn">Cover proof needed</span>';
   else if (j.needsTime && j.scanMine) badge = '<span class="rsa-badge rsa-badge--warn">Pick a time</span>';
   else if (j.express) badge = '<span class="rsa-badge rsa-badge--warn">Express</span>';
   else if (j.scanMine && st.weather === 'ok' && st.checkedAt && Date.now() - st.checkedAt < 6*3600e3) badge = '<span class="rsa-badge rsa-badge--ok">Safe to fly</span>';
@@ -1171,6 +1173,7 @@ function setShot(id, k, v, thermal){
 // "I'm on site": sends the phone's location once (only when pressed) so RoofScan can see the flight happened at the
 // property at the booked time.
 function checkIn(id){
+  if (!coverOk(id)) { notice("Upload today's insurance proof for this job first. Your cover is pay as you fly, so it has to be switched on and shown before you fly.", 'amber'); pwNext(id, 'cover'); return; }
   if (!navigator.geolocation) { notice('This phone cannot share its location, so check-in is not possible.', 'amber'); return; }
   const b = $('ci-'+id); if (b) { b.disabled = true; b.textContent = 'Getting your location…'; }
   navigator.geolocation.getCurrentPosition(async pos => {
@@ -1236,6 +1239,48 @@ async function setFlightTime(id){
     refresh(false);
   } catch(e) { if (e.message !== 'auth') notice('No connection. Try again when you have signal.'); }
 }
+// PAY AS YOU FLY (19 Dec 2026): pilots on job-by-job insurance upload proof their cover is on for each job before flying.
+// The board marks those jobs coverProofNeeded; annual-cover pilots never see any of this. The server checks again.
+const COVER_MAX = 5 * 1024 * 1024;
+function coverOk(id){ const j = (board && board.mine || []).find(x => x.id === id); return !(j && j.coverProofNeeded && !j.coverProof); }
+function coverAt(v){ const d = new Date(v || ''); return isNaN(d) ? 'today' : d.toLocaleString('en-GB', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/London' }); }
+function pwChooseCover(id){ const i = document.getElementById('cpf-' + id); if (i) i.click(); }
+function coverProofBox(j){
+  const id = esc(j.id), busy = !!(coverBusy[j.id]);
+  const done = j.coverProof ? `<div class="banner b-green" style="margin:8px 0;"><span class="pw-ico">${ic('check')}</span> Cover proof uploaded ${esc(coverAt(j.coverProof.at))}${j.coverProof.name ? ' (' + esc(j.coverProof.name) + ')' : ''}.</div>` : '';
+  return `${done}<div class="muted" style="font-size:12.5px;margin:6px 0;">Your insurance is pay as you fly. Switch it on for this job, then upload a screenshot, photo or PDF that shows the date, commercial use and the cover limit. You cannot check in or mark the scan done until it is uploaded.</div>
+    <div class="acts" style="margin-top:6px;align-items:center;"><label class="btn ${j.coverProof ? 'ghost' : ''}" style="cursor:pointer;">${busy ? 'Uploading…' : (j.coverProof ? 'Upload again' : "Upload today's insurance proof")}<input type="file" id="cpf-${id}" accept="image/*,application/pdf,.pdf,.heic" style="display:none;" ${busy ? 'disabled' : ''} onchange="uploadCover('${id}',this.files[0]);this.value=''"></label>
+    <span class="muted" style="font-size:12px;">Photo or PDF, up to 5 MB.</span></div>`;
+}
+const coverBusy = {};
+function coverType(file){
+  const n = String(file.name || '').toLowerCase(), t = String(file.type || '').toLowerCase();
+  if (t === 'application/pdf' || /\.pdf$/.test(n)) return 'application/pdf';
+  if (/^image\/(jpeg|png|webp|heic|heif)$/.test(t)) return t;
+  if (/\.jpe?g$/.test(n)) return 'image/jpeg'; if (/\.png$/.test(n)) return 'image/png'; if (/\.webp$/.test(n)) return 'image/webp'; if (/\.hei[cf]$/.test(n)) return 'image/heic';
+  return '';
+}
+const coverB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || '').replace(/^data:[^;]*;base64,/, '')); r.onerror = () => rej(new Error('read')); r.readAsDataURL(blob); });
+async function uploadCover(id, file){
+  if (!file) return;
+  if (coverBusy[id]) return;
+  let type = coverType(file);
+  if (!type) { notice('Upload a photo (JPG, PNG, WEBP or HEIC) or a PDF of your cover.', 'amber'); return; }
+  let blob = file, name = file.name || 'cover-proof';
+  // Big photos are shrunk first (same as job photos); PDFs and HEIC go as they are.
+  if (/^image\/(jpeg|png|webp)$/.test(type) && file.size > 1500000) { try { const s = await shrinkPhoto(file); blob = s.blob; name = s.name; if (blob !== file) type = 'image/jpeg'; } catch(e) {} }
+  if (!blob.size) { notice('That file is empty. Choose it again.', 'amber'); return; }
+  if (blob.size > COVER_MAX) { notice('That file is too big. Keep it under 5 MB (a screenshot of the cover page is fine).', 'amber'); return; }
+  if (!navigator.onLine) { notice('You need signal to upload your cover proof. Try again when you have signal.', 'amber'); return; }
+  coverBusy[id] = true; render();
+  try {
+    const data = await coverB64(blob);
+    const r = await api('/contractor/cover-proof', 'POST', { jobId:id, contentType:type, filename:name, data });
+    if (r.ok) { const j = (board && board.mine || []).find(x => x.id === id); if (j) j.coverProof = { at: r.data.at, name }; put(LS.board, board); notice('Cover proof uploaded. You can go ahead with the job.', 'green'); }
+    else notice((r.data && r.data.error) || 'The upload did not go through. Try again.', 'amber');
+  } catch(e) { if (e.message !== 'auth') notice('The upload did not go through. Check your signal and try again.', 'amber'); }
+  coverBusy[id] = false; render();
+}
 // A scan job, step by step: weather check, pre-flight checks, arrive and fly, shot list, upload photos, extras found,
 // then Mark scan done. Only the current step is open (tap any step to open it, or "All steps" for the long view).
 function pwScanSteps(j){
@@ -1256,6 +1301,7 @@ function pwScanSteps(j){
         <div class="acts" style="margin-top:6px;"><button class="btn ${needsCheck(j, st)?'':'ghost'}" onclick="runChecks('${id}')">Check weather before you leave</button>${st.checkedAt?`<span class="muted" style="font-size:12px;align-self:center;">Last checked ${new Date(st.checkedAt).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
         ${w}${a}` },
     { k:'checks', title:'Pre-flight checks', done: ticks === 5, sub: ticks + ' of 5 ticked', html: () => `${locked('weather')}${locked('airspace')}${manual}` },
+    ...(j.coverProofNeeded ? [{ k:'cover', title:"Today's insurance proof", done: !!j.coverProof, sub: j.coverProof ? 'Uploaded ' + coverAt(j.coverProof.at) : 'Switch your pay as you fly cover on for this job, then upload the proof.', html: () => coverProofBox(j) }] : []),
     { k:'onsite', title:'Arrive and fly', done: !!st.checkin, sub: st.checkin ? (st.checkin.msg || 'Checked in.') + ' (' + new Date(st.checkin.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + ')' : 'Press "I\'m on site" when you arrive. Your phone\'s location and the time are saved for RoofScan.',
       html: () => `<div class="acts" style="margin-top:8px;align-items:center;">
         <button class="btn ${st.checkin?'ghost':''}" id="ci-${id}" onclick="checkIn('${id}')">${st.checkin?'Check in again':'I\'m on site'}</button>
@@ -1332,6 +1378,7 @@ function setExNote(id, v){ const c = get(LS.checks, {}); c[id] = c[id] || {}; c[
 function canMarkScan(id){
   const st = get(LS.checks, {})[id] || {}, p = PH[id];
   const jx = (board && board.mine || []).find(x => x.id === id);
+  if (jx && jx.coverProofNeeded && !jx.coverProof) return false;
   if (jx && jx.extras && !st.exOk) return false;
   if (jx && jx.measure && !msOk(st)) return false;
   const fresh = st.checkedAt && (Date.now() - st.checkedAt) < 6*3600*1000;
@@ -1654,7 +1701,7 @@ $('code').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); })
 // Things that live only on this page, which a full reload would lose. Links, notes, ticks and counts are saved on the phone as they are typed.
 function pwUnsaved(){
   return droneFormFor !== null || sliding || _saving > 0 || !!$('sd-modal') || Object.keys(ftState).length > 0 ||
-    Object.values(PH).some(p => p.busy || p.sortBusy || p.queue.length || p.failed.length);
+    Object.values(PH).some(p => p.busy || p.sortBusy || p.queue.length || p.failed.length) || Object.values(coverBusy).some(Boolean);
 }
 window.RS_REFRESH = {
   ready: () => !!board && $('app').style.display === 'block',

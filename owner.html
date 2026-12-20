@@ -670,7 +670,7 @@ function drawOverview(keepCtrs){
       <div class="ctr-body">
       ${(ct.docs||[]).length?`<div class="ctr-line small" style="margin-bottom:6px;"><span class="ctr-lbl" style="align-self:center;margin:0;">Documents</span>${ct.docs.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:var(--navy);">${esc(d.label)}: ${esc(d.name)}</a>`).join(' · ')}</div>`:(flyer?'<div class="small" style="color:var(--bad);margin-bottom:6px;">No documents uploaded.</div>':'')}
       ${flyer&&ct.mainCheck?mainCheckHtml(ct):''}
-      <div class="ctr-line">${flyer?doc('Insurance',ct.insuranceExpiry,'insuranceExpiry')+doc('Operator ID',ct.operatorIdExpiry,'operatorIdExpiry'):'<span class="muted small" style="align-self:center;">No drone documents needed</span>'}
+      <div class="ctr-line">${flyer?(ct.coverType==='Pay as you fly'?'<div class="ctr-doc payf-doc"><div class="ctr-lbl">Insurance</div><span class="pill ok">Pay as you fly</span> <span class="muted small">Proof on each job</span></div>':doc('Insurance',ct.insuranceExpiry,'insuranceExpiry'))+doc('Operator ID',ct.operatorIdExpiry,'operatorIdExpiry'):'<span class="muted small" style="align-self:center;">No drone documents needed</span>'}
         ${flyer?`<div class="ctr-doc"><div class="ctr-lbl">Base postcode</div><input class="dt" id="bpc-${ct.id}" value="${esc(ct.basePostcode)}" placeholder="BN1 1AA" style="width:110px;text-transform:uppercase;" onchange="upd('${ct.id}',{basePostcode:this.value,travelRange:Number($('rng-${ct.id}').value)})" title="Where this flyer travels from"></div>
         <div class="ctr-doc"><div class="ctr-lbl">Travels up to</div><select class="dt" id="rng-${ct.id}" onchange="${ct.hasBase?`upd('${ct.id}',{travelRange:Number(this.value)})`:''}">${[...new Set([10,15,20,25,30,35,40,45,50,ct.travelRange||30])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${(ct.travelRange||30)===m?'selected':''}>${m} miles</option>`).join('')}</select></div>`:''}
         ${flyer&&(ct.otherDrones||[]).length?`<div style="flex-basis:100%;margin-top:6px;"><div class="ctr-lbl">Other drones</div>${ct.otherDrones.map(d=>`<div class="small" style="margin-top:3px;">${esc(d.model)}${d.serial?' · '+esc(d.serial):''} · ${d.wind} m/s${d.thermal?' · thermal':''} ${d.approved?`<span class="pill ok">${d.coverChecked?(d.approvedBy==='owner'?'Approved by you':'Approved automatically'):'Approved'}</span>${d.coverChecked&&d.coverStatus==='starts'?' <span class="pill warn">Cover starts '+esc(coverDay(d.cover.start))+'</span>':''}`:(d.coverChecked&&d.coverStatus==='ended'?'<span class="pill mut">Cover ended</span>':'<span class="pill warn">To check</span>')} <button class="btn text" onclick="upd('${ct.id}',{extraDrone:{id:'${esc(d.id)}',approved:${!d.approved}}})">${d.approved?'Revoke':'Approve'}</button>${d.coverChecked?droneCoverHtml(ct.id,d):''}</div>`).join('')}</div>`:''}
@@ -686,7 +686,7 @@ function drawOverview(keepCtrs){
   const jl=(arr,f)=>arr.length?arr.map(f).join(''):'<div class="empty">None.</div>';
   const kv=rows=>'<dl class="kv">'+rows.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')+'</dl>';
   const jobName=j=>esc(j.client||j.address||'Job with no client name');
-  $('claimed').innerHTML=jl(data.claimed,j=>`<div class="item"><div class="ch"><span class="name">${jobName(j)}</span><span class="chip">${esc(j.kind)}</span></div>${kv([['Claimed by',esc(j.by)],['Date',esc(j.date)],['Property',esc(j.address)]])}</div>`);
+  $('claimed').innerHTML=jl(data.claimed,j=>`<div class="item"><div class="ch"><span class="name">${jobName(j)}</span><span class="chip">${esc(j.kind)}</span></div>${kv([['Claimed by',esc(j.by)],['Date',esc(j.date)],['Property',esc(j.address)],['Cover proof',payfLine(j)]])}</div>`);
   // The log lines look like "2026-10-10T07:41:53.177Z Name: reason". Show them as time / reason rows instead of raw text.
   const fmtLog=t=>{
     const lines=String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -1065,7 +1065,7 @@ function showCovCard(f){
     ${row('Thermal',f.thermalDrone?esc(f.thermalDrone)+(f.thermalOk?' (approved)':' (not approved)'):'')}
     ${row('Qualifications',esc(f.quals))}
     ${row('Insurance',esc([f.insurer,cov].filter(Boolean).join(', ')))}
-    <div class="cc-r"><span>Insurance expires</span><b class="t-${dcls(f.insExp)}">${dt(f.insExp)}</b></div>
+    ${f.payf?'<div class="cc-r"><span>Insurance</span><b>Pay as you fly (proof on each job)</b></div>':`<div class="cc-r"><span>Insurance expires</span><b class="t-${dcls(f.insExp)}">${dt(f.insExp)}</b></div>`}
     <div class="cc-r"><span>Operator ID expires</span><b class="t-${dcls(f.opExp)}">${dt(f.opExp)}</b></div>
     <div class="cc-r"><span>Set up</span><b>${f.agreed?'Agreement ✓':'No agreement'} · ${f.payouts?'Payouts ✓':'No payouts'}</b></div>
     ${row('Phone',f.phone?`<a href="tel:${esc(f.phone)}">${esc(f.phone)}</a>`:'')}
@@ -1827,7 +1827,7 @@ function ndMissList(ct,needs){
     put(n('Insurance'),'Insurance document ('+files(n('Insurance'))+')','No insurance document');
     put(n('CAA'),'CAA documents ('+files(n('CAA'))+')','No CAA documents (Operator ID, Flyer ID, A2 CofC or GVC)');
     const date=(v,l)=>{const k=ndDayNo(v);put(k&&k>=ndToday(),l.charAt(0).toUpperCase()+l.slice(1)+' to '+ndWhen(v),k?l.charAt(0).toUpperCase()+l.slice(1)+' ran out '+ndWhen(v):'No '+l+' date');};
-    date(ct.insuranceExpiry,'insurance');date(ct.operatorIdExpiry,'Operator ID');
+    if(ct.coverType==='Pay as you fly')put(true,'Insurance: pay as you fly, proof on each job','');else date(ct.insuranceExpiry,'insurance');date(ct.operatorIdExpiry,'Operator ID');
     put(ct.droneModel,'Drone: '+ct.droneModel,'No drone model');put(ct.basePostcode,'Base postcode '+ct.basePostcode,'No base postcode');
     const res=(ct.mainCheck&&ct.mainCheck.results)||[];
     res.filter(x=>!x.ok).forEach(x=>miss.push(x.label+(x.detail?': '+x.detail:'')));
@@ -1937,9 +1937,27 @@ let ndKey=false;document.addEventListener('keydown',()=>{ndKey=true;},true);docu
 const ND_LOADERS=['loadReviews','loadRedo','loadExtras','loadPartners','loadSched','loadStorm','loadSuggestions','loadHealth'], ndSeen={}; let ndT0=0, ndReadyNow=false;
 ND_LOADERS.forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=async function(){try{return await f.apply(this,arguments);}finally{ndSeen[n]=1;setTimeout(refreshBadges,0);}};});
 function ndReady(){if(ndReadyNow)return true;if(typeof data==='undefined'||!data)return false;if(!ndT0){ndT0=Date.now();setTimeout(refreshBadges,4050);}ndReadyNow=ND_LOADERS.every(n=>ndSeen[n])||Date.now()-ndT0>=4000;return ndReadyNow;}
+// PAY AS YOU FLY (19 Dec 2026): pilots on job-by-job cover upload proof on each job before flying. Only their scans carry
+// payf; everyone else shows nothing new. The link is Airtable's own file link (it expires after a few hours; reload for a new one).
+function payfTime(v){const d=new Date(v||'');return isNaN(d)?'':d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});}
+function payfSafeUrl(u){u=String(u||'');return /^https:\/\/[^\s"'<>]+$/.test(u)?u:'';}
+function payfLine(j){
+  if(!j||!j.payf||j.kind!=='scan')return '';
+  const p=j.coverProof;
+  if(!p)return '<span class="payf-no" style="color:var(--bad);font-weight:600;">No cover proof yet</span> <span class="muted small">(pay as you fly)</span>';
+  const u=payfSafeUrl(p.url), t=payfTime(p.at);
+  return '<span class="payf-ok">Uploaded'+(t?' '+esc(t):'')+'</span>'+(u?' <a href="'+esc(u)+'" target="_blank" rel="noopener">View file</a>':'');
+}
+function payfMissing(){const t=ndToday();return ((typeof data!=='undefined'&&data&&data.claimed)||[]).filter(j=>j&&j.payf&&j.kind==='scan'&&!j.coverProof&&ndDayNo(j.date)&&ndDayNo(j.date)<=t);}
 // Each item: key, icon, lead ('' | warn | bad), kind (small label), title, sub, badge [cls,text], when (see above), detail()
 function ndCollect(){
   const out=[];
+  // 0. pay as you fly scans due today (or already past) with no cover proof on the job
+  payfMissing().forEach(j=>{
+    out.push({key:'payf:'+j.id,icon:'shield',lead:'bad',kind:'Cover proof',title:'No cover proof yet: '+(j.client||j.address||'Job'),sub:[j.by,'pay as you fly'].filter(Boolean).join(' · '),when:ndJob(j.date),job:j.date,
+      detail:()=>({body:ndKv([['Property',j.address||'Not on file'],['Job date',ndWhen(j.date)||j.date],['Pilot',j.by||'Not on file'],['Cover proof',payfLine(j),true]])+'<p class="rsa-body rsa-mt4">This pilot has pay as you fly insurance. The app will not let them check in or mark the scan done until they upload proof that their cover is on for this job.</p>',
+        acts:ndPersonByName(j.by).map(x=>Object.assign(x,{label:x.label+' pilot'}))})});
+  });
   // 1. reports to approve
   (typeof reviewList!=='undefined'?reviewList:[]).forEach(j=>{
     const name=j.client||j.address||'Job with no client name';
