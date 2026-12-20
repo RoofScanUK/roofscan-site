@@ -2,7 +2,7 @@
 
 > RoofScan UK carries out drone roof inspections and writes a roof condition report for homeowners, home buyers, landlords, letting agents, block managers and businesses. We work across the UK and are adding pilots all the time. We inspect and report only. We do not do repairs, so the report has no reason to find work that is not there.
 
-## Key facts (checked 21 November 2026)
+## Key facts (checked 20 December 2026)
 
 - Business: RoofScan UK is the trading name of Takhy Ndiaye Marrero, a sole trader.
 - What we do: a drone pilot photographs the roof from the air, including the slopes, chimney stacks, flashing and gutters. Nobody climbs on the roof. You then get a written report with photos, a condition rating for each part of the roof, a RoofScore out of 100 and a schedule of works.
@@ -14,6 +14,7 @@
 - Prices shown online are estimates. The final price is confirmed after the flight.
 - Travel: no travel charge within 10 road miles of the nearest pilot, then 90p per extra road mile, shown before booking.
 - Booking: online, with a £50 deposit that comes off the total. Inspections from 72 hours' notice, or 48 hours with Express.
+- Report ratings: every part of the roof is rated Satisfactory, Monitor or Repair Required, with a RoofScore out of 100 and a schedule of works.
 - Report time: the written report arrives within 5 working days of paying the balance, or within 24 hours of paying the balance with Express (£99 extra).
 - On the day: usually 30 minutes to an hour on site. Nobody needs to be home.
 - Pilots: every pilot's CAA Operator ID, Flyer ID and insurance are checked before they fly for RoofScan UK. Copies are available on request.
@@ -23,6 +24,7 @@
 ## Main pages
 
 - [Home and instant estimate](https://roofscanuk.co.uk/): how it works, prices, booking
+- [About RoofScan UK](https://roofscanuk.co.uk/about.html): who runs it, why we inspect and report only, how pilots are checked
 - [Sample report (PDF)](https://roofscanuk.co.uk/sample-report.pdf): a sample report with made up property details
 - [FAQs](https://roofscanuk.co.uk/faq.html): booking, payment, weather, the report
 - [Why trust RoofScan UK](https://roofscanuk.co.uk/trust.html): how pilots are checked and what the report contains
@@ -34,6 +36,8 @@
 - [How to prepare for a drone roof inspection](https://roofscanuk.co.uk/prepare-for-drone-roof-inspection.html)
 - [Drone roof inspection cost in the UK](https://roofscanuk.co.uk/drone-roof-inspection-cost.html): published UK price ranges with dates, RoofScan UK prices and what changes the price
 - [Sample drone roof inspection report, page by page](https://roofscanuk.co.uk/sample-roof-report.html): what each page of the sample report contains, with the ratings Satisfactory, Monitor and Repair Required
+- [Independent roof report or a roofer's quote?](https://roofscanuk.co.uk/independent-roof-report-vs-roofer-quote.html): when an independent report helps and how to compare roofers' quotes with it
+- [How to choose a drone roof inspection company](https://roofscanuk.co.uk/how-to-choose-a-drone-roof-inspection.html): a checklist (CAA Flyer ID and Operator ID, insurance, sample report, independence, price, timing)
 
 ## Town and region pages
 
