@@ -59,7 +59,7 @@ nav.topnav{background:var(--paper);border-bottom:1px solid var(--line);position:
   .nav-links span.nav-link-login{display:none;}
 }
 /* MOBILE HAMBURGER: shows at 720px and under, opens the full screen menu (rules near the end of this style block). */
-.hamburger{display:none;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px;width:32px;height:32px;background:none;border:none;padding:0;flex-shrink:0;}
+.hamburger{display:none;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px;width:44px;height:44px;background:none;border:none;padding:0 6px;margin-right:-6px;flex-shrink:0;}
 .hamburger span{display:block;height:2px;width:100%;background:var(--navy);border-radius:1px;transition:transform .2s ease,opacity .2s ease;}
 .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
 .hamburger.open span:nth-child(2){opacity:0;}
@@ -270,7 +270,7 @@ textarea{resize:vertical;}
 #book-step-5.oa-mode.oa-big #oa-save,#book-step-5.oa-mode #tier-grid,#book-step-5.oa-mode #express-wrap,#book-step-5.oa-mode #anytime-wrap,#book-step-5.oa-mode #book-cta-link,#book-step-5.oa-mode #balance-note,#book-step-5.oa-mode .agent-disc,#book-step-5.oa-mode #big-roof label,#book-step-5.oa-mode #big-roof-note,#book-step-5.oa-mode #big-roof-btn{display:none !important;}
 #oa-save h3{font-size:1.05rem;margin:0 0 6px;}
 #oa-save p{font-size:14px;line-height:1.6;margin:0 0 12px;}
-#oa-save label{display:block;font-size:12px;font-weight:600;color:#6B7A8D;margin:10px 0 5px;}
+#oa-save label{display:block;font-size:12px;font-weight:600;color:#5F6E80;margin:10px 0 5px;}
 #oa-save input{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--navy);}
 #oa-save .oa-consent{font-size:12.5px;line-height:1.6;margin:12px 0 0;color:#5B6676;}
 #oa-save .oa-err{display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#FDECEC;color:#8A1F1F;font-size:13.5px;line-height:1.5;}
@@ -647,7 +647,8 @@ nav.topnav{background:rgba(251,250,247,.82) !important;backdrop-filter:saturate(
 .x-price-t{font-family:'Fraunces',serif;font-weight:600;font-size:21px;color:var(--navy);}
 .x-price-d{color:#5C6270;font-size:14px;line-height:1.5;margin:6px 0 22px;min-height:42px;}
 .x-price-v{font-family:'Fraunces',serif;font-weight:600;font-size:40px;color:var(--navy);line-height:1;}
-.x-price-v small{display:block;font-family:'Geist','Inter',sans-serif;font-size:12px;font-weight:600;color:#9AA0AB;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;}
+.x-price-v small{display:block;font-family:'Geist','Inter',sans-serif;font-size:12px;font-weight:600;color:#5F6E80;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;}
+.x-price-hot .x-price-v small{color:rgba(255,255,255,.65);}
 /* list rows */
 .x-list{display:grid;gap:12px;}
 .x-li{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#F6F3EA;border-radius:18px;padding:18px 22px;transition:transform .3s,background .3s;}
@@ -694,11 +695,11 @@ a.x-cc:hover{transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(28,43,
 .x-cc-biz b{color:#fff} .x-cc-biz em{color:rgba(255,255,255,.7);display:block;margin-bottom:14px;} .x-cc-biz small{color:var(--sun)}
 .x-form{background:#fff;border:1px solid #ECE7DA;border-radius:28px;padding:34px;display:grid;gap:14px;box-shadow:0 30px 60px -40px rgba(28,43,74,.35);}
 .x-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--navy);}
-.x-form label i{font-weight:400;color:#9AA0AB;font-style:normal;}
+.x-form label i{font-weight:400;color:#5F6E80;font-style:normal;}
 .x-form input,.x-form textarea{font:inherit;font-size:15px;font-weight:400;border:1px solid #DDD8CA;border-radius:14px;padding:13px 15px;background:#FBFAF7;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s;}
 .x-form input:focus,.x-form textarea:focus{outline:none;border-color:var(--sun);background:#fff;box-shadow:0 0 0 4px rgba(242,182,64,.2);}
 .x-form .x-btn{justify-self:start;margin-top:6px;}
-.x-form-note{font-size:12.5px;color:#9AA0AB;margin:0;}
+.x-form-note{font-size:12.5px;color:#5F6E80;margin:0;}
 @media (max-width:900px){
   .x-band{padding:70px 0 64px;}
   .x-two,.x-contact{grid-template-columns:1fr;gap:28px;}
@@ -724,7 +725,7 @@ a.x-cc:hover{transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(28,43,
 .book-hero .eyebrow{color:var(--sun) !important;}
 
 /* ===================== Quote flow, login, footer (2026 style) ===================== */
-.x-navbtn{white-space:nowrap;}
+.x-navbtn{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;justify-content:center;}
 /* buttons everywhere: pill shape */
 .btn{border-radius:999px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,opacity .2s;}
 .btn:hover{opacity:1;transform:translateY(-1px);}
@@ -1550,7 +1551,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
         <button class="x-btn" type="submit">Send message <span class="x-btn-i">&rarr;</span></button>
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
         <p class="x-form-note">We reply the same working day.<br>Sent out of hours? We reply on the next working day.</p>
-        <p class="x-form-priv" style="font-size:12.5px;color:#9AA0AB;margin:6px 0 0;">We use your details only to deal with your enquiry. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>
+        <p class="x-form-priv" style="font-size:12.5px;color:#5F6E80;margin:6px 0 0;">We use your details only to deal with your enquiry. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>
       </form>
     </div>
   </section>
@@ -1570,7 +1571,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
       <div class="wrap-b">
         <div class="launch-banner" role="status" style="display:none;background:#FFF4D6;border:1px solid #F2B640;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;color:#1C2B4A;margin-bottom:16px;"></div>
         <div id="offer-applied" role="status" style="display:none;background:#FFF4D6;border:1px solid #F2B640;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;color:#1C2B4A;margin-bottom:12px;"></div>
-        <details id="offer-code-box" style="font-size:13px;margin:0 0 14px;"><summary style="cursor:pointer;color:#6B7A8D;">Have an offer code?</summary>
+        <details id="offer-code-box" style="font-size:13px;margin:0 0 14px;"><summary style="cursor:pointer;color:#5F6E80;">Have an offer code?</summary>
           <div style="display:flex;gap:8px;margin-top:8px;"><input id="offer-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Offer code" placeholder="e.g. BLACKFRIDAY" style="flex:1;min-width:0;padding:9px 12px;border:1px solid #E3E0D6;border-radius:8px;font-size:16px;font-family:inherit;text-transform:uppercase;"><button type="button" class="btn" style="flex:none;padding:9px 14px;font-size:13px;" onclick="applyOfferCode()">Apply</button></div>
           <div id="offer-code-msg" aria-live="polite" style="margin-top:6px;"></div></details>
         <div class="progress">
@@ -1595,7 +1596,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
           </div>
           <div id="postcode-info" class="muted" aria-live="polite" style="font-size:12px;margin-top:10px;margin-bottom:20px;display:none;"></div>
           <div id="address-select-wrap" style="display:none;margin-bottom:20px;">
-            <label for="address-select" style="display:block;font-size:11px;font-weight:600;color:#6B7A8D;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Pick your address from the list</label>
+            <label for="address-select" style="display:block;font-size:11px;font-weight:600;color:#5F6E80;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Pick your address from the list</label>
             <select id="address-select" onchange="onAddressSelect()" style="width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:var(--paper);color:var(--navy);"></select>
             <div id="address-select-note" class="muted" style="font-size:12px;margin-top:8px;"></div>
           </div>
@@ -1847,6 +1848,8 @@ async function heroCheck(){
   const cleaned = (inp.value||'').replace(/\s+/g,'').toUpperCase();
   if(!/^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/.test(cleaned)){ out.textContent = "Please enter a full postcode, for example BN1 1AA."; inp.focus(); return; }
   out.textContent = 'Checking ' + cleaned.replace(/(.{3})$/,' $1') + '…'; btn.disabled = true;
+  // 20 Dec 2026 (site audit B3): say so if the first coverage check is slow.
+  const slowMsg = out.textContent, slowT = setTimeout(()=>{ if(out.textContent === slowMsg) out.textContent = 'Still checking, this can take a few seconds…'; }, 3000);
   try{
     const pr = await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(cleaned)); const pd = await pr.json();
     if(pd.status!==200 || !pd.result){ out.textContent = "We couldn't find that postcode. Please check it and try again."; return; }
@@ -1858,11 +1861,11 @@ async function heroCheck(){
         + '<button type="button" class="x-btn" onclick="startFromHero(\''+pc+'\')">Get your price <span class="x-btn-i">&rarr;</span></button></div>';
     } else {
       // 17 Dec 2026: out of area visitors carry on to their exact price and can save it (10% off if we cover them within 6 months).
-      out.innerHTML = '<div class="x-pc-ok"><span>We don\'t cover <b>'+pc+'</b> yet, but you can still see your exact price and save it.</span>'
+      out.innerHTML = '<div class="x-pc-ok"><span>We don\'t cover <b>'+pc+'</b> yet, but you can still see your instant estimate and save it.</span>'
         + '<button type="button" class="x-btn" onclick="startFromHero(\''+pc+'\')">See your price <span class="x-btn-i">&rarr;</span></button></div>';
     }
   }catch(e){ out.textContent = "We couldn't check that just now. Please try again in a moment."; }
-  finally{ btn.disabled = false; }
+  finally{ clearTimeout(slowT); btn.disabled = false; }
 }
 function startFromHero(pc){
   go('book');
@@ -2269,7 +2272,9 @@ function onPostcodeInput(){
   info.textContent = 'Checking postcode…';
   info.style.display = 'block';
   // 19 Nov 2026: Next waits for this check instead of showing an error while it runs.
-  postcodePending = new Promise(res=>{ postcodeTimer = setTimeout(()=>{ postcodeTimer = null; Promise.resolve(checkPostcode(val)).finally(res); }, 500); });
+  // 20 Dec 2026 (site audit B3): the first coverage check can take several seconds, so say so after 3 seconds.
+  const slowT = setTimeout(()=>{ if(info.textContent === 'Checking postcode…') info.textContent = 'Still checking your postcode, this can take a few seconds…'; }, 3000);
+  postcodePending = new Promise(res=>{ postcodeTimer = setTimeout(()=>{ postcodeTimer = null; Promise.resolve(checkPostcode(val)).finally(()=>{ clearTimeout(slowT); res(); }); }, 500); });
   const mine = postcodePending; mine.finally(()=>{ if(postcodePending === mine) postcodePending = null; });
 }
 let postcodePending = null;
@@ -2307,7 +2312,7 @@ async function checkPostcode(raw){
       postcodeInfo = {postcode, charge: 0, town: admin_district || '', out: true};
       document.getElementById('postcode-clear').style.display='block';
       const pcSafe = String(postcode).replace(/[^A-Z0-9 ]/gi,'');
-      info.innerHTML = '<div class="oa-box" id="oa-note"><b>We don\'t cover '+pcSafe+' yet.</b>You can still see your exact price and save your quote. It cannot be booked until we cover your area.</div>';
+      info.innerHTML = '<div class="oa-box" id="oa-note"><b>We don\'t cover '+pcSafe+' yet.</b>You can still see your instant estimate and save your quote. It cannot be booked until we cover your area.</div>';
       info.style.display = 'block';
       startRoofLookup(latitude, longitude, false);
       loadAddressList(postcode, latitude, longitude);
@@ -2473,12 +2478,12 @@ function goStep(n){
     5:["Your inspection price","Here's your full breakdown, ready to book whenever you are."],
     6:["Pick your date","Choose a slot and pay your £50 deposit to confirm."],
   };
-  if(oaQuote()) titles[5] = ["Your price","Your exact price for this roof. We don't cover your area yet, so it cannot be booked today."];
+  if(oaQuote()) titles[5] = ["Your price","Your instant estimate for this roof. We don't cover your area yet, so it cannot be booked today."];
   document.getElementById('book-step-title').textContent = titles[n][0];
   document.getElementById('book-step-sub').textContent = titles[n][1];
   const s3 = document.getElementById('step3-next'); if(s3) s3.textContent = oaQuote() ? 'Next: see your price →' : 'Next: your details →';
   const s5b = document.getElementById('step5-back'); if(s5b) s5b.textContent = oaQuote() ? '← Change roof features' : '← Edit details';
-  const s5i = document.getElementById('step5-intro'); if(s5i) s5i.textContent = oaQuote() ? 'Your exact price for this roof, without travel. We don\'t cover your area yet.' : 'Here\'s your full breakdown. Ready to book whenever you are.';
+  const s5i = document.getElementById('step5-intro'); if(s5i) s5i.textContent = oaQuote() ? 'Your instant estimate for this roof, without travel. We don\'t cover your area yet.' : 'Here\'s your full breakdown. Ready to book whenever you are.';
   if(n===3){
     syncExtensionsVisibility();
     // If the lookup is still running when they land on this step, update the row live the

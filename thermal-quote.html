@@ -23,14 +23,14 @@ main{max-width:640px;margin:0 auto;padding:22px 16px 60px;}
 .steps span{flex:1;height:5px;border-radius:3px;background:#E8E4D8;}
 .steps span.on{background:#C9A84C;}
 h2{font-size:20px;margin-bottom:4px;}
-.sub{font-size:14px;color:#6B7A8D;margin-bottom:14px;}
+.sub{font-size:14px;color:#5F6E80;margin-bottom:14px;}
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid #D8D2C2;border-radius:10px;font:inherit;font-size:15px;background:#FBFAF7;}
 textarea{min-height:80px;resize:vertical;}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
 .choice{border:1.5px solid #E2DDCF;border-radius:12px;padding:12px;cursor:pointer;background:#fff;text-align:left;font:inherit;}
 .choice b{display:block;font-size:14px;}
-.choice small{color:#6B7A8D;font-size:12px;}
+.choice small{color:#5F6E80;font-size:12px;}
 .choice.on{border-color:#C9A84C;background:#FCF6E6;}
 .row{display:flex;gap:10px;margin-top:18px;}
 .btn{flex:1;background:#F2B640;color:#111C33;border:none;border-radius:999px;padding:14px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;}
@@ -74,7 +74,7 @@ a{color:#1E4080;}
   <div id="flow">
   <div class="steps" id="steps"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div id="offer-applied" role="status" style="display:none;background:#FFF4D6;border:1px solid #F2B640;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;color:#1C2B4A;margin-bottom:12px;"></div>
-        <details id="offer-code-box" style="font-size:13px;margin:0 0 14px;"><summary style="cursor:pointer;color:#6B7A8D;">Have an offer code?</summary>
+        <details id="offer-code-box" style="font-size:13px;margin:0 0 14px;"><summary style="cursor:pointer;color:#5F6E80;">Have an offer code?</summary>
           <div style="display:flex;gap:8px;margin-top:8px;"><input id="offer-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Offer code" placeholder="e.g. BLACKFRIDAY" style="flex:1;min-width:0;padding:9px 12px;border:1px solid #E3E0D6;border-radius:8px;font-size:16px;font-family:inherit;text-transform:uppercase;"><button type="button" class="btn" style="flex:none;padding:9px 14px;font-size:13px;" onclick="applyOfferCode()">Apply</button></div>
           <div id="offer-code-msg" aria-live="polite" style="margin-top:6px;"></div></details>
 
@@ -108,7 +108,7 @@ a{color:#1E4080;}
     <div class="info">Not sure of the roof shape? That is fine: your price is an estimate, and we confirm the final price once we have flown the roof.</div>
     <div class="info">Thermal scans work best on flat roofs, where trapped water shows clearly at night. On pitched roofs they mainly show heat escaping through missing or damp insulation.</div>
     <div class="bundle">
-      <label><input type="checkbox" id="withRoof" onchange="onBundle()"> <span>Add a roof condition report <span style="font-weight:400;color:#6B7A8D;">(daylight photos of every part of the roof, written up with a RoofScore). Book both and save up to 10% on the two together.</span></span></label>
+      <label><input type="checkbox" id="withRoof" onchange="onBundle()"> <span>Add a roof condition report <span style="font-weight:400;color:#5F6E80;">(daylight photos of every part of the roof, written up with a RoofScore). Book both and save up to 10% on the two together.</span></span></label>
       <div id="addonWrap" class="hidden" style="margin-top:10px;"><div class="sub" style="margin:0 0 4px;"><b>Does the roof have any of these?</b> Each one is inspected close up on the roof report. Our pilot checks them on the day and we adjust the balance up or down, and tell you why, before you pay.</div><div id="addons"></div>
         <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:8px;"><input type="checkbox" id="noExtras" style="width:auto;margin-top:3px;" onchange="err(2,'')"> <span>None of these</span></label></div>
     </div>
@@ -293,7 +293,7 @@ document.addEventListener('DOMContentLoaded', checkOfferSource);
 function init(){
   $('propChoices').innerHTML = PT.map(function(p){ return '<button type="button" class="choice" data-v="' + p.id + '" onclick="pick(\'prop\',this)"><b>' + p.label + '</b><small>' + p.desc + '</small></button>'; }).join('');
   $('pitchChoices').innerHTML = PITCH.map(function(p){ return '<button type="button" class="choice' + (p.id === st.pitch ? ' on' : '') + '" data-v="' + p.id + '" onclick="pick(\'pitch\',this)"><span style="display:block;line-height:0;margin-bottom:4px;">' + (PITCH_ICON[p.id] || '') + '</span><b>' + p.label + '</b><small>' + p.desc + '</small></button>'; }).join('');
-  $('addons').innerHTML = AD.map(function(a){ return '<div class="ctr"><span>' + a.label + ' <small style="color:#6B7A8D;">+£' + a.unit + ' each</small></span><span><button type="button" onclick="count(\'' + a.id + '\',-1)">−</button><span class="n" id="n-' + a.id + '">0</span><button type="button" onclick="count(\'' + a.id + '\',1)">+</button></span></div>'; }).join('');
+  $('addons').innerHTML = AD.map(function(a){ return '<div class="ctr"><span>' + a.label + ' <small style="color:#5F6E80;">+£' + a.unit + ' each</small></span><span><button type="button" onclick="count(\'' + a.id + '\',-1)">−</button><span class="n" id="n-' + a.id + '">0</span><button type="button" onclick="count(\'' + a.id + '\',1)">+</button></span></div>'; }).join('');
   $('heating').addEventListener('change', function(){ $('heatNote').classList.toggle('hidden', this.value === 'Yes' || this.value === ''); });
   var q = {}; try { var u = new URLSearchParams(location.search); q.service = u.get('service') || ''; q.pc = (u.get('pc') || '').trim(); } catch(e) {}
   pickSvc(q.service === 'both' ? 'both' : 'thermal');

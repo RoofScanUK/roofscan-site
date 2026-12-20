@@ -88,7 +88,7 @@
     '#rs-cookie .rs-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px}' +
     '#rs-cookie p{margin:0;flex:1;min-width:0;font:inherit;color:inherit}' +
     '#rs-cookie a{color:#C9A84C}' +
-    '#rs-cookie button{box-sizing:border-box;min-height:34px;margin:0;padding:6px 12px;border-radius:9px;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap;flex:none;text-transform:none}' +
+    '#rs-cookie button{box-sizing:border-box;min-height:44px;min-width:64px;margin:0;padding:6px 14px;border-radius:9px;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap;flex:none;text-transform:none}' +
     '#rs-cookie #rs-cookie-yes{border:0;background:#C9A84C;color:#1C2B4A;font-weight:700}' +
     '#rs-cookie #rs-cookie-no{border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}' +
     'body.rs-cookie-bottom .x-sticky.show{bottom:calc(var(--rs-cookie-h,0px) + 10px)}';
