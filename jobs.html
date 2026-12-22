@@ -332,7 +332,7 @@ function renderNotices(){
 // ── API with auth ──
 // _saves goes up when a change to a job starts saving and again when it ends, so a board read before it is thrown away.
 let _saves = 0, _saving = 0;
-const SAVE_PATH = /^\/contractor\/(claim|complete|standdown|report-pass|photo-redo|set-time|drone-save|agree|cover-proof)$/;
+const SAVE_PATH = /^\/contractor\/(claim|complete|standdown|report-pass|photo-redo|set-time|drone-save|agree|cover-proof|monthly-cover)$/;
 async function api(path, method, body, opt){
   if (method !== 'POST' || !SAVE_PATH.test(path)) return apiCall(path, method, body, opt);
   _saves++; _saving++; try { return await apiCall(path, method, body, opt); } finally { _saves++; _saving--; }
@@ -653,6 +653,8 @@ function render(quiet){
   if (myPayHtml && $('mypay') && !$('mypay').innerHTML) $('mypay').innerHTML = myPayHtml;
   // Drone cover that has ended: the drone is off the picker, and the pilot is told why.
   if (m.role !== 'Report Writer' && (m.droneNotices || []).length) $('lock-box').innerHTML += m.droneNotices.map(t => `<div class="banner b-amber">${esc(t)}</div>`).join('');
+  // Rolling monthly cover (22 Dec 2026): one tap or a new schedule on each roll date.
+  if (m.role !== 'Report Writer' && m.monthlyCheck && m.monthlyCheck.ask) $('lock-box').innerHTML += monthlyCard(m.monthlyCheck);
   $('mydrones-wrap').style.display = m.role !== 'Report Writer' ? '' : 'none';
   if (droneFormFor === null) drawMyDrones();   // never redraw an open drone form (it would clear what is typed)
   const pass = get(LS.pass, {});
@@ -1253,6 +1255,44 @@ function coverProofBox(j){
     <span class="muted" style="font-size:12px;">Photo or PDF, up to 5 MB.</span></div>`;
 }
 const coverBusy = {};
+// ROLLING MONTHLY COVER (22 Dec 2026): the light monthly check. "Still covered" is one tap; a new schedule can be uploaded
+// instead. Either moves the check on a month and switches scans back on if they were paused.
+let monthlyBusy = false;
+function monthlyDay(d){ const t = Date.parse(String(d || '') + 'T12:00:00Z'); return isNaN(t) ? '' : new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }); }
+function monthlyCard(mc){
+  const when = mc.due ? 'It renewed on ' + monthlyDay(mc.due) + '.' : 'This is your first monthly check.';
+  const tail = mc.paused ? ' Scans are paused until you confirm.' : (mc.pauseOn ? ' Please confirm by ' + monthlyDay(mc.pauseOn) + ', or scans pause until you do.' : '');
+  return `<div class="banner ${mc.paused ? 'b-red' : 'b-amber'}" id="monthly-card"><strong>Monthly insurance check.</strong> Your drone insurance is rolling monthly cover. ${esc(when)} Is it still in place?${esc(tail)}
+    <div class="acts" style="margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn" ${monthlyBusy ? 'disabled' : ''} onclick="monthlyStill()">${monthlyBusy ? 'Saving…' : 'Still covered'}</button>
+    <label class="btn ghost" style="cursor:pointer;">Upload new schedule<input type="file" id="monthly-file" accept="image/*,application/pdf,.pdf,.heic" style="display:none;" ${monthlyBusy ? 'disabled' : ''} onchange="monthlyUpload(this.files[0])"></label></div></div>`;
+}
+function monthlyDone(r){
+  if (r.ok) { if (board && board.me) { board.me.monthlyCheck = Object.assign({}, board.me.monthlyCheck, { due: r.data.nextDue, ask: false, paused: false }); put(LS.board, board); }
+    notice('Thanks, that is logged. Your next monthly check is on ' + monthlyDay(r.data.nextDue) + '.', 'green'); refresh(false, { quiet: true }); }
+  else notice((r.data && r.data.error) || 'That did not save. Try again.', 'amber');
+}
+async function monthlyStill(){
+  if (monthlyBusy) return;
+  if (!navigator.onLine) { notice('You need signal to confirm your cover. Try again when you have signal.', 'amber'); return; }
+  monthlyBusy = true; render();
+  try { monthlyDone(await api('/contractor/monthly-cover', 'POST', { action:'still' })); }
+  catch(e) { if (e.message !== 'auth') notice('That did not save. Check your signal and try again.', 'amber'); }
+  monthlyBusy = false; render();
+}
+async function monthlyUpload(file){
+  if (!file || monthlyBusy) return;
+  let type = coverType(file);
+  if (!type) { notice('Upload a photo (JPG, PNG, WEBP or HEIC) or a PDF of your schedule.', 'amber'); return; }
+  let blob = file, name = file.name || 'schedule';
+  if (/^image\/(jpeg|png|webp)$/.test(type) && file.size > 1500000) { try { const s = await shrinkPhoto(file); blob = s.blob; name = s.name; if (blob !== file) type = 'image/jpeg'; } catch(e) {} }
+  if (!blob.size) { notice('That file is empty. Choose it again.', 'amber'); return; }
+  if (blob.size > COVER_MAX) { notice('That file is too big. Keep it under 5 MB (a screenshot of the schedule is fine).', 'amber'); return; }
+  if (!navigator.onLine) { notice('You need signal to upload your schedule. Try again when you have signal.', 'amber'); return; }
+  monthlyBusy = true; render();
+  try { monthlyDone(await api('/contractor/monthly-cover', 'POST', { action:'upload', contentType:type, filename:name, data: await coverB64(blob) })); }
+  catch(e) { if (e.message !== 'auth') notice('The upload did not go through. Check your signal and try again.', 'amber'); }
+  monthlyBusy = false; render();
+}
 function coverType(file){
   const n = String(file.name || '').toLowerCase(), t = String(file.type || '').toLowerCase();
   if (t === 'application/pdf' || /\.pdf$/.test(n)) return 'application/pdf';

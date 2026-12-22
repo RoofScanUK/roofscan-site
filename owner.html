@@ -654,11 +654,17 @@ function drawOverview(keepCtrs){
   // Contractors as wrapping rows (not a fixed table) so nothing spills out of the box at any screen width.
   const card=ct=>{
     const flyer=ct.role!=='Report Writer';
+    // ROLLING MONTHLY COVER (22 Dec 2026): never judged on the end date. The date box is the next monthly check (roll date).
+    const dt2=v=>{const t=Date.parse(String(v||'')+'T12:00:00Z');return isNaN(t)?String(v||''):new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});};
+    const rollState=m=>!m?'':(m.paused?'<span class="pill bad">Check missed: paused</span>':(!m.due?'<span class="pill warn">First check due</span>':(m.ask?'<span class="pill warn">Check due since '+esc(dt2(m.due))+'</span>':'<span class="pill ok">Next check '+esc(dt2(m.due))+'</span>')));
+    const rollDoc=ct=>`<div class="ctr-doc"><div class="ctr-lbl">Insurance</div><span class="pill ok">Rolling monthly</span> ${rollState(ct.monthly)} ${ct.monthly&&ct.monthly.last&&ct.monthly.last.at?'<span class="muted small">Last confirmed '+esc(dt2(String(ct.monthly.last.at).slice(0,10)))+(ct.monthly.last.how==='upload'?' (new schedule, to read)':'')+'</span> ':''}<input class="dt" type="date" value="${esc(ct.insuranceExpiry)}" onchange="upd('${ct.id}',{insuranceExpiry:this.value})" title="Insurance expiry"> <button class="btn text" onclick="if(confirm('Untick Rolling Monthly Cover for this pilot? Their insurance end date will be checked and reminded again, and it will not be ticked again automatically.'))upd('${ct.id}',{rolling:false})" title="Untick Rolling Monthly Cover">Untick</button></div>`;
+    const rollTick=ct=>flyer?`<div class="ctr-doc"><div class="ctr-lbl">Monthly cover</div><button class="btn text" onclick="upd('${ct.id}',{rolling:true})" title="Tick Rolling Monthly Cover: no end date checks, a light monthly check instead">Mark rolling monthly</button></div>`:'';
     const doc=(label,val,key)=>`<div class="ctr-doc"><div class="ctr-lbl">${label}</div>${flyer?`${dateState(val)}<input class="dt" type="date" value="${esc(val)}" onchange="upd('${ct.id}',{${key}:this.value})" title="${label} expiry">`:'<span class="muted small">Not needed</span>'}</div>`;
     const t=todo(ct), inTeam=isTeam(ct);
     // One line per person (name, role, base, status pills, what's outstanding). Click to open the details and controls.
     const pills=[ct.active?'<span class="pill ok">Active</span>':'<span class="pill mut">Off</span>'];
     if(flyer) pills.push(ct.approved?'<span class="pill ok">Drone OK</span>':'<span class="pill warn">Drone not approved</span>');
+    if(flyer&&ct.rolling&&ct.coverType!=='Pay as you fly') pills.push(ct.monthly&&ct.monthly.paused?'<span class="pill bad">Monthly cover check missed</span>':'<span class="pill mut">Rolling monthly</span>');
     if((flyer&&ct.thermal)||ct.thermalWriter) pills.push(ct.thermalApproved?'<span class="pill ok">Thermal</span>':(thermAuto(ct)&&!ct.approved?'<span class="pill warn">Thermal: approves with the drone</span>':'<span class="pill warn">Thermal: check</span>'));
     if(!inTeam&&ct.stage) pills.push(`<span class="pill mut">${esc(ct.stage.replace(/^\d\.\s*/,''))}</span>`);
     const meta=[ct.role, ct.basePostcode?(ct.basePostcode+(ct.travelRange?' · '+ct.travelRange+' mi':'')):'', flyer&&ct.droneModel?ct.droneModel:''].filter(Boolean).map(esc).join(' · ');
@@ -670,7 +676,7 @@ function drawOverview(keepCtrs){
       <div class="ctr-body">
       ${(ct.docs||[]).length?`<div class="ctr-line small" style="margin-bottom:6px;"><span class="ctr-lbl" style="align-self:center;margin:0;">Documents</span>${ct.docs.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:var(--navy);">${esc(d.label)}: ${esc(d.name)}</a>`).join(' · ')}</div>`:(flyer?'<div class="small" style="color:var(--bad);margin-bottom:6px;">No documents uploaded.</div>':'')}
       ${flyer&&ct.mainCheck?mainCheckHtml(ct):''}
-      <div class="ctr-line">${flyer?(ct.coverType==='Pay as you fly'?'<div class="ctr-doc payf-doc"><div class="ctr-lbl">Insurance</div><span class="pill ok">Pay as you fly</span> <span class="muted small">Proof on each job</span></div>':doc('Insurance',ct.insuranceExpiry,'insuranceExpiry'))+doc('Operator ID',ct.operatorIdExpiry,'operatorIdExpiry'):'<span class="muted small" style="align-self:center;">No drone documents needed</span>'}
+      <div class="ctr-line">${flyer?(ct.coverType==='Pay as you fly'?'<div class="ctr-doc payf-doc"><div class="ctr-lbl">Insurance</div><span class="pill ok">Pay as you fly</span> <span class="muted small">Proof on each job</span></div>':(ct.rolling?rollDoc(ct):doc('Insurance',ct.insuranceExpiry,'insuranceExpiry')+rollTick(ct)))+doc('Operator ID',ct.operatorIdExpiry,'operatorIdExpiry'):'<span class="muted small" style="align-self:center;">No drone documents needed</span>'}
         ${flyer?`<div class="ctr-doc"><div class="ctr-lbl">Base postcode</div><input class="dt" id="bpc-${ct.id}" value="${esc(ct.basePostcode)}" placeholder="BN1 1AA" style="width:110px;text-transform:uppercase;" onchange="upd('${ct.id}',{basePostcode:this.value,travelRange:Number($('rng-${ct.id}').value)})" title="Where this flyer travels from"></div>
         <div class="ctr-doc"><div class="ctr-lbl">Travels up to</div><select class="dt" id="rng-${ct.id}" onchange="${ct.hasBase?`upd('${ct.id}',{travelRange:Number(this.value)})`:''}">${[...new Set([10,15,20,25,30,35,40,45,50,ct.travelRange||30])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${(ct.travelRange||30)===m?'selected':''}>${m} miles</option>`).join('')}</select></div>`:''}
         ${flyer&&(ct.otherDrones||[]).length?`<div style="flex-basis:100%;margin-top:6px;"><div class="ctr-lbl">Other drones</div>${ct.otherDrones.map(d=>`<div class="small" style="margin-top:3px;">${esc(d.model)}${d.serial?' · '+esc(d.serial):''} · ${d.wind} m/s${d.thermal?' · thermal':''} ${d.approved?`<span class="pill ok">${d.coverChecked?(d.approvedBy==='owner'?'Approved by you':'Approved automatically'):'Approved'}</span>${d.coverChecked&&d.coverStatus==='starts'?' <span class="pill warn">Cover starts '+esc(coverDay(d.cover.start))+'</span>':''}`:(d.coverChecked&&d.coverStatus==='ended'?'<span class="pill mut">Cover ended</span>':'<span class="pill warn">To check</span>')} <button class="btn text" onclick="upd('${ct.id}',{extraDrone:{id:'${esc(d.id)}',approved:${!d.approved}}})">${d.approved?'Revoke':'Approve'}</button>${d.coverChecked?droneCoverHtml(ct.id,d):''}</div>`).join('')}</div>`:''}
@@ -1065,7 +1071,7 @@ function showCovCard(f){
     ${row('Thermal',f.thermalDrone?esc(f.thermalDrone)+(f.thermalOk?' (approved)':' (not approved)'):'')}
     ${row('Qualifications',esc(f.quals))}
     ${row('Insurance',esc([f.insurer,cov].filter(Boolean).join(', ')))}
-    ${f.payf?'<div class="cc-r"><span>Insurance</span><b>Pay as you fly (proof on each job)</b></div>':`<div class="cc-r"><span>Insurance expires</span><b class="t-${dcls(f.insExp)}">${dt(f.insExp)}</b></div>`}
+    ${f.payf?'<div class="cc-r"><span>Insurance</span><b>Pay as you fly (proof on each job)</b></div>':f.rolling?`<div class="cc-r"><span>Insurance</span><b class="t-${f.monthly&&f.monthly.paused?'bad':'ok'}">Rolling monthly${f.monthly?(f.monthly.paused?', check missed (paused)':(f.monthly.due?(f.monthly.ask?', check due':', next check '+dt(f.monthly.due)):', first check due')):''}</b></div>`:`<div class="cc-r"><span>Insurance expires</span><b class="t-${dcls(f.insExp)}">${dt(f.insExp)}</b></div>`}
     <div class="cc-r"><span>Operator ID expires</span><b class="t-${dcls(f.opExp)}">${dt(f.opExp)}</b></div>
     <div class="cc-r"><span>Set up</span><b>${f.agreed?'Agreement ✓':'No agreement'} · ${f.payouts?'Payouts ✓':'No payouts'}</b></div>
     ${row('Phone',f.phone?`<a href="tel:${esc(f.phone)}">${esc(f.phone)}</a>`:'')}
@@ -1356,7 +1362,7 @@ const ndDates=s=>String(s==null?'':s).replace(/\b20\d{2}-\d{2}-\d{2}(?:T\d{2}:\d
 // Documents and drone checks are Claude's job (Takhy Ndiaye Marrero, 16 Dec 2026), so they are never in "Needs you". His part is
 // a real decision: asked to do both, or documents that truly do not match. The one exception is insurance or an Operator ID
 // not in force for a flying job they have today or in the next 7 days, because the job is at risk.
-const ND_HIS=/^(Asked to do both|Documents do not match|You took this drone off)/, ND_JOB_DAYS=7;
+const ND_HIS=/^(Asked to do both|Documents do not match|You took this drone off|Monthly cover check missed)/, ND_JOB_DAYS=7;
 // Other things he approved Claude taking over (16 Dec 2026): photos being redone, booking changes with no warning, new referral
 // partners, drones approved automatically. Only things Claude can read in Airtable: suggestions and amber system problems are
 // kept in the Worker alone, so they stay in "Needs you". After ND_CLAUDE_DAYS anything not cleared comes back to him.
@@ -1827,7 +1833,7 @@ function ndMissList(ct,needs){
     put(n('Insurance'),'Insurance document ('+files(n('Insurance'))+')','No insurance document');
     put(n('CAA'),'CAA documents ('+files(n('CAA'))+')','No CAA documents (Operator ID, Flyer ID, A2 CofC or GVC)');
     const date=(v,l)=>{const k=ndDayNo(v);put(k&&k>=ndToday(),l.charAt(0).toUpperCase()+l.slice(1)+' to '+ndWhen(v),k?l.charAt(0).toUpperCase()+l.slice(1)+' ran out '+ndWhen(v):'No '+l+' date');};
-    if(ct.coverType==='Pay as you fly')put(true,'Insurance: pay as you fly, proof on each job','');else date(ct.insuranceExpiry,'insurance');date(ct.operatorIdExpiry,'Operator ID');
+    if(ct.coverType==='Pay as you fly')put(true,'Insurance: pay as you fly, proof on each job','');else if(ct.rolling)put(true,'Insurance: rolling monthly, end date not checked (monthly check instead)','');else date(ct.insuranceExpiry,'insurance');date(ct.operatorIdExpiry,'Operator ID');
     put(ct.droneModel,'Drone: '+ct.droneModel,'No drone model');put(ct.basePostcode,'Base postcode '+ct.basePostcode,'No base postcode');
     const res=(ct.mainCheck&&ct.mainCheck.results)||[];
     res.filter(x=>!x.ok).forEach(x=>miss.push(x.label+(x.detail?': '+x.detail:'')));
@@ -1850,12 +1856,12 @@ function ndTeamFrom(needs,ct){const t=ndToday(),a=needs.map(x=>ndTeamWhen({you:[
 const ndCheckTitle=x=>/^Check their documents/.test(x)?'documents and drone check':/^Claude to chase first/.test(x)?'documents to put right':ndDates(x);
 function ndClaudeSays(ct,needs){const x=needs[0]||'', miss=ndMissList(ct,needs).miss;
   if(/^Claude to chase first: /.test(x))return 'Waiting on them: '+x.slice(23);
-  if(/^Insurance expire/.test(x))return 'Waiting on them for new insurance'; if(/^Operator ID expire/.test(x))return 'Waiting on them for a new Operator ID';
+  if(/^Insurance expire/.test(x))return 'Waiting on them for new insurance'; if(/^Monthly cover check missed/.test(x))return 'Waiting on them to confirm their monthly cover'; if(/^Operator ID expire/.test(x))return 'Waiting on them for a new Operator ID';
   if(/^No insurance date/.test(x))return 'Checking the insurance date'; if(/Operator ID/.test(x))return 'Checking the Operator ID'; if(/^No base postcode/.test(x))return 'Waiting on them for a base postcode';
   if(miss.length)return 'Waiting on them: '+miss[0]+(miss.length>1?', and '+(miss.length-1)+' more':'');
   return /^Extra drone/.test(x)?'Checking their insurance covers this drone':/^Drone cover/.test(x)?'Checking the cover for this drone':'Checking their documents';}
 // Opens the person's row in Team at the part that needs doing, not at the top.
-const ndSpotOf=t=>/^(Insurance expire|No insurance date)/.test(t)?'ins':/^(Operator ID|No Operator ID)/.test(t)?'op':/^No base postcode/.test(t)?'base':/^(Extra drone|Drone cover)/.test(t)?'drones':/Make both/.test(t)?'both':/^(Documents do not match|You took this drone off)/.test(t)?'check':'docs';
+const ndSpotOf=t=>/^(Insurance expire|No insurance date|Monthly cover check)/.test(t)?'ins':/^(Operator ID|No Operator ID)/.test(t)?'op':/^No base postcode/.test(t)?'base':/^(Extra drone|Drone cover)/.test(t)?'drones':/Make both/.test(t)?'both':/^(Documents do not match|You took this drone off)/.test(t)?'check':'docs';
 function ndGoto(id,spot){
   ndClose();openCtr(id);
   const row=document.querySelector('details.ctr[data-id="'+CSS.escape(id)+'"]');if(!row)return;
