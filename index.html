@@ -2635,7 +2635,7 @@ function syncExtensionsVisibility(){
 // Instagram DM. The Worker (/promo-code) says whether it is good for this email; it checks again at booking and works out the
 // real price itself, so this only changes what the page shows. ?code=SCAN10 in the link fills it in. Mirrors promoOff in the
 // Worker: 10% in pence, rounded up to the whole pound, so the saving is never under 10%.
-function promoCodeP(c){ const k = String(c == null ? '' : c).trim().toUpperCase().replace(/\s+/g, ''); return (k === 'SCAN10' || k === 'SCAN') ? 'SCAN10' : ''; }   // a function only (no const), as OFFER_SRC above calls it while the page loads
+function promoCodeP(c){ const k = String(c == null ? '' : c).trim().toUpperCase().replace(/\s+/g, ''); return (k === 'SCAN10' || k === 'SCAN') ? 'SCAN10' : (k === 'STORM10' ? 'STORM10' : ''); }   // STORM10 (22 Dec 2026): only inside a Met Office amber or red warning area, the Worker checks the postcode   // a function only (no const), as OFFER_SRC above calls it while the page loads
 function promoOffP(amount){ const pence = Math.round(Math.max(0, Number(amount) || 0) * 100); return pence ? Math.ceil(pence * 10 / 10000 - 1e-9) : 0; }
 function promoEsc(t){ return String(t == null ? '' : t).replace(/[<>&"']/g, function(c){ return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 var PROMO = (function(){
@@ -2645,7 +2645,7 @@ var PROMO = (function(){
   return p;
 })();
 function promoSave(){ try { sessionStorage.setItem('rs_promo', JSON.stringify({ code: PROMO.code, state: PROMO.state, msg: PROMO.msg, reason: PROMO.reason, email: PROMO.email })); } catch(e) {} }
-function promoSet(v){ PROMO.code = promoCodeP(v); PROMO.state = PROMO.code ? 'pending' : ''; PROMO.msg = ''; PROMO.reason = ''; PROMO.email = ''; promoSave(); }
+function promoSet(v){ PROMO.code = promoCodeP(v); PROMO.state = PROMO.code ? 'pending' : ''; PROMO.msg = ''; PROMO.reason = ''; PROMO.email = ''; PROMO.pc = ''; promoSave(); }
 function promoOpen(){
   const box = document.getElementById('promo-box'), l = document.getElementById('promo-link'), i = document.getElementById('promo-code');
   if (box) box.hidden = false; if (l) { l.setAttribute('aria-expanded', 'true'); l.style.display = 'none'; }
@@ -2673,6 +2673,7 @@ const PROMO_BLOCK_MSG = {
 function promoShow(pOn, total, expressOn, anyOn, oa){
   const m = document.getElementById('promo-msg'), w = document.getElementById('promo-wrap'); if (!m || !w) return;
   w.style.display = oa ? 'none' : '';
+  promoSync();   // first, so a code being asked again (new email or, for STORM10, new postcode) says "Checking" at once
   if (PROMO.code && PROMO.state) promoOpenQuiet();
   let t = '', cls = '';
   if (PROMO.state === 'checking' || PROMO.state === 'pending') t = 'Checking your code…';
@@ -2680,7 +2681,6 @@ function promoShow(pOn, total, expressOn, anyOn, oa){
   else if (PROMO.state === 'bad') { t = promoEsc(PROMO.msg) || 'That code is not recognised. Check the spelling, for example SCAN10.'; cls = 'bad'; }
   m.innerHTML = t; m.className = cls ? 'promo-' + cls : '';
   m.style.color = cls === 'bad' ? '#B3261E' : (cls === 'ok' ? '#1E7A46' : '');
-  promoSync();
 }
 function promoOpenQuiet(){ const box = document.getElementById('promo-box'), l = document.getElementById('promo-link'), i = document.getElementById('promo-code');
   if (box && box.hidden) { box.hidden = false; if (l) { l.setAttribute('aria-expanded', 'true'); l.style.display = 'none'; } }
@@ -2690,15 +2690,18 @@ let promoReq = 0;
 function promoSync(){
   if (!PROMO.code) return;
   const em = String(contact && contact.email || '').trim().toLowerCase();
-  const need = PROMO.state === 'pending' || ((PROMO.state === 'ok' || (PROMO.state === 'bad' && PROMO.reason === 'used')) && PROMO.email !== em);
+  const pc = postcodeInfo && postcodeInfo.postcode ? String(postcodeInfo.postcode) : '';
+  // STORM10 depends on the postcode too, so it is asked again when the postcode changes.
+  const pcMoved = PROMO.code === 'STORM10' && (PROMO.state === 'ok' || (PROMO.state === 'bad' && /^storm(area|where)$/.test(PROMO.reason))) && (PROMO.pc || '') !== pc;
+  const need = PROMO.state === 'pending' || pcMoved || ((PROMO.state === 'ok' || (PROMO.state === 'bad' && PROMO.reason === 'used')) && PROMO.email !== em);
   if (!need || PROMO.state === 'checking') return;
   const my = ++promoReq; PROMO.state = 'checking';
-  fetch(LM_API_BASE + '/promo-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, agentCode: referralCode() || undefined, surveyType: surveyType() }) })
+  fetch(LM_API_BASE + '/promo-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, agentCode: referralCode() || undefined, surveyType: surveyType(), postcode: pc || undefined }) })
     .then(r => { if (!r.ok) throw new Error('promo ' + r.status); return r.json(); })
     .then(d => { if (my !== promoReq) return;
       if (d && d.valid) { PROMO.state = 'ok'; PROMO.msg = ''; PROMO.reason = ''; }
       else { PROMO.state = 'bad'; PROMO.reason = (d && d.reason) || 'unknown'; PROMO.msg = (d && d.message) || ''; }
-      PROMO.email = em; promoSave(); if (bstep === 5) renderPrice(); })
+      PROMO.email = em; PROMO.pc = pc; promoSave(); if (bstep === 5) renderPrice(); })
     .catch(() => { if (my !== promoReq) return; PROMO.state = 'bad'; PROMO.reason = 'network'; PROMO.msg = "We couldn't check that code just now. Please try again in a moment."; PROMO.email = ''; if (bstep === 5) renderPrice(); });
 }
 function applyPromoCode(){
