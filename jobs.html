@@ -93,6 +93,8 @@ h1{font-size:20px;font-weight:800;}
 <link rel="stylesheet" href="rs-app.css">
 <link rel="stylesheet" href="app-nav.css">
 <script src="app-nav.js" data-page="jobs" defer></script>
+<!-- BUTTONS (22 Dec 2026): hold to confirm, reasons on disabled buttons, spinner then tick. The page works without it. -->
+<script src="rs-buttons.js?v=20261222a"></script>
 <style id="pw-style">
 /* Pilot and writer app, portal redesign phase 2 (10 Dec 2026). Page-only rules; the shared look is in rs-app.css.
    "#rs" in front where dash.css and portal.css set the old look with !important. */
@@ -223,7 +225,7 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
         <iframe src="contractor-agreement.html?embed=1" title="Contractor agreement" style="width:100%;height:55vh;border:1px solid #E8E4D8;border-radius:10px;"></iframe>
         <label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px;cursor:pointer;"><input type="checkbox" id="agree-tick" data-rs-nosave style="width:18px;height:18px;margin-top:2px;flex:none;"> <span>I have read the contractor agreement and I agree to it.</span></label>
         <div id="agree-err" class="banner b-red" style="display:none;"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" onclick="sendAgree()">I agree</button><button class="btn ghost" onclick="$('agree-ov').style.display='none'">Not now</button><a class="btn ghost" href="contractor-agreement.html" target="_blank" rel="noopener" style="text-decoration:none;">Open in a new tab</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" onclick="sendAgree(this)">I agree</button><button class="btn ghost" onclick="$('agree-ov').style.display='none'">Not now</button><a class="btn ghost" href="contractor-agreement.html" target="_blank" rel="noopener" style="text-decoration:none;">Open in a new tab</a></div>
       </div>
     </div>
     <div id="notices" style="position:sticky;top:0;z-index:50;"></div>
@@ -390,16 +392,24 @@ async function sendAction(a){
   const path = { claim:'/contractor/claim', complete:'/contractor/complete', standdown:'/contractor/standdown', reportPass:'/contractor/report-pass' }[a.type];
   return api(path, 'POST', { jobId:a.jobId, kind:a.kind, both:!!a.both, reason:a.reason, reasonCode:a.reasonCode, link:a.link, conditions:a.conditions, extras:a.extras, measure:a.measure, extrasNote:a.extrasNote, droneId:a.droneId, siteNotes:a.siteNotes, siteSafe: a.siteSafe === true });
 }
-async function act(a){
+// BUTTONS (22 Dec 2026): with a button (a tap in the app) it shows a spinner while it sends, a tick when the Worker says
+// yes, or the error under the button, and the same change cannot be sent twice. Without one (old code paths) it is as before.
+async function act(a, btn){
+  if (btn && window.RSBtn) return RSBtn.run(btn, () => actSend(a, true), { key: 'act-' + a.type + '-' + a.jobId, after: () => refresh(false) });
+  return actSend(a, false);
+}
+async function actSend(a, ui){
   // apply to the cached board right away so the screen responds even with no signal
   applyLocal(a);
-  if (!navigator.onLine) { enqueue(a); notice('Saved on your phone. It will send when you have signal.', 'amber'); render(); return; }
+  if (!navigator.onLine) { enqueue(a); notice('Saved on your phone. It will send when you have signal.', 'amber'); render(); return ui ? { ok:true } : undefined; }
+  let out = { ok:true };
   try {
     const r = await sendAction(a);
-    if (!r.ok) { handleFail(a, r); }
+    if (!r.ok) { handleFail(a, r); out = { ok:false, error: (r.data && r.data.error) || 'That did not go through.' }; }
     else if (a.type === 'complete' && r.data && r.data.reportPriorityUntil) notice('Scan done. You flew it, so the report is yours first until ' + new Date(r.data.reportPriorityUntil).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }) + '. Write it yourself or pass it on from Reports available.', 'green');
     else if (a.type === 'reportPass') notice('Passed on. The other writers can see the report now.', 'green');
-  } catch(e){ if(e.message !== 'auth'){ enqueue(a); notice('Could not send (' + (e.message||'error') + '). Saved and will retry.', 'amber'); } }
+  } catch(e){ if(e.message !== 'auth'){ enqueue(a); notice('Could not send (' + (e.message||'error') + '). Saved and will retry.', 'amber'); } else out = { ok:false, error:'Please log in again.' }; }
+  if (ui) return out;   // the button shows its tick first, then the board is read again
   await refresh(false);
 }
 function handleFail(a, r){
@@ -471,15 +481,24 @@ function pwRefreshNow(){ if (window.RSRefresh) RSRefresh.now(); else refresh(tru
 
 // ── Contractor agreement and bank details ──
 let agreeAsked = false;
-async function sendAgree(){
+async function sendAgree(btn){
   const err = $('agree-err'); err.style.display = 'none';
   if (!$('agree-tick').checked) { err.textContent = 'Please tick the box to confirm you agree.'; err.style.display = 'block'; return; }
+  if (btn && window.RSBtn) {   // while busy RSBtn.run ignores the press, so it is never sent twice
+    // spinner while it saves, a tick, then the box closes; a failure shows in the box's own error line
+    return RSBtn.run(btn, () => agreeSend(), { tickMs: 500, after: r => { if (r && r.ok) agreeDone(); } });
+  }
+  if (await agreeSend()) agreeDone();
+}
+async function agreeSend(){
+  const err = $('agree-err');
   try {
     const r = await api('/contractor/agree', 'POST', { agree: true, version: board.me.agreementVersion });
-    if (!r.ok) { err.textContent = r.data.error || 'Could not save. Please try again.'; err.style.display = 'block'; return; }
-    $('agree-ov').style.display = 'none'; board.me.agreementOk = true; notice('Thanks, the agreement is saved. You can claim jobs now.', 'green'); render();
-  } catch(e) { err.textContent = 'You need to be online to agree.'; err.style.display = 'block'; }
+    if (!r.ok) { err.textContent = r.data.error || 'Could not save. Please try again.'; err.style.display = 'block'; return null; }
+    return { ok:true };
+  } catch(e) { err.textContent = 'You need to be online to agree.'; err.style.display = 'block'; return null; }
 }
+function agreeDone(){ $('agree-ov').style.display = 'none'; board.me.agreementOk = true; notice('Thanks, the agreement is saved. You can claim jobs now.', 'green'); render(); }
 async function setupPayouts(btn){
   if (btn) { btn.disabled = true; btn.textContent = 'Opening Stripe…'; }
   try {
@@ -618,6 +637,8 @@ async function saveDrone(){
 function render(quiet){
   if (!board || sliding) return;
   if (quiet && window.RSRefresh && RSRefresh.typing($('mine'))) return;
+  // BUTTONS (22 Dec 2026): never redraw under a finger that is holding a button down; draw once it is let go.
+  if (window.RSBtn && RSBtn.holding && RSBtn.holding()) { clearTimeout(render._later); render._later = setTimeout(() => render(quiet), RSBtn.hold + 150); return false; }
   // The board refreshes itself every 2 minutes. Redrawing while someone is pasting a link would knock the cursor out of the box, so wait.
   const ae = document.activeElement;
   if (ae && /^(plink|rlink|bank|tc|redo)-/.test(ae.id || '')) return;
@@ -753,9 +774,9 @@ function pwToggleAll(id){ pwAllSteps[id] = !pwAllSteps[id]; render(); }
 function pwStep(id, k){ pwOpenStep[id] = pwOpenStep[id] === k ? '' : k; render(); }
 function pwNext(id, k){ pwOpenStep[id] = k; render(); const el = document.querySelector(`#job-${id} [data-step="${k}"]`); if (el) el.scrollIntoView({ block:'start', behavior:'smooth' }); }
 function pwChoose(id){ const i = document.querySelector(`#job-${id} .dz input[type=file]`); if (i) i.click(); }
-function pwFinish(id){
+function pwFinish(id, btn){
   if (!canMarkScan(id)) { const st = pwScanSteps((board.mine || []).find(x => x.id === id) || {}).find(s => !s.done && s.k !== 'finish'); notice('Finish the steps above first' + (st ? ': ' + st.title.toLowerCase() : '') + '.', 'amber'); if (st) pwNext(id, st.k); return; }
-  completeScan(id);
+  completeScan(id, btn);
 }
 const mapsLink = a => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a || '');
 const telLink = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
@@ -773,12 +794,15 @@ function pwJobChrome(){
       else if (cur.k === 'cover' && !cur.done) a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwChooseCover('${id}')">Upload today's insurance proof</button>`;
       else if (cur.k === 'onsite') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="checkIn('${id}')">${ic('pin')}I'm on site</button>`;
       else if (cur.k === 'photos' && !cur.done) a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwChoose('${id}')">Choose photos</button>`;
-      else if (cur.k === 'finish') a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwFinish('${id}')">Mark scan done</button>`;
+      else if (cur.k === 'finish') { const why = scanWhy(j.id);
+        // ready: press and hold to send. Not ready: a tap jumps to the step still to do, and the reason shows under the label.
+        a = why ? `<button type="button" class="rsa-btn rsa-btn--primary" aria-disabled="true" title="${esc(why)}" onclick="pwFinish('${id}')"><span>Mark scan done<span class="rsb-msg rsb-why-on" style="margin-top:2px;color:inherit;opacity:.85;font-weight:400;">${esc(why)}</span></span></button>`
+          : `<button type="button" class="rsa-btn rsa-btn--primary" data-rsb="act-complete-${id}" data-hold="${HOLD_SCAN_Q}" onclick="pwFinish('${id}', this)"><span>Mark scan done<span class="rsb-msg" style="margin-top:2px;color:inherit;opacity:.85;font-weight:400;">Press and hold</span></span></button>`; }
       else if (nx) a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="pwNext('${id}','${nx.k}')">Next: ${esc(nx.title)}</button>`;
       const blocked = (get(LS.checks, {})[j.id] || {}).weather === 'red';
       f = `<div class="pw-foot">Unsafe to fly? <button type="button" onclick="standDown('${id}')">${blocked ? 'Unsafe to fly. Stand down' : 'Stand down (unsafe)'}</button></div>`;
     } else if (j.redoMine) {
-      a = `<button type="button" class="rsa-btn rsa-btn--primary" onclick="redoDone('${id}', this)">New photos uploaded</button>`;
+      a = `<button type="button" class="rsa-btn rsa-btn--primary" data-rsb="redo-${id}" onclick="redoDone('${id}', this)">New photos uploaded</button>`;
     } else if (j.reportMine) {
       a = `<a class="rsa-btn rsa-btn--primary" href="${reportHref(j)}">${j.surveyType === 'Thermal leak scan' ? 'Open thermal report' : (j.surveyType === 'Report + thermal' ? 'Open roof report' : 'Open report generator')}</a>`;
     }
@@ -786,7 +810,7 @@ function pwJobChrome(){
     if (j.scanMine) { const d = jobDrone(j); if (d) kv.push(['Drone', d.model]); }
     side.innerHTML = `<div class="rsa-card"><dl class="rsa-kv">${kv.filter(x => x[1]).map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></div>`;
   } else side.innerHTML = '';
-  if (bar.innerHTML !== a) bar.innerHTML = a;
+  if (bar._pwSig !== a) { bar.innerHTML = a; bar._pwSig = a; }   // compared with what was drawn, as the button helper adds to it
   if (foot.innerHTML !== f) foot.innerHTML = f;
   document.body.classList.toggle('rsa-has-actionbar', screen === 'job' && !!a);
 }
@@ -1001,21 +1025,23 @@ function redoPanel(j){
   <details style="margin:6px 0;" ${st.redolink ? 'open' : ''}><summary style="font-size:12px;color:var(--muted);cursor:pointer;">Shared the new photos in a folder instead? Paste the link</summary>
     <input class="inp" id="redo-link-${j.id}" type="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/..." value="${esc(st.redolink||'')}" style="letter-spacing:0;width:100%;margin-top:6px;" oninput="setLink('${j.id}',this.value,'redolink')">
   </details>
-  <div class="acts"><button class="btn" onclick="redoDone('${j.id}', this)">New photos uploaded</button></div>
+  <div class="acts"><button class="btn" data-rsb="redo-${j.id}" onclick="redoDone('${j.id}', this)">New photos uploaded</button></div>
   <div class="muted" style="font-size:12px;">Press it once the new photos are uploaded. The report writer then carries on.</div></div>`;
 }
 // Report writer: ask the pilot for new photos (they get a notification), or clear it once the photos are fine.
 function redoWriterBox(j){
   const st = get(LS.checks, {})[j.id] || {};
   if (j.photoRedo) return `<div class="banner b-amber" style="margin:8px 0;white-space:pre-line;"><strong>New photos asked for.</strong> ${j.photoRedoNote ? esc(j.photoRedoNote) : '(no note)'}
-    <div style="margin-top:6px;"><button class="btn ghost" onclick="redoSet('${j.id}','clear',this)">Photos are fine now, clear it</button></div></div>`;
+    <div style="margin-top:6px;"><button class="btn ghost" data-rsb="redoset-${j.id}" onclick="redoSet('${j.id}','clear',this)">Photos are fine now, clear it</button></div></div>`;
   return `<details style="margin:8px 0;" ${st.redonote ? 'open' : ''}><summary style="font-size:12px;color:var(--muted);cursor:pointer;">Photos not good enough? Ask the pilot to redo them</summary>
     <textarea class="inp" id="redo-note-${j.id}" maxlength="500" rows="3" placeholder="What is wrong, for example: rear slope blurred, no close-ups of the chimney" style="letter-spacing:0;width:100%;margin-top:6px;font-size:14px;" oninput="setLink('${j.id}',this.value,'redonote')">${esc(st.redonote||'')}</textarea>
-    <div class="acts"><button class="btn ghost" onclick="redoSet('${j.id}','tick',this)">Ask the pilot for new photos</button></div></details>`;
+    <div class="acts"><button class="btn ghost" data-rsb="redoset-${j.id}" onclick="redoSet('${j.id}','tick',this)">Ask the pilot for new photos</button></div></details>`;
 }
 // Phones (Safari) keep the focus in the text box after a button tap, and render() waits while a box has focus, so let go of it first.
 const redoBlur = () => { const ae = document.activeElement; if (ae && /^redo-/.test(ae.id || '') && ae.blur) ae.blur(); };
 async function redoSet(id, action, btn){
+  if (btn && !btn.rsb && window.RSBtn) return RSBtn.run(btn, () => redoSet(id, action, { rsb:true }), { key:'redoset-' + id, after: r => { if (r && r.ok) return refresh(false); } });
+  const viaBtn = btn && btn.rsb; if (viaBtn) btn = null;
   redoBlur();
   if (!navigator.onLine) { notice('You need signal for this. Try again when you are back online.', 'amber'); return; }
   const st = get(LS.checks, {})[id] || {};
@@ -1024,13 +1050,16 @@ async function redoSet(id, action, btn){
   if (btn) btn.disabled = true;
   try {
     const r = await api('/contractor/photo-redo', 'POST', { jobId:id, action, note });
-    if (!r.ok) { notice((r.data.error || 'That did not go through.') + ' [' + r.status + ']', 'amber'); if (btn) btn.disabled = false; return; }
+    if (!r.ok) { notice((r.data.error || 'That did not go through.') + ' [' + r.status + ']', 'amber'); if (btn) btn.disabled = false; return viaBtn ? { ok:false, error: r.data.error || 'That did not go through.' } : undefined; }
     if (action === 'tick') { const c = get(LS.checks, {}); if (c[id]) { delete c[id].redonote; put(LS.checks, c); } }
     notice(r.data.message || (action === 'tick' ? 'Sent to the pilot.' : 'Cleared.'), 'green');
-  } catch(e) { if (e.message !== 'auth') notice('Could not send. Check your signal and try again.', 'amber'); if (btn) btn.disabled = false; return; }
+  } catch(e) { if (e.message !== 'auth') notice('Could not send. Check your signal and try again.', 'amber'); if (btn) btn.disabled = false; return viaBtn ? { ok:false, error:'Could not send. Check your signal and try again.' } : undefined; }
+  if (viaBtn) return { ok:true };
   await refresh(false);
 }
 async function redoDone(id, btn){
+  if (btn && !btn.rsb && window.RSBtn) return RSBtn.run(btn, () => redoDone(id, { rsb:true }), { key:'redo-' + id, tickMs: 0, after: r => { if (r && r.ok) return refresh(false); } });
+  const viaBtn = btn && btn.rsb; if (viaBtn) btn = null;
   redoBlur();
   if (!navigator.onLine) { notice('You need signal for this. Try again when you are back online.', 'amber'); return; }
   const p = ph(id); if (p.busy) { notice('Wait for the photos to finish uploading first.', 'amber'); return; }
@@ -1038,10 +1067,11 @@ async function redoDone(id, btn){
   if (btn) btn.disabled = true;
   try {
     const r = await api('/contractor/photo-redo', 'POST', { jobId:id, action:'done', link: okLink(st.redolink) ? st.redolink : '' });
-    if (!r.ok) { notice((r.data.error || 'That did not go through.') + ' [' + r.status + ']', 'amber'); if (btn) btn.disabled = false; return; }
+    if (!r.ok) { notice((r.data.error || 'That did not go through.') + ' [' + r.status + ']', 'amber'); if (btn) btn.disabled = false; return viaBtn ? { ok:false, error: r.data.error || 'That did not go through.' } : undefined; }
     const c = get(LS.checks, {}); if (c[id]) { delete c[id].redolink; put(LS.checks, c); }
     notice('Thanks. The new photos are with the report writer.', 'green');
-  } catch(e) { if (e.message !== 'auth') notice('Could not send. Check your signal and try again.', 'amber'); if (btn) btn.disabled = false; return; }
+  } catch(e) { if (e.message !== 'auth') notice('Could not send. Check your signal and try again.', 'amber'); if (btn) btn.disabled = false; return viaBtn ? { ok:false, error:'Could not send. Check your signal and try again.' } : undefined; }
+  if (viaBtn) return { ok:true };
   await refresh(false);
 }
 
@@ -1198,7 +1228,7 @@ function timePanel(j){
   const st = ftState[j.id] || {};
   const win = st.text ? `<div id="ft-w-${j.id}" class="ftw${st.none?' none':''}">${esc(st.text)}</div>` : `<div id="ft-w-${j.id}" class="ftw">Pick a date to see the allowed flight times for that day.</div>`;
   return `<div class="banner ${j.needsTime?'b-amber':'b-green'}" style="margin-top:8px;line-height:1.6;">${head}<div class="muted" style="font-size:12.5px;margin-top:4px;">${esc(hint)}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><input type="date" id="ft-d-${j.id}" min="${!j.flexible&&j.trade?esc(j.date):tomorrow}" ${j.needsTime||(!j.flexible&&j.trade)?`max="${esc(j.date)}"`:''} value="${esc(st.date||'')}" onchange="loadFlightWindow('${j.id}')" style="flex:1;min-width:140px;"><input type="time" id="ft-t-${j.id}" step="900" value="${esc(st.time||(j.thermal?'19:00':'10:00'))}" onchange="(ftState['${j.id}']=ftState['${j.id}']||{}).time=this.value" style="flex:1;min-width:110px;"><button class="btn" onclick="setFlightTime('${j.id}')">${j.needsTime?'Set time':'Change time'}</button></div>${win}</div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><input type="date" id="ft-d-${j.id}" min="${!j.flexible&&j.trade?esc(j.date):tomorrow}" ${j.needsTime||(!j.flexible&&j.trade)?`max="${esc(j.date)}"`:''} value="${esc(st.date||'')}" onchange="loadFlightWindow('${j.id}')" style="flex:1;min-width:140px;"><input type="time" id="ft-t-${j.id}" step="900" value="${esc(st.time||(j.thermal?'19:00':'10:00'))}" onchange="(ftState['${j.id}']=ftState['${j.id}']||{}).time=this.value" style="flex:1;min-width:110px;"><button class="btn" data-rsb="ft-${j.id}" onclick="setFlightTime('${j.id}', this)">${j.needsTime?'Set time':'Change time'}</button></div>${win}</div>`;
 }
 // Asks the Worker for the allowed start times on the chosen day and shows them. If the time box is outside them,
 // it is moved to the earliest allowed time (rounded up to the next quarter hour when that is still allowed).
@@ -1225,7 +1255,9 @@ async function loadFlightWindow(id){
     }
   } catch(e) { if (e.message !== 'auth') box.textContent = 'No connection, so the allowed times could not be checked. You can still pick a time.'; }
 }
-async function setFlightTime(id){
+async function setFlightTime(id, btn){
+  if (btn && !btn.rsb && window.RSBtn) return RSBtn.run(btn, () => setFlightTime(id, { rsb:true }), { key:'ft-' + id, after: r => { if (r && r.ok) refresh(false); } });
+  const viaBtn = btn && btn.rsb;
   const d = $('ft-d-' + id).value, t = $('ft-t-' + id).value;
   if (!d || !t) { notice('Pick a date and a time.'); return; }
   // The time is London time: work out the offset for that day (BST or GMT).
@@ -1235,11 +1267,12 @@ async function setFlightTime(id){
   const start = new Date(guess.getTime() - (lon - utc)).toISOString();
   try {
     const r = await api('/contractor/set-time', 'POST', { jobId: id, start });
-    if (!r.ok) { notice(r.data.error || 'Could not set the time.'); return; }
+    if (!r.ok) { notice(r.data.error || 'Could not set the time.'); return viaBtn ? { ok:false, error: r.data.error || 'Could not set the time.' } : undefined; }
     delete ftState[id];
     notice(r.data.notified ? 'Time set. The client has been emailed it.' : 'Time set. RoofScan will let the client know.', 'green');
+    if (viaBtn) return { ok:true };
     refresh(false);
-  } catch(e) { if (e.message !== 'auth') notice('No connection. Try again when you have signal.'); }
+  } catch(e) { if (e.message !== 'auth') notice('No connection. Try again when you have signal.'); if (viaBtn) return { ok:false, error:'No connection. Try again when you have signal.' }; }
 }
 // PAY AS YOU FLY (19 Dec 2026): pilots on job-by-job insurance upload proof their cover is on for each job before flying.
 // The board marks those jobs coverProofNeeded; annual-cover pilots never see any of this. The server checks again.
@@ -1355,8 +1388,9 @@ function pwScanSteps(j){
     sub: j.extras ? 'Chimneys, extensions, dormers, outbuildings' : 'Footprint and roof shape', html: () => extrasPanel(j, st) + measurePanel(j, st) });
   steps.push({ k:'finish', title:'Mark scan done', done:false, sub:'Sends the scan to RoofScan.',
     html: () => `<div class="acts">
-    <button class="btn" id="scanbtn-${id}" ${canMarkScan(id)?'':'disabled'} onclick="completeScan('${id}')">Mark scan done</button>
+    ${scanBtnHtml(id)}
     ${blocked?`<button class="btn warn" onclick="standDown('${id}')">Unsafe to fly. Stand down</button>`:`<button class="btn ghost" onclick="standDown('${id}')">Stand down (unsafe)</button>`}
+    <span class="rsb-msg${scanWhy(id)?' rsb-why-on':''}" id="scanwhy-${id}">${esc(scanWhy(id) || HOLD_TIP)}</span>
   </div>
   <div class="muted" style="font-size:11.5px;margin-top:6px;">Standing down is never a miss, but it pays nothing for the job, including mileage or fuel. Check the weather before you set off.</div>` });
   return steps;
@@ -1406,7 +1440,7 @@ function measurePanel(j, st){
     <input class="inp" id="msfp-${j.id}" type="number" inputmode="decimal" min="10" max="5000" value="${esc(m.fp || '')}" oninput="setMs('${j.id}','fp',this.value)" style="letter-spacing:0;width:100%;">
     <div style="display:flex;gap:6px;margin-top:6px;">${P.map(([k, l]) => `<button class="btn ${m.pitch === k ? '' : 'ghost'}" style="flex:1;padding:6px 8px;" onclick="setMs('${j.id}','pitch','${k}')">${l}</button>`).join('')}</div></div>`;
 }
-function setMs(id, k, v){ const c = get(LS.checks, {}); c[id] = c[id] || {}; c[id].ms = Object.assign({}, c[id].ms || {}, { [k]: v }); put(LS.checks, c); if (k === 'pitch') render(); else { const sb = document.getElementById('scanbtn-'+id); if (sb) sb.disabled = !canMarkScan(id); } }
+function setMs(id, k, v){ const c = get(LS.checks, {}); c[id] = c[id] || {}; c[id].ms = Object.assign({}, c[id].ms || {}, { [k]: v }); put(LS.checks, c); if (k === 'pitch') render(); else pwScanBtn(id); }
 function msOk(st){ const m = (st && st.ms) || {}, n = Number(m.fp); return isFinite(n) && n >= 10 && n <= 5000 && ['pitched','flat','mixed'].includes(m.pitch); }
 function setEx(id, k, d){
   const j = (board && board.mine || []).find(x => x.id === id) || {}, c = get(LS.checks, {}); c[id] = c[id] || {};
@@ -1425,12 +1459,51 @@ function canMarkScan(id){
   const haveMedia = (p && p.count >= MIN_PHOTOS && !p.busy) || okLink(st.link);
   return !!(fresh && st.weather==='ok' && st.airspace==='ok' && st.batteries && st.docs && st.site && board.me.scansAllowed && haveMedia);
 }
+// BUTTONS (22 Dec 2026): the reason Mark scan done cannot be pressed yet, in the same order as the steps. canMarkScan
+// stays the rule; this only words it. Empty when the button is ready.
+const HOLD_TIP = 'Press and hold the button for 1 second to send it.';
+const HOLD_SCAN_Q = 'Mark the scan done and send it to RoofScan? This cannot be undone.';
+function scanWhy(id){
+  if (canMarkScan(id)) return '';
+  const st = get(LS.checks, {})[id] || {}, p = PH[id];
+  const jx = (board && board.mine || []).find(x => x.id === id);
+  if (!(board && board.me && board.me.scansAllowed)) return 'Scans are switched off on your account. Contact RoofScan.';
+  const fresh = st.checkedAt && (Date.now() - st.checkedAt) < 6*3600*1000;
+  if (!fresh) return st.checkedAt ? 'The weather check is over 6 hours old. Check the weather again.' : 'Check the weather first.';
+  if (st.weather !== 'ok') return st.weather === 'red' ? 'The weather check says it is not safe to fly.' : 'The weather check is not clear yet.';
+  if (st.airspace !== 'ok') return st.airspace === 'red' ? 'The airspace check is not clear.' : 'The airspace check is not clear yet.';
+  if (!st.batteries || !st.docs || !st.site) return 'Tick the pre-flight checks first.';
+  if (jx && jx.coverProofNeeded && !jx.coverProof) return "Upload today's insurance proof first.";
+  if (p && p.busy) return 'Wait for the photos to finish uploading.';
+  if (!((p && p.count >= MIN_PHOTOS) || okLink(st.link))) return 'Upload at least ' + MIN_PHOTOS + ' photos, or paste a link to them.';
+  if (jx && jx.extras && !st.exOk) return 'Confirm the extras you found first.';
+  if (jx && jx.measure && !msOk(st)) return 'Fill in the roof measurements first.';
+  return 'Finish the steps above first.';
+}
+function scanBtnHtml(id){
+  const why = scanWhy(id);
+  return `<button class="btn" id="scanbtn-${id}" data-rsb="act-complete-${id}" data-hold="${HOLD_SCAN_Q}" aria-describedby="scanwhy-${id}" ${why ? `disabled aria-disabled="true" title="${esc(why)}"` : 'title="Press and hold to confirm"'} onclick="completeScan('${id}', this)">Mark scan done</button>`;
+}
+// Updates the button in place (the page is not drawn again while someone is typing).
+function pwScanBtn(id){
+  const sb = document.getElementById('scanbtn-'+id); if (!sb) return;
+  const why = scanWhy(id);
+  if (window.RSBtn) RSBtn.why(sb, why, HOLD_TIP);
+  else { sb.disabled = !!why; const m = document.getElementById('scanwhy-'+id); if (m) m.textContent = why || HOLD_TIP; }
+}
+function pwRepBtn(id, v){
+  const rb = document.getElementById('repbtn-'+id); if (!rb) return;
+  const why = okLink(v) ? '' : REP_WHY;
+  if (window.RSBtn) RSBtn.why(rb, why, HOLD_TIP_REP); else rb.disabled = !!why;
+}
+const REP_WHY = 'Paste the https link to the finished report first.';
+const HOLD_TIP_REP = 'Press and hold the button for 1 second to submit it.';
 function setLink(id, v, key){
   key = key || 'link'; // scans use "link", reports use "rlink" so a flyer who also writes reports never mixes them up
   const c = get(LS.checks, {}); c[id] = c[id] || {}; c[id][key] = v.trim(); put(LS.checks, c);
   // enable/disable the buttons in place so the text box keeps focus while typing
-  const sb = document.getElementById('scanbtn-'+id); if (sb && key === 'link') sb.disabled = !canMarkScan(id);
-  const rb = document.getElementById('repbtn-'+id); if (rb && key === 'rlink') rb.disabled = !okLink(v);
+  if (key === 'link') pwScanBtn(id);
+  if (key === 'rlink') pwRepBtn(id, v);
 }
 
 // ── Scan photos: drag and drop (or choose) and they upload straight to RoofScan ──
@@ -1445,10 +1518,10 @@ async function loadPhotoCount(id){
 }
 function photoStatusText(p){ if (p.busy) return 'Uploading ' + p.done + ' of ' + p.total + '...'; if (p.sorting) return p.sorting; const n = p.count||0; return n ? n + ' photo' + (n===1?'':'s') + ' uploaded' : 'No photos uploaded yet'; }
 function updatePhotoUi(id){
-  const p = ph(id), s = $('pstat-'+id), b = $('pbar-'+id), sb = $('scanbtn-'+id);
+  const p = ph(id), s = $('pstat-'+id), b = $('pbar-'+id);
   if (s) s.textContent = photoStatusText(p);
   if (b) b.style.width = p.total ? Math.round(p.done*100/p.total) + '%' : '0%';
-  if (sb) sb.disabled = !canMarkScan(id);
+  pwScanBtn(id);
 }
 // Shot checklist, worked out from the uploaded photos (drone compass data and the AI sorting). A guide only: it never blocks.
 function checkBox(p){
@@ -1594,9 +1667,9 @@ function reportPanel(j){
   <div style="margin:8px 0 0;font-size:12px;color:var(--muted);">Your work saves automatically, so you can close the page and come back. When you are done, press the finish button at the bottom of the generator. It goes to RoofScan for checking, and nothing reaches the client until RoofScan approves it.</div>
   ${j.surveyType === 'Thermal leak scan' ? '' : `<details style="margin-top:10px;"><summary style="font-size:12px;color:var(--muted);cursor:pointer;">Finished the report somewhere else? Submit a link instead</summary>
     <input class="inp" id="rlink-${j.id}" type="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/..." value="${esc(st.rlink||'')}" style="letter-spacing:0;width:100%;margin-top:6px;" oninput="setLink('${j.id}',this.value,'rlink')">
-    <div class="acts"><button class="btn ghost" id="repbtn-${j.id}" ${okLink(st.rlink)?'':'disabled'} onclick="completeReport('${j.id}')">Submit report link</button></div></details>`}</div>`;
+    <div class="acts"><button class="btn ghost" id="repbtn-${j.id}" data-rsb="act-complete-${j.id}" data-hold="Submit this report link to RoofScan? This cannot be undone." aria-describedby="repwhy-${j.id}" ${okLink(st.rlink)?'title="Press and hold to confirm"':`disabled aria-disabled="true" title="${REP_WHY}"`} onclick="completeReport('${j.id}', this)">Submit report link</button><span class="rsb-msg${okLink(st.rlink)?'':' rsb-why-on'}" id="repwhy-${j.id}">${okLink(st.rlink)?HOLD_TIP_REP:REP_WHY}</span></div></details>`}</div>`;
 }
-function completeScan(id){
+function completeScan(id, btn){
   const st = get(LS.checks, {})[id] || {}, s = st.shots || {};
   const job = (board && board.mine || []).find(x => x.id === id) || {};
   const list = job.thermal ? THERMAL_SHOTS : SHOTS;
@@ -1615,9 +1688,9 @@ function completeScan(id){
   const extras = job.extras ? exCounts(job, st) : undefined;
   const dr = jobDrone(job);
   const measure = job.measure ? { footprint: Number((st.ms || {}).fp), pitch: (st.ms || {}).pitch } : undefined;
-  act({type:'complete', jobId:id, kind:'scan', link:st.link, conditions, extras, measure, extrasNote: st.exNote || '', droneId: dr ? dr.id : '', siteNotes: st.siteNotes || {}, siteSafe: st.site === true});
+  return act({type:'complete', jobId:id, kind:'scan', link:st.link, conditions, extras, measure, extrasNote: st.exNote || '', droneId: dr ? dr.id : '', siteNotes: st.siteNotes || {}, siteSafe: st.site === true}, btn);
 }
-function completeReport(id){ const st = get(LS.checks, {})[id] || {}; act({type:'complete', jobId:id, kind:'report', link:st.rlink}); }
+function completeReport(id, btn){ const st = get(LS.checks, {})[id] || {}; return act({type:'complete', jobId:id, kind:'report', link:st.rlink}, btn); }
 // The pre-departure check is due once the job is within 24 hours and there has been no check in the last 6 hours.
 function needsCheck(j, st){
   const t = j.start ? Date.parse(j.start) : Date.parse((j.date||'').slice(0,10) + 'T09:00:00Z');
@@ -1649,7 +1722,7 @@ function standDown(id){
     ${SD_REASONS.map(r => `<label class="chk" style="padding:10px 0;font-size:14px;"><input type="radio" name="sdr" value="${r[0]}" ${r[0]===pre?'checked':''} style="width:20px;height:20px;"> <span>${esc(r[1])}</span></label>`).join('')}
     <textarea id="sd-note" rows="2" placeholder="Note for RoofScan (optional, required for Something else)" style="width:100%;margin-top:8px;border:1px solid var(--br);border-radius:8px;padding:8px;font:inherit;font-size:13px;"></textarea>
     <div class="muted" style="font-size:11.5px;margin:8px 0;">Standing down is not a miss, but there is no pay for this job, including mileage.</div>
-    <div class="acts"><button class="btn warn" id="sd-go">Stand down</button><button class="btn ghost" id="sd-cancel">Keep the job</button></div>
+    <div class="acts"><button class="btn warn" id="sd-go" data-rsb="act-standdown-${esc(id)}" data-hold="Stand down from this job? It pays nothing and cannot be undone." title="Press and hold to confirm">Stand down</button><button class="btn ghost" id="sd-cancel">Keep the job</button><span class="rsb-msg">Press and hold Stand down for 1 second.</span></div>
   </div>`;
   document.body.appendChild(d);
   $('sd-cancel').onclick = () => d.remove();
@@ -1662,8 +1735,9 @@ function standDown(id){
     const label = SD_REASONS.find(r => r[0] === pick)[1];
     const extra = (pick === 'wind' || pick === 'rain') && st.weather === 'red' ? st.weatherMsg : (pick === 'airspace' && st.airspace === 'red' ? st.airspaceMsg : '');
     const reason = [label, note, extra].filter(Boolean).join('. ');
-    d.remove();
-    act({type:'standdown', jobId:id, kind:'scan', reasonCode:pick, reason});
+    const a = {type:'standdown', jobId:id, kind:'scan', reasonCode:pick, reason};
+    if (!window.RSBtn) { d.remove(); act(a); return; }
+    act(a, $('sd-go')).then(r => { if (r && r.ok) d.remove(); });
   };
 }
 

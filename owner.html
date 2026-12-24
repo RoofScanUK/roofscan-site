@@ -189,6 +189,8 @@ details.ctr>summary:hover{background:#FAF8F2;}
 <link rel="stylesheet" href="dash.css">
 <link rel="stylesheet" href="app-nav.css">
 <link rel="stylesheet" href="rs-app.css">
+<!-- BUTTONS (22 Dec 2026): spinner then tick on buttons that call the Worker, reasons on disabled buttons. The page works without it. -->
+<script src="rs-buttons.js?v=20261222a"></script>
 <style>
 /* Portal redesign (10 Dec 2026): owner page rules for the new header, Today's "Needs you" list and detail, the Jobs
    filters, and bigger small text (Takhy Ndiaye Marrero, 9 Dec: the small text was hard to read). Page-local only. */
@@ -573,8 +575,8 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
       <textarea id="rv-note" class="inp" style="min-height:170px;resize:vertical;" placeholder="Write what the report writer should change. This goes to them with the report."></textarea>
       <div id="rv-err" class="small" style="color:var(--bad);min-height:18px;"></div>
       <div style="display:flex;gap:8px;margin-top:6px;">
-        <button class="btn sec" style="flex:1;" onclick="reviewReport(openIdx,'changes')">Request changes</button>
-        <button class="btn" style="flex:1;" onclick="reviewReport(openIdx,'approve')">Approve</button></div>
+        <button class="btn sec" style="flex:1;" onclick="rsRun(this,()=>reviewReport(openIdx,'changes'))">Request changes</button>
+        <button class="btn" style="flex:1;" onclick="rsRun(this,()=>reviewReport(openIdx,'approve'))">Approve</button></div>
       <div style="margin-top:14px;display:flex;gap:14px;">
         <a id="rv-dl" class="btn text" href="#" style="text-decoration:underline;">Download</a>
         <a id="rv-photos" class="btn text" href="#" target="_blank" rel="noopener" style="display:none;">Open photos</a></div>
@@ -585,6 +587,9 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
 <script>
 const API='https://roofscan-api.tiny-voice-ac40.workers.dev', TK='rs_owner_token';
 const $=id=>document.getElementById(id);
+// BUTTONS (22 Dec 2026): spinner while it waits, a tick when the Worker says yes (the function gives true), the error under
+// the button when it gives false, and no second press while it runs. Without rs-buttons.js it just runs the function.
+function rsRun(b,f,o){return window.RSBtn&&b?RSBtn.run(b,f,o):f();}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let email='', data=null;
 // Refresh (16 Dec 2026, app-refresh.js): while a list is being loaded again, _rf holds that refresh's rules for the call.
@@ -749,9 +754,9 @@ async function loadReviews(){
       ${safeUrl(j.thermalLink)?`<button class="btn sec" onclick="openReview(${i},'thermal')">Review thermal report</button>`:''}
       ${safeUrl(j.photosLink)?`<a class="btn sec" href="${safeUrl(j.photosLink)}" target="_blank" rel="noopener" style="text-decoration:none;">Open photos</a>`:''}
       <span class="grow"></span>
-      ${j.photoRedo?`<span class="chip warn">Photos being redone</span>`:`<button class="btn sec" onclick="redoTick(${i})">Photos need redoing</button>`}
-      <button class="btn sec" onclick="reviewReport(${i},'changes')">Request changes</button>
-      <button class="btn" onclick="reviewReport(${i},'approve')">Approve</button></div></div>`).join(''):'<div class="empty">Nothing waiting. Submitted reports appear here.</div>';
+      ${j.photoRedo?`<span class="chip warn">Photos being redone</span>`:`<button class="btn sec" onclick="rsRun(this,()=>redoTick(${i}))">Photos need redoing</button>`}
+      <button class="btn sec" onclick="rsRun(this,()=>reviewReport(${i},'changes'))">Request changes</button>
+      <button class="btn" onclick="rsRun(this,()=>reviewReport(${i},'approve'))">Approve</button></div></div>`).join(''):'<div class="empty">Nothing waiting. Submitted reports appear here.</div>';
 }
 let openIdx=-1;
 function openReview(i,which){
@@ -782,11 +787,12 @@ async function reviewReport(i,action){
     if(note.length<3){if(openIdx===i)$('rv-err').textContent='Write what needs changing first (at least a few words).';return;}
   }
   const r=await api('/owner/report-review','POST',{id:j.id,action,note});
-  if(!r.ok){if(openIdx===i)$('rv-err').textContent=r.data.error||'Could not save.';else alert(r.data.error||'Could not save.');return;}
+  if(!r.ok){if(openIdx===i){$('rv-err').textContent=r.data.error||'Could not save.';return null;}alert(r.data.error||'Could not save.');return false;}
   else if(action==='approve'&&r.data.published===false){alert('Approved. This report was submitted as an outside link, so it was not published to the job. Add it to the job yourself if needed.');}
   else if(action==='approve'&&r.data.pdf===false){alert('Approved and published, but the PDF could not be made, so the client will get the Word file instead. Check that CLOUDCONVERT_API_KEY is set on the Worker and that CloudConvert has not hit its daily limit.');}
   if(openIdx===i)closeReview();
   loadReviews();
+  return true;
 }
 // ── (15) Photos need redoing (4 Dec 2026): tick from a report card, clear here. Ticks made in Airtable show here too. ──
 async function loadRedo(){
@@ -806,6 +812,7 @@ async function redoTick(i){
   const r=await api('/owner/photo-redo','POST',{jobId:j.id,action:'tick',note:note.trim().slice(0,500)});
   alert(r.ok?(r.data.message||'Marked.'):(r.data.error||'Could not save.'));
   loadReviews();loadRedo();
+  return !!r.ok;
 }
 async function redoClear(i){
   const j=(window._redo||[])[i];if(!j)return;
@@ -829,8 +836,8 @@ async function loadPartners(){
   window._partners=n;
   $('partners-n').textContent=n?n+' to approve':'';
   const when=d=>d?esc(new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})):'';
-  const firm=a=>`<div class="item"><div class="ch"><span class="name">${esc(a.name)}</span><span class="chip">${esc(a.type||'Firm')}</span></div><div class="muted small" style="margin:2px 0 6px;">${esc(a.contact)} &middot; ${esc(a.email)}${a.phone?' &middot; '+esc(a.phone):''} &middot; pays to ${esc(a.payee)} &middot; signed up ${when(a.created)}</div><button class="btn" onclick="partnerApprove('agency','${esc(a.id)}',true)">Approve firm and its staff</button> <button class="btn sec" onclick="partnerApprove('agency','${esc(a.id)}',false)">Approve firm only</button></div>`;
-  const staff=a=>`<div class="item"><div class="ch"><span class="name">${esc(a.name)}</span><span class="chip">Staff</span></div><div class="muted small" style="margin:2px 0 6px;">${esc(a.agency)}${a.branch?', '+esc(a.branch):''} &middot; ${esc(a.email)} &middot; code ${esc(a.code)} &middot; signed up ${when(a.created)}</div><button class="btn" onclick="partnerApprove('agent','${esc(a.id)}',false)">Approve</button></div>`;
+  const firm=a=>`<div class="item"><div class="ch"><span class="name">${esc(a.name)}</span><span class="chip">${esc(a.type||'Firm')}</span></div><div class="muted small" style="margin:2px 0 6px;">${esc(a.contact)} &middot; ${esc(a.email)}${a.phone?' &middot; '+esc(a.phone):''} &middot; pays to ${esc(a.payee)} &middot; signed up ${when(a.created)}</div><button class="btn" onclick="rsRun(this,()=>partnerApprove('agency','${esc(a.id)}',true))">Approve firm and its staff</button> <button class="btn sec" onclick="rsRun(this,()=>partnerApprove('agency','${esc(a.id)}',false))">Approve firm only</button></div>`;
+  const staff=a=>`<div class="item"><div class="ch"><span class="name">${esc(a.name)}</span><span class="chip">Staff</span></div><div class="muted small" style="margin:2px 0 6px;">${esc(a.agency)}${a.branch?', '+esc(a.branch):''} &middot; ${esc(a.email)} &middot; code ${esc(a.code)} &middot; signed up ${when(a.created)}</div><button class="btn" onclick="rsRun(this,()=>partnerApprove('agent','${esc(a.id)}',false))">Approve</button></div>`;
   $('partners').innerHTML=n?ag.map(firm).join('')+st.map(staff).join(''):'<div class="empty">No referral partners waiting.</div>';
 }
 // ── Quotes (17 Dec 2026, Takhy Ndiaye Marrero): every quote from the Quotes table, newest first, with filters ──
@@ -899,9 +906,10 @@ function qDraw(){
 async function partnerApprove(kind,id,withStaff){
   if(!confirm(kind==='agency'?'Approve this firm? Check the firm and its bank details first. Its referrals can then earn the fee.':'Approve this staff member? Their referral link will then work.'))return;
   const r=await api('/owner/partners/approve','POST',{kind,id,withStaff:!!withStaff});
-  if(!r.ok){alert((r.data&&r.data.error)||'Could not approve. Try again.');return;}
+  if(!r.ok){alert((r.data&&r.data.error)||'Could not approve. Try again.');return false;}
   alert('Approved. The sign up page told them they are waiting for approval and will be emailed, so email them now to say they are approved'+(kind==='agency'&&r.data.agentsApproved?' (and the '+r.data.agentsApproved+' staff approved with the firm)':'')+'.');
   loadPartners();
+  return true;
 }
 async function sugDone(i){const s=(window._sug||[])[i];if(!s)return;ndLater({keys:['sug:'+(s.key||s.at)],msg:'Marked as done.',calls:[{p:'/owner/suggestion-done',b:{key:s.key}}],reload:loadSuggestions,box:true});}
 // ── Booking hours on Cal.com ───────────────────────────────────────────────
@@ -1284,7 +1292,7 @@ async function loadExtras(){
       ${j.pilotNote?`<div class="small">Pilot's note: ${esc(j.pilotNote)}</div>`:''}
       ${ai?'':'<div class="small muted">No AI count (not enough overview photos).</div>'}
       <div class="small" id="exd-${j.id}" style="margin:4px 0;"></div>
-      <div class="ex-acts"><button class="btn" onclick="exDecide('${j.id}','approve')">Approve new price</button> <button class="btn sec" onclick="exDecide('${j.id}','keep')">Keep original price</button></div>
+      <div class="ex-acts"><button class="btn" onclick="rsRun(this,()=>exDecide('${j.id}','approve'))">Approve new price</button> <button class="btn sec" onclick="rsRun(this,()=>exDecide('${j.id}','keep'))">Keep original price</button></div>
       <div class="small muted" style="margin-top:4px;">Either button releases the balance email to the client. If the price changes, the email explains why.</div></div>`;
   }).join('');
   jobs.forEach(j=>exRecalc(j.id));
@@ -1300,9 +1308,10 @@ async function exDecide(id, decision){
   if(decision==='approve' && !confirm('Approve the new price and release the balance email to the client?')) return;
   if(decision==='keep' && !confirm('Keep the original price and release the balance email to the client?')) return;
   const r=await api('/owner/extras-decide','POST',{jobId:id,decision,counts});
-  if(!r.ok){ alert((r.data&&r.data.error)||'That did not go through.'); return; }
+  if(!r.ok){ alert((r.data&&r.data.error)||'That did not go through.'); return false; }
   alert(r.data.billed?'Done. The balance email will go to the client shortly.':'Saved. The balance email goes out once the rest of the job (for example a paired thermal scan) is finished.');
   loadExtras();
+  return true;
 }
 // Quote follow-up (16 Dec 2026): one email about a day after a price was shown and not booked. Off until turned on here.
 async function loadQfu(){
@@ -1427,7 +1436,7 @@ function stormListHtml(d){
       <div><b style="color:${col};text-transform:capitalize;">${esc(a.level||'Wind')}</b> ${esc(a.title)}</div>
       <div class="small muted">${esc([a.regionName,g.issued?(g.found?'First seen ':'Issued ')+ndWhen(g.issued):'No date',stormEndText(g)].filter(Boolean).join(' · '))}${many}${link?` · <a href="${link}" target="_blank" rel="noopener">Met Office</a>`:''}</div>
       <div class="small" style="margin:4px 0;">${stormWho(g)}${stormWhy(g)?' '+esc(stormWhy(g)):''}</div>${stormStateLine(a.storm,d.autoSend)}
-      <div>${g.risk&&g.left>0?`<button class="btn" onclick="stormSend(window._stormG[${i}].a.id,${g.left})" ${d.emailReady?'':'disabled title="Storm email Zap not connected yet"'}>Email ${g.left} client${g.left===1?'':'s'}</button>`:''}
+      <div>${g.risk&&g.left>0?`<button class="btn" onclick="rsRun(this,()=>stormSend(window._stormG[${i}].a.id,${g.left}))" ${d.emailReady?'':`disabled aria-disabled="true" title="${STORM_WHY}" aria-describedby="stwhy-${i}"`}>Email ${g.left} client${g.left===1?'':'s'}</button>${d.emailReady?'':`<span class="rsb-msg rsb-why-on" id="stwhy-${i}">${STORM_WHY}</span>`}`:''}
       <button class="btn text" onclick="stormDismissAll(window._stormG[${i}].ids)">Dismiss</button></div></div>`;};
   const each=f=>gs.map((g,i)=>f(g)?row(g,i):'').join(''), past=gs.filter(g=>g.old||!g.risk).length;
   return each(g=>g.need)+each(g=>g.risk&&!g.old&&!g.need)+(past?`<details id="storm-past"${window._stormPast?' open':''} ontoggle="window._stormPast=this.open" style="margin:8px 0;"><summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center;">Over, or not a roof risk (${past})</summary>${each(g=>g.old||!g.risk)}</details>`:'');
@@ -1470,12 +1479,14 @@ async function stormAutoToggle(on){
   if(!r.ok){alert('Could not change the setting.');return;}
   loadStorm();
 }
+const STORM_WHY='Not connected yet: the storm email to clients is switched off, so nothing can be sent.';
 async function stormSend(id,n){
   if(!confirm(`Send the storm email to ${n} past client${n===1?'':'s'} in this region? Each person gets it once. Anyone who unsubscribed is left out.`)) return;
   const r=await api('/owner/storm-send','POST',{id});
-  if(!r.ok){ alert((r.data&&r.data.error)||'Could not send.'); return; }
+  if(!r.ok){ alert((r.data&&r.data.error)||'Could not send.'); return false; }
   alert(`Sent ${r.data.sentNow}.`+(r.data.left?` ${r.data.left} left: press the button again to send the next batch.`:''));
   loadStorm();
+  return true;
 }
 // Inspections at the same time = flyers able to take jobs. Synced to Cal.com "seats" automatically when flyers change.
 async function loadSeats(){
@@ -1553,7 +1564,7 @@ async function loadTradeAuto(){
   box.innerHTML=`<div class="small" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:${d.on?'#E8F5EC':'#F3F4F6'};">Automatic trade invoices: <b>${d.on?'On':'Off'}</b>. ${d.on?'On the 1st of each month Stripe emails each trade account one invoice for last month\'s finished, priced jobs (14 days to pay). Jobs are set to Invoiced, then Paid when Stripe says it is paid.':'Nothing is invoiced automatically.'} <button class="btn text" onclick="tradeAutoToggle(${d.on?'false':'true'})">${d.on?'Turn off':'Turn on'}</button></div>`+
     (lr?`<div class="small muted" style="margin-bottom:6px;">Last run (${esc(lr.month)}): ${lr.done.length} invoice${lr.done.length===1?'':'s'} sent${lr.errors.length?`, <b style="color:var(--bad);">${lr.errors.length} failed</b>`:''}.</div>`:'')+
     `<div class="small muted" style="margin-bottom:8px;">${d.open} trade invoice${d.open===1?'':'s'} waiting for payment.${d.webhookSet?'':' Stripe payment webhook not set up yet: payments are still picked up by the hourly check.'}</div>`+
-    `<button class="btn sec" onclick="tradePreview(this)">Preview this month</button><div id="trade-preview" style="margin-top:8px;"></div>`;
+    `<button class="btn sec" onclick="rsRun(this,b=>tradePreview(b))">Preview this month</button><div id="trade-preview" style="margin-top:8px;"></div>`;
 }
 async function tradeAutoToggle(on){
   if(!confirm(on?'Turn on automatic trade invoices? On the 1st of each month Stripe will email each trade account an invoice for last month\'s finished, priced jobs. Press Preview this month first to check what it would send.':'Turn off automatic trade invoices?')) return;
@@ -1564,7 +1575,7 @@ async function tradeAutoToggle(on){
 async function tradePreview(btn){
   const el=$('trade-preview'); btn.disabled=true; el.innerHTML='<span class="muted small">Working out the invoices…</span>';
   const r=await api('/owner/trade-invoice-preview'); btn.disabled=false;
-  if(!r.ok){el.innerHTML='<span class="muted small">Could not build the preview.</span>';return;}
+  if(!r.ok){el.innerHTML='<span class="muted small">Could not build the preview.</span>';return null;}
   const p=r.data, gbp=v=>'£'+Number(v).toFixed(2), runs=new Date(p.runsOn+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'});
   const line=j=>`${esc(j.date?new Date(j.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'no date')}, ${esc(j.address)}${j.clientRef?' (ref '+esc(j.clientRef)+')':''}`;
   let h=`<div class="small" style="margin-bottom:6px;"><b>Preview only, nothing has been created.</b> If it ran on ${esc(runs)} with the jobs as they are now:</div>`;
@@ -1575,6 +1586,7 @@ async function tradePreview(btn){
   h+=left('Left out, no Trade Account linked',p.noAccount);
   h+=left('Left out, account has no email',p.noEmail);
   el.innerHTML=h;
+  return true;
 }
 // Client balances (30 Nov 2026): automatic Stripe balance links for finished one-off jobs (off until switched on) and a
 // preview that creates nothing. The client email itself is sent by the Airtable automation "BALANCE LINK email".
@@ -1585,7 +1597,7 @@ async function loadBalanceAuto(){
   box.innerHTML=`<div class="small" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:${d.on?'#E8F5EC':'#F3F4F6'};">Automatic balance links: <b>${d.on?'On':'Off'}</b>. ${d.on?'Every hour each finished one-off job with a balance gets one Stripe payment link in Payment Link (the Airtable automation emails it). Paid links set the job to Paid.':'No balance links are made by the Worker.'} <button class="btn text" onclick="balanceAutoToggle(${d.on?'false':'true'})">${d.on?'Turn off':'Turn on'}</button></div>`+
     (lr?`<div class="small muted" style="margin-bottom:6px;">Last run: ${Number(lr.made)||0} link${lr.made===1?'':'s'} made${lr.errors&&lr.errors.length?`, <b style="color:var(--bad);">${lr.errors.length} failed</b>`:''}.</div>`:'')+
     `<div class="small muted" style="margin-bottom:8px;">${Number(d.open)||0} balance link${d.open===1?'':'s'} waiting for payment.${d.webhookSet?'':' Stripe payment webhook not set up yet: payments are still picked up by the hourly check.'}</div>`+
-    `<button class="btn sec" onclick="balancePreview(this)">Preview</button><div id="balance-preview" style="margin-top:8px;"></div>`;
+    `<button class="btn sec" onclick="rsRun(this,b=>balancePreview(b))">Preview</button><div id="balance-preview" style="margin-top:8px;"></div>`;
 }
 async function balanceAutoToggle(on){
   if(!confirm(on?'Turn on automatic balance links? Switch Zap 2 off in Zapier first, or clients may get two links. Press Preview first to see which jobs get a link now.':'Turn off automatic balance links? Turn Zaps 2 and 3 back on if you want Zapier to take over again.')) return;
@@ -1596,12 +1608,13 @@ async function balanceAutoToggle(on){
 async function balancePreview(btn){
   const el=$('balance-preview'); btn.disabled=true; el.innerHTML='<span class="muted small">Checking jobs…</span>';
   const r=await api('/owner/balance-preview'); btn.disabled=false;
-  if(!r.ok){el.innerHTML='<span class="muted small">Could not build the preview.</span>';return;}
+  if(!r.ok){el.innerHTML='<span class="muted small">Could not build the preview.</span>';return null;}
   const p=r.data, gbp=v=>'£'+Number(v).toFixed(2);
   let h='<div class="small" style="margin-bottom:6px;"><b>Preview only, nothing has been created.</b> Jobs that would get a balance link now:</div>';
   h+=p.ready.length?p.ready.map(j=>`<div class="item"><div class="ch"><span class="name">${esc(j.ref||'Job')}</span><span class="chip">${gbp(j.balance)}</span></div><div class="muted small" style="margin-top:4px;">${esc(j.client)}, ${esc(j.address)}${j.state?' ('+esc(j.state)+')':''}</div></div>`).join(''):'<div class="small muted">No jobs need a balance link right now.</div>';
   if(p.skipped.length) h+=`<div class="small" style="margin-top:8px;"><b>Left out (${p.skipped.length}):</b><br>${p.skipped.map(j=>esc(j.ref||'Job')+', '+esc(j.client)+' ('+esc(j.why)+')').join('<br>')}</div>`;
   el.innerHTML=h;
+  return true;
 }
 // Trade accounts: what each business has booked this month, ready to invoice at month end.
 let tmData=null;
@@ -1659,7 +1672,7 @@ async function loadPayRun(){
     ${p.items.map(lines).join('')}
     <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button class="btn sec" onclick="prStatement(${i})">Copy pay statement</button><button class="btn sec" onclick="markPaid(${i})">Paid outside Stripe</button></div></div>`).join('')
     :'<span class="muted small">Nobody is owed anything right now.</span>';
-  if(prData.payees.length) h+=`<div style="margin-top:10px;"><button class="btn" onclick="payNow(this)">Pay everyone now (${pound(total)})</button> <span class="muted small">Only needed if you don't want to wait for the 5th, or after topping up.</span></div>`;
+  if(prData.payees.length) h+=`<div style="margin-top:10px;"><button class="btn" onclick="rsRun(this,b=>payNow(b))">Pay everyone now (${pound(total)})</button> <span class="muted small">Only needed if you don't want to wait for the 5th, or after topping up.</span></div>`;
   if(prData.waiting.length) h+=`<div class="muted small" style="margin-top:10px;"><strong>Not due yet (${prData.waiting.length}):</strong><br>${prData.waiting.map(x=>`${esc(x.name)}, ${x.kind==='scan'?'flight':'report'} ${esc(x.ref)}: ${pound(x.amount)} (${esc(x.why)})`).join('<br>')}</div>`;
   if(prData.last&&prData.last.results&&prData.last.results.length) h+=`<div class="muted small" style="margin-top:10px;"><strong>Last run (${esc(prData.last.day)}):</strong><br>${prData.last.results.map(x=>`${esc(x.name)} ${pound(x.total)}: ${x.ok?'paid':'NOT paid, '+esc(x.why)}`).join('<br>')}</div>`;
   box.innerHTML=h;
@@ -1667,11 +1680,12 @@ async function loadPayRun(){
 async function payNow(btn){
   const total=prData.payees.reduce((t,p)=>t+p.total,0);
   if(!confirm('Send '+pound(total)+' from your Stripe balance now?'))return;
-  btn.disabled=true;btn.textContent='Paying…';
+  if(!window.RSBtn){btn.disabled=true;btn.textContent='Paying…';}
   const r=await api('/owner/payrun/run','POST',{});
-  if(!r.ok){alert(r.data.error||'The pay run failed.');}
+  if(!r.ok){alert(r.data.error||'The pay run failed.');loadPayRun();return false;}
   else{const bad=r.data.results.filter(x=>!x.ok);alert(bad.length?('Some were not paid:\n'+bad.map(x=>x.name+': '+x.why).join('\n')):'Everyone has been paid.');}
   loadPayRun();
+  return !r.data.results.some(x=>!x.ok)||{ok:false,error:'Some were not paid. See the list above.'};
 }
 async function markPaid(i){
   const p=prData.payees[i];
@@ -2170,7 +2184,7 @@ function ndCal(sd){
 const ndStormGo=()=>{ndClose();showTab('settings');const s=$('storm-sec');if(s)s.scrollIntoView({block:'start'});};
 function ndStorm(g,d){
   const a=g.a, left=g.left, acts=[];
-  if(left>0)acts.push({k:'ask',main:true,icon:'mail',label:`Email ${left} client${left===1?'':'s'}`,fn:()=>stormSend(a.id,left),disabled:!d.emailReady});
+  if(left>0)acts.push({k:'ask',main:true,icon:'mail',label:`Email ${left} client${left===1?'':'s'}`,fn:()=>stormSend(a.id,left),disabled:!d.emailReady,why:STORM_WHY});
   if(safeUrl(a.link))acts.push({k:'open',icon:'storm',label:'Open Met Office site',href:a.link});
   acts.push({k:'open',icon:'settings',label:'Storm settings',fn:ndStormGo},{k:'skip',icon:'cross',label:'Dismiss',fn:()=>stormDismissAll(g.ids)});
   return {body:ndKv([['Level',a.level||'Wind'],['Region',a.regionName],[g.found?'First seen':'Issued',ndWhen(g.issued)],g.end?[g.end>Date.now()?'Ends':'Ended',ndWhen(g.end)]:null,g.ids.length>1?['Warnings',g.ids.length+' for the same weather, shown as one']:null])+
@@ -2192,7 +2206,8 @@ function ndFoot(acts){
   const btn=(b,n)=>{b.a=b.a||(b.main?'main':'b'+n);const cls=`rsa-btn nd-b nd-${b.k}${b.main?' nd-main nd-wide':''}`, inner=ndIcon(b.icon||'chev')+'<span>'+esc(b.label)+'</span>';
     if(b.href)return `<a class="${cls}" data-l="${b.a}" href="${safeUrl(b.href)||'#'}" target="_blank" rel="noopener">${inner}</a>`;
     if(b.url)return `<a class="${cls}" data-l="${b.a}" href="${esc(b.url)}">${inner}</a>`;
-    ndActs[b.a]=b.fn;return `<button type="button" class="${cls}" data-a="${b.a}"${b.disabled?' disabled':''}>${inner}</button>`;};
+    ndActs[b.a]=b.fn;const w=b.disabled&&b.why?` aria-disabled="true" title="${esc(b.why)}" aria-describedby="ndwhy-${b.a}"`:'';
+    return `<button type="button" class="${cls}" data-a="${b.a}"${b.disabled?' disabled':''}${w}>${inner}</button>`+(w?`<span class="rsb-msg rsb-why-on" id="ndwhy-${b.a}">${esc(b.why)}</span>`:'');};
   acts.forEach((b,n)=>{b.n=n;});
   return ND_ORDER.map(k=>{const g=acts.filter(b=>b.k===k).sort((x,y)=>(y.main?1:0)-(x.main?1:0));if(!g.length)return '';
     const rest=g.filter(b=>!b.main).length, cols=rest<=1?1:(rest===3||rest>=5?3:2);
@@ -2255,7 +2270,8 @@ $('nd-sheet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]'); if(!b||b.disabled) return;
   const a=b.dataset.a;
   const fn=ndActs[a]; if(typeof fn!=='function') return;
-  try{ await fn(); }catch(err){ console.error(err); }
+  // BUTTONS (22 Dec 2026): spinner while it runs, a tick when it gives true, and never twice at once for the same item
+  try{ await rsRun(b,fn,{key:'nd-'+a+'-'+String(ndOpenKey||'').replace(/[^A-Za-z0-9:_-]/g,'')}); }catch(err){ console.error(err); }
 });
 $('nd-later').addEventListener('click',()=>{ndLaterOpen=!ndLaterOpen;refreshBadges();});
 $('nd-later-list').addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){ndUnhide(b.dataset.back);const f=$('nd-later-list').querySelector('.nd-back')||$('nd-list').querySelector('[data-nd]');if(f)f.focus({preventScroll:true});}});
