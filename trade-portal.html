@@ -248,6 +248,21 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
           <button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block hide" id="out" onclick="signOut()">Sign out</button>
         </div>
       </div>
+      <!-- POWERED BY ROOFSCAN (22 Dec 2026): the quote for the firm's own website. Shown once RoofScan has given the account a Partner Code. -->
+      <div class="rsa-card rsa-card--lg rsa-mt5" id="embed-card" style="max-width:760px;">
+        <h3 class="rsa-title">Our quote on your website</h3>
+        <p class="tp-legal rsa-mt2" id="embed-off">Want our instant quote on your own website, with your name and logo at the top and "Powered by RoofScan UK" at the bottom? Email <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a> and we will switch it on for your account.</p>
+        <div id="embed-on" class="hide">
+          <p class="tp-legal rsa-mt2">Your clients see your name and logo, get a price at your trade price and book with RoofScan UK. Reports carry your logo when your logo is on your reports (above). See <a href="terms.html#trade-reports">section 13 of our terms</a>.</p>
+          <div class="rsa-field rsa-mt4"><label for="embed-code">Paste this into your website where the quote should go</label>
+            <textarea id="embed-code" rows="4" readonly style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;"></textarea></div>
+          <div class="rsa-btnrow rsa-mt3"><button type="button" class="rsa-btn rsa-btn--secondary" onclick="embedCopy('embed-code')">Copy the code</button></div>
+          <div class="rsa-field rsa-mt4"><label for="embed-link">Or link to it (for emails and buttons)</label>
+            <input id="embed-link" type="text" readonly style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;"></div>
+          <div class="rsa-btnrow rsa-mt3"><button type="button" class="rsa-btn rsa-btn--secondary" onclick="embedCopy('embed-link')">Copy the link</button></div>
+          <div class="ok rsa-mt3" id="embed-msg" role="status"></div>
+        </div>
+      </div>
       <div class="rsa-mt5" data-rs-notes="trade" style="max-width:640px"></div>
     </section>
   </div>
@@ -467,10 +482,26 @@ function drawAccount(d0){
   $('gate').classList.add('hide'); $('app').classList.remove('hide'); $('out').classList.remove('hide');
   renderBands();
   var d = new Date(Date.now() + 2 * 864e5); $('date').min = d.toISOString().slice(0, 10);
-  update(); brandShow(a.data.cobrand);
+  update(); brandShow(a.data.cobrand); embedShow(a.data.partnerCode);
   var h = HASH[(location.hash || '').slice(1)]; if (h && !opened) { opened = true; tradeShow(h); }
 }
 var opened = false;
+// POWERED BY ROOFSCAN (22 Dec 2026): the embed code for the firm's own website, only when its account has a Partner Code.
+var EMBED_SITE = 'https://roofscanuk.co.uk/';
+function embedShow(code){
+  var c = String(code || '').trim().toUpperCase(), on = /^[A-Z0-9-]{3,30}$/.test(c);
+  $('embed-on').classList.toggle('hide', !on); $('embed-off').classList.toggle('hide', on);
+  if (!on) return;
+  var url = EMBED_SITE + '?partner=' + encodeURIComponent(c) + '&embed=1';
+  $('embed-code').value = '<iframe src="' + url + '" title="Drone roof report quote, powered by RoofScan UK" style="width:100%;max-width:760px;height:1100px;border:0;" loading="lazy" allow="payment"></iframe>';
+  $('embed-link').value = url;
+}
+function embedCopy(id){
+  var el = $(id), m = $('embed-msg'); if (!el) return;
+  var done = function(){ if (m) m.textContent = 'Copied.'; };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(el.value).then(done, function(){ el.select(); try { document.execCommand('copy'); done(); } catch(e) { if (m) m.textContent = 'Select the text and copy it.'; } }); return; } } catch(e) {}
+  el.select(); try { document.execCommand('copy'); done(); } catch(e) { if (m) m.textContent = 'Select the text and copy it.'; }
+}
 // Logo on reports (9 Dec 2026, terms section 13). The Worker saves it to this firm's own trade account only.
 var brandState = null;
 function brandShow(c){

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* POWERED BY ROOFSCAN (22 Dec 2026): index.html?partner=CODE&embed=1 shows only the quote, for a partner's own website. */try{var q0=new URLSearchParams(location.search);if(q0.get('embed')==='1'&&/^[A-Za-z0-9-]{3,30}$/.test((q0.get('partner')||'').trim()))document.documentElement.className+=' rs-embed';}catch(e){}</script>
 <script src="consent.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -403,6 +404,23 @@ textarea{resize:vertical;}
 @keyframes xPulse{70%{box-shadow:0 0 0 10px rgba(47,179,107,0)}100%{box-shadow:0 0 0 0 rgba(47,179,107,0)}}
 .x-h1{font-family:'Fraunces',Georgia,serif;color:#fff;font-weight:600;font-size:clamp(2.6rem,6vw,4.9rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 24px;}
 .x-h1 em{font-style:italic;color:var(--sun);font-weight:500;}
+/* POWERED BY ROOFSCAN embed (22 Dec 2026): only the quote, the partner's name and logo, and Powered by RoofScan UK. */
+html.rs-embed .topnav,html.rs-embed footer,html.rs-embed .mobile-menu,html.rs-embed .x-sticky,html.rs-embed .x-progress,html.rs-embed .page:not(#page-book),
+html.rs-embed #svc-thermal,html.rs-embed #svc-both,html.rs-embed #svc-repair,html.rs-embed #offer-code-box,html.rs-embed #promo-wrap,html.rs-embed .launch-banner,html.rs-embed .rs-th-link{display:none !important;}
+html.rs-embed #page-book{display:block !important;}
+html.rs-embed .book-hero{padding-top:18px;}
+.pb-head{display:flex;align-items:center;gap:12px;padding:14px 24px 0;max-width:720px;margin:0 auto;}
+.pb-head img{max-height:56px;max-width:160px;width:auto;height:auto;object-fit:contain;}
+.pb-head .pb-name{font-weight:700;font-size:17px;color:var(--navy);overflow-wrap:anywhere;}
+.pb-foot{text-align:center;font-size:12.5px;color:#5F6E80;padding:0 24px 28px;line-height:1.8;}
+.pb-foot b{color:var(--navy);}
+.pb-off{max-width:720px;margin:18px auto;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:14px;line-height:1.6;}
+/* REPAIR CHECK (22 Dec 2026) */
+#repair-block{margin-top:16px;}
+#repair-block .rc-opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin-bottom:8px;cursor:pointer;font-size:14px;line-height:1.5;}
+#repair-block .rc-opt input{margin-top:3px;width:18px;height:18px;flex:none;}
+#repair-block .rc-sub{display:block;font-size:12.5px;color:#5F6E80;}
+#repair-ref{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;text-transform:uppercase;}
 .x-h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em;}
 .x-h1 .w>span{display:inline-block;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 55ms + .1s);}
 .x-h1.in .w>span{transform:none;}
@@ -1154,7 +1172,9 @@ section[id],#how-it-works{scroll-margin-top:88px;}
     <div class="x-wrap x-hero-grid">
       <div class="x-hero-copy">
         <div class="x-pill" data-x="up"><span class="x-dot"></span>Checked pilots · Across the UK</div>
-        <h1 class="x-h1" data-split>Drone roof surveys and inspections, with a written report. <em>Without a ladder.</em></h1>
+        <!-- Hero headline A chosen by Takhy Ndiaye Marrero 20 Dec 2026. Old headline (live until this change, backup in _fourideas-2026-12-22/backups):
+             Drone roof surveys and inspections, with a written report. <em>Without a ladder.</em> -->
+        <h1 class="x-h1" data-split>Independent drone roof reports. We inspect, we never repair.<br><em>Without a ladder.</em></h1>
         <p class="x-lead" data-x="up" style="--d:.5s">Drone roof inspections with a written report you can hand to a roofer, a solicitor or your insurer. Get your price online in about a minute.</p>
         <!-- One small first step: check the postcode, then carry it straight into the price form. -->
         <form class="x-pc" data-x="up" style="--d:.65s" onsubmit="event.preventDefault();heroCheck();" novalidate>
@@ -1585,6 +1605,17 @@ section[id],#how-it-works{scroll-margin-top:88px;}
             <button type="button" class="prop-btn svc-btn" id="svc-report" role="radio" aria-checked="false" onclick="pickService('report')"><div class="t">Roof report</div><div class="d">Close-up drone photos of every part of the roof, condition ratings and a written report.</div></button>
             <button type="button" class="prop-btn svc-btn" id="svc-thermal" role="radio" aria-checked="false" onclick="pickService('thermal')"><div class="t">Thermal leak scan</div><div class="d">For a damp patch or leak you can't trace. Flown after dark, it shows patterns consistent with trapped moisture or heat loss, and works best on flat roofs.</div></button>
             <button type="button" class="prop-btn svc-btn" id="svc-both" role="radio" aria-checked="false" onclick="pickService('both')"><div class="t">Report plus thermal</div><div class="d">Both reports booked together, and save up to 10% on the two.</div></button>
+            <button type="button" class="prop-btn svc-btn" id="svc-repair" role="radio" aria-checked="false" onclick="pickService('repair')"><div class="t">Repair check</div><div class="d">Had work done after an earlier RoofScan report? We fly again and record what can be seen now.</div></button>
+          </div>
+          <!-- REPAIR CHECK (22 Dec 2026): two kinds. Prices are only shown here; the Worker works out the real price. -->
+          <div id="repair-block" style="display:none;">
+            <h2 style="font-size:1.05rem;margin:0 0 8px;">Which repair check?</h2>
+            <label class="rc-opt"><input type="radio" name="repair-type" value="areas" onchange="pickRepairType('areas')"><span><strong>Repaired areas only, £250 plus travel</strong><span class="rc-sub">The pilot photographs only the areas that were repaired and you get a short report on them. Travel is not included: see below.</span></span></label>
+            <label class="rc-opt"><input type="radio" name="repair-type" value="whole" onchange="pickRepairType('whole')"><span><strong>Whole roof re-check, normal price</strong><span class="rc-sub">A full roof report again, priced by roof size like any report, to compare with your earlier one.</span></span></label>
+            <p class="muted" id="repair-travel" style="font-size:12.5px;line-height:1.6;margin:6px 0 12px;"></p>
+            <label for="repair-ref" style="display:block;font-size:12px;font-weight:600;color:#5F6E80;margin-bottom:6px;">Reference of your earlier RoofScan report <span id="repair-ref-opt" style="font-weight:400;"></span></label>
+            <input id="repair-ref" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. RSU-261026JO" aria-describedby="repair-ref-help">
+            <p class="muted" id="repair-ref-help" style="font-size:12px;line-height:1.6;margin:6px 0 0;">It is on the front page of your report. A repair check records what could be seen from the air on the day of the flight. It is not a sign-off of the work.</p>
           </div>
           <div id="svc-msg" class="muted" aria-live="polite" style="font-size:13px;margin-top:10px;display:none;"></div>
           <div id="pc-block" style="display:none;">
@@ -1617,6 +1648,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
         <div id="book-step-3" style="display:none;">
           <h2 style="font-size:1.15rem;margin:0 0 6px;">Does your roof have any of these?</h2>
           <p class="muted" style="font-size:13px;margin:0 0 22px;line-height:1.6;">Add any that apply. Skip if none. Our pilot checks these on the day, and if the count is different we adjust your balance up or down and tell you why before you pay.</p>
+          <p class="muted" id="addon-flat-note" style="display:none;font-size:13px;margin:0 0 14px;line-height:1.6;">These do not change the price of this booking, but they help our pilot plan the flight.</p>
           <div class="addon-list" id="addon-card"></div>
           <div class="row-btns"><button class="back-btn" onclick="goStep(2)">← Back</button><button class="btn full" id="step3-next" onclick="goStep(oaQuote()?5:4)">Next: your details →</button></div>
         </div>
@@ -1953,8 +1985,9 @@ async function initReferral(){
 window.addEventListener('DOMContentLoaded', ()=>{ loadLaunch(''); });
 window.addEventListener('DOMContentLoaded', ()=>{
   const h = location.hash.replace('#','');
-  renderPage(VALID_PAGES.includes(h) ? h : 'home');
+  renderPage(RS_EMBED ? 'book' : (VALID_PAGES.includes(h) ? h : 'home'));
   initBooking();
+  if(RS_EMBED){ embedInit(); return; }   // POWERED BY ROOFSCAN: no referral links, region links or hero inside a partner's page
   initReferral();
   checkReveals();
   // Region pages link here with ?pc=POSTCODE so the quote starts with it filled in.
@@ -1962,6 +1995,8 @@ window.addEventListener('DOMContentLoaded', ()=>{
     if(/^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/.test(pc)) startFromHero(pc); }catch(e){}
   // The thermal quote page links back here with ?service=report when someone wants a roof report instead.
   try{ if((new URLSearchParams(location.search).get('service')||'') === 'report'){ if(!document.getElementById('page-book').classList.contains('active')) go('book'); pickService('report'); } }catch(e){}
+  // REPAIR CHECK: ad-after-roof-work.html and report emails link here with ?service=repair.
+  try{ if((new URLSearchParams(location.search).get('service')||'') === 'repair'){ if(!document.getElementById('page-book').classList.contains('active')) go('book'); pickService('repair'); } }catch(e){}
 });
 
 // Gentle scroll-reveal — rewards continued scrolling with a soft fade-in.
@@ -2083,8 +2118,61 @@ const EXPRESS_FEE=99;   // flat express fee, mirrored in the Worker
 // The Worker checks the code again at booking, so this only changes what the page shows.
 let STORM_OFFER=null;
 // Dated "Express included" offer (OFFERS in the Worker, off until dates are set): the Express fee is waived.
-function expressIncludedOn(){ return !!(typeof LAUNCH !== 'undefined' && LAUNCH && LAUNCH.expressIncluded && !referralCode() && !anytimeOn()); }
-function expressFee(){ return (STORM_OFFER || expressIncludedOn()) ? 0 : EXPRESS_FEE; }
+function expressIncludedOn(){ return !!(typeof LAUNCH !== 'undefined' && LAUNCH && LAUNCH.expressIncluded && !referralCode() && !anytimeOn() && !noOffersOn()); }
+function expressFee(){ return (stormOfferOn() || expressIncludedOn()) ? 0 : EXPRESS_FEE; }
+// ── REPAIR CHECK and POWERED BY ROOFSCAN (22 Dec 2026) ── Shown prices only: the Worker works out the real price at booking.
+// Repaired areas only: £250 plus travel, no codes, offers, Any time saving or free Storm Check Express (same in the Worker).
+// Travel is the normal rule (Worker FREE_MILES 10, MILE_RATE 0.45 there and back, MAX_RANGE 50): (50 - 10) x 2 x 0.45 = 36 at most.
+// "Typical" (shown to customers, a figure for Takhy Ndiaye Marrero to confirm): a pilot's default range is 30 road miles
+// (Worker DEFAULT_RANGE), so (30 - 10) x 2 x 0.45 = 18; inside 10 road miles it is 0. Hence "most homes pay £0 to £18".
+const REPAIR_AREAS_HOME = 250, REPAIR_TRAVEL_MAX = 36, REPAIR_TRAVEL_TYPICAL = 18;
+let REPAIR_TYPE = '';   // 'areas', 'whole' or '' (not a repair check)
+function repairAreasOn(){ return quoteService === 'report' && REPAIR_TYPE === 'areas'; }
+function repairOn(){ return quoteService === 'report' && !!REPAIR_TYPE; }
+// Partner embed: the partner's code (from the URL, checked by the Worker) and its name and logo once the Worker answers.
+const RS_EMBED = (function(){ try { const q = new URLSearchParams(location.search), c = (q.get('partner') || '').trim().toUpperCase(); return q.get('embed') === '1' && /^[A-Z0-9-]{3,30}$/.test(c) ? c : ''; } catch(e) { return ''; } })();
+let RS_PARTNER = null;
+function partnerOn(){ return !!(RS_EMBED && RS_PARTNER); }
+function noOffersOn(){ return repairAreasOn() || partnerOn(); }
+function stormOfferOn(){ return !!STORM_OFFER && !noOffersOn(); }
+// Trade price list (Worker tradeReportPrice): home less 15%, nearest 5, never below 250. Same sums in the same order.
+function tradeOfP(p){ return Math.max(250, Math.round(p * (100 - 15) / 100 / 5) * 5); }
+function reportPriceP(area, pitch){ const h = roofPriceForArea(area, pitch); return partnerOn() ? tradeOfP(h) : h; }
+function repairTravelText(){ return 'Travel is not included in the £' + REPAIR_AREAS_HOME + '. It is worked out from the nearest pilot: the first 10 road miles are free, then 45p a mile there and back. Most homes pay £0 to £' + REPAIR_TRAVEL_TYPICAL + ', and the most it can be is £' + REPAIR_TRAVEL_MAX + ' (50 road miles, the furthest a pilot travels).'; }
+function pickRepairType(t){
+  REPAIR_TYPE = t === 'areas' || t === 'whole' ? t : '';
+  const o = document.getElementById('repair-ref-opt'); if(o) o.textContent = REPAIR_TYPE === 'whole' ? '(if you have it)' : '';
+  const tr = document.getElementById('repair-travel'); if(tr) tr.textContent = REPAIR_TYPE === 'areas' ? repairTravelText() : '';
+  formErr('book-step-1', '');
+}
+function repairRefVal(){ const el = document.getElementById('repair-ref'); return el ? el.value.trim().toUpperCase().replace(/\s+/g, '') : ''; }
+// Embed: the partner's name and logo at the top, "Powered by RoofScan UK" with our terms and privacy at the bottom.
+async function embedInit(){
+  const page = document.getElementById('page-book'); if(!page) return;
+  const head = document.createElement('div'); head.className = 'pb-head'; head.id = 'pb-head'; head.setAttribute('aria-live', 'polite');
+  head.innerHTML = '<span class="pb-name">Loading…</span>';
+  page.insertBefore(head, page.firstChild);
+  const foot = document.createElement('div'); foot.className = 'pb-foot'; foot.id = 'pb-foot';
+  foot.innerHTML = 'Powered by <b>RoofScan UK</b>, drone roof inspections. Your booking is with RoofScan UK. <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a>';
+  page.appendChild(foot);
+  pickService('report');
+  let d = null;
+  try { const r = await fetch(LM_API_BASE + '/partner?code=' + encodeURIComponent(RS_EMBED)); d = await r.json(); if(!r.ok) d = Object.assign({ ok: false }, d); } catch(e) { d = null; }
+  if(d && d.ok && d.name){
+    RS_PARTNER = { code: RS_EMBED, name: String(d.name).slice(0, 120), logo: typeof d.logo === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/.test(d.logo) ? d.logo : '' };
+    head.textContent = '';
+    if(RS_PARTNER.logo){ const im = document.createElement('img'); im.src = RS_PARTNER.logo; im.alt = RS_PARTNER.name + ' logo'; head.appendChild(im); }
+    const nm = document.createElement('span'); nm.className = 'pb-name'; nm.textContent = RS_PARTNER.name; head.appendChild(nm);
+    const sub = document.getElementById('book-step-sub'); if(sub) sub.textContent = 'Drone roof reports for ' + RS_PARTNER.name + ' clients, at the trade price. Answer a few quick questions to see your estimate.';
+    if(bstep === 5) renderPrice();
+  } else {
+    head.textContent = '';
+    page.querySelectorAll('section').forEach(function(w){ w.style.display = 'none'; });
+    const off = document.createElement('div'); off.className = 'pb-off'; off.setAttribute('role', 'alert');
+    off.textContent = (d && d.error) || 'This quote could not be loaded just now. Please try again in a minute, or visit roofscanuk.co.uk for a quote.';
+    page.insertBefore(off, foot);
+  }
+}
 (function(){
   var sc=''; try{ sc=(new URLSearchParams(location.search).get('sc')||sessionStorage.getItem('rs_sc')||'').trim(); }catch(e){}
   if(!sc) return;
@@ -2230,7 +2318,10 @@ function stepCount(id,d,max){
 function pickService(s){
   formErr('book-step-1','');
   const msg = document.getElementById('svc-msg');
-  ['report','thermal','both'].forEach(k=>{ const b = document.getElementById('svc-'+k); if(b){ b.classList.toggle('sel', k===s); b.setAttribute('aria-checked', k===s ? 'true' : 'false'); } });
+  ['report','thermal','both','repair'].forEach(k=>{ const b = document.getElementById('svc-'+k); if(b){ b.classList.toggle('sel', k===s); b.setAttribute('aria-checked', k===s ? 'true' : 'false'); } });
+  const rb = document.getElementById('repair-block'); if(rb) rb.style.display = s === 'repair' ? 'block' : 'none';
+  if(s !== 'repair') REPAIR_TYPE = '';
+  else { const ch = document.querySelector('input[name="repair-type"]:checked'); pickRepairType(ch ? ch.value : ''); }
   if(s === 'thermal' || s === 'both'){
     // Thermal has its own quote page: carry the service and any postcode already typed across, so nothing is asked twice.
     const pcv = (document.getElementById('postcode-input').value || '').trim();
@@ -2240,7 +2331,7 @@ function pickService(s){
     location.href = url;
     return;
   }
-  quoteService = 'report';
+  quoteService = 'report';   // a repair check is a roof report booking (REPAIR_TYPE says which kind)
   if(msg){ msg.textContent = ''; msg.style.display = 'none'; }
   document.getElementById('pc-block').style.display = 'block';
   const inp = document.getElementById('postcode-input');
@@ -2485,6 +2576,7 @@ function goStep(n){
   const s5b = document.getElementById('step5-back'); if(s5b) s5b.textContent = oaQuote() ? '← Change roof features' : '← Edit details';
   const s5i = document.getElementById('step5-intro'); if(s5i) s5i.textContent = oaQuote() ? 'Your instant estimate for this roof, without travel. We don\'t cover your area yet.' : 'Here\'s your full breakdown. Ready to book whenever you are.';
   if(n===3){
+    const afn = document.getElementById('addon-flat-note'); if(afn) afn.style.display = noOffersOn() ? 'block' : 'none';
     syncExtensionsVisibility();
     // If the lookup is still running when they land on this step, update the row live the
     // moment it settles rather than leaving it in whatever state it started in.
@@ -2513,6 +2605,10 @@ function goStep(n){
 function nextFromStep(n){
   formErr('book-step-'+n, '');
   if(n===1 && quoteService!=='report'){ formErr('book-step-1', 'Choose what you need first.', 'svc-grid'); return; }
+  if(n===1 && document.getElementById('svc-repair') && document.getElementById('svc-repair').classList.contains('sel')){
+    if(!REPAIR_TYPE){ formErr('book-step-1', 'Choose which repair check you need.', 'repair-block'); return; }
+    if(REPAIR_TYPE === 'areas' && !/^[A-Z0-9-]{4,30}$/.test(repairRefVal())){ formErr('book-step-1', 'Add the reference from your earlier RoofScan report, for example RSU-261026JO.', 'repair-ref'); return; }
+  }
   if(n===1 && !postcodeInfo && postcodePending){
     // Still checking the postcode: wait for it, then carry on (no red error while it runs).
     const b = document.getElementById('step1-next'), t = b ? b.textContent : '';
@@ -2573,7 +2669,7 @@ function anytimeOffFor(roofPart){ return Math.max(0, Math.min(ANYTIME_DISCOUNT, 
 // below 199, Express and travel stay at full price. The Worker decides at booking; LAUNCH is its /launch-offer answer.
 let LAUNCH=null;
 function launchOffFor(roofPart){ return Math.max(0, Math.min(Math.round(roofPart*0.20), roofPart-199)); }
-function launchOn(){ return !!(LAUNCH && LAUNCH.active && !LAUNCH.householdUsed && !referralCode()); }
+function launchOn(){ return !!(LAUNCH && LAUNCH.active && !LAUNCH.householdUsed && !referralCode() && !noOffersOn()); }
 // A referred booking (valid partner code, see initReferral) never gets the launch offer (the Worker checks it too).
 function referralCode(){ return referralAgentCode || ''; }
 function loadLaunch(street){
@@ -2653,9 +2749,11 @@ function promoOpen(){
 }
 // Good to use on this booking right now? (Any time, free Storm Check Express, a running offer or a referral rule it out.)
 function promoBlock(expressOn, anyOn){
+  if (repairAreasOn()) return 'repair';
+  if (partnerOn()) return 'partner';
   if (referralCode()) return 'referral';
   if (anyOn) return 'anytime';
-  if (expressOn && STORM_OFFER) return 'storm';
+  if (expressOn && stormOfferOn()) return 'storm';
   if (launchOn() || (expressOn && expressIncludedOn())) return 'offer';
   return '';
 }
@@ -2665,6 +2763,8 @@ function promoSend(){
   return promoUsable(ex, anytimeOn() && sv === 'visual') ? PROMO.code : '';
 }
 const PROMO_BLOCK_MSG = {
+  repair: 'Codes do not apply to a repair check of the repaired areas only, which already has its own fixed price.',
+  partner: 'Codes do not apply here: this booking is already at the trade price.',
   referral: 'Codes are for direct bookings, so they do not apply to bookings made through a referral.',
   anytime: 'Your code does not apply to Any time bookings. Pick Standard or Express to use it.',
   storm: 'Your code cannot be used with free Express from Storm Check. One offer per booking.',
@@ -2696,7 +2796,7 @@ function promoSync(){
   const need = PROMO.state === 'pending' || pcMoved || ((PROMO.state === 'ok' || (PROMO.state === 'bad' && PROMO.reason === 'used')) && PROMO.email !== em);
   if (!need || PROMO.state === 'checking') return;
   const my = ++promoReq; PROMO.state = 'checking';
-  fetch(LM_API_BASE + '/promo-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, agentCode: referralCode() || undefined, surveyType: surveyType(), postcode: pc || undefined }) })
+  fetch(LM_API_BASE + '/promo-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, agentCode: referralCode() || undefined, surveyType: surveyType(), postcode: pc || undefined, repairCheck: REPAIR_TYPE || undefined, partnerCode: partnerOn() ? RS_PARTNER.code : undefined }) })
     .then(r => { if (!r.ok) throw new Error('promo ' + r.status); return r.json(); })
     .then(d => { if (my !== promoReq) return;
       if (d && d.valid) { PROMO.state = 'ok'; PROMO.msg = ''; PROMO.reason = ''; }
@@ -2729,23 +2829,24 @@ function renderPrice(){
   lastAreaFlagged = areaFlagged;
   showBigRoof(bigRoofM2);
   if(bigRoofM2) return;
-  const roofPrice = roofPriceForArea(area);
+  const ra5 = repairAreasOn(), pOnB = partnerOn();   // REPAIR CHECK (repaired areas only) and POWERED BY ROOFSCAN
+  const roofPrice = ra5 ? REPAIR_AREAS_HOME : reportPriceP(area);
   const oa = oaQuote(), s5 = document.getElementById('book-step-5'); if(s5) s5.classList.toggle('oa-mode', oa);
   const travCharge = postcodeInfo && !oa ? postcodeInfo.charge : 0;
-  const addonTotal = AD.reduce((s,a)=>s+counts[a.id]*a.unit,0);
+  const addonTotal = (ra5 || pOnB) ? 0 : AD.reduce((s,a)=>s+counts[a.id]*a.unit,0);
   const sv = surveyType(), thPrice = thermalPriceForArea(area);
   const expressOn = !oa && !!(document.getElementById('express-opt') && document.getElementById('express-opt').checked) && sv !== 'thermal';   // express is a 24-hour roof report: none on thermal only (same in the Worker)
   const thermalPart = sv === 'visual' ? 0 : thPrice;
   const roofPart = sv === 'thermal' ? 0 : roofPrice + addonTotal;   // thermal only has no roof report or roof add-ons
   const anyOn = !oa && anytimeOn() && sv === 'visual';
-  const anyOff = anyOn ? anytimeOffFor(roofPart) : 0;
+  const anyOff = anyOn && !noOffersOn() ? anytimeOffFor(roofPart) : 0;
   const lOn = !oa && launchOn() && !anyOn, lOff = lOn ? launchOffFor(roofPart) : 0;
   // DISCOUNT CODES: 10% off the report, extras and Express (not travel), when the Worker said the code is good for this email.
   const pOn = !oa && promoUsable(expressOn, anyOn), pR = pOn ? promoOffP(roofPart) : 0, pE = pOn && expressOn ? promoOffP(expressFee()) : 0;
   const total = roofPart + thermalPart + travCharge + (expressOn ? expressFee() : 0) - anyOff - lOff - pR - pE;
   // The most it can be: the same footprint at the mixed pitch factor, same extras, travel, Express and discounts.
-  const roofPartMax = sv === 'thermal' ? 0 : roofPriceForArea(area, PITCH_FOR_MAX) + addonTotal;
-  const maxTotal = roofPartMax + thermalPart + travCharge + (expressOn ? expressFee() : 0) - (anyOn ? anytimeOffFor(roofPartMax) : 0) - (lOn ? launchOffFor(roofPartMax) : 0) - (pOn ? promoOffP(roofPartMax) : 0) - pE;
+  const roofPartMax = sv === 'thermal' ? 0 : (ra5 ? REPAIR_AREAS_HOME : reportPriceP(area, PITCH_FOR_MAX)) + addonTotal;
+  const maxTotal = roofPartMax + thermalPart + travCharge + (expressOn ? expressFee() : 0) - (anyOn && !noOffersOn() ? anytimeOffFor(roofPartMax) : 0) - (lOn ? launchOffFor(roofPartMax) : 0) - (pOn ? promoOffP(roofPartMax) : 0) - pE;
   window._rsEstimate = { total, max: maxTotal };
   const thEl = document.getElementById('sv-th-price'), bothEl = document.getElementById('sv-both-price');
   if(thEl) thEl.textContent = fmt(thPrice);
@@ -2754,13 +2855,14 @@ function renderPrice(){
 
   const lines = [];
   const areaTxt = ' ('+Math.round(area)+'m²'+(isEstimate?', estimated':'')+')';
-  if(sv!=='thermal') lines.push(['Roof report'+areaTxt, roofPrice]);
+  if(sv!=='thermal') lines.push([ra5 ? 'Repair check, repaired areas only (fixed price)' : (REPAIR_TYPE === 'whole' ? 'Roof report, whole roof re-check' : 'Roof report') + areaTxt + (pOnB ? ', trade price' : ''), roofPrice]);
   if(sv!=='visual') lines.push(['Thermal leak scan'+areaTxt+', flown after dark', thPrice]);
-  if(travCharge>0) lines.push(['Mileage'+(postcodeInfo?', '+postcodeInfo.postcode:''), travCharge]);
+  if(travCharge>0) lines.push([(ra5 ? 'Travel, not included in the £' + REPAIR_AREAS_HOME : 'Mileage')+(postcodeInfo?', '+postcodeInfo.postcode:''), travCharge]);
+  else if(ra5 && !oa) lines.push(['Travel'+(postcodeInfo?', '+postcodeInfo.postcode:'')+': within 10 road miles of a pilot', 0]);
   if(oa) lines.push(['Plus travel, confirmed when we cover your area', '']);
-  if(sv!=='thermal') AD.forEach(a=>{ if(counts[a.id]>0) lines.push([a.label+' ×'+counts[a.id], counts[a.id]*a.unit]); });
-  if(expressOn) lines.push([STORM_OFFER ? 'Express (free with Storm Check, £99 saved): report within 24 hours' : expressIncludedOn() ? 'Express included: report within 24 hours of your balance payment' : 'Express: report within 24 hours of your balance payment', expressFee()]);
-  if(anyOn) lines.push([anyOff ? 'Any time booking: pilot picks the time' : 'Any time booking: pilot picks the time (already at the £255 minimum)', -anyOff]);
+  if(sv!=='thermal' && !ra5 && !pOnB) AD.forEach(a=>{ if(counts[a.id]>0) lines.push([a.label+' ×'+counts[a.id], counts[a.id]*a.unit]); });
+  if(expressOn) lines.push([stormOfferOn() ? 'Express (free with Storm Check, £99 saved): report within 24 hours' : expressIncludedOn() ? 'Express included: report within 24 hours of your balance payment' : 'Express: report within 24 hours of your balance payment', expressFee()]);
+  if(anyOn) lines.push([anyOff ? 'Any time booking: pilot picks the time' : (noOffersOn() ? 'Any time booking: pilot picks the time' : 'Any time booking: pilot picks the time (already at the £255 minimum)'), -anyOff]);
   if(lOn) lines.push(['Launch offer: ' + Number(LAUNCH.pct || 20) + '% off (bookings made 27 to 30 Nov)', -lOff]);
   if(pOn) lines.push([promoEsc(PROMO.code) + ' code: 10% off' + (pE ? ' (report, extras and Express)' : ''), -(pR + pE)]);
   const ctaBtn = document.getElementById('book-cta-link'); if(ctaBtn) ctaBtn.textContent = flexOn() ? 'Pay £50 deposit & book →' : 'Pick your date & pay £50 deposit →';
@@ -2788,9 +2890,10 @@ function renderPrice(){
   if(measuredHigh) document.getElementById('exact-area-input-wrap').style.display = 'block';
 
   const en = document.getElementById('estimate-note');
-  if(en) en.textContent = estimateText(total, maxTotal);
+  const estTxt = ra5 ? 'Fixed price of ' + fmt(REPAIR_AREAS_HOME) + ' for the repaired areas' + (expressOn ? ', plus Express' : '') + ', plus travel. ' + repairTravelText() + ' This repair check records what could be seen from the air on the day of the flight. It is not a sign-off of the work.' : estimateText(total, maxTotal);
+  if(en) en.textContent = estTxt;
   document.getElementById('balance-note').innerHTML = 'Pay £50 now. The balance is your final price less the £50, due once we have flown the roof · <a href="terms.html" class="muted">Terms &amp; Conditions</a>';
-  const ps = document.getElementById('pay-estimate'); if(ps) ps.textContent = estimateText(total, maxTotal);
+  const ps = document.getElementById('pay-estimate'); if(ps) ps.textContent = estTxt;
   window._rsLastTotal = total;
   if(!window._rsPriceTracked && window.rsTrack){ window._rsPriceTracked = true; rsTrack('ViewContent', {value: total, currency: 'GBP', content_name: 'Roof report price'}); }
   renderTiers(roofPart, thermalPart + travCharge, expressOn, anyOn);
@@ -2804,7 +2907,7 @@ function renderPrice(){
     lookup: manualAreaM2 != null ? '' : (!ri ? 'pending' : (ri.source === 'client-fallback' ? 'failed' : (ri.confidence !== 'high' || typeof ri.areaM2 !== 'number' ? 'low' : 'ok'))),
     lookupSource: ri && ri.source ? String(ri.source).slice(0, 30) : '',
     roof: roofPrice, addons: sv === 'thermal' ? {} : Object.assign({}, counts), thermal: thermalPart,
-    express: expressOn, expressFee: expressOn ? expressFee() : 0, expressWhy: expressOn ? (STORM_OFFER ? 'storm' : (expressIncludedOn() ? 'included' : '')) : '',
+    express: expressOn, expressFee: expressOn ? expressFee() : 0, expressWhy: expressOn ? (stormOfferOn() ? 'storm' : (expressIncludedOn() ? 'included' : '')) : '',
     anytime: anyOn, anytimeOff: anyOff, launchOff: lOff, travel: travCharge, postcode: postcodeInfo ? postcodeInfo.postcode : '', max: maxTotal
   }; } catch(e) { bd = null; }
   if(oa){ oaPrice({ total, area, areaSrc: bd ? bd.areaSrc : (isEstimate ? 'estimate' : 'measured') }); return; }   // out of area: saved only through the form below
@@ -2818,12 +2921,12 @@ function renderPrice(){
 function renderTiers(roofPart, rest, expressOn, anyOn){
   const g = document.getElementById('tier-grid'); if(!g) return;
   const pick = expressOn ? 'express' : (anyOn ? 'anytime' : 'standard');
-  const aOff = anytimeOffFor(roofPart), lOff = launchOn() ? launchOffFor(roofPart) : 0, base = roofPart + rest;
+  const aOff = noOffersOn() ? 0 : anytimeOffFor(roofPart), lOff = launchOn() ? launchOffFor(roofPart) : 0, base = roofPart + rest;
   const pS = promoUsable(false, false) ? promoOffP(roofPart) : 0, pX = promoUsable(true, false) ? promoOffP(roofPart) + promoOffP(expressFee()) : 0;   // DISCOUNT CODES
   const T = [
-    ['anytime', 'Any time', base - aOff, 'Our pilot picks a time in the next 5 working days. Nobody needs to be home. Report within 5 working days of payment.' + (aOff ? '' : ' Same price: your report is already at the £255 minimum.') + (lOff ? ' The launch offer does not apply to Any time.' : '') + (PROMO.state === 'ok' ? ' Your code does not apply to Any time.' : ''), lOff ? '' : 'Most popular'],
+    ['anytime', 'Any time', base - aOff, 'Our pilot picks a time in the next 5 working days. Nobody needs to be home. Report within 5 working days of payment.' + (aOff ? '' : (noOffersOn() ? ' Same price as Standard.' : ' Same price: your report is already at the £255 minimum.')) + (lOff ? ' The launch offer does not apply to Any time.' : '') + (PROMO.state === 'ok' ? ' Your code does not apply to Any time.' : ''), lOff ? '' : 'Most popular'],
     ['standard', 'Standard', base - lOff - pS, 'You pick the date (from 72 hours ahead). Report within 5 working days of payment.' + (lOff ? ' Includes the 20% launch offer.' : ''), lOff ? 'Launch offer' : ''],
-    ['express', 'Express', base - lOff + expressFee() - pX, (STORM_OFFER ? 'Free with Storm Check. ' : '') + 'Pick a date from 48 hours ahead. Report within 24 hours of your balance payment.', STORM_OFFER ? 'Free upgrade' : 'Fastest']
+    ['express', 'Express', base - lOff + expressFee() - pX, (stormOfferOn() ? 'Free with Storm Check. ' : '') + 'Pick a date from 48 hours ahead. Report within 24 hours of your balance payment.', STORM_OFFER ? 'Free upgrade' : 'Fastest']
   ];
   g.innerHTML = T.map(t => '<button type="button" role="radio" aria-checked="' + (pick === t[0]) + '" class="tier' + (pick === t[0] ? ' on' : '') + '" onclick="chooseTier(\'' + t[0] + '\')">'
     + (t[4] ? '<span class="t-tag">' + t[4] + '</span>' : '') + '<span class="t-name">' + t[1] + '</span><span class="t-price">' + fmt(t[2]) + '</span><span class="t-sub">' + t[3] + '</span></button>').join('');
@@ -3010,7 +3113,7 @@ const THERMAL_LIVE = true;
 document.addEventListener('DOMContentLoaded', function(){
   const g = document.querySelector('.sv-grid'); if(!g) return;
   g.style.display = 'none';
-  if(THERMAL_LIVE){ const a = document.createElement('div'); a.style.cssText = 'font-size:14px;margin:6px 0 12px;'; a.innerHTML = 'Thermal leak scans are now available. Flown after dark, they show patterns consistent with trapped moisture or heat loss, and work best on flat roofs. <a href="thermal-quote.html">Get a thermal quote</a> (book a roof report with it and save up to 10%).'; g.parentNode.insertBefore(a, g.nextSibling); }
+  if(THERMAL_LIVE){ const a = document.createElement('div'); a.className = 'rs-th-link'; a.style.cssText = 'font-size:14px;margin:6px 0 12px;'; a.innerHTML = 'Thermal leak scans are now available. Flown after dark, they show patterns consistent with trapped moisture or heat loss, and work best on flat roofs. <a href="thermal-quote.html">Get a thermal quote</a> (book a roof report with it and save up to 10%).'; g.parentNode.insertBefore(a, g.nextSibling); }
 });
 function surveyType(){ return 'visual'; }
 function anytimeOn(){ const el = document.getElementById('anytime-opt'); return !!(el && el.checked); }
@@ -3292,7 +3395,9 @@ async function payAndBook(slot){
         addons: counts,
         postcode: postcodeInfo ? postcodeInfo.postcode : '',
         express: !!(document.getElementById('express-opt') && document.getElementById('express-opt').checked) && surveyType() !== 'thermal',
-        stormCode: STORM_OFFER ? STORM_OFFER.code : undefined,
+        stormCode: stormOfferOn() ? STORM_OFFER.code : undefined,
+        repairCheck: REPAIR_TYPE || undefined, originalRef: REPAIR_TYPE ? (repairRefVal() || undefined) : undefined,   // REPAIR CHECK
+        partnerCode: partnerOn() ? RS_PARTNER.code : undefined,   // POWERED BY ROOFSCAN
         roofAreaM2: resolvedRoofArea().area,
         pitchType: pitchType,
         contact,
