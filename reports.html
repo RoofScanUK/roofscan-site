@@ -16,7 +16,8 @@
 <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 <script src="airtable-api.js"></script>
 <script src="photo-sort.js"></script>
-<script src="rs-annotate.js"></script>
+<script src="rs-annotate.js?v=20261222q"></script>
+<script src="rs-qr.js?v=20261222q"></script>
 <script src="rs-cobrand.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -50,6 +51,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 .status-badge{font-size:11px;font-weight:500;padding:2px 9px;border-radius:99px;color:white;white-space:nowrap;}
 .badge-red{background:#9B2C2C;}.badge-amber{background:#9A6A1C;}.badge-green{background:#2F6B4F;}
 .badge-none{background:#CBD5E0;color:#4A5568;}
+.badge-ni{background:#5F6E80;color:#fff;}
+.slope-lbl{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11px;font-weight:600;color:#6B7A8D;text-transform:uppercase;letter-spacing:.04em;}
+.slope-lbl select{flex:1;min-width:0;font-size:12px;padding:4px 6px;border:1px solid #D0DBE8;border-radius:6px;font-family:inherit;text-transform:none;letter-spacing:0;}
+.rs-howto{margin:0 0 12px;padding:10px 12px;border:1px solid #D6E4F2;border-left:4px solid #1C2B4A;border-radius:8px;background:#F8FAFC;font-size:12.5px;color:#33415C;line-height:1.5;}
 .zone-chip{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:#EAF4FB;color:#1A5276;white-space:nowrap;}
 .obs-body{padding:1rem;display:none;border-top:1px solid #DEDACE;}
 .obs-layout{display:grid;grid-template-columns:200px 1fr;gap:16px;margin-bottom:12px;}
@@ -371,7 +376,7 @@ html.rp-allmode .autosave-bar{display:none !important;}
       <div class="field-row cols-4">
         <div class="field"><label>Roof type</label><input type="text" id="roofType" placeholder="e.g. Pitched"></div>
         <div class="field"><label>Covering</label><input type="text" id="covering" placeholder="e.g. Natural slate"></div>
-        <div class="field"><label>Approx. age</label><input type="text" id="roofAge" placeholder="e.g. 40-50 yrs"></div>
+        <div class="field"><label for="roofAge">Approx. age (visual estimate)</label><input type="text" id="roofAge" placeholder="e.g. 40-50 yrs, or Unclear"></div>
         <div class="field"><label>Inspector</label><input type="text" id="inspector" placeholder="Your name"></div>
       </div>
       <!-- BUILDING TYPE (22 Dec 2026): picks the checklist. Filled from the job; the writer can change it. -->
@@ -405,6 +410,16 @@ html.rp-allmode .autosave-bar{display:none !important;}
         <div class="field" style="margin-bottom:8px;"><label>Weather and light at the time <span style="font-weight:400;opacity:0.6;">(optional)</span></label><textarea id="condWeather" maxlength="400" placeholder="e.g. Dry, light wind, bright overcast"></textarea></div>
         <div class="field"><label>Extent covered</label><textarea id="condExtent" maxlength="600">All visible roof slopes of the main building, except any areas listed under Areas not visible in section 1.2.</textarea></div>
       </div>
+      <!-- FRONT OVERVIEW (report quality build, 22 Dec 2026): required. It goes on the cover so the reader can see the report is for the right building. -->
+      <div id="rsFrontWrap" style="margin:0 0 12px;padding:10px 12px;border:1px solid #D6E4F2;border-radius:8px;background:#F8FAFC;">
+        <div style="font-size:13px;font-weight:700;color:#1C2B4A;">Front overview photo <span style="color:#9B2C2C;font-weight:600;">(required)</span></div>
+        <div style="font-size:11.5px;color:#5F6E80;margin:4px 0 8px;line-height:1.4;">A clear photo of the front of the building from this flight. It goes on the cover so anyone reading the report can see it is the right property. Choose it here, or click a photo under Set aside and press "Use as front overview".</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div id="rsFrontPrev" style="font-size:12px;color:#9B2C2C;flex:1 1 160px;">No front overview photo yet.</div>
+          <label style="background:#1C2B4A;color:#fff;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;">Choose photo<input type="file" id="rsFrontFile" accept="image/*" style="display:none;" onchange="rsFrontUpload(this)"></label>
+          <button type="button" id="rsFrontRemove" style="display:none;background:#fff;color:#6B7A8D;border:1px solid #D0DBE8;border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer;font-family:inherit;" onclick="rsFrontClear()">Remove</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="card">
@@ -415,6 +430,7 @@ html.rp-allmode .autosave-bar{display:none !important;}
         <div class="dash-card amber"><div class="dash-count" id="countAmber">0</div><div class="dash-label">Monitor &mdash; review advised</div></div>
         <div class="dash-card green"><div class="dash-count" id="countGreen">0</div><div class="dash-label">Satisfactory</div></div>
       </div>
+      <div id="countNiWrap" style="display:none;font-size:12px;color:#44546A;margin:-6px 0 10px;"><span id="countNi">0</span> item(s) Not inspected. Each has its reason and is left out of the RoofScore.</div>
       
       <!-- RoofScore: auto-calculated from findings -->
       <div class="rs-card">
@@ -422,6 +438,7 @@ html.rp-allmode .autosave-bar{display:none !important;}
         <div class="rs-right">
           <div class="rs-label">RoofScore <span id="rs-out-of" style="opacity:0.5;">/100</span></div>
           <div class="rs-desc" id="rs-desc">Set observation statuses below to calculate</div>
+          <div class="rs-basis" id="rs-basis" style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:3px;"></div>
           <div class="rs-bar-wrap"><div class="rs-bar" id="rs-bar" style="width:0%;background:#C9A84C;"></div></div>
           <div class="rs-breakdown">
             <div class="rs-cell"><div class="rs-cell-label">Chimneys</div><div class="rs-cell-score" id="rs-chimneys" style="color:rgba(255,255,255,0.3);">—</div></div>
@@ -443,15 +460,18 @@ html.rp-allmode .autosave-bar{display:none !important;}
       <div class="cond-bar">
         <button class="cond-btn" onclick="setCondition(0)">Poor</button>
         <button class="cond-btn" onclick="setCondition(1)">Fair</button>
-        <button class="cond-btn active" onclick="setCondition(2)">Moderate</button>
+        <button class="cond-btn" onclick="setCondition(2)">Moderate</button>
         <button class="cond-btn" onclick="setCondition(3)">Good</button>
         <button class="cond-btn" onclick="setCondition(4)">Excellent</button>
       </div>
+      <!-- OVERALL CONDITION follows the RoofScore band (report quality build, 22 Dec 2026). A different choice needs a reason, printed in the report. -->
+      <div id="condLockNote" style="font-size:11.5px;color:#5F6E80;margin:-14px 0 10px;line-height:1.4;"></div>
+      <div class="field" id="condReasonWrap" style="display:none;margin-bottom:10px;"><label for="condReason">Reason for a different condition <span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;">(printed in the report)</span></label><input type="text" id="condReason" maxlength="160" placeholder="e.g. One serious defect outweighs the rest" oninput="rsCondSync();autoSaveReport()"></div>
       <div class="field" style="margin-bottom:10px;"><label>Summary of findings</label><textarea id="summary" placeholder="Fill in observations below then click Generate summaries…"></textarea></div>
       <div class="field" style="margin-bottom:10px;"><label>Key risks</label><textarea id="keyRisks" placeholder="Auto-generated as bullet points. One point per line."></textarea></div>
       <div class="field" style="margin-bottom:12px;"><label>Maintenance overview</label><textarea id="maintenance" placeholder="Auto-generated as bullet points. One point per line."></textarea></div>
       <div style="margin:0 0 12px;padding:10px 12px;border:1px solid #D6E4F2;border-radius:8px;background:#F8FAFC;">
-        <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:#1C2B4A;cursor:pointer;"><input type="checkbox" id="rsStormOn" onchange="rsStormTouched=true;rsStormToggle();autoSaveReport()"> Add a storm damage summary page for the client's insurer</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:#1C2B4A;cursor:pointer;"><input type="checkbox" id="rsStormOn" onchange="rsStormTouched=true;rsStormToggle();autoSaveReport()"> Add a storm summary page for the client's insurer</label>
         <div style="font-size:11.5px;color:#6B7A8D;margin-top:4px;line-height:1.4;">For Storm Check jobs. One page near the front with the photo times from the drone, the weather event and a table of what was seen. It never says what caused the damage.</div>
         <div id="rsStormFields" style="display:none;margin-top:8px;">
           <div id="rsStormFound" style="font-size:12px;color:#1B5E3B;margin-bottom:6px;line-height:1.4;"></div>
@@ -509,6 +529,8 @@ html.rp-allmode .autosave-bar{display:none !important;}
         <button type="button" class="ai-btn" onclick="rsOpenRoofMap()">Roof map</button>
         <span id="rsMarkCount" style="font-size:12px;color:#6B7A8D;"></span>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:600;color:#1C2B4A;">Front of the property on the roof map
+        <select id="rsMapFront" onchange="autoSaveReport()" style="max-width:100%;min-width:0;font-size:13px;padding:5px 8px;border:1px solid #D0DBE8;border-radius:6px;font-family:inherit;"><option value="">Choose (needed if there is a roof map)</option><option value="bottom">Bottom edge of the photo</option><option value="top">Top edge of the photo</option><option value="left">Left edge of the photo</option><option value="right">Right edge of the photo</option></select></label>
       <div id="rsMarkStatus" style="font-size:12px;color:#6B7A8D;margin-top:8px;line-height:1.4;"></div>
       <div id="rsMapStatus" style="font-size:12px;color:#6B7A8D;margin-top:4px;line-height:1.4;"></div>
     </div>
@@ -618,7 +640,9 @@ function rsCleanLine(v, max){ return String(v == null ? '' : v).replace(/[\u0000
 function rsPts(n){ var v = Math.round(Number(n) * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + (v === 1 ? ' point' : ' points'); }
 function rsCollectReasons(){ var o = {}; document.querySelectorAll('[id^="reason_"]').forEach(function(el){ var v = rsCleanLine(el.value); if(v) o[el.id.slice(7)] = v; }); return o; }
 function rsRestoreReasons(r){ if(!r || typeof r !== 'object') return; Object.keys(r).forEach(function(k){ var el = document.getElementById('reason_' + k); if(el && typeof r[k] === 'string') el.value = rsCleanLine(r[k]); rsReasonMark(k); }); }
-function rsReasonNeeded(key){ var st = state[key] && state[key].status; return st === 'Repair required' || st === 'Monitor'; }
+function rsReasonNeeded(key){ var st = state[key] && state[key].status; return st === 'Repair required' || st === 'Monitor' || st === 'Not inspected'; }
+// NOT INSPECTED (22 Dec 2026): the same one-line box asks why the item could not be inspected.
+function rsReasonHint(key){ var el = document.getElementById('reason_' + key); if(!el) return; var ni = state[key] && state[key].status === 'Not inspected'; el.placeholder = ni ? 'Why not inspected, e.g. hidden behind the neighbour\'s tree' : 'e.g. Slipped slate, 3 found, front slope'; }
 function rsReasonMark(key){
   var w = document.getElementById('reasonwrap_' + key), el = document.getElementById('reason_' + key), c = document.getElementById('reasoncount_' + key);
   if(!w || !el) return;
@@ -678,7 +702,7 @@ function rsRemoveAiLine(){ _rsAiLine = ''; rsRenderAiLine(); autoSaveReport(); }
 // DOCX: the reason line inside each observation block (nothing extra for older reports with no reason).
 function rsReasonParas(D, o, labelCol, textCol){
   if(!o || !o.reason) return [];
-  return [new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Reason",font:"Arial",size:17,bold:true,color:labelCol})]}),
+  return [new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:o.status==="Not inspected"?"Why it was not inspected":"Reason",font:"Arial",size:17,bold:true,color:labelCol})]}),
     new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:o.reason,font:"Arial",size:18,color:textCol})]})];
 }
 var CT_MODE = !!(CT_JOB && CT_TOKEN && (CT_FORCED || !(typeof AT !== 'undefined' && AT.hasToken())));
@@ -1063,18 +1087,49 @@ function rsTypeChips(ref){
   return sec && sec.chips ? (RS_SHEET_CHIPS[sec.chips] || []) : [];
 }
 var PRIORITIES=["Immediate","Within 3 months","Within 12 months","Medium-term (1-5 years)","Long-term (post 5 years)","Record & monitor","N/A"];
-var STATUS_OPTS=["Repair required","Monitor","Satisfactory"];
-var state={},conditionIdx=2;
+var STATUS_OPTS=["Repair required","Monitor","Satisfactory","Not inspected"];   // Not inspected (22 Dec 2026): needs a reason, left out of the RoofScore
+var state={},conditionIdx=2,rsCondOverride=false;
 
-function badgeClass(s){if(!s)return"badge-none";if(s==="Repair required")return"badge-red";if(s==="Monitor")return"badge-amber";if(s==="Satisfactory")return"badge-green";return"badge-none";}
-function updateDashboard(){var r=0,a=0,g=0;Object.values(state).forEach(function(s){if(!s||!s.status)return;if(s.status==="Repair required")r++;else if(s.status==="Monitor")a++;else if(s.status==="Satisfactory")g++;});document.getElementById("countRed").textContent=r;document.getElementById("countAmber").textContent=a;document.getElementById("countGreen").textContent=g;}
-function setCondition(idx){conditionIdx=idx;document.querySelectorAll(".cond-btn").forEach(function(b,i){b.classList.toggle("active",i===idx);});autoSaveReport();}
+function badgeClass(s){if(!s)return"badge-none";if(s==="Repair required")return"badge-red";if(s==="Monitor")return"badge-amber";if(s==="Satisfactory")return"badge-green";if(s==="Not inspected")return"badge-ni";return"badge-none";}
+function updateDashboard(){var r=0,a=0,g=0,ni=0;Object.keys(state).forEach(function(k){var s=state[k];if(!s||!s.status||!document.getElementById("obsblock_"+k))return;if(s.status==="Repair required")r++;else if(s.status==="Monitor")a++;else if(s.status==="Satisfactory")g++;else if(s.status==="Not inspected")ni++;});document.getElementById("countRed").textContent=r;document.getElementById("countAmber").textContent=a;document.getElementById("countGreen").textContent=g;var nw=document.getElementById("countNiWrap");if(nw){document.getElementById("countNi").textContent=ni;nw.style.display=ni?"block":"none";}}
+// OVERALL CONDITION (report quality build, 22 Dec 2026, Takhy Ndiaye Marrero chose "lock to the band, reasoned override"): it follows
+// the RoofScore band (90+ Excellent, 70 to 89 Good, 50 to 69 Fair, under 50 Poor). Pressing another condition is an override:
+// it needs a one-line reason, which is printed in the report. Pressing the band's own button goes back to the band.
+var RS_CONDS=["Poor","Fair","Moderate","Good","Excellent"];
+function rsBandIdx(sc){ if(sc===null||sc===undefined||isNaN(sc)) return null; return sc>=90?4:(sc>=70?3:(sc>=50?1:0)); }
+function rsCondEffective(){ var b=rsBandIdx(_currentRoofScore); return rsCondOverride?conditionIdx:b; }
+function setCondition(idx){
+  idx=Math.max(0,Math.min(4,parseInt(idx,10)||0));
+  var band=rsBandIdx(_currentRoofScore);
+  if(idx===band) rsCondOverride=false;
+  else if(band===null&&rsCondOverride&&idx===conditionIdx) rsCondOverride=false;
+  else { rsCondOverride=true; conditionIdx=idx; }
+  rsCondSync(); autoSaveReport();
+  if(rsCondOverride){ var r=document.getElementById("condReason"); if(r&&!r.value.trim()) try{ r.focus(); }catch(e){} }
+}
+function rsCondSync(){
+  var band=rsBandIdx(_currentRoofScore), eff=rsCondEffective(), note=document.getElementById("condLockNote"), w=document.getElementById("condReasonWrap"), r=document.getElementById("condReason");
+  document.querySelectorAll(".cond-btn").forEach(function(b,i){ b.classList.toggle("active",i===eff); });
+  if(w) w.style.display=rsCondOverride?"block":"none";
+  if(w) w.classList.toggle("reason-need",rsCondOverride&&!!r&&!r.value.trim());
+  if(note) note.textContent = band!==null
+    ? (rsCondOverride ? "You chose "+RS_CONDS[conditionIdx]+" instead of the RoofScore band ("+RS_CONDS[band]+"). Give the reason below: it is printed in the report. Press "+RS_CONDS[band]+" to go back to the band." : "Follows the RoofScore band: "+RS_CONDS[band]+". To use a different condition, press it and give a reason (printed in the report).")
+    : (rsCondOverride ? "There is no RoofScore yet, so the condition you chose needs a reason (printed in the report). Press it again to clear it." : "Set by the RoofScore once items are rated.");
+}
+function rsCondProblem(){ if(RS_RAREAS||!rsCondOverride) return ""; var r=document.getElementById("condReason"); return (r&&rsCleanLine(r.value,160))?"":"You chose an overall condition that differs from the RoofScore band. Add the reason (it is printed in the report), or press the band's condition to go back to it."; }
+// Drafts saved before 22 Dec 2026 have no condOverride: their old picker choice is dropped and the condition follows the band.
+function rsCondRestore(d){
+  var r=document.getElementById("condReason");
+  if(d&&d.condOverride===true&&d.conditionIdx>=0&&d.conditionIdx<=4){ rsCondOverride=true; conditionIdx=+d.conditionIdx; if(r) r.value=rsCleanLine(d.condReason,160); }
+  else { rsCondOverride=false; if(r) r.value=""; }
+  rsCondSync();
+}
 function kk(s,i){return s+"_"+i;}
 function handleStatus(secId,idx,val){var key=kk(secId,idx);if(!state[key])state[key]={};var _prevSt=state[key].status||"";state[key].status=val;
   if(_rsAiLine&&_prevSt!==(val||"")){_rsAiLine="";var _n=document.getElementById("rs-ai-note");if(_n)_n.textContent="A status changed, so the accepted AI sentence was taken out of the report. Run AI again if you want one.";}
   rsReasonMark(key);
   // Writers: fill the priority in for the two obvious cases so there is one less thing to choose. "Repair required" is left for them to judge.
-  if(CT_MODE){var _p=document.getElementById("pri_"+key);if(_p&&!_p.value){if(val==="Monitor")_p.value="Record & monitor";else if(val==="Satisfactory")_p.value="N/A";}}var b=document.getElementById("badge_"+key);if(b){b.className="status-badge "+badgeClass(val);b.textContent=val||"Not set";}updateDashboard();autoSaveReport();}
+  rsReasonHint(key);if(CT_MODE){var _p=document.getElementById("pri_"+key);if(_p&&!_p.value){if(val==="Monitor")_p.value="Record & monitor";else if(val==="Satisfactory"||val==="Not inspected")_p.value="N/A";}}var b=document.getElementById("badge_"+key);if(b){b.className="status-badge "+badgeClass(val);b.textContent=val||"Not set";}updateDashboard();autoSaveReport();}
 function openObsBlock(key){var b=document.getElementById("obsbody_"+key);if(b&&b.style.display!=="block")toggleObs(key);}
 function toggleObs(key){var b=document.getElementById("obsbody_"+key);var c=document.getElementById("chev_"+key);if(!b)return;var open=b.style.display==="block";b.style.display=open?"none":"block";if(c)c.classList.toggle("open",!open);}
 function removeObs(key){delete state[key];var el=document.getElementById("obsblock_"+key);if(el)el.remove();updateDashboard();autoSaveReport();if(typeof bpRefreshExtraOptions==='function')bpRefreshExtraOptions();}
@@ -1103,8 +1158,9 @@ function collectDraftFields(){
   var slimState = {};
   Object.keys(state).forEach(function(k){
     var s = state[k];
-    if(!s || !s.status) return;
+    if(!s || (!s.status && !s.zone)) return;
     slimState[k] = {status: s.status, priority: s.priority || ''};
+    if(s.zone) slimState[k].zone = s.zone;
   });
   var obsText = {};
   document.querySelectorAll('[id^="obstext_"]').forEach(function(ta){
@@ -1122,7 +1178,8 @@ function collectDraftFields(){
     measJob: _draftFieldVal('measJob'), measArea: _draftFieldVal('measArea'), measMethod: _draftFieldVal('measMethod'),
     condTime: _draftFieldVal('condTime'), condWeather: _draftFieldVal('condWeather'), condDrone: _draftFieldVal('condDrone'), condExtent: _draftFieldVal('condExtent'),
     state: slimState, obsText: obsText, reasons: rsCollectReasons(), rsAiLine: _rsAiLine || '',
-    buildingType: RS_BTYPE, repairAreas: RS_RAREAS, repairs: rsRepairCollect()
+    buildingType: RS_BTYPE, repairAreas: RS_RAREAS, repairs: rsRepairCollect(),
+    condOverride: rsCondOverride, condReason: _draftFieldVal('condReason'), mapFront: _draftFieldVal('rsMapFront')
   };
 }
 
@@ -1189,7 +1246,8 @@ function resumeReport(){
     if(el && draft[id] !== undefined) el.value = draft[id];
   });
   rsMeasNote();
-  if(draft.conditionIdx !== undefined) setCondition(draft.conditionIdx);
+  rsCondRestore(draft);
+  rsMapFrontRestore(draft.mapFront);
   if(draft.storm) rsStormRestore(draft.storm);
   // Restore observation statuses/priorities into state, then reflect each onto its badge —
   // renderSections() is deliberately NOT called again here, since it appends fresh cards without
@@ -1203,6 +1261,9 @@ function resumeReport(){
       if(badge){ badge.className = 'status-badge ' + badgeClass(state[key].status); badge.textContent = state[key].status || 'Not set'; }
       var pri = document.getElementById('pri_' + key);
       if(pri && state[key].priority) pri.value = state[key].priority;
+      if(typeof draft.state[key].zone === 'string' && draft.state[key].zone && !state[key].zone){ state[key].zone = draft.state[key].zone; renderZoneChip(key); }
+      var ssl = document.querySelector('#obsblock_' + key + ' .obs-selects select'); if(ssl && state[key].status) ssl.value = state[key].status;
+      rsReasonHint(key);
     });
   }
   if(draft.obsText){
@@ -1391,13 +1452,14 @@ function makeObsEl(secId,idx,ref,title,removable){
     +'<button class="photo-remove" onclick="removePhoto(\''+key+'\',event)">&times;</button>'
     +'</div>'
     +'<button type="button" class="mark-btn" id="markbtn_'+key+'" onclick="rsMarkPhoto(\''+key+'\')">Circle the defect</button>'
+    +(secId==="repair"?"":'<label class="slope-lbl" for="slope_'+key+'">Slope <select id="slope_'+key+'" onchange="rsSlopePicked(\''+key+'\',this.value)">'+rsSlopeOpts(state[key]&&state[key].zone)+'</select></label>')
     +'</div>'
     +'<div class="obs-fields">'
     +'<div class="obs-selects">'
     +'<div class="field"><label>Status</label><select onchange="handleStatus(\''+secId+'\','+idx+',this.value)"><option value="">-- Select --</option>'+sopts+'</select></div>'
     +'<div class="field"><label>Priority</label><select id="pri_'+key+'"><option value="">-- Select --</option>'+popts+'</select></div>'
     +'</div>'
-    +'<div class="field reason-field" id="reasonwrap_'+key+'"><label for="reason_'+key+'">Reason <span class="reason-count" id="reasoncount_'+key+'"></span><span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;"> (one line: what, how many, where. Needed for Repair required and Monitor)</span></label><input type="text" id="reason_'+key+'" maxlength="'+RS_REASON_MAX+'" placeholder="e.g. Slipped slate, 3 found, front slope" oninput="rsReasonInput(\''+key+'\')"></div>'
+    +'<div class="field reason-field" id="reasonwrap_'+key+'"><label for="reason_'+key+'">Reason <span class="reason-count" id="reasoncount_'+key+'"></span><span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;"> (one line: what, how many, where. Needed for Repair required and Monitor; for Not inspected, say why)</span></label><input type="text" id="reason_'+key+'" maxlength="'+RS_REASON_MAX+'" placeholder="e.g. Slipped slate, 3 found, front slope" oninput="rsReasonInput(\''+key+'\')"></div>'
     +'<div class="field" style="flex:1;"><label>What can you see? <span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;">(write naturally: AI will polish before generating)</span></label>'
     +'<div class="field-with-voice"><textarea id="obstext_'+key+'" placeholder="'+(RS_RAREAS?'e.g. new lead lining in place, laps dressed flat, no debris':(RS_BTYPE!=='house'?'e.g. cut edge corrosion along the lower sheet laps, two fixings missing':'e.g. cracked flaunching on front chimney, pot tilting, moss growing around base…'))+'" style="min-height:95px;"></textarea><button type="button" class="voice-btn" onclick="startVoiceNote(\'obstext_'+key+'\',this)" title="Dictate observation">🎤</button></div>'
     +'</div>'
@@ -1475,9 +1537,11 @@ async function generateSummaries(){
     +"- This is aerial/drone imagery, not a ground or attic inspection. If findings suggest something a physical inspection would confirm better (e.g. suspected but unconfirmed water ingress, anything only checkable from inside the loft), say that plainly instead of overstating certainty.\n"
     +"- Match tone to severity: don't dramatise a Monitor-level finding or undersell a Repair required one. A homeowner reading this should come away with an accurate sense of urgency, not more or less alarm than the findings justify.\n"
     +"- No pricing, no scope-of-work, no promises about fixing anything. Maintenance guidance is about care and monitoring, not instructions for a contractor.\n"
+    +"- Describe what was seen. Never tell the client to repair anything and never give a timescale for repairs (no 'should be repaired within', no 'urgent action'). Saying a roofer could look at an item is fine.\n"
+    +"- Items rated Not inspected could not be seen or checked: say they were not inspected, never guess their condition.\n"
     +"- Insurance-safe language throughout: 'observed', 'noted during inspection', 'consistent with visible aerial imagery': never 'caused by', 'resulted from', or any coverage/compliance claim, since clients sometimes forward these reports to insurers or letting agents.\n\n"
     +(RS_BTYPE!=="house"||RS_RAREAS?"Building type: "+rsTypeLabel()+(RS_RAREAS?". Only the repaired areas listed were inspected; the rest of the roof was not inspected, so say nothing about the rest of the roof and give no overall roof condition":". Write for the building owner or manager, and only about the elements listed")+".\n":"")
-    +"Property: "+address+", Roof: "+roofType+" "+covering+" ~"+roofAge+", Condition: "+conds[conditionIdx]+"\nObservations:\n"+obsText+"\nWrite in formal British English. Return ONLY valid JSON:\n{\"summary\":\"2-3 sentences\",\"keyRisks\":[\"2 to 4 short bullet points, one risk each, no full stops needed\"],\"maintenance\":[\"3 to 5 short bullet points, one action or check each\"]}\nkeyRisks and maintenance must be JSON arrays of short strings, each under 25 words, with no bullet symbols inside the strings.";
+    +"Property: "+address+", Roof: "+roofType+" "+covering+" ~"+roofAge+", Condition: "+(rsCondEffective()===null?"not rated":conds[rsCondEffective()])+"\nObservations:\n"+obsText+"\nWrite in formal British English. Return ONLY valid JSON:\n{\"summary\":\"2-3 sentences\",\"keyRisks\":[\"2 to 4 short bullet points, one risk each, no full stops needed\"],\"maintenance\":[\"3 to 5 short bullet points, one action or check each\"]}\nkeyRisks and maintenance must be JSON arrays of short strings, each under 25 words, with no bullet symbols inside the strings.";
   try{
     var res=await callClaude("claude-sonnet-5-5",1200,[{role:"user",content:prompt}]);
     var data=await res.json();
@@ -1495,8 +1559,8 @@ async function generateSummaries(){
 }
 
 function formatDate(val){if(!val)return"[Date not provided]";var d=new Date(val);return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}
-function statusColor(s){if(s==="Repair required")return"C0392B";if(s==="Monitor")return"E67E22";if(s==="Satisfactory")return"27AE60";return"2E75B6";}
-function statusLabel(s){if(s==="Repair required")return"Repair Required";if(s==="Monitor")return"Monitor";if(s==="Satisfactory")return"Satisfactory";return s||"Not set";}
+function statusColor(s){if(s==="Repair required")return"C0392B";if(s==="Monitor")return"E67E22";if(s==="Satisfactory")return"27AE60";if(s==="Not inspected")return"5F6E80";return"2E75B6";}
+function statusLabel(s){if(s==="Repair required")return"Repair Required";if(s==="Monitor")return"Monitor";if(s==="Satisfactory")return"Satisfactory";if(s==="Not inspected")return"Not Inspected";return s||"Not set";}
 
 // ── Trade agency white-label registry ──────────────────────────────────────
 // Agencies are saved to localStorage (not Airtable: this is purely a per-device branding
@@ -1620,6 +1684,82 @@ function parseDataUrl(dataUrl){
   return {base64:m[2], type:type};
 }
 // Reads every field from the form into the shape buildDoc() expects.
+// ═══ REPORT QUALITY (22 Dec 2026, Takhy Ndiaye Marrero chose these on 22 Dec) ═══
+// Roof age on the cover is a visual estimate: blank or "unclear" prints as "Unclear".
+function rsAgeText(v){ var t = rsCleanLine(v, 60); return (!t || /^(unclear|unknown|not known|n\/?a|\?+|-+|\[age\])$/i.test(t)) ? 'Unclear' : t; }
+// FRONT OVERVIEW photo: required, printed on the cover. { b64, w, h, name } (name only for a job photo, so a writer's draft can put it back).
+var rsFront = null;
+function rsFrontSet(o, quiet){
+  rsFront = (o && o.b64) ? { b64: o.b64, w: o.w || 0, h: o.h || 0, name: o.name || '' } : null;
+  var prev = document.getElementById('rsFrontPrev'), rm = document.getElementById('rsFrontRemove'), wrap = document.getElementById('rsFrontWrap');
+  if(prev){
+    if(rsFront){ prev.style.color = '#1B5E3B'; prev.innerHTML = ''; var im = document.createElement('img'); im.src = 'data:image/jpeg;base64,' + rsFront.b64; im.alt = 'Front overview photo'; im.style.cssText = 'width:72px;height:54px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:8px;'; prev.appendChild(im); prev.appendChild(document.createTextNode('Front overview set: it goes on the cover.')); }
+    else { prev.style.color = '#9B2C2C'; prev.textContent = 'No front overview photo yet.'; }
+  }
+  if(rm) rm.style.display = rsFront ? 'inline-block' : 'none';
+  if(wrap) wrap.classList.toggle('reason-need', false);
+  if(!quiet){ if(typeof ctSaveSoon === 'function') ctSaveSoon(); }
+}
+function rsFrontFromB64(b64){
+  return new Promise(function(res){ try{ var im = new Image(); im.onload = function(){ res({ b64: b64, w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = function(){ res(null); }; im.src = 'data:image/jpeg;base64,' + b64; }catch(e){ res(null); } });
+}
+function rsFrontUpload(inp){
+  var f = inp && inp.files && inp.files[0]; if(!f) return;
+  rsHiResFromFile(f).then(function(o){ if(o) rsFrontSet({ b64: o.b64, w: o.w, h: o.h, name: '' }); else alert('That file could not be read as a photo. Try a JPG or PNG.'); inp.value = ''; });
+}
+function rsFrontClear(){ rsFrontSet(null); }
+// Roof map: which edge of the overview photo is the front of the property. A labelled arrow is drawn there in the report.
+function rsMapFrontRestore(v){ var el = document.getElementById('rsMapFront'); if(el) el.value = /^(top|bottom|left|right)$/.test(v || '') ? v : ''; }
+var RS_FRONT_WORDS = { bottom: 'bottom', top: 'top', left: 'left-hand', right: 'right-hand' };
+function rsDrawFront(src, side){
+  return new Promise(function(res){
+    if(!src || !src.b64 || !RS_FRONT_WORDS[side]){ res(src); return; }
+    var im = new Image();
+    im.onload = function(){
+      try{
+        var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; var g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        var s = Math.min(c.width, c.height), fs = Math.max(14, Math.round(s / 22)), pad = Math.round(fs * 0.5), txt = 'FRONT';
+        g.font = 'bold ' + fs + 'px Arial, sans-serif'; var tw = g.measureText(txt).width, aw = fs * 1.1, bw = tw + aw + pad * 3, bh = fs + pad * 2;
+        var cx = side === 'left' ? pad + bw / 2 : (side === 'right' ? c.width - pad - bw / 2 : c.width / 2);
+        var cy = side === 'top' ? pad + bh / 2 : (side === 'bottom' ? c.height - pad - bh / 2 : c.height / 2);
+        var x0 = cx - bw / 2, y0 = cy - bh / 2;
+        g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(x0 - 3, y0 - 3, bw + 6, bh + 6);
+        g.fillStyle = '#1C2B4A'; g.fillRect(x0, y0, bw, bh);
+        g.fillStyle = '#FFFFFF'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(txt, x0 + pad, cy);
+        var ax = x0 + pad * 2 + tw + aw / 2, ay = cy, r = aw / 2; g.beginPath();
+        var dir = { bottom: [0, 1], top: [0, -1], left: [-1, 0], right: [1, 0] }[side], px = -dir[1], py = dir[0];
+        g.moveTo(ax + dir[0] * r, ay + dir[1] * r); g.lineTo(ax - dir[0] * r * 0.6 + px * r * 0.8, ay - dir[1] * r * 0.6 + py * r * 0.8); g.lineTo(ax - dir[0] * r * 0.6 - px * r * 0.8, ay - dir[1] * r * 0.6 - py * r * 0.8); g.closePath(); g.fill();
+        res({ b64: c.toDataURL('image/jpeg', 0.88).split(',')[1], w: c.width, h: c.height });
+      }catch(e){ res(src); }
+    };
+    im.onerror = function(){ res(src); };
+    im.src = 'data:image/jpeg;base64,' + src.b64;
+  });
+}
+// Flight date on the cover: the date the drone saved in the earliest photo, else the inspection date.
+function rsFlightDate(obs, inspDateText){
+  var ts = []; (obs || []).forEach(function(o){ var d = rsExifDate(o.takenAt); if(d) ts.push(d); });
+  if(!ts.length) return inspDateText;
+  ts.sort(function(a, b){ return a - b; });
+  return ts[0].toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+// VERIFY LINK and QR code in the report footer. Only the reference goes in the address. A placeholder reference gets no code.
+var RS_VERIFY_BASE = 'https://roofscanuk.co.uk/verify.html?ref=';
+function rsVerifyUrl(ref){ var r = String(ref || '').trim().toUpperCase(); if(!/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(r) || /^RSU-(XXXX|SAMPLE)$/.test(r)) return ''; return RS_VERIFY_BASE + encodeURIComponent(r); }
+// HOW TO READ THIS REPORT box (page 2, under the contents). DRAFT wording: Takhy Ndiaye Marrero to approve before go live.
+function rsHowToRead(d){
+  if(d.repairAreas) return [
+    'This is a repair check from a drone. Only the repaired areas listed were looked at; the rest of the roof was not inspected and the report says nothing about it.',
+    'Each area is rated Repair required (red: a defect was seen), Monitor (amber: something to keep an eye on), Satisfactory (green: no defect seen) or Not inspected (grey: it could not be seen; the reason is given).',
+    'Before and after photos sit side by side for each area in section 2.',
+    'We inspect and report only. We do not carry out repairs, so the report gives no repair specification or costs.'];
+  return [
+    'This is a visual drone inspection of the roof on the flight date shown on the cover. It is not a full building survey, and nobody went onto the roof.',
+    'Each part of the roof is rated Repair required (red: a defect was seen), Monitor (amber: something to keep an eye on), Satisfactory (green: no defect seen) or Not inspected (grey: it could not be seen or checked; the reason is given).',
+    'The RoofScore, out of 100, sums up the rated items only. Not inspected items are left out, and the score says how many items it is based on.',
+    'Start with the Executive Summary. Section 2 has a photo and a note for each item, and section 4 is a list of the findings you can share with roofers.',
+    'We inspect and report only. We do not carry out repairs, so the report gives no repair specification or costs.'];
+}
 function collectReportData(){
   var conds=["Poor","Fair","Moderate","Good","Excellent"];
   var wl = getWhiteLabelInfo();
@@ -1631,10 +1771,14 @@ function collectReportData(){
     reportRef:document.getElementById("reportRef").value||"RSU-XXXX",
     roofType:document.getElementById("roofType").value||"[Roof type]",
     covering:document.getElementById("covering").value||"[Covering]",
-    roofAge:document.getElementById("roofAge").value||"[Age]",
+    roofAge:rsAgeText(document.getElementById("roofAge").value),
     inspector:document.getElementById("inspector").value||"[Inspector]",
     writer:CT_WRITER.name, writerCredential:CT_WRITER.credential,
-    condition:conds[conditionIdx],
+    condition:rsCondEffective()===null?null:conds[rsCondEffective()],
+    conditionBand:rsBandIdx(_currentRoofScore)===null?null:conds[rsBandIdx(_currentRoofScore)],
+    conditionOverride:!RS_RAREAS&&rsCondOverride, conditionReason:rsCleanLine((document.getElementById("condReason")||{}).value,160),
+    basis:{ x:_rsBasis.x, y:_rsBasis.y, ni:_rsBasis.ni }, niCount:document.getElementById("countNi")?document.getElementById("countNi").textContent:"0",
+    mapFront:(document.getElementById("rsMapFront")||{}).value||"",
     roofscore:_currentRoofScore,
     rsDesc:_currentRoofScore?scoreDesc(_currentRoofScore):"",
     rsAiLine:_currentRoofScore?(_rsAiLine||""):"",   // printed only after the writer pressed "Use this sentence in the report"
@@ -1822,17 +1966,22 @@ async function generateReport(){
   // RoofScore reasons (22 Dec 2026): every Repair required and Monitor finding needs its one-line reason before export.
   var missingReasons=rsMissingReasons();
   if(missingReasons.length){
-    alert('Add a one-line reason (what, how many, where) to every Repair required and Monitor finding before you generate the report. Missing: '+missingReasons.map(function(m){ return m.ref; }).join(', ')+'.');
+    alert('Add a one-line reason (what, how many, where) to every Repair required and Monitor finding, and say why for each Not inspected item. Missing: '+missingReasons.map(function(m){ return m.ref; }).join(', ')+'.');
     var firstMiss=document.getElementById('reason_'+missingReasons[0].key);
     if(firstMiss){ openObsBlock(missingReasons[0].key); try{ firstMiss.scrollIntoView({block:'center'}); firstMiss.focus(); }catch(e){} }
     return;
   }
   var repairProblems=rsRepairProblems();   // REPAIRED AREAS ONLY: every area needs a name and a rating
   if(repairProblems.length){ alert('Before you generate the report: '+repairProblems.join(' ')); return; }
+  // REPORT QUALITY (22 Dec 2026): front overview on the cover, a reason for a different overall condition, the front marked on the roof map.
+  if(!rsFront){ alert('Add the front overview photo before you generate the report. It goes on the cover so the reader can see it is the right property. Use "Choose photo" under Job details, or click a photo under Set aside and press "Use as front overview".'); var fw=document.getElementById('rsFrontWrap'); if(fw){ fw.classList.add('reason-need'); try{ fw.scrollIntoView({block:'center'}); }catch(e){} } return; }
+  var condProblem=rsCondProblem();
+  if(condProblem){ alert(condProblem); var cr=document.getElementById('condReason'); if(cr){ try{ cr.scrollIntoView({block:'center'}); cr.focus(); }catch(e){} } return; }
+  if(rsRoofMap.pins.length && rsMapItems().length && !(document.getElementById('rsMapFront')||{}).value){ alert('Choose where the front of the property is on the roof map (under "Circles and roof map"). An arrow marked FRONT is drawn there in the report.'); var mf=document.getElementById('rsMapFront'); if(mf){ try{ mf.scrollIntoView({block:'center'}); mf.focus(); }catch(e){} } return; }
   var obs=collectObsFinal();
   var withPhoto=obs.filter(function(o){ return !!o.photoB64; }).length;
   var unresolvedAiFlags=document.querySelectorAll('[id^="aiflag_"]').length;
-  var scoreLine=RS_RAREAS ? 'none (repaired areas only)' : (_currentRoofScore ? (_currentRoofScore+'/100') : 'not calculated');
+  var scoreLine=RS_RAREAS ? 'none (repaired areas only)' : (_currentRoofScore ? (_currentRoofScore+'/100, '+rsBasisText(_rsBasis,_currentRoofScore).toLowerCase()) : 'not calculated');
   var gateLines=[
     'Ready to generate this report?','',
     obs.length+' observation(s), '+withPhoto+' with a photo attached.',
@@ -1861,14 +2010,19 @@ async function generateReport(){
     if(RS_COBRAND_P){ msg.textContent="Adding the trade firm's logo…"; try{ await Promise.race([RS_COBRAND_P, new Promise(function(r){ setTimeout(r, 12000); })]); }catch(e){} }
     var d=collectReportData();
     d.cover=bpCoverHi;
+    d.front=rsFront;
+    d.flightDate=rsFlightDate(obs,d.inspDate);
+    d.verifyUrl=rsVerifyUrl(d.reportRef);
+    d.qr=(d.verifyUrl&&window.RSQR)?RSQR.pngB64(d.verifyUrl,6,2):null;
+    if(!d.qr) d.verifyUrl='';
     d.cobrand=RS_COBRAND;
     if(!d.cobrand && d.brandAgency && typeof RSCobrand!=='undefined'){ try{ d.cobrand=await RSCobrand.fromAgency(d.brandAgency); }catch(e){ d.cobrand=null; } }
     msg.textContent="Adding the circles and roof map…";
     for(var oi=0;oi<obs.length;oi++){
       var ob=obs[oi];
-      if(ob.photoB64 && rsHasMarks(ob.marks)){ try{ var bk=await RSAnnot.bake(ob.photoB64,ob.marks,ob.photoMime); if(bk){ ob.photoB64=bk.b64; ob.photoMime='image/jpeg'; } }catch(e){ console.warn('Could not draw circles', e); } }
+      if(ob.photoB64 && rsHasMarks(ob.marks)){ try{ var bk=await RSAnnot.bake(ob.photoB64,ob.marks,ob.photoMime,{thick:ob.status==='Repair required'}); if(bk){ ob.photoB64=bk.b64; ob.photoMime='image/jpeg'; } }catch(e){ console.warn('Could not draw circles', e); } }
     }
-    try{ d.roofMap=await rsRoofMapForDoc(obs,d.cover); }catch(e){ d.roofMap=null; console.warn('Roof map skipped', e); }
+    try{ d.roofMap=await rsRoofMapForDoc(obs,d.cover); if(d.roofMap&&d.mapFront){ var fm=await rsDrawFront(d.roofMap,d.mapFront); d.roofMap.b64=fm.b64; } }catch(e){ d.roofMap=null; console.warn('Roof map skipped', e); }
     d.storm=rsStormCollect();
     msg.textContent="Building your Word document…";
     var doc=buildDoc(d,obs);
@@ -2019,17 +2173,20 @@ function buildDoc(d,obs){
   var innerT=new D.Table({width:{size:CONTENT_W-800,type:D.WidthType.DXA},columnWidths:[LCW,TCW],rows:[new D.TableRow({height:{value:1440,rule:"atLeast"},children:[logoCell,new D.TableCell({borders:NBS,width:{size:TCW,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,margins:{top:0,bottom:0,left:200,right:0},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:56,bold:true,color:WHITE})]}),new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:(d.repairAreas?"Repair Check Report":"Drone Roof Inspection Report"),font:"Arial",size:22,color:"B0C8E8"})]})].concat(producedByPara)})]})]});
   var hBar=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({height:{value:2200,rule:"atLeast"},children:[new D.TableCell({borders:NBS,shading:{fill:BLUE,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,margins:{top:300,bottom:300,left:400,right:400},children:[innerT]})]})]});
   var ic=Math.floor(CONTENT_W/2)-100;
-  var infoT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ic+200,ic-100],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,width:{size:ic+200,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:0,right:300},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"PROPERTY",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:d.address+(d.postcode?" - "+d.postcode:""),font:"Arial",size:22,bold:true,color:DARK})]})]}),new D.TableCell({borders:{top:NB,bottom:NB,right:NB,left:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},width:{size:ic-100,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:300,right:0},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"REPORT DETAILS",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Date:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.inspDate,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Client:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.client,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Ref:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.reportRef,font:"Arial",size:19,color:DARK})]})]})]})]});
+  var infoT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ic+200,ic-100],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,width:{size:ic+200,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:0,right:300},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"PROPERTY",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:d.address+(d.postcode?" - "+d.postcode:""),font:"Arial",size:22,bold:true,color:DARK})]})]}),new D.TableCell({borders:{top:NB,bottom:NB,right:NB,left:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},width:{size:ic-100,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:300,right:0},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"REPORT DETAILS",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Flight date:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.flightDate||d.inspDate,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Client:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.client,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Ref:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.reportRef,font:"Arial",size:19,color:DARK})]})]})]})]});
   var gcw=Math.floor(CONTENT_W/4);
   function gc(l,v){return new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:gcw,type:D.WidthType.DXA},margins:{top:120,bottom:120,left:140,right:140},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:40},children:[new D.TextRun({text:l,font:"Arial",size:16,bold:true,color:BLUE_MID})]}),new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:v,font:"Arial",size:19,bold:true,color:DARK})]})]});}
-  var glT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[gcw,gcw,gcw,gcw],rows:[new D.TableRow({children:[gc("ROOF TYPE",d.roofType),gc("COVERING",d.covering),gc("APPROX. AGE",d.roofAge),gc("DEFECTS FOUND",String(parseInt(d.redCount)+parseInt(d.amberCount)))]})]});
+  var glT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[gcw,gcw,gcw,gcw],rows:[new D.TableRow({children:[gc("ROOF TYPE",d.roofType),gc("COVERING",d.covering),gc("APPROX. AGE (VISUAL ESTIMATE)",rsAgeText(d.roofAge)),gc("DEFECTS FOUND",String(parseInt(d.redCount)+parseInt(d.amberCount)))]})]});
   // Cover photo: the chosen overview shot, fitted inside the cover box. With no overview photo the box is left out
   // (the old "[ INSERT MAIN PROPERTY / ROOF IMAGE HERE ]" placeholder would otherwise reach the client).
   var imgPh=null;
-  if(d.cover && d.cover.b64){
-    var cwPx=Math.floor(CONTENT_W/15)-20, chPx=300, ar=(d.cover.w&&d.cover.h)?d.cover.w/d.cover.h:4/3;
+  // REPORT QUALITY (22 Dec 2026): the cover shows the FRONT OVERVIEW photo (required), so the reader can see it is the right building.
+  var coverPic=(d.front&&d.front.b64)?d.front:d.cover;
+  if(coverPic && coverPic.b64){
+    var cwPx=Math.floor(CONTENT_W/15)-20, chPx=300, ar=(coverPic.w&&coverPic.h)?coverPic.w/coverPic.h:4/3;
     var iw=cwPx, ih=Math.round(cwPx/ar); if(ih>chPx){ ih=chPx; iw=Math.round(chPx*ar); }
-    imgPh=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:80,right:80},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.ImageRun({data:b64u(d.cover.b64),transformation:{width:iw,height:ih},type:"jpg"})]})]})]})]});
+    var coverCap=(d.front&&d.front.b64)?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:d.sample?"Front of the property (example photo)":"Front of the property, photographed on the flight date",font:"Arial",size:16,italics:true,color:"5F6E80"})]})]:[];
+    imgPh=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:80,right:80},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.ImageRun({data:b64u(coverPic.b64),transformation:{width:iw,height:ih},type:"jpg"})]})].concat(coverCap)})]})]});
   } else if(d.coverNote){
     // Used for the public sample report only: shows where the overview photo goes, without a photo.
     imgPh=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({height:{value:4200,rule:"atLeast"},children:[new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:d.coverNote,font:"Arial",size:18,color:"9AA5B1",italics:true})]})]})]})]});
@@ -2039,6 +2196,8 @@ function buildDoc(d,obs){
   function dc(cnt,lbl,fill){return new D.TableCell({borders:AB,shading:{fill:fill,type:D.ShadingType.CLEAR},width:{size:cw,type:D.WidthType.DXA},margins:{top:160,bottom:160,left:200,right:200},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:60},children:[new D.TextRun({text:String(cnt),font:"Arial",size:52,bold:true,color:WHITE})]}),new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:lbl,font:"Arial",size:19,bold:true,color:WHITE})]})]});}
   var dashT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[cw,cw,cw],rows:[new D.TableRow({children:[dc(d.redCount,"Urgent - Action Required",RED),dc(d.amberCount,"Monitor - Review Advised",AMBER),dc(d.greenCount,"Satisfactory",GREEN)]})]});
   var conds=["Poor","Fair","Moderate","Good","Excellent"];
+  var condNote=d.conditionOverride?("Set by the report writer instead of following the RoofScore band"+(d.conditionBand?" ("+d.conditionBand+")":"")+". Reason: "+(d.conditionReason||"not given")+(/[.!?]$/.test(d.conditionReason||"")?"":"."))
+    :(d.condition?"Follows the RoofScore band.":"Not rated: no items were rated, so there is no overall condition.");
   var ccw=Math.floor(CONTENT_W/5);
   var condT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ccw,ccw,ccw,ccw,ccw],rows:[new D.TableRow({children:conds.map(function(c){var act=c===d.condition;return new D.TableCell({borders:AB,shading:{fill:act?BLUE:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:ccw,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:80,right:80},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:c,font:"Arial",size:18,bold:act,color:act?WHITE:BLUE})]})]});})})]}); 
 
@@ -2048,10 +2207,14 @@ function buildDoc(d,obs){
     var lw=Math.floor(CONTENT_W*0.42),rw=CONTENT_W-lw;
     var bT=new D.Table({width:{size:rw-200,type:D.WidthType.DXA},columnWidths:[rw-200],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,shading:{fill:sc,type:D.ShadingType.CLEAR},width:{size:rw-200,type:D.WidthType.DXA},margins:{top:60,bottom:60,left:120,right:120},children:[new D.Paragraph({children:[new D.TextRun({text:statusLabel(o.status),font:"Arial",size:17,bold:true,color:WHITE})]})]})]})]}); 
     var lc;
+    // REPORT QUALITY (22 Dec 2026): Repair required photos print larger, across the whole block, with thicker circles (baked in
+    // generateReport); every photo has a slope label under it.
+    var bigPic=o.status==="Repair required"&&!!o.photoB64;
+    var slopeP=new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:60},children:[new D.TextRun({text:"Slope: "+(o.zone||"not recorded"),font:"Arial",size:15,italics:true,color:"5F6E80"})]});
     if(o.photoB64){
       var pd=b64u(o.photoB64);
       var ptype=o.photoMime&&o.photoMime.indexOf("png")>-1?"png":"jpg";
-      lc=[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:60},children:[new D.ImageRun({data:pd,transformation:{width:220,height:165},type:ptype})]})];
+      lc=[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:40},children:[new D.ImageRun({data:pd,transformation:bigPic?{width:440,height:330}:{width:220,height:165},type:ptype})]}),slopeP];
       // Up to two more photos of the same item, smaller, side by side under the main one.
       if(o.more && o.more.length){
         var mr=[]; o.more.slice(0,2).forEach(function(mb,mi){ if(mi) mr.push(new D.TextRun({text:"  "})); mr.push(new D.ImageRun({data:b64u(mb),transformation:{width:106,height:80},type:"jpg"})); });
@@ -2060,11 +2223,16 @@ function buildDoc(d,obs){
     }else{
       lc=[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:180,after:180},children:[new D.TextRun({text:o.photoNote||"No photo for this item",font:"Arial",size:16,color:"9AA5B1",italics:true})]})];
     }
-    return[new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[lw,rw],rows:[
-      new D.TableRow({children:[new D.TableCell({columnSpan:2,borders:{top:OB,left:OB,right:OB,bottom:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT}},shading:{fill:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:200,right:200},children:[new D.Paragraph({children:[new D.TextRun({text:"Ref "+o.ref+"  ",font:"Arial",size:18,bold:true,color:BLUE_MID}),new D.TextRun({text:o.title,font:"Arial",size:20,bold:true,color:DARK})].concat(o.zone?[new D.TextRun({text:"   |   "+o.zone,font:"Arial",size:17,italics:true,color:BLUE_MID})]:[])})]})]}) ,
+    var headRow=new D.TableRow({children:[new D.TableCell({columnSpan:2,borders:{top:OB,left:OB,right:OB,bottom:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT}},shading:{fill:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:200,right:200},children:[new D.Paragraph({children:[new D.TextRun({text:"Ref "+o.ref+"  ",font:"Arial",size:18,bold:true,color:BLUE_MID}),new D.TextRun({text:o.title,font:"Arial",size:20,bold:true,color:DARK})].concat(o.zone?[new D.TextRun({text:"   |   "+o.zone,font:"Arial",size:17,italics:true,color:BLUE_MID})]:[])})]})]});
+    var infoKids=[bT,sp(100,60)].concat(rsReasonParas(D,o,BLUE_MID,DARK)).concat(o.asb?[new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:RS_ASBESTOS_LINE,font:"Arial",size:18,bold:true,color:"7A4A12"})]})]:[]).concat([new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Observation",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:o.observation||"No further detail recorded.",font:"Arial",size:18,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Priority",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:o.priority||"Not specified",font:"Arial",size:18,bold:true,color:sc})]})]);
+    if(bigPic) return[new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[lw,rw],rows:[headRow,
+      new D.TableRow({children:[new D.TableCell({columnSpan:2,borders:{top:NB,bottom:NB,left:OB,right:OB},width:{size:CONTENT_W,type:D.WidthType.DXA},shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},margins:{top:80,bottom:40,left:100,right:100},children:lc})]}),
+      new D.TableRow({children:[new D.TableCell({columnSpan:2,borders:{top:NB,bottom:OB,left:OB,right:OB},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:140,bottom:140,left:200,right:160},children:infoKids})]})
+    ]}),sp(160,60)];
+    return[new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[lw,rw],rows:[headRow,
       new D.TableRow({children:[
         new D.TableCell({borders:{top:NB,bottom:OB,left:OB,right:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT}},width:{size:lw,type:D.WidthType.DXA},shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},verticalAlign:D.VerticalAlign.CENTER,margins:{top:80,bottom:80,left:100,right:100},children:lc}),
-        new D.TableCell({borders:{top:NB,bottom:OB,right:OB,left:NB},width:{size:rw,type:D.WidthType.DXA},margins:{top:140,bottom:140,left:200,right:160},children:[bT,sp(100,60)].concat(rsReasonParas(D,o,BLUE_MID,DARK)).concat(o.asb?[new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:RS_ASBESTOS_LINE,font:"Arial",size:18,bold:true,color:"7A4A12"})]})]:[]).concat([new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Observation",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:o.observation||"No further detail recorded.",font:"Arial",size:18,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Priority",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:o.priority||"Not specified",font:"Arial",size:18,bold:true,color:sc})]})])})]})
+        new D.TableCell({borders:{top:NB,bottom:OB,right:OB,left:NB},width:{size:rw,type:D.WidthType.DXA},margins:{top:140,bottom:140,left:200,right:160},children:infoKids})]})
     ]}),sp(160,60)];
   }
 
@@ -2095,7 +2263,7 @@ function buildDoc(d,obs){
   // (the actual reference sample), page by page: not the RoofScan_UK_Example_Report.docx in
   // Drive, which turned out to be a stale/different document. Executive Summary sits before the
   // numbered sections with no divider page of its own; numbering then runs 1.0 About This Report,
-  // 2.0 Observations & Recommendations, 3.0 Terms & Disclaimer, 4.0 Schedule of Works (last).
+  // 2.0 Observations, 3.0 Terms & Disclaimer, 4.0 Findings list to share with roofers (last). Renamed 22 Dec 2026 (report quality).
   var RSX = rsExtraDoc(D, { CONTENT_W:CONTENT_W, AB:AB, BLUE:BLUE, BLUE_MID:BLUE_MID, DARK:DARK, GREY_BG:GREY_BG, h1:h1, h2:h2, bod:bod, bl:bl, sp:sp, pb:pb, lv:lv, b64u:b64u }, d, obs);
   var preparedByLine = d.whiteLabel ? (d.inspector+" - RoofScan UK, on behalf of "+BRAND) : (d.inspector+" - RoofScan UK");
   // When a contractor writer prepared the report, the flyer is the inspector and the writer gets their own line,
@@ -2107,21 +2275,24 @@ function buildDoc(d,obs){
     : [byLine("Prepared By", preparedByLine)];
   // Co-branded report: the trade firm's logo and name, and "Drone inspection and report by RoofScan UK", above everything.
   var cobrandTop=(d.cobrand && typeof RSCobrand!=='undefined') ? RSCobrand.docxBlock(D,d.cobrand,CONTENT_W) : [];
+  // How to read this report (page 2): a boxed list under the contents.
+  var howT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},left:{style:D.BorderStyle.SINGLE,size:16,color:BLUE},right:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},shading:{fill:"F4F7FB",type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:120,bottom:120,left:220,right:200},
+    children:[new D.Paragraph({spacing:{before:0,after:80},children:[new D.TextRun({text:"How to read this report",font:"Arial",size:22,bold:true,color:BLUE})]})].concat(rsHowToRead(d).map(function(l){ return new D.Paragraph({indent:{left:300,hanging:220},spacing:{before:20,after:60},children:[new D.TextRun({text:"\u2022  "+l,font:"Arial",size:18,color:DARK})]}); }))})]})]});
   var children=cobrandTop.concat([
-    hBar,sp(300,200),infoT,...(d.repairAreas?[sp(160,60),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:60},children:[new D.TextRun({text:RS_REPAIR_SCOPE,font:"Arial",size:20,bold:true,color:BLUE})]})]:[]),sp(200,160),glT,sp(200,200),imgPh||sp(0,0),imgPh?sp(200,160):sp(0,0),cBar,pb(),
+    hBar,...(d.sample?[sp(160,0),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[new D.TextRun({text:"SAMPLE REPORT: the property, client and findings are made up, and the photos are example photos from free photo libraries. This is not a RoofScan job.",font:"Arial",size:18,bold:true,color:"9B2C2C"})]})].concat(d.sampleCredits?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:String(d.sampleCredits).slice(0,600),font:"Arial",size:14,color:"5F6E80"})]})]:[]):[]),sp(300,200),infoT,...(d.repairAreas?[sp(160,60),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:60},children:[new D.TextRun({text:RS_REPAIR_SCOPE,font:"Arial",size:20,bold:true,color:BLUE})]})]:[]),sp(200,160),glT,sp(200,200),imgPh||sp(0,0),imgPh?sp(200,160):sp(0,0),cBar,pb(),
     new D.Paragraph({spacing:{before:0,after:80},children:[new D.TextRun({text:"Contents",font:"Arial",size:36,bold:true,color:BLUE})]}),
     bl(),sp(100,100),
     // A fixed contents list: the client gets a PDF, and a Word "table of contents" field stays blank in a PDF
     // (only Word fills it in, when the file is opened). Every section below always appears in the report.
-    ...[["Executive Summary",0]].concat(RSX.storm?[["Storm Damage Summary for Insurers",0]]:[]).concat([["1.0  About This Report",0],["1.1  Scope",1],["1.2  Limitations",1],["1.3  Traffic-Light System",1],["1.4  Measurements",1],["1.5  Extent and conditions of the inspection",1],
-      [d.repairAreas?"2.0  Repaired Areas":"2.0  Observations & Recommendations",0]]).concat(RSX.map?[["Roof Map",1]]:[]).concat(rsDocContents(d)).concat([
-      ["3.0  Terms, Limitations & Disclaimer",0],["4.0  Schedule of Works",0]]).concat(RSX.glossary?[["5.0  Glossary",0]]:[]).concat(d.roofscore?[["Appendix: How the RoofScore works",0]]:[]).map(function(c){
+    ...[["Executive Summary",0]].concat(RSX.storm?[["Storm summary",0]]:[]).concat([["1.0  About This Report",0],["1.1  Scope",1],["1.2  Limitations",1],["1.3  Traffic-Light System",1],["1.4  Measurements",1],["1.5  Extent and conditions of the inspection",1],
+      [d.repairAreas?"2.0  Repaired Areas":"2.0  Observations",0]]).concat(RSX.map?[["Roof Map",1]]:[]).concat(rsDocContents(d)).concat([
+      ["3.0  Terms, Limitations & Disclaimer",0],["4.0  Findings list to share with roofers",0]]).concat(RSX.glossary?[["5.0  Glossary",0]]:[]).concat(d.roofscore?[["Appendix: How the RoofScore works",0]]:[]).map(function(c){
         return new D.Paragraph({spacing:{before:c[1]?20:140,after:c[1]?20:40},indent:{left:c[1]?480:0},children:[new D.TextRun({text:c[0],font:"Arial",size:c[1]?19:22,bold:!c[1],color:c[1]?DARK:BLUE})]});
-      }),pb(),
+      }),sp(160,60),howT,pb(),
     h1("Executive Summary"),bl(),sp(120,80),
-    h2("Condition Dashboard"),sp(60,100),dashT,sp(160,80),
+    h2("Condition Dashboard"),sp(60,100),dashT,...(parseInt(d.niCount)>0?[bod(d.niCount+" item"+(d.niCount==="1"?"":"s")+" Not inspected. Each one is listed in section 2 with the reason"+(d.repairAreas?".":", and "+(d.niCount==="1"?"it is":"they are")+" left out of the RoofScore."),{size:17,color:"44546A"})]:[]),sp(160,80),
     ...(d.repairAreas?[h2("Scope of this check"),bod(RS_REPAIR_SCOPE,{bold:true}),sp(160,80)]:[
-    h2("Overall Roof Condition"),sp(60,80),condT,sp(160,80),
+    h2("Overall Roof Condition"),sp(60,80),condT,bod(condNote,{size:17,italics:!d.conditionOverride,color:"44546A"}),sp(120,80),
     h2("RoofScore"),sp(60,100),rsTable(d),...rsAfterScore(d),sp(160,80)]),
     h2("Summary of Findings"),bod(d.summary),sp(80,80)
   ].concat(
@@ -2155,13 +2326,14 @@ function buildDoc(d,obs){
     new D.Paragraph({spacing:{before:80,after:40},children:[new D.TextRun({text:"Repair Required  -  ",font:"Arial",size:19,bold:true,color:RED}),new D.TextRun({text:"A defect requiring remedial action.",font:"Arial",size:19,color:DARK})]}),
     new D.Paragraph({spacing:{before:40,after:40},children:[new D.TextRun({text:"Monitor  -  ",font:"Arial",size:19,bold:true,color:AMBER}),new D.TextRun({text:"Warrants attention but not immediately critical.",font:"Arial",size:19,color:DARK})]}),
     new D.Paragraph({spacing:{before:40,after:40},children:[new D.TextRun({text:"Satisfactory  -  ",font:"Arial",size:19,bold:true,color:GREEN}),new D.TextRun({text:"No immediate action required.",font:"Arial",size:19,color:DARK})]}),
+    new D.Paragraph({spacing:{before:40,after:40},children:[new D.TextRun({text:"Not Inspected  -  ",font:"Arial",size:19,bold:true,color:"5F6E80"}),new D.TextRun({text:"Could not be seen or checked on this flight. The reason is given"+(d.repairAreas?".":", and the item is left out of the RoofScore."),font:"Arial",size:19,color:DARK})]}),
     sp(80,80),h2("1.4  Measurements"),
     ...rsMeasLines(d.meas, d.roofType).map(function(l){ return l[0] ? lv(l[0], l[1]) : bod(l[1]); }),
     sp(80,80),h2("1.5  Extent and conditions of the inspection"),
     ...rsCondLines(d.cond, d.inspDate).map(function(l){ return lv(l[0], l[1]); }),
     pb()],
-    d.repairAreas?strans("2.0","Repaired Areas","Before and after photos of each repaired area"):strans("2.0","Observations & Recommendations","Drone inspection findings by element"),
-    [h1(d.repairAreas?"2.0  Repaired Areas":"2.0  Observations & Recommendations"),bl(),sp(80,40),
+    d.repairAreas?strans("2.0","Repaired Areas","Before and after photos of each repaired area"):strans("2.0","Observations","Drone inspection findings by element"),
+    [h1(d.repairAreas?"2.0  Repaired Areas":"2.0  Observations"),bl(),sp(80,40),
     bod("Observations are made as if standing at the front of the property."),sp(120,80)].concat(RSX.map || []),
     (d.btype&&d.btype!=="house")||d.repairAreas?rsDocSecs(obs):
     secB("2.1","Chimneys & Leadwork","The chimney stacks are the most exposed elements and common sources of water ingress.","Chimney elements inspected by drone only. No physical access to the stack was undertaken.",ch).concat(
@@ -2176,11 +2348,11 @@ function buildDoc(d,obs){
     h2("3.3  Drone Operations"),bod("All drone operations are conducted in compliance with UK CAA regulations."),
     sp(160,80),tl(),sp(80,80),
     new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? (BRAND+"  |  Produced by RoofScan UK  |  www.roofscanuk.co.uk") : "RoofScan UK  |  www.roofscanuk.co.uk",font:"Arial",size:17,color:"6B7A8D"})]}),pb()],
-    strans("4.0","Schedule of Works","Summary table for contractor briefing"),
-    [h1("4.0  Schedule of Works"),bl(),sp(80,60),
-    bod("The table below summarises all observations. Obtain written quotations from suitably qualified contractors before any works commence."),
+    strans("4.0","Findings list","A list of the findings to share with roofers"),
+    [h1("4.0  Findings list to share with roofers"),bl(),sp(80,60),
+    bod("The table below lists every observation, so you can share the same list with roofers. Obtain written quotations from suitably qualified contractors before any works commence."),
     sp(120,80),sT,sp(160,80),tl(),sp(80,80),
-    new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? ("End of Schedule of Works  -  "+BRAND+" - produced by RoofScan UK") : "End of Schedule of Works  -  RoofScan UK",font:"Arial",size:17,color:"6B7A8D",italics:true})]})].concat(RSX.glossary || []).concat(rsScoreAppendix(d))
+    new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? ("End of findings list  -  "+BRAND+" - produced by RoofScan UK") : "End of findings list  -  RoofScan UK",font:"Arial",size:17,color:"6B7A8D",italics:true})]})].concat(RSX.glossary || []).concat(rsScoreAppendix(d))
   )));
 
 
@@ -2241,14 +2413,15 @@ function buildDoc(d,obs){
     return [pb(),h1("Appendix: How the RoofScore works"),bl(),sp(80,60),
       bod("The RoofScore is a summary, out of 100, of what could be seen from the air on the day of the inspection. It is not a valuation, a warranty or an insurance rating, and it says nothing about parts of the roof that could not be seen."),
       bod("Each standard element is rated Satisfactory (9 points), Monitor (5.5 points) or Repair required (2 points). The ratings in each section are averaged, and the sections are weighted: "+((d.btype&&d.btype!=="house")?SECTIONS.map(function(s){ return s.doc.charAt(0)+s.doc.slice(1).toLowerCase()+" "+(RS_SECTION_WEIGHTS[s.id]||10)+"%"; }).join(", "):"Chimneys and leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary elements 10%")+". Sections with nothing rated are left out."),
-      bod("Bands: 90 to 100 Excellent, 70 to 89 Good, 50 to 69 Fair, below 50 Poor. \"What moved the score\" lists the findings that took the most points off, worked out from the same figures. The report writer reviews the score before the report is issued.")];
+      bod("Items rated Not inspected could not be seen or checked. They are left out of the score, and the score says how many items it is based on."),
+      bod("Bands: 90 to 100 Excellent (no defects seen), 70 to 89 Good (some items to keep an eye on), 50 to 69 Fair (several items rated Monitor or Repair required), below 50 Poor (several items rated Repair required). The overall roof condition follows the band unless the report says why it does not. \"What moved the score\" lists the findings that took the most points off, worked out from the same figures. The report writer reviews the score before the report is issued.")];
   }
 
   // RoofScore table for DOCX
   function rsTable(d){
     var D=docx;
     if(!d.roofscore){
-      return new D.Paragraph({children:[new D.TextRun({text:"RoofScore not calculated",font:"Arial",size:18,color:"6B7A8D",italics:true})]});
+      return new D.Paragraph({children:[new D.TextRun({text:(d.basis&&d.basis.ni&&!d.basis.x)?"RoofScore not calculated: every item was Not inspected":"RoofScore not calculated",font:"Arial",size:18,color:"6B7A8D",italics:true})]});
     }
     var score=d.roofscore;
     var scoreCol=BLUE_MID;
@@ -2272,7 +2445,7 @@ function buildDoc(d,obs){
             new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:String(score),font:"Arial",size:96,bold:true,color:scoreCol})]}),
             new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:"/100",font:"Arial",size:22,color:scoreCol})]}),
             new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:d.rsDesc||"",font:"Arial",size:18,bold:true,color:scoreCol})]}),
-          ]
+          ].concat(d.basis&&d.basis.x?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:rsBasisText(d.basis,score),font:"Arial",size:16,color:"44546A"})]})]:[])
         }),
         new D.TableCell({
           width:{size:Math.floor(CONTENT_W*0.7),type:D.WidthType.DXA},
@@ -2308,7 +2481,7 @@ function buildDoc(d,obs){
       if(!groups[o.zone]){ groups[o.zone] = []; order.push(o.zone); }
       groups[o.zone].push(o);
     });
-    var rank = {"Repair required":3,"Monitor":2,"Satisfactory":1};
+    var rank = {"Repair required":3,"Monitor":2,"Satisfactory":1,"Not inspected":0.5};
     var zoneCol=Math.floor(CONTENT_W*0.38),statusCol=CONTENT_W-260-zoneCol;
     var rows = order.map(function(zone,i){
       var items = groups[zone];
@@ -2332,8 +2505,10 @@ function buildDoc(d,obs){
     ]},
     sections:[{
       properties:{page:{size:{width:PAGE_W,height:PAGE_H},margin:{top:MARGIN,right:MARGIN,bottom:MARGIN+400,left:MARGIN}}},
-      headers:{default:new D.Header({children:[new D.Paragraph({spacing:{before:0,after:80},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:18,bold:true,color:BLUE}),new D.TextRun({text:"\tDrone Roof Inspection Report  |  "+d.reportRef,font:"Arial",size:17,color:"999999"})]}),new D.Paragraph({border:{bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},children:[]})]})},
-      footers:{default:new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({text:"\tPage ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})].concat(d.cobrand && typeof RSCobrand!=='undefined' ? RSCobrand.footerParas(D,d.cobrand) : [])})},
+      headers:{default:new D.Header({children:[new D.Paragraph({spacing:{before:0,after:80},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:18,bold:true,color:BLUE}),new D.TextRun({text:"\t"+(d.sample?"SAMPLE REPORT (example photos)  |  ":"")+"Drone Roof Inspection Report  |  "+d.reportRef,font:"Arial",size:17,color:"999999"})]}),new D.Paragraph({border:{bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},children:[]})]})},
+      footers:{default:new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({text:"\tPage ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})].concat(d.verifyUrl&&d.qr?[
+        // VERIFY (22 Dec 2026): QR code drawn on this device (rs-qr.js), no outside service. It opens verify.html for this reference only.
+        new D.Paragraph({spacing:{before:40,after:0},children:[new D.ImageRun({data:b64u(d.qr),transformation:{width:40,height:40},type:"png"}),new D.TextRun({text:"   Check this report is genuine: "+d.verifyUrl.replace(/^https:\/\//,""),font:"Arial",size:14,color:"888888"})]})]:[]).concat(d.cobrand && typeof RSCobrand!=='undefined' ? RSCobrand.footerParas(D,d.cobrand) : [])})},
       children:children
     }]
   });
@@ -2911,7 +3086,11 @@ function renderZoneChip(key){
   var zone = state[key] ? state[key].zone : '';
   if(zone){ chip.textContent = zone; chip.style.display = 'inline-block'; }
   else { chip.style.display = 'none'; }
+  var sl = document.getElementById('slope_' + key); if(sl){ if(zone && !Array.prototype.some.call(sl.options, function(o){ return o.value === zone; })) sl.innerHTML = rsSlopeOpts(zone); sl.value = zone || ''; }
 }
+// SLOPE LABEL per photo (report quality build, 22 Dec 2026): the roof zone the photo shows, printed under the photo in the report.
+function rsSlopeOpts(cur){ var list = (typeof BP_ZONES !== 'undefined' ? BP_ZONES : []).slice(); if(cur && list.indexOf(cur) < 0) list.push(cur); return '<option value="">Not recorded</option>' + list.map(function(z){ var e = String(z).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); return '<option value="' + e + '"' + (z === cur ? ' selected' : '') + '>' + e + '</option>'; }).join(''); }
+function rsSlopePicked(key, v){ state[key] = state[key] || {}; state[key].zone = v || ''; renderZoneChip(key); autoSaveReport(); }
 // photoName is only passed for photos that came from RoofScan's storage, so a saved draft can put the same photo back.
 // restoring = true when rebuilding a saved draft: keep the writer's own text and don't flag it as AI-placed.
 function bpAttachPhotoToBlock(block, proc, note, zone, photoName, restoring){
@@ -3175,7 +3354,12 @@ function bpOpenPhoto(thumb){
     cov.textContent = 'Use as cover photo'; cov.style.cssText = 'font-size:14px;padding:8px 14px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;';
     cov.onclick = function(){ var go = function(){ if(thumb._proc){ bpSetCover(thumb._proc); cov.textContent = 'Cover photo set'; } };
       if(thumb._proc) go(); else if(thumb._file) bpProcessImage(thumb._file).then(function(p){ thumb._proc = p; go(); }); };
-    bar.appendChild(label); bar.appendChild(sel); bar.appendChild(dis); bar.appendChild(cov);
+    var fr = document.createElement('button');
+    fr.textContent = 'Use as front overview'; fr.style.cssText = cov.style.cssText;
+    fr.onclick = function(){ var f = thumb._file || (thumb._proc && thumb._proc.file);
+      var done = function(o){ if(o){ rsFrontSet({ b64: o.b64, w: o.w, h: o.h, name: (f && f._ct) ? f.name : '' }); fr.textContent = 'Front overview set'; } };
+      if(f) rsHiResFromFile(f).then(done); else if(thumb._proc) rsFrontFromB64(thumb._proc.base64, '').then(done); };
+    bar.appendChild(label); bar.appendChild(sel); bar.appendChild(dis); bar.appendChild(cov); bar.appendChild(fr);
     var hint = document.createElement('div');
     hint.textContent = 'Keys: \u2190 \u2192 previous / next photo \u00b7 D discard \u00b7 C cover photo \u00b7 Esc close';
     hint.style.cssText = 'width:100%;text-align:center;font-size:11.5px;opacity:.65;';
@@ -3249,6 +3433,9 @@ checkForDraft();
 var RS_SECTION_WEIGHTS = {chimneys:25, coverings:40, rainwater:25, ancillary:10};
 var RS_STATUS_SCORES   = {'Satisfactory':9, 'Monitor':5.5, 'Repair required':2};
 var _currentRoofScore  = null;
+// NOT INSPECTED (22 Dec 2026): how many standard items the score is based on. x rated, y standard items, ni Not inspected.
+var _rsBasis = { x: 0, y: 0, ni: 0 };
+function rsBasisText(b, score){ b = b || _rsBasis; if(score === null || score === undefined || !b.x) return b.ni ? 'No RoofScore: ' + b.ni + ' item' + (b.ni === 1 ? '' : 's') + ' Not inspected, nothing rated' : ''; return 'Based on ' + b.x + ' of ' + b.y + ' items' + (b.ni ? ' (' + b.ni + ' Not inspected)' : ''); }
 
 function scoreColor(s){
   if(s===null||s===undefined) return '#C9A84C';
@@ -3260,10 +3447,11 @@ function scoreColor(s){
 
 function scoreDesc(s){
   if(s===null||s===undefined) return 'Set observation statuses below to calculate';
-  if(s>=90) return 'Excellent: no action required';
-  if(s>=70) return 'Good: some elements to monitor';
-  if(s>=50) return 'Fair: attention needed within 1-2 years';
-  return 'Poor: urgent action recommended';
+  // Neutral band wording (report quality build, 22 Dec 2026, Takhy Ndiaye Marrero's choice): describes, never advises.
+  if(s>=90) return 'Excellent: no defects seen';
+  if(s>=70) return 'Good: some items to keep an eye on';
+  if(s>=50) return 'Fair: several items rated Monitor or Repair required';
+  return 'Poor: several items rated Repair required';
 }
 
 function calculateRoofScore(){
@@ -3271,12 +3459,15 @@ function calculateRoofScore(){
   var weightedSum = 0, totalWeight = 0;
   var anySet = false;
 
+  var _bx = 0, _by = 0, _bni = 0;
   SECTIONS.forEach(function(sec){
     var scores = [];
     sec.obs.forEach(function(obs, idx){
       var key = kk(sec.id, idx);
       var status = state[key] && state[key].status;
+      _by++; if(status === 'Not inspected') _bni++;
       if(status && RS_STATUS_SCORES[status] !== undefined){
+        _bx++;
         scores.push(RS_STATUS_SCORES[status]);
         anySet = true;
       }
@@ -3293,12 +3484,15 @@ function calculateRoofScore(){
 
   var overall = totalWeight > 0 ? Math.round((weightedSum / totalWeight) * 10) : null;
   _currentRoofScore = overall;
+  _rsBasis = { x: _bx, y: _by, ni: _bni };
   renderRoofScore(overall, sectionScores, anySet);
   return overall;
 }
 
 function renderRoofScore(score, sectionScores, anySet){
   rsRenderMovers(score);
+  var _bEl = document.getElementById('rs-basis'); if(_bEl) _bEl.textContent = rsBasisText(_rsBasis, score);
+  try{ rsCondSync(); }catch(e){}
   var numEl   = document.getElementById('rs-number');
   var barEl   = document.getElementById('rs-bar');
   var descEl  = document.getElementById('rs-desc');
@@ -3355,6 +3549,7 @@ async function refineScoreWithAI(){
       var status = state[key] && state[key].status;
       var obsEl  = document.getElementById('obstext_' + key);
       var text   = obsEl ? obsEl.value.trim() : '';
+      if(status === 'Not inspected') return;   // left out of the score
       if(status || text){
         findings.push({
           ref:     obs.ref,
@@ -3376,10 +3571,11 @@ async function refineScoreWithAI(){
   var sectionNames = {chimneys:'Chimneys & leadwork',coverings:'Roof coverings',rainwater:'Rainwater goods',ancillary:'Ancillary elements'};
   var prompt = 'You are a senior drone roof inspection specialist scoring a RoofScan UK aerial inspection report. This score is diagnostic only: it reflects what the aerial imagery shows, not a warranty, valuation, or repair quote.\n\n'
     + 'Based on the following findings, calculate a RoofScore from 0-100 where:\n'
-    + '90-100 = Excellent (no action needed)\n'
-    + '70-89  = Good (minor issues, monitor)\n'
-    + '50-69  = Fair (attention needed within 1-2 years)\n'
-    + 'Below 50 = Poor (urgent action required)\n\n'
+    + '90-100 = Excellent (no defects seen)\n'
+    + '70-89  = Good (some items to keep an eye on)\n'
+    + '50-69  = Fair (several items rated Monitor or Repair required)\n'
+    + 'Below 50 = Poor (several items rated Repair required)\n'
+    + 'Items rated Not inspected are left out and must not affect the score.\n\n'
     + (RS_BTYPE === 'house' ? 'Scoring weights: Chimneys & leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary 10%\n'
     + '(Weights reflect failure consequence if left unaddressed, not just how much area or how many findings a section has: a single serious chimney/leadwork defect can outweigh several cosmetic coverings notes.)\n\n'
       : 'Building type: ' + rsTypeLabel() + '. Scoring weights: ' + SECTIONS.map(function(s){ return s.doc + ' ' + RS_SECTION_WEIGHTS[s.id] + '%'; }).join(', ') + '\n'
@@ -3412,6 +3608,7 @@ async function refineScoreWithAI(){
     if(numEl){ numEl.textContent = score; numEl.style.color = col; }
     if(barEl){ barEl.style.width = score+'%'; barEl.style.background = col; }
     if(descEl){ descEl.textContent = scoreDesc(score); }
+    try{ rsCondSync(); }catch(e){}
 
     // Section scores from AI
     SECTIONS.map(function(s){ return s.id; }).forEach(function(id){
@@ -3827,7 +4024,7 @@ async function ctInit(){
   ctBanner('<strong>' + ctEsc(j.client || 'Your job') + '</strong>: ' + (draft ? 'your saved report is back. Loading ' : 'details filled in. Loading ') + j.photoCount + ' photos…' + fb);
   await ctLoadPhotos(j.client, fb, placed);
 }
-var ctMetaByName = {}, ctSortByName = {}, ctCoverName = '';
+var ctMetaByName = {}, ctSortByName = {}, ctCoverName = '', ctFrontName = '';
 async function ctFetchPhoto(name){
   for(var attempt = 0; attempt < 2; attempt++){
     try{
@@ -3892,6 +4089,7 @@ function ctCollectDraft(){
   });
   d.discarded = ctDiscarded.slice();
   if(bpCoverManual && bpCoverManual.file && bpCoverManual.file._ct) d.cover = bpCoverManual.file.name;
+  if(rsFront && rsFront.name) d.front = rsFront.name;   // FRONT OVERVIEW: a job photo, put back by name
   d.roofMap = rsRoofMap.pins.length ? rsRoofMap : null;
   return d;
 }
@@ -3947,7 +4145,9 @@ function ctRestoreDraft(draft){
     if(el && draft[id]) el.value = draft[id];
   });
   rsMeasNote();
-  if(draft.conditionIdx !== undefined) setCondition(draft.conditionIdx);
+  rsCondRestore(draft);
+  rsMapFrontRestore(draft.mapFront);
+  ctFrontName = typeof draft.front === 'string' ? draft.front : '';
   ctDiscarded = (draft.discarded || []).slice();
   ctCoverName = draft.cover || '';
   if(draft.roofMap && draft.roofMap.pins) rsRoofMap = { pins: draft.roofMap.pins.slice(), ai: !!draft.roofMap.ai };
@@ -3978,6 +4178,7 @@ function ctRestoreDraft(draft){
       var rsn = document.getElementById('reason_' + key); if(rsn && typeof b.reason === 'string' && b.reason) rsn.value = rsCleanLine(b.reason);   // older drafts have no reason
       rsReasonMark(key);
       if(b.zone){ state[key].zone = b.zone; renderZoneChip(key); }
+      rsReasonHint(key);
       if(b.marks) state[key].marks = b.marks;
       if(b.photo) placed[b.photo] = { key: key, zone: b.zone || '' };
       if(secId === 'repair'){ var ro = {}; ro[key] = { name: typeof b.name === 'string' ? b.name : '', loc: typeof b.loc === 'string' ? b.loc : '' }; rsRepairRestore(ro); if(b.before && !placed[b.before]) placed[b.before] = { key: key, zone: b.zone || '', before: true }; }
@@ -3997,6 +4198,7 @@ async function ctPlaceSavedPhotos(files, placed){
       if(!spot && ctDiscarded.indexOf(file.name) >= 0) return;
       var proc = await bpProcessImage(file);
       if(ctCoverName && file.name === ctCoverName) bpCoverManual = proc;
+      if(ctFrontName && file.name === ctFrontName && !rsFront){ var fh = await rsHiResFromFile(file); if(fh && !rsFront) rsFrontSet({ b64: fh.b64, w: fh.w, h: fh.h, name: file.name }, true); }
       if(spot && spot.before && document.getElementById('obsblock_' + spot.key)){ rsSetBefore(spot.key, proc, file.name); return; }
       if(spot && spot.more){ if(bpAddMorePhoto(spot.key, proc, file.name, true)) return; }
       else if(spot){
@@ -4312,7 +4514,7 @@ function rsExtraDoc(D, H, d, obs){
       .concat(found.map(function(o, i){ var bg = i % 2 ? 'FFFFFF' : H.GREY_BG, dt = rsExifDate(o.takenAt);
         return new D.TableRow({ children: [cell(o.ref, c1, { fill: bg, bold: true, color: H.BLUE_MID }), cell(o.title + (o.zone ? ' (' + o.zone + ')' : ''), c2, { fill: bg }), cell(o.observation || '', c3, { fill: bg }), cell(dt ? rsFmtWhen(dt) : 'Not recorded', c4, { fill: bg }), cell(o.status, c5, { fill: bg, bold: true, color: statusColor(o.status) })] }); }));
     var times = rsPhotoTimes(obs), sd = d.storm.date ? formatDate(d.storm.date) : '';
-    out.storm = [H.h1('Storm Damage Summary for Insurers'), H.bl(), H.sp(80, 60),
+    out.storm = [H.h1('Storm summary'), H.bl(), H.sp(80, 60),
       H.bod('This page is for your insurer or loss adjuster. It records what the drone photographed at the property and when. It does not say what caused any damage or whether it is covered by your policy. That is for your insurer to decide.'),
       H.sp(60, 40), H.lv('Property', d.address + (d.postcode ? ' - ' + d.postcode : '')), H.lv('Inspection date', d.inspDate),
       H.lv('Photos taken', times ? times + ' (the time saved by the drone in each photo)' : 'Capture times were not available from these photos'),
@@ -4332,7 +4534,7 @@ function rsExtraDoc(D, H, d, obs){
     var mrows = [new D.TableRow({ children: [head('No.', m1), head('Ref', m2), head('Finding', m3), head('Rating', m4)] })]
       .concat(d.roofMap.rows.map(function(r, i){ var bg = i % 2 ? 'FFFFFF' : H.GREY_BG;
         return new D.TableRow({ children: [cell(r.n, m1, { fill: bg, bold: true }), cell(r.o.ref, m2, { fill: bg, color: H.BLUE_MID, bold: true }), cell(r.o.title + (r.o.zone ? ' (' + r.o.zone + ')' : ''), m3, { fill: bg }), cell(r.o.status, m4, { fill: bg, bold: true, color: statusColor(r.o.status) })] }); }));
-    out.map = [H.h2('Roof Map'), H.bod('Each number shows where a finding is on the roof. The table below matches each number to its reference in this section.'), H.sp(40, 60),
+    out.map = [H.h2('Roof Map'), H.bod('Each number shows where a finding is on the roof. The table below matches each number to its reference in this section.' + (RS_FRONT_WORDS[d.mapFront] ? ' The arrow marked FRONT shows the front of the property (the ' + RS_FRONT_WORDS[d.mapFront] + ' edge of the photo).' : '')), H.sp(40, 60),
       new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.ImageRun({ data: H.b64u(d.roofMap.b64), transformation: { width: iw, height: ih }, type: 'jpg' })] }),
       H.sp(80, 60), new D.Table({ width: { size: CW, type: D.WidthType.DXA }, columnWidths: [m1, m2, m3, m4], rows: mrows }), H.pb()];
   }

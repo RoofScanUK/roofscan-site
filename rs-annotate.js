@@ -39,14 +39,15 @@
   }
 
   // Returns { b64, w, h } of a JPEG copy with the marks drawn on. With no marks, returns the photo unchanged.
-  async function bake(b64, marks, mime){
+  // opts.thick (report quality build, 22 Dec 2026): circles drawn twice as thick, for Repair required photos in the report.
+  async function bake(b64, marks, mime, opts){
     marks = marks || {};
     var circles = cleanCircles(marks.circles), pins = cleanPins(marks.pins);
     if(!b64 || (!circles.length && !pins.length)) return null;
     var im = await loadImg(dataUrl(b64, mime));
     var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
     var ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0);
-    drawMarks(ctx, c.width, c.height, circles, pins, 1);
+    drawMarks(ctx, c.width, c.height, circles, pins, (opts && opts.thick && !pins.length) ? 2 : 1);
     return { b64: c.toDataURL('image/jpeg', 0.88).split(',')[1], w: c.width, h: c.height };
   }
 
