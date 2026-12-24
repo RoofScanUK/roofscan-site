@@ -2176,7 +2176,7 @@ function buildDoc(d,obs){
   var infoT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ic+200,ic-100],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,width:{size:ic+200,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:0,right:300},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"PROPERTY",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:d.address+(d.postcode?" - "+d.postcode:""),font:"Arial",size:22,bold:true,color:DARK})]})]}),new D.TableCell({borders:{top:NB,bottom:NB,right:NB,left:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},width:{size:ic-100,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:300,right:0},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"REPORT DETAILS",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Flight date:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.flightDate||d.inspDate,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Client:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.client,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Ref:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.reportRef,font:"Arial",size:19,color:DARK})]})]})]})]});
   var gcw=Math.floor(CONTENT_W/4);
   function gc(l,v){return new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:gcw,type:D.WidthType.DXA},margins:{top:120,bottom:120,left:140,right:140},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:40},children:[new D.TextRun({text:l,font:"Arial",size:16,bold:true,color:BLUE_MID})]}),new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:v,font:"Arial",size:19,bold:true,color:DARK})]})]});}
-  var glT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[gcw,gcw,gcw,gcw],rows:[new D.TableRow({children:[gc("ROOF TYPE",d.roofType),gc("COVERING",d.covering),gc("APPROX. AGE (VISUAL ESTIMATE)",rsAgeText(d.roofAge)),gc("DEFECTS FOUND",String(parseInt(d.redCount)+parseInt(d.amberCount)))]})]});
+  var glT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[gcw,gcw,gcw,gcw],rows:[new D.TableRow({children:[gc("ROOF TYPE",d.roofType),gc("COVERING",d.covering),gc("APPROX. AGE (VISUAL ESTIMATE)",rsAgeText(d.roofAge)),gc("DEFECTS FOUND",String(parseInt(d.redCount)||0))]})]});
   // Cover photo: the chosen overview shot, fitted inside the cover box. With no overview photo the box is left out
   // (the old "[ INSERT MAIN PROPERTY / ROOF IMAGE HERE ]" placeholder would otherwise reach the client).
   var imgPh=null;
@@ -2240,7 +2240,9 @@ function buildDoc(d,obs){
 
   var cr=Math.floor(CONTENT_W*.08),cz=Math.floor(CONTENT_W*.14),ce=Math.floor(CONTENT_W*.20),co=Math.floor(CONTENT_W*.38),cp=CONTENT_W-cr-cz-ce-co;
   function hc(t,w){return new D.TableCell({borders:AB,shading:{fill:BLUE,type:D.ShadingType.CLEAR},width:{size:w,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:140,right:120},children:[new D.Paragraph({children:[new D.TextRun({text:t,font:"Arial",size:17,bold:true,color:WHITE})]})]});}
-  var sRows=obs.map(function(o,i){var sc=statusColor(o.status);var bg=i%2===0?GREY_BG:WHITE;return new D.TableRow({children:[new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cr,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:140,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.ref,font:"Arial",size:17,bold:true,color:BLUE_MID})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cz,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.zone||"—",font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:ce,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.title,font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:co,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.observation||"",font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cp,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.priority||"",font:"Arial",size:17,bold:true,color:sc})]})]})]});});
+  // Not inspected items show why, plus the writer's note if there is one.
+  function sumText(o){ if(o.status!=="Not inspected") return o.observation||""; return "Not inspected"+(o.reason?": "+o.reason:"")+(o.observation?(/[.!?]$/.test(o.reason||"")?" ":". ")+o.observation:""); }
+  var sRows=obs.map(function(o,i){var sc=statusColor(o.status);var bg=i%2===0?GREY_BG:WHITE;return new D.TableRow({children:[new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cr,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:140,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.ref,font:"Arial",size:17,bold:true,color:BLUE_MID})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cz,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.zone||"—",font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:ce,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.title,font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:co,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:sumText(o),font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cp,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.priority||(o.status==="Not inspected"?"N/A":""),font:"Arial",size:17,bold:true,color:sc})]})]})]});});
   var sT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[cr,cz,ce,co,cp],rows:[new D.TableRow({children:[hc("Ref",cr),hc("Zone",cz),hc("Element",ce),hc("Observation Summary",co),hc("Priority",cp)]}),].concat(sRows)});
 
   var ch=obs.filter(function(o){return o.ref.indexOf("2.1")===0;});
@@ -2283,9 +2285,9 @@ function buildDoc(d,obs){
     new D.Paragraph({spacing:{before:0,after:80},children:[new D.TextRun({text:"Contents",font:"Arial",size:36,bold:true,color:BLUE})]}),
     bl(),sp(100,100),
     // A fixed contents list: the client gets a PDF, and a Word "table of contents" field stays blank in a PDF
-    // (only Word fills it in, when the file is opened). Every section below always appears in the report.
+    // (only Word fills it in, when the file is opened). Section 2 lists only the 2.x sections that are printed.
     ...[["Executive Summary",0]].concat(RSX.storm?[["Storm summary",0]]:[]).concat([["1.0  About This Report",0],["1.1  Scope",1],["1.2  Limitations",1],["1.3  Traffic-Light System",1],["1.4  Measurements",1],["1.5  Extent and conditions of the inspection",1],
-      [d.repairAreas?"2.0  Repaired Areas":"2.0  Observations",0]]).concat(RSX.map?[["Roof Map",1]]:[]).concat(rsDocContents(d)).concat([
+      [d.repairAreas?"2.0  Repaired Areas":"2.0  Observations",0]]).concat(RSX.map?[["Roof Map",1]]:[]).concat(rsDocContents(d,obs)).concat([
       ["3.0  Terms, Limitations & Disclaimer",0],["4.0  Findings list to share with roofers",0]]).concat(RSX.glossary?[["5.0  Glossary",0]]:[]).concat(d.roofscore?[["Appendix: How the RoofScore works",0]]:[]).map(function(c){
         return new D.Paragraph({spacing:{before:c[1]?20:140,after:c[1]?20:40},indent:{left:c[1]?480:0},children:[new D.TextRun({text:c[0],font:"Arial",size:c[1]?19:22,bold:!c[1],color:c[1]?DARK:BLUE})]});
       }),sp(160,60),howT,pb(),
@@ -2358,15 +2360,17 @@ function buildDoc(d,obs){
 
   // BUILDING TYPES (22 Dec 2026): contents lines and section 2 for the other types and for repaired areas only.
   // House reports never come here (the four fixed sections above are unchanged).
-  function rsDocContents(d){
-    if(!((d.btype&&d.btype!=="house")||d.repairAreas)) return [["2.1  Chimneys & Leadwork",1],["2.2  Roof Coverings",1],["2.3  Rainwater Goods",1],["2.4  Ancillary Elements",1]];
-    return (d.repairAreas?[RS_REPAIR_SECTION]:SECTIONS).map(function(s){ return [s.title.slice(0,3)+"  "+s.doc,1]; });
+  // Same tests as section 2, so a section with nothing rated is not listed.
+  function rsDocContents(d,obs){
+    if(!((d.btype&&d.btype!=="house")||d.repairAreas)) return [["2.1  Chimneys & Leadwork",1],["2.2  Roof Coverings",1],["2.3  Rainwater Goods",1],["2.4  Ancillary Elements",1]].filter(function(c){ return obs.some(function(o){ return o.ref.indexOf(c[0].slice(0,3))===0; }); });
+    return (d.repairAreas?[RS_REPAIR_SECTION]:SECTIONS).filter(function(s){ return rsSecObs(s,obs).length; }).map(function(s){ return [s.title.slice(0,3)+"  "+s.doc,1]; });
   }
+  function rsSecObs(s,obs){ return obs.filter(function(o){ return d.repairAreas ? !!o.repair : (o.ref.indexOf(s.title.slice(0,3)+".")===0 && !o.repair); }); }
   function rsDocSecs(obs){
     var out=[];
     (d.repairAreas?[RS_REPAIR_SECTION]:SECTIONS).forEach(function(s){
       var num=s.title.slice(0,3);
-      out=out.concat(secB(num,s.doc,s.desc,s.lim,obs.filter(function(o){ return d.repairAreas ? !!o.repair : (o.ref.indexOf(num+".")===0 && !o.repair); })));
+      out=out.concat(secB(num,s.doc,s.desc,s.lim,rsSecObs(s,obs)));
     });
     return out;
   }
@@ -2434,6 +2438,7 @@ function buildDoc(d,obs){
     ];
     return new D.Table({
       width:{size:CONTENT_W,type:D.WidthType.DXA},
+      columnWidths:[Math.floor(CONTENT_W*0.3),Math.floor(CONTENT_W*0.7)],   // must match the cells: some viewers draw the table from this grid
       borders:{top:{style:D.BorderStyle.NONE},bottom:{style:D.BorderStyle.NONE},left:{style:D.BorderStyle.NONE},right:{style:D.BorderStyle.NONE},insideH:{style:D.BorderStyle.NONE},insideV:{style:D.BorderStyle.NONE}},
       rows:[new D.TableRow({children:[
         new D.TableCell({
@@ -2505,8 +2510,8 @@ function buildDoc(d,obs){
     ]},
     sections:[{
       properties:{page:{size:{width:PAGE_W,height:PAGE_H},margin:{top:MARGIN,right:MARGIN,bottom:MARGIN+400,left:MARGIN}}},
-      headers:{default:new D.Header({children:[new D.Paragraph({spacing:{before:0,after:80},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:18,bold:true,color:BLUE}),new D.TextRun({text:"\t"+(d.sample?"SAMPLE REPORT (example photos)  |  ":"")+"Drone Roof Inspection Report  |  "+d.reportRef,font:"Arial",size:17,color:"999999"})]}),new D.Paragraph({border:{bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},children:[]})]})},
-      footers:{default:new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({text:"\tPage ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})].concat(d.verifyUrl&&d.qr?[
+      headers:{default:new D.Header({children:[new D.Paragraph({spacing:{before:0,after:80},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:18,bold:true,color:BLUE}),new D.TextRun({children:[new D.Tab(),(d.sample?"SAMPLE REPORT (example photos)  |  ":"")+"Drone Roof Inspection Report  |  "+d.reportRef],font:"Arial",size:17,color:"999999"})]}),new D.Paragraph({border:{bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},children:[]})]})},
+      footers:{default:new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({children:[new D.Tab(),"Page "],font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})].concat(d.verifyUrl&&d.qr?[
         // VERIFY (22 Dec 2026): QR code drawn on this device (rs-qr.js), no outside service. It opens verify.html for this reference only.
         new D.Paragraph({spacing:{before:40,after:0},children:[new D.ImageRun({data:b64u(d.qr),transformation:{width:40,height:40},type:"png"}),new D.TextRun({text:"   Check this report is genuine: "+d.verifyUrl.replace(/^https:\/\//,""),font:"Arial",size:14,color:"888888"})]})]:[]).concat(d.cobrand && typeof RSCobrand!=='undefined' ? RSCobrand.footerParas(D,d.cobrand) : [])})},
       children:children
