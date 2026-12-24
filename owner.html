@@ -1376,7 +1376,7 @@ const ndDates=s=>String(s==null?'':s).replace(/\b20\d{2}-\d{2}-\d{2}(?:T\d{2}:\d
 // Documents and drone checks are Claude's job (Takhy Ndiaye Marrero, 16 Dec 2026), so they are never in "Needs you". His part is
 // a real decision: asked to do both, or documents that truly do not match. The one exception is insurance or an Operator ID
 // not in force for a flying job they have today or in the next 7 days, because the job is at risk.
-const ND_HIS=/^(Asked to do both|Documents do not match|You took this drone off|Monthly cover check missed)/, ND_JOB_DAYS=7;
+const ND_HIS=/^(Asked to do both|Documents do not match|Your sign-on needed|You took this drone off|Monthly cover check missed)/, ND_JOB_DAYS=7;
 // Other things he approved Claude taking over (16 Dec 2026): photos being redone, booking changes with no warning, new referral
 // partners, drones approved automatically. Only things Claude can read in Airtable: suggestions and amber system problems are
 // kept in the Worker alone, so they stay in "Needs you". After ND_CLAUDE_DAYS anything not cleared comes back to him.
@@ -1835,7 +1835,7 @@ function ndTeamWhen(r,ct){
   if(has(/^Insurance expired/)&&!(due&&due.lock))return Object.assign({},due||ND_NONE,{lvl:'late',text:due?due.text:'Insurance ran out, no date',lock:'the insurance has run out'});
   if(due)return due;
   const mc=ct&&ct.mainCheck;
-  if(mc&&mc.at&&has(/Check their documents|^Documents do not match|pass every check|^Claude to chase first/))since.push([mc.at,'Documents checked']);
+  if(mc&&mc.at&&has(/Check their documents|^Documents do not match|^Your sign-on needed|pass every check|^Claude to chase first/))since.push([mc.at,'Documents checked']);
   if(ct)(ct.otherDrones||[]).filter(d=>!d.approved).forEach(d=>{if(d.coverChecked?(d.coverStatus==='pending'&&d.checkedAt&&has(/^Drone cover/)):has(/^Extra drone/)){const t=d.coverChecked?d.checkedAt:ndIso(ndDroneAt(d));if(t)since.push([t,d.coverChecked?'Drone cover checked':'Extra drone sent in']);}});
   const old=since.filter(x=>ndDayNo(x[0])).sort((a,b)=>ndMs(a[0])-ndMs(b[0]))[0];
   if(old)return ndSince(old[0],old[1]);
@@ -1847,10 +1847,10 @@ function ndTeamWhen(r,ct){
 function ndMissList(ct,needs){
   const miss=[], have=[]; if(!ct)return {miss,have};
   const put=(ok,yes,no)=>{(ok?have:miss).push(ok?yes:no);};
-  if(ct.role!=='Report Writer'&&!ct.approved&&needs.some(x=>/Check their documents|^Documents do not match|pass every check/.test(x))){
+  if(ct.role!=='Report Writer'&&!ct.approved&&needs.some(x=>/Check their documents|^Documents do not match|^Your sign-on needed|pass every check/.test(x))){
     const n=l=>(ct.docs||[]).filter(d=>d.label===l).length, files=k=>k+' file'+(k===1?'':'s');
     put(n('Insurance'),'Insurance document ('+files(n('Insurance'))+')','No insurance document');
-    put(n('CAA'),'CAA documents ('+files(n('CAA'))+')','No CAA documents (Operator ID, Flyer ID, A2 CofC or GVC)');
+    put(n('CAA'),'CAA documents ('+files(n('CAA'))+')','No CAA documents (Operator ID, Flyer ID, A2 CofC, GVC or RPC)');
     const date=(v,l)=>{const k=ndDayNo(v);put(k&&k>=ndToday(),l.charAt(0).toUpperCase()+l.slice(1)+' to '+ndWhen(v),k?l.charAt(0).toUpperCase()+l.slice(1)+' ran out '+ndWhen(v):'No '+l+' date');};
     if(ct.coverType==='Pay as you fly')put(true,'Insurance: pay as you fly, proof on each job','');else if(ct.rolling)put(true,'Insurance: rolling monthly, end date not checked (monthly check instead)','');else date(ct.insuranceExpiry,'insurance');date(ct.operatorIdExpiry,'Operator ID');
     put(ct.droneModel,'Drone: '+ct.droneModel,'No drone model');put(ct.basePostcode,'Base postcode '+ct.basePostcode,'No base postcode');
@@ -1880,7 +1880,7 @@ function ndClaudeSays(ct,needs){const x=needs[0]||'', miss=ndMissList(ct,needs).
   if(miss.length)return 'Waiting on them: '+miss[0]+(miss.length>1?', and '+(miss.length-1)+' more':'');
   return /^Extra drone/.test(x)?'Checking their insurance covers this drone':/^Drone cover/.test(x)?'Checking the cover for this drone':'Checking their documents';}
 // Opens the person's row in Team at the part that needs doing, not at the top.
-const ndSpotOf=t=>/^(Insurance expire|No insurance date|Monthly cover check)/.test(t)?'ins':/^(Operator ID|No Operator ID)/.test(t)?'op':/^No base postcode/.test(t)?'base':/^(Extra drone|Drone cover)/.test(t)?'drones':/Make both/.test(t)?'both':/^(Documents do not match|You took this drone off)/.test(t)?'check':'docs';
+const ndSpotOf=t=>/^(Insurance expire|No insurance date|Monthly cover check)/.test(t)?'ins':/^(Operator ID|No Operator ID)/.test(t)?'op':/^No base postcode/.test(t)?'base':/^(Extra drone|Drone cover)/.test(t)?'drones':/Make both/.test(t)?'both':/^(Documents do not match|Your sign-on needed|You took this drone off)/.test(t)?'check':'docs';
 function ndGoto(id,spot){
   ndClose();openCtr(id);
   const row=document.querySelector('details.ctr[data-id="'+CSS.escape(id)+'"]');if(!row)return;
