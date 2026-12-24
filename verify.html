@@ -83,6 +83,8 @@ dd{font-weight:700;word-break:break-word;}
   function check(ref){
     out.hidden = true;
     if(!OK_REF.test(ref)){ say('Enter the reference exactly as it is printed on the report (letters, numbers and dashes).', true); return; }
+    // The public sample report prints this reference. It is not a job, so say so instead of "not found".
+    if(ref === 'RSU-SAMPLE'){ say('This is the reference on our sample report. The property, client and findings in it are made up, so there is no real report to check. For a real report, this page shows the reference, property, inspection date, RoofScore and who prepared it.'); return; }
     if(busy) return; busy = true; go.disabled = true; say('Checking...');
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 15000);
