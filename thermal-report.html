@@ -76,6 +76,7 @@ textarea{min-height:80px;resize:vertical;}
         <div><label>Survey date</label><input id="date" type="date"></div>
         <div><label>Thermal images captured by</label><input id="flyer" readonly></div>
         <div><label>Roof type</label><select id="roofType"><option value="">Choose…</option><option>Flat (felt / bitumen)</option><option>Flat (single-ply membrane)</option><option>Flat (EPDM rubber)</option><option>Flat (GRP fibreglass)</option><option>Flat (asphalt)</option><option>Pitched (tiles / slate)</option><option>Mixed</option><option>Other</option></select></div>
+        <div><label for="btype">Building type</label><select id="btype" onchange="tzSync()"><option value="house">House</option><option value="flats">Flats and blocks</option><option value="office">Office</option><option value="warehouse">Commercial warehouse</option><option value="industrial">Industrial unit</option></select></div>
         <div><label>Survey type</label><input id="surveyType" readonly></div>
       </div>
     </div>
@@ -158,6 +159,7 @@ textarea{min-height:80px;resize:vertical;}
 </main>
 <div class="save" id="saveNote">Your work saves automatically.</div>
 
+<datalist id="tzones"></datalist>
 <div class="picker-ov" id="pickerOv" onclick="if(event.target===this)closePicker()">
   <div class="picker">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong id="pickerTitle">Pick a photo</strong><button class="btn ghost small" onclick="closePicker()">Close</button></div>
@@ -200,7 +202,27 @@ function api(path, opts){ opts = opts || {}; opts.headers = Object.assign({ Auth
 function banner(html, kind){ var b = $('banner'); b.className = 'banner' + (kind ? ' ' + kind : ''); b.innerHTML = html; b.style.display = html ? 'block' : 'none'; }
 function isThermalName(n){ return /(^|[_\-\s])(T|IR|THERMAL|R)(?=[_\-.\s])/i.test(n.replace(/\.[^.]+$/, '') + '.') || /thermal|_ir_|flir/i.test(n); }
 
-var FIELDS = ['ref','date','roofType','capTime','sunset','tOut','heating','tIn','wind','sky','rain','surface','sunDay','camera','emis','tRefl','palette','overall','summary','notSeen','nextSteps'];
+var FIELDS = ['ref','date','roofType','capTime','sunset','tOut','heating','tIn','wind','sky','rain','surface','sunDay','camera','emis','tRefl','palette','overall','summary','notSeen','nextSteps','btype'];
+// BUILDING TYPES (22 Dec 2026): the same building type picker as the roof report generator, for the cover and summary wording
+// and the roof zone names offered for each finding's location. House keeps the report exactly as before. No RoofScore here.
+var T_TYPES = {
+  house: { label: 'House', zones: ['Front slope','Rear slope','Left side','Right side','Flat roof extension','Dormer','Chimney area','Ridge','Valley','Eaves and gutters','Rooflight','Other'] },
+  flats: { label: 'Flats and blocks', zones: ['Main flat roof','Pitched roof areas','Parapet and edges','Upstands','Around outlets','Box gutters','Plant and lift motor room','Roof access hatch','Rooflights','Other'] },
+  office: { label: 'Office', zones: ['Main flat roof','Around plant and HVAC','Rooflights','Parapet and edges','Upstands','Around outlets','Box gutters','Other'] },
+  warehouse: { label: 'Commercial warehouse', zones: ['Main roof sheeting','Rooflights','Valley gutters','Box gutters','Ridges and flashings','Around extract fans and plant','Solar arrays','Other'] },
+  industrial: { label: 'Industrial unit', zones: ['Main roof sheeting','Rooflights','Valley gutters','Box gutters','Ridges and flashings','Around extract fans and plant','Solar arrays','Other'] }
+};
+function tTypeKey(v){
+  var s = String(v == null ? '' : v).toLowerCase().trim(); if(!s) return '';
+  for(var k in T_TYPES) if(s === k || s === T_TYPES[k].label.toLowerCase()) return k;
+  if(/\boffice/.test(s)) return 'office';
+  if(/\bflats?\b|block|apartment|maisonette/.test(s)) return 'flats';
+  if(/warehouse/.test(s)) return 'warehouse';
+  if(/industrial|factory|\bunit\b/.test(s)) return 'industrial';
+  return 'house';
+}
+function tType(){ var k = $('btype') ? $('btype').value : 'house'; return T_TYPES[k] ? k : 'house'; }
+function tzSync(){ var dl = $('tzones'); if(dl) dl.innerHTML = T_TYPES[tType()].zones.map(function(z){ return '<option value="' + esc(z) + '">'; }).join(''); }
 
 async function init(){
   if(!JOB || !TOKEN){ banner('Open this page from your jobs page. <a href="jobs.html">Go to your jobs</a>', 'error'); return; }
@@ -222,7 +244,11 @@ async function init(){
   $('app').style.display = 'block';
   var dr = null;
   try { var dres = await api('/contractor/draft?kind=thermal&jobId=' + encodeURIComponent(JOB)); if(dres.ok) dr = (await dres.json()).draft; } catch(e) {}
+  $('btype').value = tTypeKey(j.buildingType) || tTypeKey(j.propertyType) || 'house';
+  if(dr && !(dr.fields && dr.fields.btype)) $('btype').value = 'house';   // drafts saved before 22 Dec 2026 open as House
   if(dr) restore(dr);
+  if(!T_TYPES[$('btype').value]) $('btype').value = 'house';
+  tzSync();
   // Fill anything still empty from what the flyer recorded on site, and the sunset time for that evening.
   var tc = j.thermalConditions || {}, filled = 0;
   ['capTime','tOut','tIn','wind','sky','rain','surface','heating','camera','emis','palette'].forEach(function(k){ if(tc[k] != null && tc[k] !== '' && $(k) && !$(k).value){ $(k).value = tc[k]; filled++; if(k === 'capTime') $(k).dataset.fromFlyer = '1'; } });
@@ -346,7 +372,7 @@ function renderFindings(){
       + (f.thermal ? '<button type="button" class="btn ghost small" style="margin-top:6px;width:100%;' + (f.marks && f.marks.ai ? 'border-color:#E67E22;color:#A04000;' : '') + '" onclick="markFinding(' + k + ')">' + (f.marks && f.marks.circles && f.marks.circles.length ? (f.marks.ai ? 'AI circled this: check it' : 'Edit circles (' + f.marks.circles.length + ')') : 'Circle the area') + '</button>' : '') + '</div>'
       + '<div class="slot"><label>Visual photo (optional)</label>' + slotHtml(f.visual, 'Pick visual photo', 'pickFor({id:' + k + ',slot:\'visual\'})') + '</div></div>'
       + '<div class="grid">'
-      + '<div style="grid-column:1/-1;"><label>Location on the roof</label><input data-f="location" value="' + esc(f.location) + '" placeholder="e.g. Rear flat roof, near the rooflight"></div>'
+      + '<div style="grid-column:1/-1;"><label>Location on the roof</label><input data-f="location" list="tzones" value="' + esc(f.location) + '" placeholder="e.g. Rear flat roof, near the rooflight"></div>'
       + '<div><label>Pattern</label><select data-f="pattern">' + opt(PATTERNS, f.pattern) + '</select></div>'
       + '<div><label>Priority</label><select data-f="priority">' + opt(PRIORITIES, f.priority) + '</select></div>'
       + '<div><label>Reference area temp (°C)</label><input data-f="tRef" type="number" step="0.1" value="' + esc(f.tRef || '') + '" placeholder="normal roof nearby"></div>'
@@ -458,7 +484,8 @@ async function aiSummary(){
   var c = conditions();
   var facts = 'Overall result: ' + ($('overall').value || 'not chosen') + '\nRoof type: ' + ($('roofType').value || 'not given') + '\nConditions: ' + c.verdict + '. ' + c.list.filter(function(x){ return x[0] !== 'ok'; }).map(function(x){ return x[1]; }).join(' ')
     + '\nFindings:\n' + (findings.length ? findings.map(function(f, i){ return 'T' + (i + 1) + ' | ' + f.location + ' | ' + f.pattern + ' | ' + f.priority + ' | ' + f.desc; }).join('\n') : 'None.');
-  var prompt = 'You write the client summary for a UK drone thermal roof survey report. Write 3 to 5 plain-English sentences for a homeowner. Say what was scanned, what was found and what to do next. Thermal images show surface temperature only: never say a leak or moisture is confirmed; use "consistent with" and recommend confirming on site with a moisture meter by a roofer. If conditions were limited, say so briefly. No dashes, no headings, no bullet points, British spelling. Use only these facts:\n\n' + facts;
+  if(tType() !== 'house') facts = 'Building type: ' + T_TYPES[tType()].label + '\n' + facts;
+  var prompt = 'You write the client summary for a UK drone thermal roof survey report. Write 3 to 5 plain-English sentences for ' + (tType() === 'house' ? 'a homeowner' : 'the owner or manager of the building') + '. Say what was scanned, what was found and what to do next. Thermal images show surface temperature only: never say a leak or moisture is confirmed; use "consistent with" and recommend confirming on site with a moisture meter by a roofer. If conditions were limited, say so briefly. No dashes, no headings, no bullet points, British spelling. Use only these facts:\n\n' + facts;
   try {
     var r = await api('/ai-proxy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'haiku', max_tokens: 500, messages: [{ role: 'user', content: prompt }] }) });
     var j = await r.json();
@@ -627,10 +654,10 @@ async function buildDoc(){
     logo ? new D.Paragraph({ children: [new D.ImageRun({ data: logo, transformation: { width: 96, height: 96 }, type: 'png' })] }) : p(''),
     new D.Paragraph({ spacing: { before: 300, after: 80 }, children: [t('ROOFSCAN UK', { bold: true, size: 20, color: 'C9A84C' })] }),
     new D.Paragraph({ spacing: { before: 0, after: 120 }, children: [t('Thermal Leak Scan Report', { bold: true, size: 52, color: 'FFFFFF' })] }),
-    new D.Paragraph({ children: [t('Drone thermal imaging survey', { size: 22, color: 'B0C8E8', italics: true })] })
+    new D.Paragraph({ children: [t('Drone thermal imaging survey' + (tType() !== 'house' ? ': ' + T_TYPES[tType()].label.toLowerCase() : ''), { size: 22, color: 'B0C8E8', italics: true })] })
   ] })] })] }));
   cover.push(new D.Paragraph({ spacing: { before: 300, after: 0 }, children: [] }));
-  cover.push(kv([['Property', $('address').value], ['Client', $('client').value], ['Survey date', dateTxt], ['Reference', F.ref], ['Roof type', F.roofType], ['Thermal images captured by', $('flyer').value]].concat(writerTxt ? [['Report prepared by', writerTxt]] : [])));
+  cover.push(kv([['Property', $('address').value], ['Client', $('client').value], ['Survey date', dateTxt], ['Reference', F.ref], ['Roof type', F.roofType]].concat(tType() !== 'house' ? [['Building type', T_TYPES[tType()].label]] : []).concat([['Thermal images captured by', $('flyer').value]]).concat(writerTxt ? [['Report prepared by', writerTxt]] : [])));
   cover.push(new D.Paragraph({ pageBreakBefore: true, children: [] }));
 
   // Summary
@@ -641,6 +668,7 @@ async function buildDoc(){
   body.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [cw, cw, W - 2 * cw], rows: [new D.TableRow({ children: [stat(inv, 'Investigate', RED), stat(mon, 'Monitor', AMBER), stat(inf, 'For information', MID)] })] }));
   body.push(new D.Paragraph({ spacing: { before: 200, after: 60 }, children: [t('Overall result:  ', { bold: true, color: MID }), t(F.overall, { bold: true })] }));
   body.push(new D.Paragraph({ spacing: { before: 0, after: 120 }, children: [t('Survey conditions:  ', { bold: true, color: MID }), t(c.verdict, { bold: true, color: c.verdict === 'Limited' ? RED : (c.verdict === 'Suitable' ? GREEN : AMBER) })] }));
+  if(tType() !== 'house') body.push(p('This survey covers the roof of the ' + T_TYPES[tType()].label.toLowerCase() + ' at the address above. Flat membrane and sheeted roofs on larger buildings can hold water a long way from where it gets in, so every finding below is a place to check, not a confirmed leak.'));
   F.summary.split(/\n+/).filter(Boolean).forEach(function(par){ body.push(p(par)); });
   if(F.nextSteps.trim() || inv){ body.push(h2('Recommended next steps')); F.nextSteps.split(/\n+/).filter(Boolean).forEach(function(par){ body.push(p(par)); });
     if(inv && F.nextSteps.indexOf('Hold off') < 0) body.push(p('Before spending money: ' + HOLD_OFF.charAt(0).toLowerCase() + HOLD_OFF.slice(1), { bold: true })); }

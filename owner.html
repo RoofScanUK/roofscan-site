@@ -356,6 +356,8 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
       <span class="navlbl">Business</span>
       <button role="tab" data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>Team<span class="tb" id="tb-team"></span></button>
       <button role="tab" data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6.5A4 4 0 0 0 9 9v9M6 13h7M6 18h11"/></svg>Money<span class="tb" id="tb-money"></span></button>
+      <!-- STUDIO TAB (20 Dec 2026): Video studio, drawn by owner-studio.js -->
+      <button role="tab" data-tab="studio"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></svg>Studio<span class="tb" id="tb-studio"></span></button>
       <span class="navgap" aria-hidden="true"></span>
       <button role="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.1-1.2L14.2 3h-4.4l-.3 2.7a7 7 0 0 0-2.1 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.1 1.2l.3 2.7h4.4l.3-2.7a7 7 0 0 0 2.1-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>Settings<span class="navx">&nbsp;and health</span></span><span class="tb" id="tb-settings"></span></button>
     </nav>
@@ -510,6 +512,9 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
         <section><div class="lbl"><span>Trade accounts: monthly invoicing</span><span class="small"><input type="month" id="tm-month" class="dt" data-rs-nosave onchange="loadTradeMonth()" aria-label="Month to show"></span></div><div class="box pad" id="trade-month"><span class="muted small">Loading…</span></div></section>
       </div>
     </div>
+
+    <!-- STUDIO TAB (20 Dec 2026): scripts, videos, posts, ideas and remakes. Everything inside is drawn by owner-studio.js. -->
+    <div class="panel" data-panel="studio" hidden><div id="studio-root"></div></div>
 
     <div class="panel" data-panel="settings" hidden>
       <!-- System health (21 Nov 2026): every check /owner/health returns, one row each, problems first. Read only. -->
@@ -1694,7 +1699,7 @@ function tmCsv(i){
 
 // ═══ Tabs, badges and the Today view ═══
 // Today only shows sections that have something waiting; the badges on each tab say where action is needed.
-const TABS=['today','team','jobs','quotes','money','settings'];
+const TABS=['today','team','jobs','quotes','money','studio','settings'];   // studio: STUDIO TAB (20 Dec 2026)
 function showTab(name){
   if(!TABS.includes(name)) name='today';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
@@ -2272,7 +2277,7 @@ document.querySelectorAll('#jf button').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('[data-jf-sec]').forEach(s=>{s.hidden=s.dataset.jfSec!==b.dataset.jf;});
 }));
 // page title and date line in the header
-var OWN_TITLES={today:'Today',jobs:'Jobs',quotes:'Quotes',team:'Team',money:'Money',settings:'Settings and health'};
+var OWN_TITLES={today:'Today',jobs:'Jobs',quotes:'Quotes',team:'Team',money:'Money',studio:'Video studio',settings:'Settings and health'};
 function ownTitle(name){
   if(!name){const on=document.querySelector('#tabs button.on');name=on?on.dataset.tab:'today';}
   const t=OWN_TITLES[name]||'Today'; if($('pg-title').textContent!==t)$('pg-title').textContent=t;
@@ -2413,6 +2418,7 @@ window.RS_REFRESH={
 </script>
 <script src="app-refresh.js?v=20261216b" defer></script>
 <script src="push-notify.js" defer></script>
+<script src="owner-studio.js?v=20261220a" defer></script>
 <script src="token-renew.js" data-keys="rs_owner_token"></script>
 </body>
 </html>

@@ -56,6 +56,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 .photo-area{border:2px dashed #DEDACE;border-radius:4px;background:#F8FAFC;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:160px;cursor:pointer;position:relative;overflow:hidden;}
 .photo-area:hover{border-color:#2E75B6;background:#EBF4FF;}
 .photo-area.has-photo{border-style:solid;border-color:#2F6B4F;}
+.photo-area.before-area{min-height:110px;}
 .mark-btn{display:none;width:100%;margin-top:6px;background:#fff;color:#C0392B;border:1px solid #E6B0AA;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
 .mark-btn.on{display:block;}
 .mark-btn.ai{background:#FDF2E9;border-color:#E67E22;color:#A04000;}
@@ -373,6 +374,12 @@ html.rp-allmode .autosave-bar{display:none !important;}
         <div class="field"><label>Approx. age</label><input type="text" id="roofAge" placeholder="e.g. 40-50 yrs"></div>
         <div class="field"><label>Inspector</label><input type="text" id="inspector" placeholder="Your name"></div>
       </div>
+      <!-- BUILDING TYPE (22 Dec 2026): picks the checklist. Filled from the job; the writer can change it. -->
+      <div class="field-row cols-2" id="rsBTypeRow">
+        <div class="field"><label for="rsBType">Building type</label><select id="rsBType" onchange="rsTypePicked()"><option value="house">House</option><option value="flats">Flats and blocks</option><option value="office">Office</option><option value="warehouse">Commercial warehouse</option><option value="industrial">Industrial unit</option></select></div>
+        <div class="field" id="rsRepairWrap"><label>Repair check</label><label style="display:flex;gap:8px;align-items:center;font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;color:#1C2B4A;cursor:pointer;"><input type="checkbox" id="rsRepairAreas" onchange="rsTypePicked()"> Repaired areas only</label></div>
+      </div>
+      <div id="rsBTypeNote" style="display:none;font-size:11.5px;color:#6B7A8D;margin:-6px 0 12px;line-height:1.4;"></div>
       <div class="field-row cols-1">
         <div class="field" id="atrec-field"><label>Airtable Job Record ID <span style="font-weight:400;opacity:0.6;">(optional: auto-saves RoofScore)</span></label><input type="text" id="atRecordId" placeholder="recXXXXXXXXXXXXXXXX" style="font-family:monospace;font-size:13px;"></div>
       </div>
@@ -747,6 +754,11 @@ var FINDING_PHRASES = {
   ancillary: ["Aerial bracket loose","Satellite dish misaligned","No visible defects"]
 };
 function injectFindingsChips(key, ref){
+  if(RS_BTYPE !== 'house' || RS_RAREAS){   // BUILDING TYPES: each type has its own quick-tap chips (none for repaired areas)
+    var tph = RS_RAREAS ? [] : rsTypeChips(ref);
+    if(!tph.length) return '';
+    return '<div class="findings-chips" style="margin-bottom:10px;">' + tph.map(function(p){ return '<button type="button" class="finding-chip" style="background:#EBF4FF;color:#1C2B4A;border:1px solid #D0DBE8;" onclick="event.stopPropagation();appendFindingChip(\''+key+'\',\''+p.replace(/'/g,"\\'")+'\')">'+p+'</button>'; }).join('') + '</div>';
+  }
   var sec = 'chimneys';
   if(ref && ref.indexOf('2.2')===0) sec='coverings';
   else if(ref && ref.indexOf('2.3')===0) sec='rainwater';
@@ -791,6 +803,265 @@ var SECTIONS=[
     {ref:"2.4.2",title:"Solar panels & roof-mounted equipment"}
   ]}
 ];
+// ═══ BUILDING TYPES AND REPAIRED AREAS ONLY (22 Dec 2026, Takhy Ndiaye Marrero chose to start this build) ═══
+// One checklist per building type. House is the checklist above, UNCHANGED (weights 25/40/25/10). The other types have
+// their own checklists and RoofScore weights. Their weights are DRAFTS: PLACEHOLDER, they need Takhy Ndiaye Marrero's
+// sign-off before use (see RS_TYPE_WEIGHTS_DRAFT). Ratings and points are the same for every type (9 / 5.5 / 2).
+// "Repaired areas only" (repair check product, FOUR IDEAS) swaps the checklist for a list of repaired areas, with no RoofScore.
+// Old saved drafts have no building type and open as House, exactly as before.
+var RS_TYPE_WEIGHTS_DRAFT = true;   // PLACEHOLDER: set to false once Takhy Ndiaye Marrero has signed off the weights below
+// PLACEHOLDER (22 Dec 2026): legal wording, needs Takhy Ndiaye Marrero's yes before it goes live.
+var RS_ASBESTOS_LINE = 'Fibre cement sheeting: may contain asbestos; not sampled or tested; a licensed survey is needed before any work.';
+var RS_REPAIR_SCOPE = 'This report covers only the areas listed. The rest of the roof was not inspected.';
+var RS_SHEET_CHIPS = {
+  cov: ['Cut edge corrosion','Loose or missing fixings','Lap sealant failed','Surface coating worn','No visible defects'],
+  light: ['Rooflight cracked','Rooflight discoloured','Fragile area unprotected','No visible defects'],
+  drain: ['Gutter blocked with debris','Standing water','Outlet blocked','Gutter lining split','No visible defects'],
+  plant: ['Fan housing corroded','Plant fixings loose','Cable or pipe damage','No visible defects'],
+  flat: ['Membrane split','Blistering','Lap lifting','Ponding','Upstand detached','No visible defects'],
+  edge: ['Coping joint open','Coping loose','Parapet cracked','Vegetation growth','No visible defects']
+};
+var RS_COMMERCIAL_ZONES = ['Main roof','North side','East side','South side','West side','Ridge and flashings','Rooflights','Valley or box gutter','Parapet and edges','Plant area','Roof access','Top-down / overview','Other / not sure'];
+var RS_FLATS_ZONES = ['Main roof','Pitched roof areas','Flat roof areas','Parapet and edges','Plant and lift motor room','Roof access hatch','Outlets and box gutters','Aerials and satellites','North side','East side','South side','West side','Top-down / overview','Other / not sure'];
+var RS_SHEETED = [
+  {id:"wh_cov",title:"2.1 - Roof sheeting",doc:"Roof Sheeting",short:"Sheeting",chips:'cov',desc:"The observations below relate to the main roof sheeting, its fixings, laps, ridges and flashings.",lim:"Sheeting was inspected by drone only. Fixings and laps were judged from the air; no one walked on the roof.",obs:[
+    {ref:"2.1.1",title:"Profiled metal sheeting (cut edge corrosion, fixings, laps)"},
+    {ref:"2.1.2",title:"Fibre cement sheeting",asb:true},
+    {ref:"2.1.3",title:"Ridges and flashings"}]},
+  {id:"wh_light",title:"2.2 - Rooflights and fragile areas",doc:"Rooflights and Fragile Areas",short:"Rooflights",chips:'light',desc:"Rooflights and other fragile areas seen from the air.",lim:"Whether a surface is fragile cannot be confirmed from the air. Treat every rooflight and sheet as fragile until checked.",obs:[
+    {ref:"2.2.1",title:"Rooflights and fragile areas"}]},
+  {id:"wh_drain",title:"2.3 - Gutters",doc:"Gutters",short:"Gutters",chips:'drain',desc:"Valley and box gutters carry the water from large roof areas and are a common source of leaks.",lim:"Gutters were not observed under live rainfall.",obs:[
+    {ref:"2.3.1",title:"Valley gutters"},
+    {ref:"2.3.2",title:"Box gutters"}]},
+  {id:"wh_plant",title:"2.4 - Roof equipment",doc:"Roof Equipment",short:"Equipment",chips:'plant',desc:"Equipment fixed to or through the roof.",lim:null,obs:[
+    {ref:"2.4.1",title:"Extract fans and plant"},
+    {ref:"2.4.2",title:"Solar arrays"}]}
+];
+var RS_SHEETED_MAP = {2:"2.1.3",4:"2.1.3",5:"2.1.1",6:"2.1.3",7:"2.4.1",8:"2.3.2",10:"2.3.2",11:"2.4.1",14:"2.3.1",15:"2.1.1",16:"2.2.1",17:"2.3.2",18:"2.4.2"};
+var RS_TYPES = {
+  house: { label:'House', sections: SECTIONS, weights: {chimneys:25, coverings:40, rainwater:25, ancillary:10} },
+  flats: { label:'Flats and blocks', zones: RS_FLATS_ZONES, assumeRoof: '',
+    weights: {fl_cov:40, fl_edge:20, fl_drain:25, fl_plant:15},   // PLACEHOLDER weights, need sign-off
+    fromHouse: {2:"2.1.3",4:"2.1.1",5:"2.1.1",8:"2.3.2",10:"2.3.2",11:"2.4.3",14:"2.1.3",15:"2.1.2",17:"2.3.1",18:"2.4.1"},
+    sections: [
+      {id:"fl_cov",title:"2.1 - Roof coverings and flat roof membranes",doc:"Roof Coverings and Flat Roof Membranes",short:"Coverings",chips:'flat',desc:"The observations below relate to the roof coverings, flat roof membranes and their upstands.",lim:null,obs:[
+        {ref:"2.1.1",title:"Pitched roof coverings (slates or tiles)"},
+        {ref:"2.1.2",title:"Flat roof membranes (covering, laps and seams)"},
+        {ref:"2.1.3",title:"Upstands and skirtings"}]},
+      {id:"fl_edge",title:"2.2 - Parapets, copings and edges",doc:"Parapets, Copings and Edges",short:"Edges",chips:'edge',desc:"Parapet walls, copings and the roof edges.",lim:"Fall protection is recorded as seen only. This report does not assess whether it is safe or compliant.",obs:[
+        {ref:"2.2.1",title:"Parapet walls"},
+        {ref:"2.2.2",title:"Copings and capping"},
+        {ref:"2.2.3",title:"Fall protection seen (observation only)"}]},
+      {id:"fl_drain",title:"2.3 - Rainwater outlets and box gutters",doc:"Rainwater Outlets and Box Gutters",short:"Drainage",chips:'drain',desc:"Outlets and box gutters drain large flat areas; a blocked outlet can hold water on the roof.",lim:"Drainage was not observed under live rainfall.",obs:[
+        {ref:"2.3.1",title:"Rainwater outlets"},
+        {ref:"2.3.2",title:"Box gutters and gutters"}]},
+      {id:"fl_plant",title:"2.4 - Plant, access and roof equipment",doc:"Plant, Access and Roof Equipment",short:"Plant",chips:'plant',desc:"Communal plant, access hatches and equipment on the roof, seen from the outside only.",lim:"Plant rooms and lift motor rooms were seen from the outside only.",obs:[
+        {ref:"2.4.1",title:"Communal plant and lift motor rooms (from the outside)"},
+        {ref:"2.4.2",title:"Roof access hatches"},
+        {ref:"2.4.3",title:"Aerials and satellite clusters"}]}
+    ] },
+  office: { label:'Office', zones: RS_COMMERCIAL_ZONES, assumeRoof: '',
+    weights: {of_cov:40, of_edge:15, of_drain:25, of_plant:20},   // PLACEHOLDER weights, need sign-off
+    fromHouse: {2:"2.1.2",4:"2.1.1",5:"2.1.1",8:"2.3.2",10:"2.3.2",11:"2.4.2",14:"2.1.2",15:"2.1.1",16:"2.4.1",17:"2.3.1",18:"2.4.2"},
+    sections: [
+      {id:"of_cov",title:"2.1 - Roof covering",doc:"Roof Covering",short:"Covering",chips:'flat',desc:"The observations below relate to the main roof membrane or sheeting.",lim:null,obs:[
+        {ref:"2.1.1",title:"Membrane or sheeting (general condition)"},
+        {ref:"2.1.2",title:"Laps, seams and upstands"}]},
+      {id:"of_edge",title:"2.2 - Parapets and copings",doc:"Parapets and Copings",short:"Edges",chips:'edge',desc:"Parapet walls, copings and the roof edges.",lim:"Edge protection is recorded as seen only. This report does not assess whether it is safe or compliant.",obs:[
+        {ref:"2.2.1",title:"Parapet walls"},
+        {ref:"2.2.2",title:"Copings and capping"},
+        {ref:"2.2.3",title:"Edge protection seen (observation only)"}]},
+      {id:"of_drain",title:"2.3 - Outlets and drainage",doc:"Outlets and Drainage",short:"Drainage",chips:'drain',desc:"Outlets, siphonic drainage and gutters carry water off the roof.",lim:"Drainage was not observed under live rainfall.",obs:[
+        {ref:"2.3.1",title:"Outlets and siphonic drainage"},
+        {ref:"2.3.2",title:"Gutters and box gutters"}]},
+      {id:"of_plant",title:"2.4 - Rooflights and plant",doc:"Rooflights and Plant",short:"Plant",chips:'plant',desc:"Rooflights, plant and HVAC equipment on the roof.",lim:null,obs:[
+        {ref:"2.4.1",title:"Rooflights"},
+        {ref:"2.4.2",title:"Plant and HVAC equipment on the roof"}]}
+    ] },
+  warehouse: { label:'Commercial warehouse', zones: RS_COMMERCIAL_ZONES, assumeRoof: '', sheeted: true,
+    weights: {wh_cov:45, wh_light:15, wh_drain:30, wh_plant:10},   // PLACEHOLDER weights, need sign-off
+    fromHouse: RS_SHEETED_MAP, sections: RS_SHEETED },
+  industrial: { label:'Industrial unit', zones: RS_COMMERCIAL_ZONES, assumeRoof: '', sheeted: true,
+    weights: {wh_cov:45, wh_light:15, wh_drain:30, wh_plant:10},   // PLACEHOLDER weights, need sign-off
+    fromHouse: RS_SHEETED_MAP, sections: RS_SHEETED }
+};
+var RS_TYPE_ORDER = ['house','flats','office','warehouse','industrial'];
+var RS_BTYPE = 'house', RS_RAREAS = false;
+var RS_REPAIR_SECTION = {id:"repair",title:"2.1 - Repaired areas",doc:"Repaired Areas",short:"Areas",desc:"Only the areas listed below were inspected. Each one shows the photo from the earlier report (if there was one) beside the photo from this inspection.",lim:"This check covers the listed areas only. The rest of the roof was not inspected.",obs:[]};
+var _rsHouse = null;   // the house globals, kept the first time the type changes
+// Maps a job's Building Type (or Property Type text) to a type key. Anything not clearly another type is a House.
+function rsTypeKey(v){
+  var s = String(v == null ? '' : v).toLowerCase().trim();
+  if(!s) return '';
+  for(var i = 0; i < RS_TYPE_ORDER.length; i++){ var k = RS_TYPE_ORDER[i]; if(s === k || s === RS_TYPES[k].label.toLowerCase()) return k; }
+  if(/\boffice/.test(s)) return 'office';
+  if(/\bflats?\b|block|apartment|maisonette/.test(s)) return 'flats';
+  if(/warehouse/.test(s)) return 'warehouse';
+  if(/industrial|factory|\bunit\b/.test(s)) return 'industrial';
+  return 'house';
+}
+function rsTypeLabel(){ return RS_TYPES[RS_BTYPE] ? RS_TYPES[RS_BTYPE].label : 'House'; }
+function rsHasWork(){
+  return Object.keys(state).some(function(k){ var s = state[k]; return s && (s.status || s.photoB64 || s.beforeB64); })
+    || [].some.call(document.querySelectorAll('[id^="obstext_"],[id^="reason_"],[id^="rname_"]'), function(el){ return el.value.trim(); });
+}
+// Puts every photo attached to the checklist back in Set aside, so nothing is lost when the checklist changes.
+function rsPhotosToSetAside(){
+  Object.keys(state).forEach(function(k){
+    var s = state[k]; if(!s) return;
+    var back = function(b64, file, name){ if(!b64) return; var f = file || null; if(f && name) f._ct = true;
+      bpAddExtra(f, { base64: b64, thumbUrl: 'data:image/jpeg;base64,' + b64, file: f, hash: (f && f._hash) || null }, 'Moved when the report type changed', '', s.zone || ''); };
+    back(s.photoB64, s.photoFile, s.photoName);
+    (s.more || []).forEach(function(m){ if(m.proc) back(m.proc.base64, m.proc.file, m.name); });
+    back(s.beforeB64, s.beforeFile, s.beforeName);
+  });
+}
+// Changes the checklist. opts.silent: no question (job load, draft restore). Returns false if the writer said no.
+function rsApplyType(t, rareas, opts){
+  opts = opts || {};
+  t = RS_TYPES[t] ? t : 'house'; rareas = !!rareas;
+  if(!_rsHouse) _rsHouse = { cats: BP_CATS, prompt: BP_CLASSIFY_PROMPT, zones: BP_ZONES, cells: (document.querySelector('.rs-breakdown') || {}).innerHTML };
+  var same = t === RS_BTYPE && rareas === RS_RAREAS;
+  if(!same && !opts.silent && rsHasWork() && !window.confirm('Change the report to ' + (rareas ? 'repaired areas only (' + RS_TYPES[t].label + ')' : RS_TYPES[t].label) + '? The checklist starts again: ratings, notes and reasons are cleared and attached photos go back to Set aside.')){ rsSyncTypeUI(); return false; }
+  if(!same || opts.force){
+    if(!same) rsPhotosToSetAside();
+    RS_BTYPE = t; RS_RAREAS = rareas;
+    var T = RS_TYPES[t];
+    SECTIONS = rareas ? [RS_REPAIR_SECTION] : T.sections;
+    RS_SECTION_WEIGHTS = rareas ? {} : T.weights;
+    BP_ZONES = T.zones || _rsHouse.zones;
+    rsBuildCats();
+    state = {}; bpRefHashes = {};
+    var c = document.getElementById('sectionsContainer'); if(c) c.innerHTML = '';
+    renderSections();
+    rsRenderScoreCells();
+    if(typeof bpRefreshExtraOptions === 'function') bpRefreshExtraOptions();
+    _rsAiLine = ''; _rsAiPending = ''; rsRenderAiLine();
+    var rt = document.getElementById('roofType');
+    if(rt && rt.dataset.roofTypeIsAssumed === 'true') rt.value = (t === 'house') ? 'Pitched' : '';
+    updateDashboard();
+  }
+  rsSyncTypeUI();
+  if(!opts.silent) autoSaveReport();
+  return true;
+}
+// Photo sorting follows the type: its own list for the AI (overview is always 12 and unsure 13, as for a House), and the
+// house categories already saved by the flyer's upload page are mapped onto this type's checklist.
+function rsBuildCats(){
+  if(RS_BTYPE === 'house' && !RS_RAREAS){ BP_CATS = _rsHouse.cats; BP_CLASSIFY_PROMPT = _rsHouse.prompt; return; }
+  var items = []; if(!RS_RAREAS) SECTIONS.forEach(function(s){ s.obs.forEach(function(o){ items.push({ ref:o.ref, secId:s.id, title:o.title }); }); });
+  var cats = [];
+  for(var i = 0; i < 11; i++) cats.push(items[i] ? { ref: items[i].ref, secId: items[i].secId } : { ref:null, label: RS_RAREAS ? 'Repair check: attach to a repaired area' : 'Unsure: needs review' });
+  cats.push({ ref:null, label:'Overview / general shot' }, { ref:null, label: RS_RAREAS ? 'Repair check: attach to a repaired area' : 'Unsure: needs review' });
+  BP_CATS = cats;
+  BP_CLASSIFY_PROMPT = "You are triaging a photo from a UK drone roof inspection of a " + rsTypeLabel().toLowerCase() + (RS_RAREAS ? " (a check of repaired areas only)" : "") + ". Reply in EXACTLY this format, nothing else: <number>||<note>\n" +
+    "Where <number> is the single best-matching category:\n" +
+    items.map(function(it, i){ return (i + 1) + ". " + it.title + "\n"; }).join('') +
+    "12. Overview / general shot (a wide-angle photo of the whole roof or building, not a specific element)\n" +
+    "13. Unsure - none of the above clearly fit\n" +
+    "And <note> is ONE short factual sentence describing exactly what's visible. If you can count the defects, give the number in words and figures (e.g. \"Two (2) loose fixings along the lap.\"). If nothing notable is visible, use the word NONE instead of a sentence. Do not guess at severity or invent detail you cannot see. Never say a material contains asbestos.";
+}
+// A category saved by the flyer's upload page (house numbering 1-18) as a place on this type's checklist.
+function rsCatFromHouse(n){
+  var idx = Math.min(Math.max((n || 13) - 1, 0), 17);
+  if(RS_BTYPE === 'house' && !RS_RAREAS) return BP_CATS[Math.min(idx, BP_CATS.length - 1)];
+  if(n === 12) return { ref:null, label:'Overview / general shot' };
+  var label = RS_RAREAS ? 'Repair check: attach to a repaired area' : 'Unsure: needs review';
+  if(RS_RAREAS) return { ref:null, label: label };
+  var ref = (RS_TYPES[RS_BTYPE].fromHouse || {})[n];
+  var sec = ref ? SECTIONS.filter(function(s){ return ref.indexOf(s.title.slice(0, 3)) === 0; })[0] : null;
+  return ref && sec ? { ref: ref, secId: sec.id } : { ref:null, label: label };
+}
+// RoofScore section cells: House keeps its four fixed cells; other types get one cell per section.
+function rsRenderScoreCells(){
+  var box = document.querySelector('.rs-breakdown'); if(!box || !_rsHouse) return;
+  var card = document.querySelector('.rs-card'), mv = document.getElementById('rs-movers');
+  if(card) card.style.display = RS_RAREAS ? 'none' : '';
+  if(mv && RS_RAREAS){ mv.style.display = 'none'; }
+  if(RS_BTYPE === 'house' && !RS_RAREAS){ box.innerHTML = _rsHouse.cells; return; }
+  box.innerHTML = SECTIONS.map(function(s){ return '<div class="rs-cell"><div class="rs-cell-label">' + s.short + '</div><div class="rs-cell-score" id="rs-' + s.id + '" style="color:rgba(255,255,255,0.3);">-</div></div>'; }).join('');
+}
+function rsSyncTypeUI(){
+  var sel = document.getElementById('rsBType'); if(sel) sel.value = RS_BTYPE;
+  var cb = document.getElementById('rsRepairAreas'); if(cb) cb.checked = RS_RAREAS;
+  var note = document.getElementById('rsBTypeNote');
+  if(note){
+    var bits = [];
+    if(RS_RAREAS) bits.push('Repaired areas only: list each repaired area below. There is no RoofScore, and the report says the rest of the roof was not inspected.');
+    else if(RS_BTYPE !== 'house'){
+      var w = RS_TYPES[RS_BTYPE].weights;
+      bits.push('RoofScore weights for this type: ' + SECTIONS.map(function(s){ return s.doc + ' ' + w[s.id] + '%'; }).join(', ') + '.' + (RS_TYPE_WEIGHTS_DRAFT ? ' DRAFT: waiting for Takhy Ndiaye Marrero\'s sign-off.' : ''));
+      if(RS_TYPES[RS_BTYPE].sheeted) bits.push('Fibre cement: the report adds a fixed asbestos line (wording waiting for sign-off).');
+    }
+    note.textContent = bits.join(' ');
+    note.style.display = bits.length ? 'block' : 'none';
+  }
+  // Writers: the repaired-areas switch only shows on a repaired-areas job, and once on it stays on.
+  if(cb){ cb.disabled = CT_MODE && RS_REPAIR === 'areas' && RS_RAREAS; var wrap = document.getElementById('rsRepairWrap'); if(wrap) wrap.style.display = (CT_MODE && RS_REPAIR !== 'areas') ? 'none' : ''; }
+}
+function rsTypePicked(){
+  var sel = document.getElementById('rsBType'), cb = document.getElementById('rsRepairAreas');
+  rsApplyType(sel ? sel.value : 'house', cb ? cb.checked : false);
+}
+// Repaired area rows: name, location on the roof, before photo (earlier report), new photo, rating and reason.
+function rsZoneOpts(cur){ return '<option value="">Where on the roof?</option>' + (BP_ZONES || []).map(function(z){ return '<option' + (z === cur ? ' selected' : '') + '>' + z + '</option>'; }).join(''); }
+function rsRepairFields(key){
+  return '<div class="field-row cols-2" style="margin:0 0 10px;">'
+    + '<div class="field"><label for="rname_' + key + '">Repaired area</label><input type="text" id="rname_' + key + '" maxlength="80" placeholder="e.g. Rear valley re-lined" oninput="rsRepairName(\'' + key + '\')"></div>'
+    + '<div class="field"><label for="rloc_' + key + '">Location on the roof</label><select id="rloc_' + key + '" onchange="autoSaveReport()">' + rsZoneOpts('') + '</select></div></div>'
+    + '<div class="field" style="margin:0 0 10px;"><label>Before photo (from the earlier RoofScan report, if there is one)</label>'
+    + '<div class="photo-area before-area" id="before_' + key + '"><input type="file" accept="image/*" onchange="rsBeforePhoto(\'' + key + '\',this)">'
+    + '<div class="upload-hint" style="display:flex;flex-direction:column;align-items:center;padding:.6rem;pointer-events:none;"><div class="upload-text">Add the before photo<strong>optional</strong></div></div>'
+    + '<button class="photo-remove" onclick="rsRemoveBefore(\'' + key + '\',event)">&times;</button></div></div>';
+}
+function rsRepairName(key){
+  var el = document.getElementById('rname_' + key), b = document.getElementById('obsblock_' + key);
+  var t = b && b.querySelector('.obs-title-text'); if(t) t.textContent = rsCleanLine(el.value, 80) || 'Repaired area';
+  autoSaveReport();
+}
+function rsShowBefore(key){
+  var area = document.getElementById('before_' + key); if(!area) return;
+  var s = state[key] || {}, img = area.querySelector('img.preview'), hint = area.querySelector('.upload-hint');
+  if(s.beforeB64){ if(!img){ img = document.createElement('img'); img.className = 'preview'; area.insertBefore(img, area.firstChild); } img.src = 'data:image/jpeg;base64,' + s.beforeB64; area.classList.add('has-photo'); if(hint) hint.style.display = 'none'; }
+  else { if(img) img.remove(); area.classList.remove('has-photo'); if(hint) hint.style.display = 'flex'; }
+}
+function rsBeforePhoto(key, input){
+  var file = input.files && input.files[0]; if(!file) return;
+  compressImage(file, function(b64){ state[key] = state[key] || {}; state[key].beforeB64 = b64; delete state[key].beforeName; delete state[key].beforeFile; rsShowBefore(key); autoSaveReport(); });
+}
+function rsSetBefore(key, proc, name){ state[key] = state[key] || {}; state[key].beforeB64 = proc.base64; state[key].beforeFile = proc.file || null; if(name) state[key].beforeName = name; else delete state[key].beforeName; rsShowBefore(key); }
+function rsRemoveBefore(key, e){ if(e) e.stopPropagation(); var s = state[key]; if(s){ delete s.beforeB64; delete s.beforeName; delete s.beforeFile; } var a = document.getElementById('before_' + key); var fi = a && a.querySelector('input[type=file]'); if(fi) fi.value = ''; rsShowBefore(key); if(typeof ctSaveSoon === 'function') ctSaveSoon(); autoSaveReport(); }
+function rsRepairData(key){
+  var n = document.getElementById('rname_' + key), l = document.getElementById('rloc_' + key);
+  return { name: n ? rsCleanLine(n.value, 80) : '', loc: l ? l.value : '' };
+}
+function rsRepairCollect(){ var o = {}; document.querySelectorAll('[id^="rname_"]').forEach(function(el){ var k = el.id.slice(6), d = rsRepairData(k); if(d.name || d.loc) o[k] = d; }); return o; }
+function rsRepairRestore(o){
+  if(!o || typeof o !== 'object') return;
+  Object.keys(o).forEach(function(k){ var d = o[k] || {};
+    var n = document.getElementById('rname_' + k); if(n && typeof d.name === 'string'){ n.value = rsCleanLine(d.name, 80); var b = document.getElementById('obsblock_' + k), t = b && b.querySelector('.obs-title-text'); if(t) t.textContent = n.value || 'Repaired area'; }
+    var l = document.getElementById('rloc_' + k); if(l && typeof d.loc === 'string'){ if(d.loc && ![].some.call(l.options, function(op){ return op.value === d.loc; })){ var op = document.createElement('option'); op.textContent = d.loc; l.appendChild(op); } l.value = d.loc; }
+  });
+}
+// Makes sure repaired-area rows exist for every saved key (repair_0, repair_1, ...).
+function rsEnsureRepairRows(keys){
+  var body = document.getElementById('secbody_repair'); if(!body) return;
+  var max = -1; keys.forEach(function(k){ var m = /^repair_(\d+)$/.exec(k); if(m) max = Math.max(max, +m[1]); });
+  while(body.querySelectorAll("[data-sec='repair']").length <= max && body.querySelectorAll("[data-sec='repair']").length < 40) addObservation('repair', body);
+}
+// Export check for repaired areas only: every area needs a name and a rating.
+function rsRepairProblems(){
+  if(!RS_RAREAS) return [];
+  var out = [], blocks = document.querySelectorAll("[data-sec='repair']");
+  if(!blocks.length) return ['Add at least one repaired area.'];
+  blocks.forEach(function(b, i){ var k = b.id.replace('obsblock_', ''), d = rsRepairData(k), st = state[k] && state[k].status;
+    if(!d.name) out.push('Area ' + (i + 1) + ' has no name.'); if(!st) out.push('Area ' + (i + 1) + ' has no rating.'); });
+  return out;
+}
+function rsTypeChips(ref){
+  var sec = SECTIONS.filter(function(s){ return ref && ref.indexOf(s.title.slice(0, 3)) === 0; })[0];
+  return sec && sec.chips ? (RS_SHEET_CHIPS[sec.chips] || []) : [];
+}
 var PRIORITIES=["Immediate","Within 3 months","Within 12 months","Medium-term (1-5 years)","Long-term (post 5 years)","Record & monitor","N/A"];
 var STATUS_OPTS=["Repair required","Monitor","Satisfactory"];
 var state={},conditionIdx=2;
@@ -850,7 +1121,8 @@ function collectDraftFields(){
     maintenance: _draftFieldVal('maintenance'), notSeen: _draftFieldVal('notSeen'), conditionIdx: conditionIdx, storm: rsStormCollect(),
     measJob: _draftFieldVal('measJob'), measArea: _draftFieldVal('measArea'), measMethod: _draftFieldVal('measMethod'),
     condTime: _draftFieldVal('condTime'), condWeather: _draftFieldVal('condWeather'), condDrone: _draftFieldVal('condDrone'), condExtent: _draftFieldVal('condExtent'),
-    state: slimState, obsText: obsText, reasons: rsCollectReasons(), rsAiLine: _rsAiLine || ''
+    state: slimState, obsText: obsText, reasons: rsCollectReasons(), rsAiLine: _rsAiLine || '',
+    buildingType: RS_BTYPE, repairAreas: RS_RAREAS, repairs: rsRepairCollect()
   };
 }
 
@@ -901,6 +1173,9 @@ function checkForDraft(){
 function resumeReport(){
   var draft = _pendingDraft;
   if(!draft) return;
+  // BUILDING TYPES: a draft with no building type is a House draft (everything saved before 22 Dec 2026).
+  rsApplyType(rsTypeKey(draft.buildingType) || 'house', !!draft.repairAreas, { silent: true });
+  if(RS_RAREAS) rsEnsureRepairRows(Object.keys(draft.state || {}).concat(Object.keys(draft.repairs || {})));
   if(rsIsOldDraft(draft)){
     // Move added items past the new standard ones (they are only kept if that box exists, as before).
     var mv = function(k){ var m = /^(chimneys|coverings|rainwater|ancillary)_(\d+)$/.exec(k); if(!m) return k; var old = RS_OLD_LAYOUT[m[1]], i = +m[2]; return i >= old ? m[1] + '_' + (i + rsStdCount(m[1]) - old) : k; };
@@ -937,6 +1212,7 @@ function resumeReport(){
     });
   }
   rsRestoreReasons(draft.reasons);   // drafts saved before 22 Dec 2026 have no reasons: nothing to put back
+  rsRepairRestore(draft.repairs);
   _rsAiLine = rsCleanLine(draft.rsAiLine);
   updateDashboard();
   calculateRoofScore();
@@ -1087,6 +1363,8 @@ function makeObsEl(secId,idx,ref,title,removable){
   state[key]=state[key]||{status:null};
   var div=document.createElement("div");
   div.className="obs-block";div.id="obsblock_"+key;div.setAttribute("data-sec",secId);
+  var _std=null;SECTIONS.forEach(function(sx){if(sx.id===secId&&sx.obs[idx]&&!removable)_std=sx.obs[idx];});
+  if(_std&&_std.asb)div.setAttribute("data-asb","1");
   var sopts=STATUS_OPTS.map(function(s){return'<option value="'+s+'">'+s+'</option>';}).join("");
   var popts=PRIORITIES.map(function(p){return'<option value="'+p+'">'+p+'</option>';}).join("");
   div.innerHTML='<div class="obs-header" onclick="toggleObs(\''+key+'\')">'
@@ -1098,6 +1376,8 @@ function makeObsEl(secId,idx,ref,title,removable){
     +'<span class="chevron" id="chev_'+key+'">&#9660;</span>'
     +'</div>'
     +'<div id="obsbody_'+key+'" class="obs-body">'
+    +(secId==="repair"?rsRepairFields(key):"")
+    +(_std&&_std.asb?'<div class="asb-note" style="margin:0 0 10px;padding:6px 10px;background:#FFF8F0;border-left:3px solid #E67E22;font-size:12px;color:#7A4A12;">'+RS_ASBESTOS_LINE+' (printed in the report)</div>':"")
     +injectFindingsChips(key,ref)
     +'<div class="obs-layout">'
     +'<div>'
@@ -1119,7 +1399,7 @@ function makeObsEl(secId,idx,ref,title,removable){
     +'</div>'
     +'<div class="field reason-field" id="reasonwrap_'+key+'"><label for="reason_'+key+'">Reason <span class="reason-count" id="reasoncount_'+key+'"></span><span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;"> (one line: what, how many, where. Needed for Repair required and Monitor)</span></label><input type="text" id="reason_'+key+'" maxlength="'+RS_REASON_MAX+'" placeholder="e.g. Slipped slate, 3 found, front slope" oninput="rsReasonInput(\''+key+'\')"></div>'
     +'<div class="field" style="flex:1;"><label>What can you see? <span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;">(write naturally: AI will polish before generating)</span></label>'
-    +'<div class="field-with-voice"><textarea id="obstext_'+key+'" placeholder="e.g. cracked flaunching on front chimney, pot tilting, moss growing around base…" style="min-height:95px;"></textarea><button type="button" class="voice-btn" onclick="startVoiceNote(\'obstext_'+key+'\',this)" title="Dictate observation">🎤</button></div>'
+    +'<div class="field-with-voice"><textarea id="obstext_'+key+'" placeholder="'+(RS_RAREAS?'e.g. new lead lining in place, laps dressed flat, no debris':(RS_BTYPE!=='house'?'e.g. cut edge corrosion along the lower sheet laps, two fixings missing':'e.g. cracked flaunching on front chimney, pot tilting, moss growing around base…'))+'" style="min-height:95px;"></textarea><button type="button" class="voice-btn" onclick="startVoiceNote(\'obstext_'+key+'\',this)" title="Dictate observation">🎤</button></div>'
     +'</div>'
     +'</div>'
     +'</div>'
@@ -1131,8 +1411,9 @@ function addObservation(secId,body){
   var existing=body.querySelectorAll("[data-sec='"+secId+"']");
   var idx=existing.length;
   var nums={chimneys:"2.1",coverings:"2.2",rainwater:"2.3",ancillary:"2.4"};
+  if(!nums[secId]) SECTIONS.forEach(function(sx){ if(sx.id===secId) nums[secId]=sx.title.slice(0,3); });   // BUILDING TYPES
   var ref=nums[secId]+"."+(idx+1);
-  var el=makeObsEl(secId,idx,ref,"Additional observation",true);
+  var el=makeObsEl(secId,idx,ref,secId==="repair"?"Repaired area":"Additional observation",true);
   body.insertBefore(el,body.querySelector(".add-obs-btn"));
   if(typeof bpRefreshExtraOptions==='function') bpRefreshExtraOptions();
 }
@@ -1147,9 +1428,10 @@ function renderSections(){
     var body=document.getElementById("secbody_"+sec.id);
     sec.obs.forEach(function(o,idx){body.appendChild(makeObsEl(sec.id,idx,o.ref,o.title,false));});
     var btn=document.createElement("button");
-    btn.className="add-obs-btn";btn.innerHTML="+ Add observation";
+    btn.className="add-obs-btn";btn.innerHTML=sec.id==="repair"?"+ Add repaired area":"+ Add observation";
     btn.onclick=function(){addObservation(sec.id,body);};
     body.appendChild(btn);
+    if(sec.id==="repair") addObservation("repair",body);   // REPAIRED AREAS ONLY: start with one area
   });
 }
 
@@ -1166,7 +1448,12 @@ function collectObs(){
     var photoMime=state[key]?state[key].photoMime||"image/jpeg":"image/jpeg";
     var zone=state[key]?state[key].zone||"":"";
     var more=state[key]&&state[key].more?state[key].more.map(function(m){ return m.hi || (m.proc && m.proc.base64); }).filter(Boolean):[];
-    var rsn=document.getElementById("reason_"+key);if(status||(txt&&txt.value)){obs.push({ref:ref,title:title,status:status,reason:rsn?rsCleanLine(rsn.value):"",priority:pri?pri.value||"":"",observation:txt?txt.value||"":"",photoB64:photoB64,photoMime:photoMime,zone:zone,more:more,marks:state[key]&&state[key].marks||null,takenAt:state[key]&&state[key].takenAt||''});}
+    var rsn=document.getElementById("reason_"+key);
+    var rpd=block.getAttribute("data-sec")==="repair"?rsRepairData(key):null;   // REPAIRED AREAS ONLY
+    if(status||(txt&&txt.value)||(rpd&&rpd.name)){var _o={ref:ref,title:title,status:status,reason:rsn?rsCleanLine(rsn.value):"",priority:pri?pri.value||"":"",observation:txt?txt.value||"":"",photoB64:photoB64,photoMime:photoMime,zone:zone,more:more,marks:state[key]&&state[key].marks||null,takenAt:state[key]&&state[key].takenAt||''};
+      if(block.getAttribute("data-asb")==="1")_o.asb=true;
+      if(rpd){_o.repair=true;_o.loc=rpd.loc;_o.before=state[key]?(state[key].beforeHi||state[key].beforeB64||null):null;}
+      obs.push(_o);}
   });
   return obs;
 }
@@ -1178,8 +1465,8 @@ async function generateSummaries(){
   document.getElementById("aiStatus").textContent="Writing summaries…";
   var conds=["Poor","Fair","Moderate","Good","Excellent"];
   var address=document.getElementById("address").value||"the property";
-  var roofType=document.getElementById("roofType").value||"pitched";
-  var covering=document.getElementById("covering").value||"slate/tile";
+  var roofType=document.getElementById("roofType").value||(RS_BTYPE==="house"?"pitched":"not recorded");
+  var covering=document.getElementById("covering").value||(RS_BTYPE==="house"?"slate/tile":"");
   var roofAge=document.getElementById("roofAge").value||"unknown age";
   var obsText=obs.map(function(o){return"- "+o.ref+" "+o.title+": ["+o.status+"] "+o.observation+" | Priority: "+o.priority;}).join("\n");
   var prompt="You are a senior drone roof inspection specialist writing the executive summary for a professional UK drone roof inspection report. This is a diagnostic report, not a repair quote or proposal: RoofScan inspects and reports, a separate contractor (if the client chooses one) does any repair work. Keep that boundary firm in your wording.\n\n"
@@ -1189,6 +1476,7 @@ async function generateSummaries(){
     +"- Match tone to severity: don't dramatise a Monitor-level finding or undersell a Repair required one. A homeowner reading this should come away with an accurate sense of urgency, not more or less alarm than the findings justify.\n"
     +"- No pricing, no scope-of-work, no promises about fixing anything. Maintenance guidance is about care and monitoring, not instructions for a contractor.\n"
     +"- Insurance-safe language throughout: 'observed', 'noted during inspection', 'consistent with visible aerial imagery': never 'caused by', 'resulted from', or any coverage/compliance claim, since clients sometimes forward these reports to insurers or letting agents.\n\n"
+    +(RS_BTYPE!=="house"||RS_RAREAS?"Building type: "+rsTypeLabel()+(RS_RAREAS?". Only the repaired areas listed were inspected; the rest of the roof was not inspected, so say nothing about the rest of the roof and give no overall roof condition":". Write for the building owner or manager, and only about the elements listed")+".\n":"")
     +"Property: "+address+", Roof: "+roofType+" "+covering+" ~"+roofAge+", Condition: "+conds[conditionIdx]+"\nObservations:\n"+obsText+"\nWrite in formal British English. Return ONLY valid JSON:\n{\"summary\":\"2-3 sentences\",\"keyRisks\":[\"2 to 4 short bullet points, one risk each, no full stops needed\"],\"maintenance\":[\"3 to 5 short bullet points, one action or check each\"]}\nkeyRisks and maintenance must be JSON arrays of short strings, each under 25 words, with no bullet symbols inside the strings.";
   try{
     var res=await callClaude("claude-sonnet-5-5",1200,[{role:"user",content:prompt}]);
@@ -1352,6 +1640,8 @@ function collectReportData(){
     rsAiLine:_currentRoofScore?(_rsAiLine||""):"",   // printed only after the writer pressed "Use this sentence in the report"
     rsMovers:_currentRoofScore?rsScoreMovers():[],
     repairCheck:RS_REPAIR,
+    btype:RS_BTYPE, btypeLabel:rsTypeLabel(), repairAreas:RS_RAREAS, sheeted:!RS_RAREAS&&!!RS_TYPES[RS_BTYPE].sheeted,
+    rsCells:(RS_BTYPE!=='house'&&!RS_RAREAS)?SECTIONS.map(function(s){ var el=document.getElementById('rs-'+s.id); return {label:s.doc, val:el?el.textContent:'-'}; }):null,
     rsChimneys:document.getElementById("rs-chimneys")?document.getElementById("rs-chimneys").textContent:"—",
     rsCoverings:document.getElementById("rs-coverings")?document.getElementById("rs-coverings").textContent:"—",
     rsRainwater:document.getElementById("rs-rainwater")?document.getElementById("rs-rainwater").textContent:"—",
@@ -1513,6 +1803,7 @@ async function rsUpgradePhotos(){
     var st = state[k]; if(!st || !document.getElementById('obsblock_'+k)) return;
     if(st.photoFile && st.photoB64 && !st.photoHiB64) jobs.push(async function(){ var hi = await rsHiResFromFile(st.photoFile); if(hi) st.photoHiB64 = hi.b64; });
     (st.more || []).forEach(function(m){ if(m.proc && m.proc.file && !m.hi) jobs.push(async function(){ var hi = await rsHiResFromFile(m.proc.file); if(hi) m.hi = hi.b64; }); });
+    if(st.beforeFile && st.beforeB64 && !st.beforeHi) jobs.push(async function(){ var hi = await rsHiResFromFile(st.beforeFile); if(hi) st.beforeHi = hi.b64; });
   });
   var cov = bpCoverPick();
   if(cov && cov.proc && cov.proc.file && (!bpCoverHi || bpCoverHi.src !== cov.proc)) jobs.push(async function(){ var hi = await rsHiResFromFile(cov.proc.file); bpCoverHi = hi ? { b64: hi.b64, w: hi.w, h: hi.h, src: cov.proc } : null; });
@@ -1536,15 +1827,18 @@ async function generateReport(){
     if(firstMiss){ openObsBlock(missingReasons[0].key); try{ firstMiss.scrollIntoView({block:'center'}); firstMiss.focus(); }catch(e){} }
     return;
   }
+  var repairProblems=rsRepairProblems();   // REPAIRED AREAS ONLY: every area needs a name and a rating
+  if(repairProblems.length){ alert('Before you generate the report: '+repairProblems.join(' ')); return; }
   var obs=collectObsFinal();
   var withPhoto=obs.filter(function(o){ return !!o.photoB64; }).length;
   var unresolvedAiFlags=document.querySelectorAll('[id^="aiflag_"]').length;
-  var scoreLine=_currentRoofScore ? (_currentRoofScore+'/100') : 'not calculated';
+  var scoreLine=RS_RAREAS ? 'none (repaired areas only)' : (_currentRoofScore ? (_currentRoofScore+'/100') : 'not calculated');
   var gateLines=[
     'Ready to generate this report?','',
     obs.length+' observation(s), '+withPhoto+' with a photo attached.',
     'RoofScore: '+scoreLine+'.'
   ];
+  if(RS_BTYPE!=='house'||RS_RAREAS) gateLines.push('Report type: '+rsTypeLabel()+(RS_RAREAS?', repaired areas only':'')+'.');
   if(unresolvedAiFlags>0){
     gateLines.push('','⚠️ '+unresolvedAiFlags+' observation(s) still marked "AI-placed: check before sending". These will go into the report as-is if you continue.');
   }
@@ -1722,7 +2016,7 @@ function buildDoc(d,obs){
   // in small text under the agency's own name/logo: the agency is who the client dealt with,
   // but the client should still be able to see who technically carried out the inspection.
   var producedByPara = d.whiteLabel ? [new D.Paragraph({spacing:{before:40,after:0},children:[new D.TextRun({text:"Produced by RoofScan UK",font:"Arial",size:17,italics:true,color:"B0C8E8"})]})] : [];
-  var innerT=new D.Table({width:{size:CONTENT_W-800,type:D.WidthType.DXA},columnWidths:[LCW,TCW],rows:[new D.TableRow({height:{value:1440,rule:"atLeast"},children:[logoCell,new D.TableCell({borders:NBS,width:{size:TCW,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,margins:{top:0,bottom:0,left:200,right:0},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:56,bold:true,color:WHITE})]}),new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:"Drone Roof Inspection Report",font:"Arial",size:22,color:"B0C8E8"})]})].concat(producedByPara)})]})]});
+  var innerT=new D.Table({width:{size:CONTENT_W-800,type:D.WidthType.DXA},columnWidths:[LCW,TCW],rows:[new D.TableRow({height:{value:1440,rule:"atLeast"},children:[logoCell,new D.TableCell({borders:NBS,width:{size:TCW,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,margins:{top:0,bottom:0,left:200,right:0},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:56,bold:true,color:WHITE})]}),new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:(d.repairAreas?"Repair Check Report":"Drone Roof Inspection Report"),font:"Arial",size:22,color:"B0C8E8"})]})].concat(producedByPara)})]})]});
   var hBar=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({height:{value:2200,rule:"atLeast"},children:[new D.TableCell({borders:NBS,shading:{fill:BLUE,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,margins:{top:300,bottom:300,left:400,right:400},children:[innerT]})]})]});
   var ic=Math.floor(CONTENT_W/2)-100;
   var infoT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ic+200,ic-100],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,width:{size:ic+200,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:0,right:300},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"PROPERTY",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:d.address+(d.postcode?" - "+d.postcode:""),font:"Arial",size:22,bold:true,color:DARK})]})]}),new D.TableCell({borders:{top:NB,bottom:NB,right:NB,left:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},width:{size:ic-100,type:D.WidthType.DXA},margins:{top:200,bottom:0,left:300,right:0},children:[new D.Paragraph({spacing:{before:0,after:100},children:[new D.TextRun({text:"REPORT DETAILS",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Date:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.inspDate,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Client:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.client,font:"Arial",size:19,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:"Ref:  ",font:"Arial",size:19,bold:true,color:DARK}),new D.TextRun({text:d.reportRef,font:"Arial",size:19,color:DARK})]})]})]})]});
@@ -1749,6 +2043,7 @@ function buildDoc(d,obs){
   var condT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ccw,ccw,ccw,ccw,ccw],rows:[new D.TableRow({children:conds.map(function(c){var act=c===d.condition;return new D.TableCell({borders:AB,shading:{fill:act?BLUE:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:ccw,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:80,right:80},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:c,font:"Arial",size:18,bold:act,color:act?WHITE:BLUE})]})]});})})]}); 
 
   function obsBl(o){
+    if(o.repair) return repairBl(o);
     var sc=statusColor(o.status);
     var lw=Math.floor(CONTENT_W*0.42),rw=CONTENT_W-lw;
     var bT=new D.Table({width:{size:rw-200,type:D.WidthType.DXA},columnWidths:[rw-200],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,shading:{fill:sc,type:D.ShadingType.CLEAR},width:{size:rw-200,type:D.WidthType.DXA},margins:{top:60,bottom:60,left:120,right:120},children:[new D.Paragraph({children:[new D.TextRun({text:statusLabel(o.status),font:"Arial",size:17,bold:true,color:WHITE})]})]})]})]}); 
@@ -1769,7 +2064,7 @@ function buildDoc(d,obs){
       new D.TableRow({children:[new D.TableCell({columnSpan:2,borders:{top:OB,left:OB,right:OB,bottom:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT}},shading:{fill:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:200,right:200},children:[new D.Paragraph({children:[new D.TextRun({text:"Ref "+o.ref+"  ",font:"Arial",size:18,bold:true,color:BLUE_MID}),new D.TextRun({text:o.title,font:"Arial",size:20,bold:true,color:DARK})].concat(o.zone?[new D.TextRun({text:"   |   "+o.zone,font:"Arial",size:17,italics:true,color:BLUE_MID})]:[])})]})]}) ,
       new D.TableRow({children:[
         new D.TableCell({borders:{top:NB,bottom:OB,left:OB,right:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT}},width:{size:lw,type:D.WidthType.DXA},shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},verticalAlign:D.VerticalAlign.CENTER,margins:{top:80,bottom:80,left:100,right:100},children:lc}),
-        new D.TableCell({borders:{top:NB,bottom:OB,right:OB,left:NB},width:{size:rw,type:D.WidthType.DXA},margins:{top:140,bottom:140,left:200,right:160},children:[bT,sp(100,60)].concat(rsReasonParas(D,o,BLUE_MID,DARK)).concat([new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Observation",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:o.observation||"No further detail recorded.",font:"Arial",size:18,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Priority",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:o.priority||"Not specified",font:"Arial",size:18,bold:true,color:sc})]})])})]})
+        new D.TableCell({borders:{top:NB,bottom:OB,right:OB,left:NB},width:{size:rw,type:D.WidthType.DXA},margins:{top:140,bottom:140,left:200,right:160},children:[bT,sp(100,60)].concat(rsReasonParas(D,o,BLUE_MID,DARK)).concat(o.asb?[new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:RS_ASBESTOS_LINE,font:"Arial",size:18,bold:true,color:"7A4A12"})]})]:[]).concat([new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Observation",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:o.observation||"No further detail recorded.",font:"Arial",size:18,color:DARK})]}),new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Priority",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:o.priority||"Not specified",font:"Arial",size:18,bold:true,color:sc})]})])})]})
     ]}),sp(160,60)];
   }
 
@@ -1813,20 +2108,21 @@ function buildDoc(d,obs){
   // Co-branded report: the trade firm's logo and name, and "Drone inspection and report by RoofScan UK", above everything.
   var cobrandTop=(d.cobrand && typeof RSCobrand!=='undefined') ? RSCobrand.docxBlock(D,d.cobrand,CONTENT_W) : [];
   var children=cobrandTop.concat([
-    hBar,sp(300,200),infoT,sp(200,160),glT,sp(200,200),imgPh||sp(0,0),imgPh?sp(200,160):sp(0,0),cBar,pb(),
+    hBar,sp(300,200),infoT,...(d.repairAreas?[sp(160,60),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:60},children:[new D.TextRun({text:RS_REPAIR_SCOPE,font:"Arial",size:20,bold:true,color:BLUE})]})]:[]),sp(200,160),glT,sp(200,200),imgPh||sp(0,0),imgPh?sp(200,160):sp(0,0),cBar,pb(),
     new D.Paragraph({spacing:{before:0,after:80},children:[new D.TextRun({text:"Contents",font:"Arial",size:36,bold:true,color:BLUE})]}),
     bl(),sp(100,100),
     // A fixed contents list: the client gets a PDF, and a Word "table of contents" field stays blank in a PDF
     // (only Word fills it in, when the file is opened). Every section below always appears in the report.
     ...[["Executive Summary",0]].concat(RSX.storm?[["Storm Damage Summary for Insurers",0]]:[]).concat([["1.0  About This Report",0],["1.1  Scope",1],["1.2  Limitations",1],["1.3  Traffic-Light System",1],["1.4  Measurements",1],["1.5  Extent and conditions of the inspection",1],
-      ["2.0  Observations & Recommendations",0]]).concat(RSX.map?[["Roof Map",1]]:[]).concat([["2.1  Chimneys & Leadwork",1],["2.2  Roof Coverings",1],["2.3  Rainwater Goods",1],["2.4  Ancillary Elements",1],
+      [d.repairAreas?"2.0  Repaired Areas":"2.0  Observations & Recommendations",0]]).concat(RSX.map?[["Roof Map",1]]:[]).concat(rsDocContents(d)).concat([
       ["3.0  Terms, Limitations & Disclaimer",0],["4.0  Schedule of Works",0]]).concat(RSX.glossary?[["5.0  Glossary",0]]:[]).concat(d.roofscore?[["Appendix: How the RoofScore works",0]]:[]).map(function(c){
         return new D.Paragraph({spacing:{before:c[1]?20:140,after:c[1]?20:40},indent:{left:c[1]?480:0},children:[new D.TextRun({text:c[0],font:"Arial",size:c[1]?19:22,bold:!c[1],color:c[1]?DARK:BLUE})]});
       }),pb(),
     h1("Executive Summary"),bl(),sp(120,80),
     h2("Condition Dashboard"),sp(60,100),dashT,sp(160,80),
+    ...(d.repairAreas?[h2("Scope of this check"),bod(RS_REPAIR_SCOPE,{bold:true}),sp(160,80)]:[
     h2("Overall Roof Condition"),sp(60,80),condT,sp(160,80),
-    h2("RoofScore"),sp(60,100),rsTable(d),...rsAfterScore(d),sp(160,80),
+    h2("RoofScore"),sp(60,100),rsTable(d),...rsAfterScore(d),sp(160,80)]),
     h2("Summary of Findings"),bod(d.summary),sp(80,80)
   ].concat(
     zoneOverviewTable(obs) ? [h2("Findings by Zone"),sp(60,100),zoneOverviewTable(obs),sp(160,80)] : []
@@ -1840,16 +2136,19 @@ function buildDoc(d,obs){
     lv("Property",d.address+(d.postcode?" - "+d.postcode:"")),
     lv("Inspection Date",d.inspDate),
     lv("Client",d.client),
+    ...((d.btype&&d.btype!=="house")||d.repairAreas?[lv("Building type",d.btypeLabel+(d.repairAreas?" (repaired areas only)":""))]:[]),
     ...byLines,
     lv("Report Reference",d.reportRef),sp(160,80),
     h2("1.1  Scope"),
     bod("Instructions were received to attend the property and undertake a drone-based visual inspection. This report has been prepared based on drone imagery captured on-site. It does not constitute a full building survey."),
     // PLACEHOLDER (22 Dec 2026): repair check disclaimer wording needs Takhy Ndiaye Marrero's yes before it goes live (legal).
-    ...(d.repairCheck?[bod(RS_REPAIR_DISCLAIMER,{bold:true})]:[]),
+    ...(d.repairAreas?[bod(RS_REPAIR_SCOPE,{bold:true})]:[]),
+    ...((d.repairCheck||d.repairAreas)?[bod(RS_REPAIR_DISCLAIMER,{bold:true})]:[]),
     sp(80,80),h2("1.2  Limitations"),
     bod("The inspection was carried out using an unmanned aerial vehicle (drone). All observations are based on visual imagery only - no physical contact with roof surfaces was made."),
     bod("A drone survey records what can be seen from the air. It cannot show underlay, decking, insulation, fixings, loft spaces or the inside of the building, and it cannot confirm whether water is entering."),
     bod("Materials are identified from imagery only. If any material may contain asbestos, a competent person should test it before work starts."),
+    ...(d.sheeted?[bod(RS_ASBESTOS_LINE,{bold:true})]:[]),
     bod("Very small defects may not be visible at drone distance. Weather, light and viewing angle affect what can be seen."),
     ...(d.notSeen?[sp(60,40),bod("Areas not visible: "+d.notSeen+" These areas were not inspected and no comment is made on their condition.")]:[]),
     sp(80,80),h2("1.3  Traffic-Light System"),
@@ -1861,13 +2160,14 @@ function buildDoc(d,obs){
     sp(80,80),h2("1.5  Extent and conditions of the inspection"),
     ...rsCondLines(d.cond, d.inspDate).map(function(l){ return lv(l[0], l[1]); }),
     pb()],
-    strans("2.0","Observations & Recommendations","Drone inspection findings by element"),
-    [h1("2.0  Observations & Recommendations"),bl(),sp(80,40),
+    d.repairAreas?strans("2.0","Repaired Areas","Before and after photos of each repaired area"):strans("2.0","Observations & Recommendations","Drone inspection findings by element"),
+    [h1(d.repairAreas?"2.0  Repaired Areas":"2.0  Observations & Recommendations"),bl(),sp(80,40),
     bod("Observations are made as if standing at the front of the property."),sp(120,80)].concat(RSX.map || []),
-    secB("2.1","Chimneys & Leadwork","The chimney stacks are the most exposed elements and common sources of water ingress.","Chimney elements inspected by drone only. No physical access to the stack was undertaken.",ch),
+    (d.btype&&d.btype!=="house")||d.repairAreas?rsDocSecs(obs):
+    secB("2.1","Chimneys & Leadwork","The chimney stacks are the most exposed elements and common sources of water ingress.","Chimney elements inspected by drone only. No physical access to the stack was undertaken.",ch).concat(
     secB("2.2","Roof Coverings","The observations below relate to the primary roof covering.",null,cv),
     secB("2.3","Rainwater Goods","The rainwater goods are critical to managing surface water away from the building fabric.","Rainwater goods were not observed under live rainfall. Observe gutters during heavy rainfall.",rw2),
-    secB("2.4","Ancillary Elements","The following observations relate to elements outside the primary roof structure.",null,an),
+    secB("2.4","Ancillary Elements","The following observations relate to elements outside the primary roof structure.",null,an)),
     strans("3.0","Terms & Disclaimer","Limitations, liability & regulatory notes"),
     [h1("3.0  Terms, Limitations & Disclaimer"),bl(),sp(80,80),
     h2("3.1  Confidentiality"),bod("This report is prepared solely for the named client. No responsibility is accepted to any third party."),sp(80,80),
@@ -1884,6 +2184,38 @@ function buildDoc(d,obs){
   )));
 
 
+  // BUILDING TYPES (22 Dec 2026): contents lines and section 2 for the other types and for repaired areas only.
+  // House reports never come here (the four fixed sections above are unchanged).
+  function rsDocContents(d){
+    if(!((d.btype&&d.btype!=="house")||d.repairAreas)) return [["2.1  Chimneys & Leadwork",1],["2.2  Roof Coverings",1],["2.3  Rainwater Goods",1],["2.4  Ancillary Elements",1]];
+    return (d.repairAreas?[RS_REPAIR_SECTION]:SECTIONS).map(function(s){ return [s.title.slice(0,3)+"  "+s.doc,1]; });
+  }
+  function rsDocSecs(obs){
+    var out=[];
+    (d.repairAreas?[RS_REPAIR_SECTION]:SECTIONS).forEach(function(s){
+      var num=s.title.slice(0,3);
+      out=out.concat(secB(num,s.doc,s.desc,s.lim,obs.filter(function(o){ return d.repairAreas ? !!o.repair : (o.ref.indexOf(num+".")===0 && !o.repair); })));
+    });
+    return out;
+  }
+  // One repaired area: before (earlier report) and after (this inspection) side by side, then rating, reason and note.
+  var _rsAreaN;   // counted from 1 on each build (sections are built before this line runs, so no starting value here)
+  function repairBl(o){
+    _rsAreaN=(_rsAreaN||0)+1;
+    var sc=statusColor(o.status), half=Math.floor(CONTENT_W/2), rest=CONTENT_W-half;
+    function pic(b64,mime,empty){
+      if(!b64) return [new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:180,after:180},children:[new D.TextRun({text:empty,font:"Arial",size:16,color:"9AA5B1",italics:true})]})];
+      return [new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:60},children:[new D.ImageRun({data:b64u(b64),transformation:{width:220,height:165},type:(mime&&mime.indexOf("png")>-1)?"png":"jpg"})]})];
+    }
+    function capt(t){ return new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:40,after:20},children:[new D.TextRun({text:t,font:"Arial",size:16,bold:true,color:BLUE_MID})]}); }
+    var picCell=function(kids,w,side){ return new D.TableCell({borders:{top:NB,bottom:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT},left:side==="l"?OB:NB,right:side==="r"?OB:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT}},width:{size:w,type:D.WidthType.DXA},shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},verticalAlign:D.VerticalAlign.CENTER,margins:{top:80,bottom:80,left:100,right:100},children:kids}); };
+    var bT=new D.Table({width:{size:CONTENT_W-400,type:D.WidthType.DXA},columnWidths:[CONTENT_W-400],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,shading:{fill:sc,type:D.ShadingType.CLEAR},width:{size:CONTENT_W-400,type:D.WidthType.DXA},margins:{top:60,bottom:60,left:120,right:120},children:[new D.Paragraph({children:[new D.TextRun({text:statusLabel(o.status),font:"Arial",size:17,bold:true,color:WHITE})]})]})]})]});
+    return [new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[half,rest],rows:[
+      new D.TableRow({children:[new D.TableCell({columnSpan:2,borders:{top:OB,left:OB,right:OB,bottom:{style:D.BorderStyle.SINGLE,size:2,color:BLUE_LIGHT}},shading:{fill:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:200,right:200},children:[new D.Paragraph({children:[new D.TextRun({text:"Area "+_rsAreaN+"  ",font:"Arial",size:18,bold:true,color:BLUE_MID}),new D.TextRun({text:o.title||"Repaired area",font:"Arial",size:18,bold:true,color:DARK})].concat(o.loc?[new D.TextRun({text:"  ("+o.loc+")",font:"Arial",size:18,color:DARK})]:[])})]})]}),
+      new D.TableRow({children:[picCell([capt("Before (earlier report)")].concat(pic(o.before,"image/jpeg","No earlier photo of this area")),half,"l"),picCell([capt("After (this inspection)")].concat(pic(o.photoB64,o.photoMime,o.photoNote||"No photo for this area")),rest,"r")]}),
+      new D.TableRow({children:[new D.TableCell({columnSpan:2,borders:{top:NB,bottom:OB,left:OB,right:OB},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:140,bottom:140,left:200,right:160},children:[bT,sp(100,60)].concat(rsReasonParas(D,o,BLUE_MID,DARK)).concat(o.observation?[new D.Paragraph({spacing:{before:0,after:40},children:[new D.TextRun({text:"Observation",font:"Arial",size:17,bold:true,color:BLUE_MID})]}),new D.Paragraph({spacing:{before:0,after:120},children:[new D.TextRun({text:o.observation,font:"Arial",size:18,color:DARK})]})]:[])})]})
+    ]}),sp(160,60)];
+  }
   // RoofScore reasons in the DOCX (22 Dec 2026): the accepted AI sentence (only if the writer accepted it) and the
   // "What moved the score" box, both straight under the score.
   function rsAfterScore(d){
@@ -1908,7 +2240,7 @@ function buildDoc(d,obs){
     if(!d.roofscore) return [];
     return [pb(),h1("Appendix: How the RoofScore works"),bl(),sp(80,60),
       bod("The RoofScore is a summary, out of 100, of what could be seen from the air on the day of the inspection. It is not a valuation, a warranty or an insurance rating, and it says nothing about parts of the roof that could not be seen."),
-      bod("Each standard element is rated Satisfactory (9 points), Monitor (5.5 points) or Repair required (2 points). The ratings in each section are averaged, and the sections are weighted: Chimneys and leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary elements 10%. Sections with nothing rated are left out."),
+      bod("Each standard element is rated Satisfactory (9 points), Monitor (5.5 points) or Repair required (2 points). The ratings in each section are averaged, and the sections are weighted: "+((d.btype&&d.btype!=="house")?SECTIONS.map(function(s){ return s.doc.charAt(0)+s.doc.slice(1).toLowerCase()+" "+(RS_SECTION_WEIGHTS[s.id]||10)+"%"; }).join(", "):"Chimneys and leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary elements 10%")+". Sections with nothing rated are left out."),
       bod("Bands: 90 to 100 Excellent, 70 to 89 Good, 50 to 69 Fair, below 50 Poor. \"What moved the score\" lists the findings that took the most points off, worked out from the same figures. The report writer reviews the score before the report is issued.")];
   }
 
@@ -1921,7 +2253,7 @@ function buildDoc(d,obs){
     var score=d.roofscore;
     var scoreCol=BLUE_MID;
     var bgCol=BLUE_LIGHT;
-    var cells=[
+    var cells=d.rsCells||[
       {label:"Chimneys & leadwork",val:d.rsChimneys},
       {label:"Roof coverings",val:d.rsCoverings},
       {label:"Rainwater goods",val:d.rsRainwater},
@@ -2368,8 +2700,10 @@ function bpApplySaved(file, proc, sv){
   bpFilterCtx.keepers.push({ id: 'saved:' + file.name, hash: proc.hash, sharp: proc.sharp, fresh: false });
   bpFilterCtx.sharpAll.push(proc.sharp);
   var idx = Math.min(Math.max((sv.cat || 13) - 1, 0), BP_CATS.length - 1);
-  if(sv.conf === 'low' && BP_CATS[idx].ref){ bpAddExtra(file, proc, 'Not sure where this goes (maybe ' + BP_CATS[idx].ref + ')', sv.note || '', zone); bpLowConf++; }
-  else bpPlacePhoto(file, proc, BP_CATS[idx], sv.note || '', zone);
+  var scat = rsCatFromHouse(sv.cat);   // BUILDING TYPES: house numbers mapped onto the chosen type (the same place for a House)
+  if(RS_BTYPE !== 'house' || RS_RAREAS) idx = Math.min(Math.max((sv.cat || 13) - 1, 0), 17);
+  if(sv.conf === 'low' && scat.ref){ bpAddExtra(file, proc, 'Not sure where this goes (maybe ' + scat.ref + ')', sv.note || '', zone); bpLowConf++; }
+  else bpPlacePhoto(file, proc, scat, sv.note || '', zone);
   bpCaptureRoofSpecCandidate(idx, proc.base64);
   bpConsiderCover(proc, zone, idx);
   bpDone++; bpUpdateProgress();
@@ -2745,7 +3079,7 @@ function bpDestOptions(){
   var esc2 = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   return SECTIONS.map(function(sec){
     var body = document.getElementById('secbody_'+sec.id);
-    var opts = '<option value="new:'+sec.id+'">+ New observation in this section</option>';
+    var opts = '<option value="new:'+sec.id+'">'+(sec.id === 'repair' ? '+ New repaired area' : '+ New observation in this section')+'</option>';
     if(body) body.querySelectorAll('.obs-block').forEach(function(b){
       var key = b.id.replace('obsblock_','');
       var ref = (b.querySelector('.obs-ref')||{}).textContent || '';
@@ -2753,6 +3087,7 @@ function bpDestOptions(){
       var has = state[key] && state[key].photoB64;
       var nMore = (state[key] && state[key].more) ? state[key].more.length : 0;
       opts += '<option value="blk:'+key+'">'+esc2(ref+'  '+title)+(has?(nMore<2?'  (adds another photo to this item)':'  (full, starts a new item)'):'')+'</option>';
+      if(sec.id === 'repair') opts += '<option value="before:'+key+'">'+esc2(ref+'  '+title)+'  (as the before photo)</option>';
     });
     return '<optgroup label="'+esc2(sec.title.replace(/^2\.\d - /,''))+'">'+opts+'</optgroup>';
   }).join('');
@@ -2775,6 +3110,12 @@ function bpAssignExtra(id, dest){
   var kind = 'new', ref = dest;
   if(dest.indexOf(':') > 0){ kind = dest.split(':')[0]; ref = dest.slice(dest.indexOf(':')+1); }
   var block = null, secId = ref;
+  if(kind === 'before'){   // REPAIRED AREAS ONLY: the photo from the earlier report
+    if(!document.getElementById('obsblock_'+ref)) return;
+    rsSetBefore(ref, el._proc, (el._file && el._file._ct) ? el._file.name : '');
+    el.remove(); bpCloseLightbox(); bpRefreshExtraOptions(); if(typeof ctSaveSoon==='function') ctSaveSoon(); autoSaveReport();
+    return;
+  }
   if(kind === 'blk'){
     var target = document.getElementById('obsblock_'+ref);
     if(!target) return;
@@ -2981,8 +3322,8 @@ function renderRoofScore(score, sectionScores, anySet){
     if(aiBtn) aiBtn.disabled = true;
   }
 
-  // Section breakdown
-  ['chimneys','coverings','rainwater','ancillary'].forEach(function(id){
+  // Section breakdown (BUILDING TYPES: the sections of the chosen type; House is chimneys, coverings, rainwater, ancillary)
+  SECTIONS.map(function(s){ return s.id; }).forEach(function(id){
     var el = document.getElementById('rs-'+id);
     if(!el) return;
     if(sectionScores && sectionScores[id] !== undefined){
@@ -3039,16 +3380,18 @@ async function refineScoreWithAI(){
     + '70-89  = Good (minor issues, monitor)\n'
     + '50-69  = Fair (attention needed within 1-2 years)\n'
     + 'Below 50 = Poor (urgent action required)\n\n'
-    + 'Scoring weights: Chimneys & leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary 10%\n'
+    + (RS_BTYPE === 'house' ? 'Scoring weights: Chimneys & leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary 10%\n'
     + '(Weights reflect failure consequence if left unaddressed, not just how much area or how many findings a section has: a single serious chimney/leadwork defect can outweigh several cosmetic coverings notes.)\n\n'
+      : 'Building type: ' + rsTypeLabel() + '. Scoring weights: ' + SECTIONS.map(function(s){ return s.doc + ' ' + RS_SECTION_WEIGHTS[s.id] + '%'; }).join(', ') + '\n'
+      + '(Weights reflect failure consequence if left unaddressed, not just how much area or how many findings a section has.)\n\n')
     + 'Status guide: "Repair required" = urgent issue found, "Monitor" = minor issue to watch, "Satisfactory" = no issues\n\n'
     + 'Judgment rules:\n'
     + '- Score consistently: the same finding described the same way should score the same regardless of which job it appears on. Do not let one severe finding in a section drag down a score more than its real-world consequence justifies, and do not let several minor notes stack into a score more alarming than any one of them alone.\n'
     + '- These findings come from aerial imagery only. If a finding notes uncertainty (e.g. "possible", "appears to", "not fully visible"), treat it as Monitor-level at most unless the status field says otherwise: do not let an ambiguous observation drive an urgent score.\n'
-    + '- Justification must name the specific finding(s) driving the score, not a generic restatement of the band ("Good condition overall" is not useful; "chimney flashing showing early lifting" is).\n\n'
+    + '- Justification must name the specific finding(s) driving the score, not a generic restatement of the band ("Good condition overall" is not useful; ' + (RS_BTYPE === 'house' ? '"chimney flashing showing early lifting"' : '"outlet partly blocked by debris"') + ' is).\n\n'
     + 'Findings:\n' + JSON.stringify(findings, null, 2) + '\n\n'
     + 'Respond ONLY with valid JSON in this exact format (no markdown, no preamble):\n'
-    + '{"roofscore":75,"chimneys":80,"coverings":72,"rainwater":75,"ancillary":90,'
+    + (RS_BTYPE === 'house' ? '{"roofscore":75,"chimneys":80,"coverings":72,"rainwater":75,"ancillary":90,' : '{"roofscore":75,' + SECTIONS.map(function(s){ return '"' + s.id + '":80,'; }).join(''))
     + '"justification":"One clear sentence explaining the key factors driving this score."}';
 
   try {
@@ -3071,7 +3414,7 @@ async function refineScoreWithAI(){
     if(descEl){ descEl.textContent = scoreDesc(score); }
 
     // Section scores from AI
-    ['chimneys','coverings','rainwater','ancillary'].forEach(function(id){
+    SECTIONS.map(function(s){ return s.id; }).forEach(function(id){
       var el = document.getElementById('rs-'+id);
       var val = result[id];
       if(el && val !== undefined){
@@ -3262,6 +3605,20 @@ async function _doLoadJob(recordId, fallbackData) {
   // ── Store for status update on download ───────────────────────
   _loadedJobRecord = recordId;
 
+  // ── BUILDING TYPES (22 Dec 2026): the optional Jobs fields "Building Type" and "Repair Check Type" are read by name (they
+  // may not exist yet); otherwise the type comes from the Property type and the repair check from the Notes, as the Worker does.
+  var BTYPE = '', RTYPE = '';
+  if(typeof AT !== 'undefined' && AT.hasToken()){
+    try {
+      var nres = await fetch('https://roofscan-api.tiny-voice-ac40.workers.dev/owner/at/appPATYbyCttGeTCL/tbldFSer2uWycCZ0z/' + recordId, {headers: {'Authorization': 'Bearer ' + AT.getToken()}});
+      var nf = nres.ok ? ((await nres.json()).fields || {}) : {};
+      var fv = function(v){ return v && typeof v === 'object' ? (v.name || '') : (v || ''); };
+      BTYPE = String(fv(nf['Building Type'])); RTYPE = String(fv(nf['Repair Check Type']));
+    } catch(e) {}
+  }
+  RS_REPAIR = /repaired areas/i.test(RTYPE) || /REPAIR CHECK \(repaired areas only\)/.test(NOTES) ? 'areas' : (/whole roof/i.test(RTYPE) || /REPAIR CHECK \(whole roof\)/.test(NOTES) ? 'whole' : '');
+  rsApplyType(rsTypeKey(BTYPE) || rsTypeKey(PROPTYPE) || 'house', RS_REPAIR === 'areas', {});
+
   // Check for previous reports + load benchmark
   checkPreviousReports(recordId, ADDRESS);
   loadBenchmark();
@@ -3433,6 +3790,8 @@ async function ctInit(){
   // The inspector is the flyer who did the scan. Writers can't change it. If no flyer is recorded it stays blank for RoofScan to fix.
   CT_WRITER = { name: String(j.writer || '').trim(), credential: String(j.writerCredential || '').trim() };
   RS_REPAIR = (j.repairCheck === 'whole' || j.repairCheck === 'areas') ? j.repairCheck : '';
+  // BUILDING TYPES: the job's Building Type (or its Property type), and repaired areas only for that kind of repair check.
+  rsApplyType(rsTypeKey(j.buildingType) || rsTypeKey(j.propertyType) || 'house', RS_REPAIR === 'areas', { silent: true });
   rsMeasSetJob(j.estimatedAreaM2, j.areaSource, j.chimneys, j.extensions, j.dormers, j.outbuildings);
   rsCondSetJob(j.weatherCheck, j.droneUsed);
   var insp = document.getElementById('inspector');
@@ -3526,8 +3885,10 @@ function ctCollectDraft(){
     var s = state[key] || {};
     var pri = document.getElementById('pri_'+key), tx = document.getElementById('obstext_'+key);
     var rsnEl = document.getElementById('reason_'+key);
-    d.blocks.push({ sec: b.getAttribute('data-sec'), status: s.status || '', priority: pri ? pri.value : '', text: tx ? tx.value : '', reason: rsnEl ? rsnEl.value : '', zone: s.zone || '', photo: s.photoName || '',
-      more: (s.more || []).map(function(m){ return m.name; }).filter(Boolean), marks: s.marks || null });
+    var blk = { sec: b.getAttribute('data-sec'), status: s.status || '', priority: pri ? pri.value : '', text: tx ? tx.value : '', reason: rsnEl ? rsnEl.value : '', zone: s.zone || '', photo: s.photoName || '',
+      more: (s.more || []).map(function(m){ return m.name; }).filter(Boolean), marks: s.marks || null };
+    if(blk.sec === 'repair'){ var rd = rsRepairData(key); blk.name = rd.name; blk.loc = rd.loc; blk.before = s.beforeName || ''; }   // REPAIRED AREAS ONLY
+    d.blocks.push(blk);
   });
   d.discarded = ctDiscarded.slice();
   if(bpCoverManual && bpCoverManual.file && bpCoverManual.file._ct) d.cover = bpCoverManual.file.name;
@@ -3579,6 +3940,8 @@ function siteNotesHtml(sn, escf){
   return bits.length ? '<div style="margin-top:8px;padding:8px 10px;background:#EEF4FA;border:1px solid #C9DAEC;"><strong>Pilot\'s site notes:</strong> ' + escf(bits.join(' ')) + '</div>' : '';
 }
 function ctRestoreDraft(draft){
+  // BUILDING TYPES: a draft with no building type is a House draft (everything saved before 22 Dec 2026).
+  rsApplyType(rsTypeKey(draft.buildingType) || 'house', !!draft.repairAreas, { silent: true });
   ['address','postcode','client','inspDate','reportRef','roofType','covering','roofAge','summary','keyRisks','maintenance','notSeen','measArea','measMethod','condTime','condWeather','condDrone','condExtent'].forEach(function(id){
     var el = document.getElementById(id);
     if(el && draft[id]) el.value = draft[id];
@@ -3590,7 +3953,7 @@ function ctRestoreDraft(draft){
   if(draft.roofMap && draft.roofMap.pins) rsRoofMap = { pins: draft.roofMap.pins.slice(), ai: !!draft.roofMap.ai };
   if(draft.storm) rsStormRestore(draft.storm);
   var bySec = {}, placed = {};
-  draft.blocks.forEach(function(b){ (bySec[b.sec] = bySec[b.sec] || []).push(b); });
+  (draft.blocks || []).forEach(function(b){ (bySec[b.sec] = bySec[b.sec] || []).push(b); });
   if(rsIsOldDraft(draft)) Object.keys(bySec).forEach(function(secId){
     var list = bySec[secId], old = RS_OLD_LAYOUT[secId], now = rsStdCount(secId);
     if(old == null || list.length <= old || now <= old) return;
@@ -3617,8 +3980,9 @@ function ctRestoreDraft(draft){
       if(b.zone){ state[key].zone = b.zone; renderZoneChip(key); }
       if(b.marks) state[key].marks = b.marks;
       if(b.photo) placed[b.photo] = { key: key, zone: b.zone || '' };
+      if(secId === 'repair'){ var ro = {}; ro[key] = { name: typeof b.name === 'string' ? b.name : '', loc: typeof b.loc === 'string' ? b.loc : '' }; rsRepairRestore(ro); if(b.before && !placed[b.before]) placed[b.before] = { key: key, zone: b.zone || '', before: true }; }
       (b.more || []).forEach(function(n){ placed[n] = { key: key, zone: b.zone || '', more: true }; });
-      if(b.status || b.text || b.photo) openObsBlock(key);
+      if(b.status || b.text || b.photo || b.name) openObsBlock(key);
     });
   });
   _rsAiLine = rsCleanLine(draft.rsAiLine);
@@ -3633,6 +3997,7 @@ async function ctPlaceSavedPhotos(files, placed){
       if(!spot && ctDiscarded.indexOf(file.name) >= 0) return;
       var proc = await bpProcessImage(file);
       if(ctCoverName && file.name === ctCoverName) bpCoverManual = proc;
+      if(spot && spot.before && document.getElementById('obsblock_' + spot.key)){ rsSetBefore(spot.key, proc, file.name); return; }
       if(spot && spot.more){ if(bpAddMorePhoto(spot.key, proc, file.name, true)) return; }
       else if(spot){
         var block = document.getElementById('obsblock_' + spot.key);
@@ -3920,11 +4285,16 @@ var RS_GLOSSARY = [
   ['Underlay', /underlay|sarking/i, 'The membrane or felt under the tiles that acts as a second line of defence against water.'],
   ['Upstand', /upstand/i, 'Where a flat roof covering is turned up a wall or kerb to stop water getting behind it.'],
   ['Valley', /valley/i, 'The internal channel where two roof slopes meet and water runs down.'],
-  ['Verge', /verge/i, 'The edge of a roof at a gable end.']
+  ['Verge', /verge/i, 'The edge of a roof at a gable end.'],
+  // BUILDING TYPES (22 Dec 2026): only used for the non-house types, so House reports are unchanged.
+  ['Box gutter', /box gutter/i, 'A gutter set inside the roof, often between two roofs or behind a parapet, usually lined.', 'c'],
+  ['Cut edge corrosion', /cut edge/i, 'Rust that starts at the cut ends of metal roof sheets, where the coating does not cover the steel.', 'c'],
+  ['Profiled sheeting', /profiled|sheeting/i, 'Metal or fibre cement roof sheets formed into ridges or troughs for strength.', 'c'],
+  ['Siphonic outlet', /siphonic/i, 'A roof outlet designed to run full, so it pulls water off a large roof quickly through smaller pipes.', 'c']
 ];
 function rsGlossaryTerms(d, obs){
   var text = [d.summary, d.keyRisks, d.maintenance, d.notSeen, d.covering, d.roofType].concat((obs || []).map(function(o){ return o.title + ' ' + o.observation + ' ' + (o.zone || ''); })).join(' ');
-  return RS_GLOSSARY.filter(function(g){ return g[1].test(text); });
+  return RS_GLOSSARY.filter(function(g){ return (!g[3] || (d.btype && d.btype !== 'house')) && g[1].test(text); }).sort(function(a, b){ return (d.btype && d.btype !== 'house') ? (a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0)) : 0; });
 }
 
 // Built inside buildDoc (gets the document helpers passed in).
@@ -3980,6 +4350,7 @@ function rsExtraDoc(D, H, d, obs){
 // Initialise
 document.addEventListener('DOMContentLoaded', function() {
   setTimeout(function(){ try{ rsMapStatus(); rsMarksStatus(); }catch(e){} }, 0);
+  try{ rsSyncTypeUI(); }catch(e){}
   document.addEventListener('change', function(e){ if(e.target && e.target.closest && e.target.closest('.obs-selects')) { try{ rsMapStatus(); }catch(x){} } });
   initJobPicker();
   ctInit();

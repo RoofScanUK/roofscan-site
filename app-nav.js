@@ -26,6 +26,7 @@
   var P = {
     home: '<path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
     today: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',   // STUDIO TAB (20 Dec 2026)
     jobs: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     find: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
     team: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c1.8.8 3 2.6 3 4.8"/>',
@@ -101,6 +102,7 @@
         more: [
           // Quotes (17 Dec 2026): every quote, in and out of area. In the More sheet on a phone, under Daily in the sidebar.
           { k: 'quotes', l: 'Quotes', icon: 'leads', g: 'daily', href: 'owner.html#quotes', page: 'owner', tab: 'quotes' },
+          { k: 'studio', l: 'Video studio', icon: 'video', g: 'business', href: 'owner.html#studio', page: 'owner', tab: 'studio', badge: '#tb-studio' },   // STUDIO TAB (20 Dec 2026)
           { k: 'reps', l: 'Sales Partners', icon: 'reps', g: 'business', href: 'sales.html?view=owner', page: 'sales' },
           { k: 'gen', l: 'Report generator', icon: 'reports', g: 'business', href: 'reports.html', page: 'reports', top: 1 },
           { k: 'settings', l: 'Settings and health', icon: 'settings', g: 'system', href: 'owner.html#settings', page: 'owner', tab: 'settings', badge: '#tb-settings' },
