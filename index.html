@@ -1257,7 +1257,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
                 <div class="x-sd-row"><span>Main slopes</span><em class="a">Monitor</em><i><u class="a" style="--w:58%"></u></i></div>
                 <div class="x-sd-row"><span>Gutters</span><em class="r">Repair Required</em><i><u class="r" style="--w:30%"></u></i></div>
               </div>
-              <div class="x-sd-sum"><div><span>Schedule of works</span><b>1 repair · 1 to monitor</b></div><div class="x-sd-score"><span class="x-sd-n">0</span><small>/100</small></div></div>
+              <div class="x-sd-sum"><div><span>Findings list</span><b>1 repair · 1 to monitor</b></div><div class="x-sd-score"><span class="x-sd-n">0</span><small>/100</small></div></div>
             </div>
           </div>
         </div>
@@ -1289,7 +1289,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
         <p class="x-p">Every inspection ends with a document you can forward to a contractor, solicitor or insurer, and keep for your records.</p>
         <ul class="x-checks">
           <li data-x="up" style="--d:.1s">Traffic-light rating for every part of the roof</li>
-          <li data-x="up" style="--d:.2s">Schedule of works with priorities</li>
+          <li data-x="up" style="--d:.2s">Findings list with priorities</li>
           <li data-x="up" style="--d:.3s">Clear photos of anything we flag</li>
           <li data-x="up" style="--d:.4s">Plain-English recommendations</li>
         </ul>
@@ -1307,7 +1307,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
             <div class="x-row"><span>Gutters</span><b class="r">Repair Required</b><i><em style="--w:32%" class="r"></em></i></div>
             <div class="x-row"><span>Main slopes</span><b class="g">Satisfactory</b><i><em style="--w:84%" class="g"></em></i></div>
           </div>
-          <div class="x-doc-sum"><div><span>Schedule of works</span><b>1 repair · 1 to monitor</b></div><div class="x-doc-score">82<small>/100</small></div></div>
+          <div class="x-doc-sum"><div><span>Findings list</span><b>1 repair · 1 to monitor</b></div><div class="x-doc-score">82<small>/100</small></div></div>
         </div>
       </div>
     </div>
@@ -1447,7 +1447,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
 
   <section class="x-cta-wrap">
     <div class="x-wrap"><div class="x-cta" data-x="zoom"><div class="x-cta-glow" aria-hidden="true"></div>
-      <h2>See your instant estimate</h2><p>Every inspection includes a full drone survey, a written report with condition ratings and a schedule of works, within 5 working days of your balance payment.</p>
+      <h2>See your instant estimate</h2><p>Every inspection includes a full drone survey, a written report with condition ratings and a findings list to share with roofers, within 5 working days of your balance payment.</p>
       <button class="x-btn" onclick="go('book')">Get your instant estimate <span class="x-btn-i">&rarr;</span></button></div></div>
   </section>
 </div>
@@ -1470,7 +1470,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
           <h2 class="x-h2 x-h2-sm">Residential inspections</h2>
           <p class="x-for">For homeowners</p>
           <p class="x-p">A complete external roof inspection, photographed by drone and written up as a full report. Ideal after a leak or a storm, when buying or selling, after roof work, or for peace of mind before winter. No scaffolding or ladders, and most inspections take under an hour.</p>
-          <ul class="x-mini"><li>Priced by roof footprint, from £255</li><li>Written report within 5 working days of your balance payment, or 24 hours with Express</li><li>Condition ratings and a schedule of works</li></ul>
+          <ul class="x-mini"><li>Priced by roof footprint, from £255</li><li>Written report within 5 working days of your balance payment, or 24 hours with Express</li><li>Condition ratings and a findings list to share with roofers</li></ul>
           <button class="x-btn" onclick="go('book')">Get your price <span class="x-btn-i">&rarr;</span></button>
         </div>
         <div class="x-svc-side"><small>Starting price</small><b>£255</b><span>Report within 5 working days of payment</span></div>
@@ -1700,7 +1700,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
             <div class="amt" id="total-amt">£0</div>
             <div id="total-lines"></div>
             <div id="estimate-note" style="margin-top:12px;font-size:12.5px;line-height:1.6;color:rgba(251,250,247,.8);"></div>
-            <div id="sv-includes" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(251,250,247,.12);color:rgba(251,250,247,.5);font-size:12px;line-height:1.7;">Drone survey · full written report · photos · condition ratings · Schedule of Works · <span id="delivery-line">report 5 working days after payment</span> · checked pilots</div>
+            <div id="sv-includes" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(251,250,247,.12);color:rgba(251,250,247,.5);font-size:12px;line-height:1.7;">Drone survey · full written report · photos · condition ratings · findings list · <span id="delivery-line">report 5 working days after payment</span> · checked pilots</div>
           </div>
           <div id="promo-wrap" style="margin-top:10px;font-size:13px;line-height:1.6;">
             <button type="button" id="promo-link" class="textlink" style="font-size:13px;cursor:pointer;padding:2px 0 1px;font-family:inherit;" aria-expanded="false" aria-controls="promo-box" onclick="promoOpen()">Have a code?</button>
@@ -2867,7 +2867,7 @@ function renderPrice(){
   if(pOn) lines.push([promoEsc(PROMO.code) + ' code: 10% off' + (pE ? ' (report, extras and Express)' : ''), -(pR + pE)]);
   const ctaBtn = document.getElementById('book-cta-link'); if(ctaBtn) ctaBtn.textContent = flexOn() ? 'Pay £50 deposit & book →' : 'Pick your date & pay £50 deposit →';
   const inc = document.getElementById('sv-includes');
-  if(inc) inc.innerHTML = (sv==='thermal' ? 'Thermal drone scan after dark · heat map of likely water ingress · short written findings' : sv==='both' ? 'Drone survey · full written report · photos · condition ratings · Schedule of Works · thermal heat map' : 'Drone survey · full written report · photos · condition ratings · Schedule of Works') + ' · <span id="delivery-line">report 5 working days after payment</span> · checked pilots';
+  if(inc) inc.innerHTML = (sv==='thermal' ? 'Thermal drone scan after dark · heat map of likely water ingress · short written findings' : sv==='both' ? 'Drone survey · full written report · photos · condition ratings · findings list · thermal heat map' : 'Drone survey · full written report · photos · condition ratings · findings list') + ' · <span id="delivery-line">report 5 working days after payment</span> · checked pilots';
   const dl = document.getElementById('delivery-line'); if(dl) dl.textContent = expressOn ? 'report 24 hours after payment' : 'report 5 working days after payment';
   document.getElementById('total-lines').innerHTML = lines.map(([l,v])=>
     `<div class="total-row"><span class="l">${l}</span><span class="v">${typeof v === 'string' ? v : v<0?'−'+fmt(-v):fmt(v)}</span></div>`).join('');

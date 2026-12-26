@@ -82,7 +82,7 @@ legend{font-size:16px;font-weight:700;margin-bottom:10px;}
   // Every message: plain facts already on the website. service = what they were quoted for, thermal = a thermal pilot covers them.
   function message(a, service, thermal){
     var own = service === 'report' ? REPORT : THERMAL, back = 'Back to booking';
-    var covers = 'A roof report gives you close-up drone photos of every part of the roof, a condition rating for each part and a schedule of works.';
+    var covers = 'A roof report gives you close-up drone photos of every part of the roof, a condition rating for each part and a findings list to share with roofers.';
     if(a === 'leak' && thermal) return [['For a leak or damp patch you can\'t trace, a thermal leak scan may suit you. A drone with a thermal camera flies after dark, and the report shows patterns consistent with trapped moisture.',
       'It works best on flat roofs, and we can\'t promise it will find the source of a leak. Scans start from £350.'], THERMAL, 'See thermal leak scans'];
     if(a === 'leak') return [[covers, 'That shows the condition of the roof from the outside. We can\'t promise it will find the source of a leak.'], own, back];

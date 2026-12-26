@@ -5,7 +5,7 @@
 ## Key facts (checked 20 December 2026)
 
 - Business: RoofScan UK is the trading name of Takhy Ndiaye Marrero, a sole trader.
-- What we do: a drone pilot photographs the roof from the air, including the slopes, chimney stacks, flashing and gutters. Nobody climbs on the roof. You then get a written report with photos, a condition rating for each part of the roof, a RoofScore out of 100 and a schedule of works.
+- What we do: a drone pilot photographs the roof from the air, including the slopes, chimney stacks, flashing and gutters. Nobody climbs on the roof. You then get a written report with photos, a condition rating for each part of the roof, a RoofScore out of 100 and a findings list to share with roofers.
 - What we do not do: repairs or roofing work. The report is an external visual inspection of the roof. It is not a structural survey and does not replace a RICS survey.
 - Where: across the UK. Enter a postcode on the website to check an address.
 - Roof report prices (standard pitched roof, priced by the footprint of the house): terraced from £255, semi detached from £296, detached from £406, large detached from £563. Flat roofs cost a little less and mixed roofs a little more. Roofs over 400m² footprint are quoted personally.
@@ -14,7 +14,7 @@
 - Prices shown online are estimates. The final price is confirmed after the flight.
 - Travel: no travel charge within 10 road miles of the nearest pilot, then 90p per extra road mile, shown before booking.
 - Booking: online, with a £50 deposit that comes off the total. Inspections from 72 hours' notice, or 48 hours with Express.
-- Report ratings: every part of the roof is rated Satisfactory, Monitor or Repair Required, with a RoofScore out of 100 and a schedule of works.
+- Report ratings: every part of the roof is rated Satisfactory, Monitor or Repair Required, with a RoofScore out of 100 and a findings list to share with roofers.
 - Report time: the written report arrives within 5 working days of paying the balance, or within 24 hours of paying the balance with Express (£99 extra).
 - On the day: usually 30 minutes to an hour on site. Nobody needs to be home.
 - Pilots: every pilot's CAA Operator ID, Flyer ID and insurance are checked before they fly for RoofScan UK. Copies are available on request.
