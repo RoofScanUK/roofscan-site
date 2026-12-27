@@ -511,6 +511,7 @@ html#rs .cc-r,html#rs .covcard{font-size:14px;}
         <section><div class="lbl"><span>Trade accounts: automatic invoices (Stripe)</span></div><div class="box pad" id="trade-auto"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Client balances: automatic payment links (Stripe)</span></div><div class="box pad" id="balance-auto"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Trade accounts: payment terms</span></div><div class="box pad" id="trade-terms"><span class="muted small">Loading…</span></div></section>
+        <section id="tr-sec"><div class="lbl"><span>Fixed trade rates</span><span class="small" id="tr-n"></span></div><div class="box pad" id="trade-rates"><span class="muted small">Loading…</span></div></section>
         <section><div class="lbl"><span>Trade accounts: monthly invoicing</span><span class="small"><input type="month" id="tm-month" class="dt" data-rs-nosave onchange="loadTradeMonth()" aria-label="Month to show"></span></div><div class="box pad" id="trade-month"><span class="muted small">Loading…</span></div></section>
       </div>
     </div>
@@ -617,7 +618,7 @@ async function load(){
     if(data){if(!ndWait)ndToast('Could not load the latest. Check your signal and refresh.');return;}
     $('loadfail-why').textContent=navigator.onLine===false?'You are offline. Connect to the internet, then try again.':'The dashboard did not answer. Check your signal and try again.';$('loadfail').hidden=false;return;}
   data=r.data;$('loadfail').hidden=true;$('login').style.display='none';$('app').style.display='block';
-  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadTradeTerms();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();loadQuotes();
+  loadExtras();loadCap();loadDaylight();loadHome();loadPayRun();loadTradeAuto();loadBalanceAuto();loadTradeMonth();loadTradeTerms();loadTradeRates();loadTradeDesk();loadCovMap();loadStorm();loadQfu();loadSched();loadHealth();loadSeats();loadReviews();loadRedo();loadSuggestions();loadCal();loadOoo();loadPartners();loadQuotes();
   drawOverview();
 }
 // keepCtrs: leave the contractor list alone, because something in it is being changed
@@ -1283,7 +1284,7 @@ async function loadExtras(){
   if(!jobs.length){ el.innerHTML='<div class="small muted">Nothing to check. Every finished scan matched its booking.</div>'; return; }
   el.innerHTML=jobs.map(j=>{
     const p=j.pilot||j.booked, ai=j.ai;
-    const rows=EX_ROWS.map(([k,l])=>{const diff=p[k]!==j.booked[k];return `<tr><td>${l}</td><td style="text-align:center;">${j.booked[k]}</td>
+    const rows=EX_ROWS.map(([k,l])=>{const diff=p[k]!==j.booked[k];return `<tr><td>${l}${j.trade?`<br><span class="muted">${gbp(exUnit(j,k))} each, trade</span>`:''}</td><td style="text-align:center;">${j.booked[k]}</td>
       <td style="text-align:center;"><input type="number" min="0" max="8" value="${p[k]}" id="ex-${j.id}-${k}" oninput="exRecalc('${j.id}')" style="width:52px;${diff?'font-weight:700;':''}" aria-label="${l} to charge for"></td>
       <td style="text-align:center;" class="muted">${ai?ai[k]:'None'}</td></tr>`;}).join('');
     return `<div style="border-left:4px solid var(--bad);padding:8px 10px;margin:8px 0;background:#FAFBFC;" data-booked='${esc(JSON.stringify(j.booked))}' id="exj-${j.id}">
@@ -1293,22 +1294,29 @@ async function loadExtras(){
       ${ai?'':'<div class="small muted">No AI count (not enough overview photos).</div>'}
       <div class="small" id="exd-${j.id}" style="margin:4px 0;"></div>
       <div class="ex-acts"><button class="btn" onclick="rsRun(this,()=>exDecide('${j.id}','approve'))">Approve new price</button> <button class="btn sec" onclick="rsRun(this,()=>exDecide('${j.id}','keep'))">Keep original price</button></div>
-      <div class="small muted" style="margin-top:4px;">Either button releases the balance email to the client. If the price changes, the email explains why.</div></div>`;
+      <div class="small muted" style="margin-top:4px;">${j.unpriced?'Trade job with no price on it yet: only the counts are saved. Add them to your quote.':j.card?'Trade job, already paid by card. Nothing is charged or refunded by itself.':j.trade?'Trade job: the price goes on the firm\'s monthly invoice. No email is sent.':'Either button releases the balance email to the client. If the price changes, the email explains why.'}</div></div>`;
   }).join('');
   jobs.forEach(j=>exRecalc(j.id));
 }
+const exJob=id=>(window._exJobs||[]).find(j=>j.id===id)||{};
+const exUnit=(j,k)=>Number((j.units||EX_UNITS)[k])||0;
 function exCountsFor(id){ const o={}; EX_ROWS.forEach(([k])=>{ o[k]=Math.max(0,Math.round(Number(($('ex-'+id+'-'+k)||{}).value)||0)); }); return o; }
 function exRecalc(id){
   const box=$('exj-'+id); if(!box) return; const booked=JSON.parse(box.dataset.booked||'{}'), c=exCountsFor(id);
-  const diff=EX_ROWS.reduce((t,[k])=>t+(c[k]-(booked[k]||0))*(EX_UNITS[k]||0),0);
-  $('exd-'+id).innerHTML=diff?`Price change if approved: <b>${diff>0?'+':'−'}£${Math.abs(diff)}</b>`:'No price change at these counts.';
+  const j=exJob(id), diff=EX_ROWS.reduce((t,[k])=>t+(c[k]-(booked[k]||0))*exUnit(j,k),0);
+  $('exd-'+id).innerHTML=diff?`Price change if approved: <b>${diff>0?'+':'−'}${gbp(Math.abs(diff))}</b>`:'No price change at these counts.';
 }
 async function exDecide(id, decision){
-  const counts=exCountsFor(id);
-  if(decision==='approve' && !confirm('Approve the new price and release the balance email to the client?')) return;
-  if(decision==='keep' && !confirm('Keep the original price and release the balance email to the client?')) return;
+  const counts=exCountsFor(id), j=exJob(id);
+  if(decision==='approve' && !confirm(j.trade?'Approve the new price for this trade job?':'Approve the new price and release the balance email to the client?')) return;
+  if(decision==='keep' && !confirm(j.trade?'Keep the original price for this trade job?':'Keep the original price and release the balance email to the client?')) return;
   const r=await api('/owner/extras-decide','POST',{jobId:id,decision,counts});
   if(!r.ok){ alert((r.data&&r.data.error)||'That did not go through.'); return false; }
+  if(j.trade){ const d=Number(r.data.diff)||0, amt=gbp(Math.abs(d));
+    alert(decision==='keep'?'Saved. The original price stays.':r.data.unpriced?'Saved. This job has no price yet, so add these to your quote.':!d?'Saved. The price has not changed.':
+      r.data.byHand==='card'?(d>0?'Saved. This job was already paid by card, so ask the firm for the extra '+amt+' yourself (a Stripe payment link, for example).':'Saved. This job was already paid by card, so give back '+amt+' yourself in Stripe. Do not type it into Refund amount on the job: the new price already allows for it.'):
+      r.data.byHand==='invoice'?'Saved. This job is already on an invoice, so '+(d>0?'ask the firm for the extra ':'give the firm back ')+amt+' yourself.':'Saved. The new price goes on the firm\'s monthly invoice.');
+    loadExtras(); return true; }
   alert(r.data.billed?'Done. The balance email will go to the client shortly.':'Saved. The balance email goes out once the rest of the job (for example a paired thermal scan) is finished.');
   loadExtras();
   return true;
@@ -1625,7 +1633,7 @@ async function loadTradeMonth(){
   if(!r.ok){box.innerHTML='<span class="muted small">Could not load trade jobs.</span>';return;}
   tmData=r.data;
   if(!r.data.accounts.length){box.innerHTML='<span class="muted small">No trade jobs this month.</span>';return;}
-  box.innerHTML=r.data.accounts.map((a,i)=>`<div class="item"><div class="ch"><span class="name">${esc(a.company)}</span><span class="chip">${a.jobs.length} job${a.jobs.length===1?'':'s'} &middot; &pound;${a.total.toLocaleString('en-GB')}${a.unpriced?` + ${a.unpriced} to quote`:''}${a.card?` &middot; ${a.card} paid by card`:''}</span></div>
+  box.innerHTML=r.data.accounts.map((a,i)=>`<div class="item"><div class="ch"><span class="name">${esc(a.company)}</span><span class="chip">${a.jobs.length} job${a.jobs.length===1?'':'s'} &middot; ${gbp(a.total)}${a.unpriced?` + ${a.unpriced} to quote`:''}${a.card?` &middot; ${a.card} paid by card`:''}</span></div>
     <div class="muted small" style="margin:6px 0 8px;">${esc(a.email)}</div>
     <button class="btn sec" onclick="tmCsv(${i})">Download invoice lines (CSV)</button></div>`).join('');
 }
@@ -1635,9 +1643,9 @@ function ttLine(a){
   const t=a.terms;
   if(a.error||!t) return '<span class="muted">'+esc(a.error||'Not worked out.')+'</span>';
   const by=t.basis==='hand'?' (set by hand)':t.basis==='existing'?' (existing account, kept its terms)':'';
-  if(t.mode==='invoice') return `<b>Invoiced monthly</b>, due in ${t.netDays} days${by}.`+(t.room!=null?` Unpaid on account &pound;${Number(t.unpaid).toLocaleString('en-GB')} of &pound;${Number(t.limit).toLocaleString('en-GB')}; a booking over the rest is paid by card.`:'');
+  if(t.mode==='invoice') return `<b>Invoiced monthly</b>, due in ${t.netDays} days${by}.`+(t.room!=null?` Unpaid on account ${gbp(t.unpaid)} of &pound;${Number(t.limit).toLocaleString('en-GB')}; a booking over the rest is paid by card.`:'');
   if(t.reason==='new') return `<b>Pays by card at booking</b>: ${t.paidJobs} of ${t.needJobs} paid jobs, then monthly invoicing.`;
-  if(t.reason==='overdue') return `<b>Paused: pays by card</b> until ${t.overdue.length===1?'an invoice is':t.overdue.length+' invoices are'} paid (`+t.overdue.map(o=>`${esc(o.month)}${o.total?' &pound;'+Number(o.total).toLocaleString('en-GB'):''}, ${o.daysOver} days overdue${o.byHand?', invoiced by hand':''}`).join('; ')+').';
+  if(t.reason==='overdue') return `<b>Paused: pays by card</b> until ${t.overdue.length===1?'an invoice is':t.overdue.length+' invoices are'} paid (`+t.overdue.map(o=>`${esc(o.month)}${o.total?' '+gbp(o.total):''}, ${o.daysOver} days overdue${o.byHand?', invoiced by hand':''}`).join('; ')+').';
   if(t.reason==='refunded'||t.reason==='disputed') return `<b>Pays by card at booking</b>: a card payment was ${t.reason}. Set Trade Payment back to Paid by card on the job, or Payment terms to Invoice, to change it.`;
   return `<b>Pays by card at booking</b>${by}.`;
 }
@@ -1651,6 +1659,78 @@ async function loadTradeTerms(){
   if(!d.accounts.length){box.innerHTML=head+'<span class="muted small">No trade accounts yet.</span>';return;}
   box.innerHTML=head+d.accounts.map(a=>`<div class="item"><div class="ch"><span class="name">${esc(a.company||'Unnamed account')}</span><span class="chip">${esc(a.setting||'Default')}${a.status!=='Active'?' &middot; '+esc(a.status):''}</span></div>
     <div class="small" style="margin:6px 0 2px;">${ttLine(a)}${a.pendingCard?` <span class="muted">${a.pendingCard} card payment${a.pendingCard===1?'':'s'} started, not finished yet.</span>`:''}</div></div>`).join('');
+}
+// ═══ FIXED TRADE RATES (26 Dec 2026): he agrees, changes or ends a firm's fixed report prices here. Nothing switches on or off by
+// itself, and jobs already booked keep their price. The Worker refuses any price under the floor. ═══
+const trDay=v=>coverDay(v);
+let trD=null;
+function trPrices(p,R){let a=0;return p?p.map((x,i)=>{const t=(a?'over '+a+' to ':'up to ')+R.bands[i]+' m² '+gbp(x);a=R.bands[i];return t;}).join(', '):'half price add-ons only';}
+function trHist(x,R){return `<li>${x.to&&x.to<=x.from?'Cancelled before it started: from '+esc(trDay(x.from)):esc(trDay(x.from))+(x.to?', ended '+esc(trDay(x.to)):' onwards')}: ${esc(trPrices(x.p,R))}${x.early?' (agreed early)':''}</li>`;}
+function trRow(a,R,today){
+  const own=a.own&&a.own.small, cur=a.on||a.next, pre=(cur&&cur.p)||R.start, half=!!own||!!(cur&&!cur.p), id=esc(a.id);
+  const chip=a.bad?['bad','Cannot be read']:a.on?['ok','Fixed rate on']:a.next?['ok','Starts '+trDay(a.next.from)]:a.earned?['warn',a.asked?'Asked, earned':'Earned']:['','Normal prices'];
+  let a0=0;const labels=R.bands.map(b=>{const t=a0?`Over ${a0} to ${b} m²`:`Up to ${b} m²`;a0=b;return t;});
+  const inp='style="font-size:16px;min-height:44px;width:110px;"';
+  return `<div class="item" id="tr-${id}" data-id="${id}"><div class="ch"><span class="name" style="overflow-wrap:anywhere;">${esc(a.company||'Unnamed account')}</span><span class="chip ${chip[0]}">${esc(chip[1])}</span></div>
+    ${a.bad?'<div class="small" style="color:var(--bad);margin-bottom:6px;">The saved rates cannot be read, so normal trade prices are used where they are unreadable. Look at the fixed rates field on its Trade Accounts row in Airtable.</div>':''}
+    ${a.on?`<div class="small">Now: <b>${esc(trPrices(a.on.p,R))}</b>, since ${esc(trDay(a.on.from))}.</div>`:''}${a.next?`<div class="small">From ${esc(trDay(a.next.from))}: <b>${esc(trPrices(a.next.p,R))}</b>.</div>`:''}
+    <div class="small">${esc(a.last.month)}: ${a.last.done} done, ${a.last.paid} paid. ${esc(a.now.month)}: ${a.now.done} done, ${a.now.paid} paid. Needs ${R.need} paid a month, ${R.months} months in a row.${a.earned?' <b>Earned</b>'+(a.earnedIn.length?' ('+esc(a.earnedIn.join(' and '))+')':'')+'.':a.waitingPay?' Enough done, waiting for payment.':''}</div>
+    ${a.asked?`<div class="small"><b>Asked about fixed rates on ${esc(trDay(a.asked))}.</b></div>`:''}
+    ${a.low?`<div class="small" style="color:var(--warn);"><b>Averaging ${a.low.avg} a month over 3 months</b> (${esc(a.low.months.map(m=>m.month+': '+m.done).join(', '))}). The rate has not changed: keep it, change it or end it.</div>`:''}
+    ${own?`<div class="small muted">Has its own agreed Price Small (${gbp(a.own.small)}) in Airtable, so only half price add-ons can be agreed here.</div>`:''}
+    ${a.bad||a.status!=='Active'?(a.status!=='Active'?`<div class="small muted">Account is ${esc(a.status)}.</div>`:''):`<details><summary class="btn text" style="display:inline-flex;align-items:center;min-height:44px;">${cur?'Change or end it':'Agree fixed prices'}</summary>
+      <div style="padding:8px 0;"><label class="small" style="display:block;margin-bottom:8px;">From<br><input type="date" class="dt" ${inp.replace('110px','160px')} id="tr-${id}-from" min="${esc(today)}" value="${esc(today)}"></label>
+      ${own?'':`<div id="tr-${id}-ps" style="display:flex;flex-wrap:wrap;gap:8px 12px;${half?'display:none;':''}">${labels.map((t,i)=>`<label class="small">${esc(t)}<br><input type="number" class="dt" ${inp} inputmode="decimal" min="${R.floor}" step="0.01" id="tr-${id}-p${i}" value="${pre[i]}"></label>`).join('')}</div>
+      <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" id="tr-${id}-half" ${half?'checked':''} onchange="trHalf('${id}')" style="width:20px;height:20px;"> Half price add-ons only, no fixed report prices</label>`}
+      <div class="small muted" style="margin-bottom:8px;">Never under ${gbp(R.floor)}. The firm still pays its normal trade price when that is lower. Add-ons are ${R.addFixedPct}% off the home price instead of ${R.addPct}%. Jobs already booked keep their price.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" style="min-height:44px;" onclick="rsRun(this,()=>trSave('${id}','agree'))">${cur?'Save the change':'Agree it'}</button>${cur?`<button class="btn sec" style="min-height:44px;" onclick="rsRun(this,()=>trSave('${id}','end'))">End it on this date</button>`:''}</div></div></details>`}
+    ${a.history.length?`<details><summary class="btn text" style="display:inline-flex;align-items:center;min-height:44px;">History (${a.history.length})</summary><ul class="small" style="margin:4px 0 0 18px;padding:0;">${a.history.map(x=>trHist(x,R)).join('')}</ul></details>`:''}</div>`;
+}
+function trHalf(id){const p=$('tr-'+id+'-ps');if(p)p.style.display=$('tr-'+id+'-half').checked?'none':'flex';}
+async function loadTradeRates(){
+  const box=$('trade-rates'); const r=await api('/owner/trade-rates'); const d=r.data||{};
+  if(!r.ok||!Array.isArray(d.accounts)||!d.rules){box.innerHTML='<span class="muted small">Could not load the fixed trade rates.</span>';return;}
+  trD=d; const R=d.rules, on=d.accounts.filter(a=>a.on).length;
+  $('tr-n').textContent=on?on+' on':'';
+  box.innerHTML=`<div class="small muted" style="margin-bottom:8px;">A firm can ask after ${R.months} months in a row with ${R.need} or more paid inspections. Nothing changes until you agree it here. Starting prices for a roof report: ${esc(trPrices(R.start,R))}. Over ${R.bands[R.bands.length-1]} m² and thermal stay on normal trade prices.</div>`+(d.accounts.length?d.accounts.map(a=>trRow(a,R,d.today)).join(''):'<span class="muted small">No trade accounts yet.</span>');
+}
+async function trSave(id,action,early){
+  const a=((trD&&trD.accounts)||[]).find(x=>x.id===id); if(!a) return false;
+  const from=$('tr-'+id+'-from').value, h=$('tr-'+id+'-half'), only=!h||h.checked, body={id,v:a.v,action,from};
+  if(!from){alert('Pick a date first.');return false;}
+  if(action==='agree'){
+    if(only)body.addonsOnly=true; else {body.prices=[0,1,2].map(i=>$('tr-'+id+'-p'+i).value===''?NaN:Number($('tr-'+id+'-p'+i).value)); const F=trD.rules.floor;
+      if(body.prices.some(x=>!(x>=F))){alert('Each price must be '+gbp(F)+' or more.');return false;}}
+    if(early)body.early=true;
+    else if(!confirm('Agree '+(only?'half price add-ons only':trPrices(body.prices,trD.rules))+' for '+a.company+' from '+trDay(from)+'?')) return;
+  } else if(!confirm('End the fixed rate for '+a.company+' on '+trDay(from)+'? From that day it pays normal trade prices. Jobs already booked keep their price.')) return;
+  const r=await api('/owner/trade-rates','POST',body);
+  if(!r.ok){
+    if(r.data&&r.data.need==='early'&&!early){ if(confirm(r.data.error)) return trSave(id,action,true); return; }
+    alert((r.data&&r.data.error)||'That did not save. Nothing has changed. Try again.'); return false; }
+  const i=trD.accounts.findIndex(x=>x.id===id); trD.accounts[i]=r.data.account; const el=$('tr-'+id); if(el) el.outerHTML=trRow(r.data.account,trD.rules,trD.today);
+  $('tr-n').textContent=trD.accounts.filter(x=>x.on).length?trD.accounts.filter(x=>x.on).length+' on':'';
+  if(typeof ndToast==='function') ndToast(action==='end'?'Saved. The fixed rate ends on '+trDay(from)+'.':'Saved. It starts on '+trDay(from)+'. Tell the firm yourself: no email is sent.');
+  loadTradeDesk(); return true;
+}
+function trOpen(id){ if(typeof ndClose==='function')ndClose(); showTab('money'); const el=$('tr-'+id)||$('tr-sec'); const d=el.querySelector('details'); if(d&&el.id!=='tr-sec')d.open=true; setTimeout(()=>el.scrollIntoView({block:'start'}),60); }
+// Trade sign-ups to approve, firms asking about fixed rates, and calls a Sales Partner has passed to him (shown in Today).
+async function loadTradeDesk(){
+  const r=await api('/owner/trade-desk'), d=r.ok&&r.data&&r.data.ok?r.data:{}, old=window._td||{}, bad=!r.ok&&r.status!==404;
+  window._td={signups:d.signups||old.signups||[],rates:d.rates||old.rates||[],passed:d.passed||old.passed||[],fail:bad||(r.ok&&(!d.signups||!d.rates||!d.passed))};
+}
+async function tsDecide(id,decision,name){
+  if(!confirm(decision==='approve'?'Approve '+name+'? It can then sign in, see trade prices and book, and the trade welcome email goes to it.':'Say no to '+name+'? It stays without access. No email is sent, so write to it yourself if you want to.')) return;
+  const r=await api('/owner/trade-signups','POST',{id,decision});
+  if(!r.ok){alert((r.data&&r.data.error)||'That did not save. Try again.');loadTradeDesk();return false;}
+  if(window._td)window._td.signups=window._td.signups.filter(x=>x.id!==id);
+  if(typeof ndToast==='function') ndToast(decision==='approve'?name+' is approved.':name+' was turned down.'); refreshBadges(); loadTradeDesk(); loadTradeRates(); loadTradeTerms(); return true;
+}
+async function passDone(id){
+  const r=await api('/owner/reps/passed-done','POST',{call:id});
+  if(!r.ok){alert((r.data&&r.data.error)||'That did not save. Try again.');return false;}
+  if(window._td)window._td.passed=window._td.passed.filter(x=>x.id!==id);
+  if(typeof ndToast==='function') ndToast('Marked as sorted.'); refreshBadges(); return true;
 }
 // Pay run: paid automatically through Stripe on the 5th of each month (first weekday on or after). Flyers are owed once
 // the client pays; writers once their report is approved (commercial: once the client pays too).
@@ -1705,8 +1785,8 @@ function prStatement(i){
 function tmCsv(i){
   const a=tmData.accounts[i];
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=[['Date','Site address','Your reference','Roof size','Thermal','Next-day report','Status','Price (GBP)']].concat(a.jobs.filter(j=>!j.card).map(j=>[j.date,j.address,j.ref,j.band,j.thermal?'Yes':'No',j.nextDay?'Yes':'No',j.stage,j.price==null?'To quote':j.price]));
-  rows.push(['','','','','','','Total',a.total]);
+  const rows=[['Date','Site address','Your reference','Roof size','Thermal','Next-day report','Add-ons (in the price)','Status','Price (GBP)']].concat(a.jobs.filter(j=>!j.card).map(j=>[j.date,j.address,j.ref,j.band,j.thermal?'Yes':'No',j.nextDay?'Yes':'No',j.addons||'',j.stage,j.price==null?'To quote':j.price]));
+  rows.push(['','','','','','','','Total',a.total]);
   const blob=new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});
   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`RoofScan-${a.company.replace(/[^a-z0-9]+/gi,'-')}-${tmData.month}.csv`;link.click();
 }
@@ -1728,7 +1808,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',
 const oaHash=location.hash==='#outofarea';
 showTab(oaHash?'quotes':(location.hash||'').slice(1));
 // Per-drone cover (24 Nov 2026): what the pilot typed, what the automatic check found, and the saved document.
-const gbp=n=>'£'+Number(n||0).toLocaleString('en-GB');
+const gbp=n=>{n=Math.round((Number(n)||0)*100)/100;return '£'+n.toLocaleString('en-GB',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{});};
 // Cover dates as 2 Dec 2026 (25 Nov 2026).
 const coverDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?new Date(v+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):String(v||'');
 function droneCoverLine(d){const c=d.cover||{};return `${c.rented?'Rented or borrowed · ':''}${esc(c.insurer)} · policy ${esc(c.policy)} · ${esc(coverDay(c.start))} to ${esc(coverDay(c.end))} · ${gbp(c.liability)} liability · ${c.commercial?'commercial use':'NOT commercial'}`;}
@@ -1959,7 +2039,7 @@ window.addEventListener('pagehide',()=>{ndFlush(true);});
 let ndKey=false;document.addEventListener('keydown',()=>{ndKey=true;},true);document.addEventListener('pointerdown',()=>{ndKey=false;},true);
 
 // The list waits until every list behind it has answered once (4 seconds at most), so rows do not jump under a thumb.
-const ND_LOADERS=['loadReviews','loadRedo','loadExtras','loadPartners','loadSched','loadStorm','loadSuggestions','loadHealth'], ndSeen={}; let ndT0=0, ndReadyNow=false;
+const ND_LOADERS=['loadReviews','loadRedo','loadExtras','loadPartners','loadSched','loadStorm','loadSuggestions','loadHealth','loadTradeDesk'], ndSeen={}; let ndT0=0, ndReadyNow=false;
 ND_LOADERS.forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=async function(){try{return await f.apply(this,arguments);}finally{ndSeen[n]=1;setTimeout(refreshBadges,0);}};});
 function ndReady(){if(ndReadyNow)return true;if(typeof data==='undefined'||!data)return false;if(!ndT0){ndT0=Date.now();setTimeout(refreshBadges,4050);}ndReadyNow=ND_LOADERS.every(n=>ndSeen[n])||Date.now()-ndT0>=4000;return ndReadyNow;}
 // PAY AS YOU FLY (19 Dec 2026): pilots on job-by-job cover upload proof on each job before flying. Only their scans carry
@@ -1999,9 +2079,9 @@ function ndCollect(){
   // 2. extras to price before billing
   (window._exJobs||[]).forEach(j=>{
     const p=j.pilot||j.booked||{}, b=j.booked||{};
-    const diff=EX_ROWS.reduce((t,[k])=>t+((Number(p[k])||0)-(Number(b[k])||0))*(EX_UNITS[k]||0),0);
+    const diff=EX_ROWS.reduce((t,[k])=>t+((Number(p[k])||0)-(Number(b[k])||0))*exUnit(j,k),0);
     const what=EX_ROWS.filter(([k])=>(p[k]||0)!==(b[k]||0)).map(([k,l])=>l.toLowerCase()).join(', ');
-    out.push({key:'ex:'+j.id,icon:'money',lead:'warn',kind:'Extras to price',title:'Extras to price: '+(j.client||'Client'),sub:[what?'Counted: '+what:'',diff?(diff>0?'+':'−')+'£'+Math.abs(diff):'No price change'].filter(Boolean).join(' · '),
+    out.push({key:'ex:'+j.id,icon:'money',lead:'warn',kind:'Extras to price',title:'Extras to price: '+(j.client||'Client'),sub:[what?'Counted: '+what:'',diff?(diff>0?'+':'−')+gbp(Math.abs(diff)):'No price change'].filter(Boolean).join(' · '),
       when:ndFirstOf(ndSince(j.foundAt,'The pilot sent this count'),ndJob(j.date)),job:j.date,detail:()=>ndExtras(j)});
   });
   // 3. referral partners and partner staff to approve
@@ -2012,6 +2092,25 @@ function ndCollect(){
   (window._pSt||[]).forEach(a=>{
     out.push({key:'pst:'+a.id,icon:'person',lead:'',kind:'Partner staff to approve',title:'Partner staff: '+a.name,sub:[a.agency,a.branch].filter(Boolean).join(', '),when:ndSince(a.created,'Signed up'),claude:ndNewPartner(a),from:ndDayNo(a.created),detail:()=>ndStaff(a)});
   });
+  // 3b. trade firms and calls passed on by Sales Partners (26 Dec 2026)
+  const td=window._td||{};
+  (td.passed||[]).forEach(c=>{
+    out.push({key:'pass:'+c.id,icon:'chat',lead:/Complaint|Insurance/.test(c.passed)?'bad':'warn',kind:'Passed to you by a Sales Partner',title:c.passed+': '+(c.firm||'a firm'),sub:['From '+(c.repName||'a Sales Partner'),String(c.notes||'').replace(/^PASSED ON \([^)]*\): /,'').replace(/\s+/g,' ').slice(0,90)].filter(Boolean).join(' · '),when:ndSince(c.at,'Passed on'),
+      detail:()=>({body:ndKv([['Firm',c.firm],['About',c.passed],['Spoke to',[c.spoke,c.role].filter(Boolean).join(', ')],['Call',[c.outcome,c.interest].filter(Boolean).join(', ')],['Sales Partner',c.repName],['Called',ndWhen(c.at)],['Next step',c.next]])+'<div class="rsa-cap rsa-mt4">What they wrote</div><p class="rsa-body rsa-mt2" style="white-space:pre-wrap;overflow-wrap:anywhere;">'+esc(String(c.notes||'').replace(/^PASSED ON \([^)]*\): /,''))+'</p>'+ndNote('Your answer goes to the firm or the Sales Partner from you. Nothing is sent from here.'),
+        acts:[{k:'go',main:true,icon:'tick',label:'Mark as sorted',fn:()=>passDone(c.id)},...ndContact(c.phone,'')]})});
+  });
+  (td.signups||[]).forEach(a=>{
+    out.push({key:'ts:'+a.id,icon:'firm',lead:'',kind:'Trade account to approve',title:'New trade firm: '+a.company,sub:[a.type,a.contact].filter(Boolean).join(' · '),when:ndSince(a.created,'Signed up'),
+      detail:()=>({body:ndKv([['Type',a.type],['Contact',a.contact],['Email',a.email],['Phone',a.phone],['Sales Partner',a.rep],['Partner check',a.repNote],['Came from',a.source],['Signed up',ndWhen(a.created)]])+'<div class="rsa-cap rsa-mt4">Form</div><p class="rsa-body rsa-mt2" style="white-space:pre-wrap;overflow-wrap:anywhere;">'+esc(a.notes)+'</p>'+ndNote('Check the firm on Companies House first. Until you approve it, it cannot sign in, see prices or book.'),
+        acts:[{k:'go',main:true,icon:'tick',label:'Approve trade account',fn:()=>tsDecide(a.id,'approve',a.company)},...ndContact(a.phone,a.email),{k:'stop',icon:'cross',label:'Say no',a:'second',fn:()=>tsDecide(a.id,'decline',a.company)}]})});
+  });
+  (td.rates||[]).forEach(a=>{
+    const t=a.bad?'Fixed rates cannot be read':a.asked?'Asked about fixed rates':'Fewer inspections on a fixed rate';
+    out.push({key:'rate:'+a.id,icon:'money',lead:a.asked&&!a.bad?'':'warn',kind:'Fixed trade rate',title:t+': '+a.company,sub:a.low&&!a.bad?'Averaging '+a.low.avg+' a month over 3 months':a.bad?'Normal trade prices are used where they are unreadable':a.last.month+': '+a.last.paid+' paid',when:a.asked?ndSince(a.asked,'Asked'):{lvl:'none',text:'No date',why:'',at:0},sig:(a.asked||'')+(a.low?a.low.avg:''),
+      detail:()=>({body:ndKv([['Firm',a.company],[a.last.month,a.last.done+' done, '+a.last.paid+' paid'],[a.now.month,a.now.done+' done, '+a.now.paid+' paid'],a.low?['Average',a.low.avg+' a month over the last 3 full months']:null])+ndNote(a.asked?'Nothing has changed. Agree prices, or leave them as they are and tell the firm.':'The rate has not changed. Keep it, change it or end it.'),
+        acts:[{k:'open',main:true,icon:'money',label:'Open fixed trade rates',fn:()=>trOpen(a.id)}]})});
+  });
+  if(td.fail) out.push({key:'tdfail',icon:'warn',lead:'warn',kind:'Trade and Sales Partners',title:'Some trade and Sales Partner items did not load',sub:'Refresh to try again',when:{lvl:'none',text:'No date',why:'',at:0},detail:()=>({body:ndNote('Trade sign-ups, fixed rate questions or passed-on calls could not be read just now. Refresh the page to try again.'),acts:[{k:'open',main:true,icon:'settings',label:'Refresh',fn:()=>{ndClose();ownRefreshNow();}}]})});
   // 4. team: waiting on you, merged with contractor documents (one row per person)
   // Split 16 Dec 2026: his decisions stay in "Needs you"; every document and drone check goes to "Claude is handling".
   const people=(window._teamRows||[]).map(r=>Object.assign({},r,{all:r.you.concat(r.docs)}));
@@ -2380,7 +2479,7 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#outofarea')oaGo()
 // ═══ Refresh (16 Dec 2026): pull down, the button in the header, quick actions, and coming back after two minutes ═══
 // Every list is loaded again with its own loader. A list stays as it is when something in it is half filled in or open, and
 // keeps its old content when the answer is an error. A waiting Undo is never touched: hidden rows stay hidden (_ndGone).
-const RF_BOXES={loadExtras:['extras','nd-body'],loadCap:['cap'],loadDaylight:['dl'],loadHome:['homearea'],loadPayRun:['payrun'],loadTradeAuto:['trade-auto'],loadBalanceAuto:['balance-auto'],loadTradeMonth:['trade-month'],loadTradeTerms:['trade-terms'],
+const RF_BOXES={loadExtras:['extras','nd-body'],loadCap:['cap'],loadDaylight:['dl'],loadHome:['homearea'],loadPayRun:['payrun'],loadTradeAuto:['trade-auto'],loadBalanceAuto:['balance-auto'],loadTradeMonth:['trade-month'],loadTradeTerms:['trade-terms'],loadTradeRates:['trade-rates'],loadTradeDesk:['nd-list'],
   loadCovMap:['covmap'],loadStorm:['storm'],loadQfu:['qfu'],loadSched:['sched'],loadHealth:['health'],loadSeats:['seatsline'],loadReviews:['reviews'],loadRedo:['redo'],loadSuggestions:['suggest'],loadCal:['cal'],loadOoo:['ooo'],loadPartners:['partners'],loadQuotes:['quotes']};
 const rfFull=id=>{const e=$(id);return !!(e&&e.childNodes.length);};
 const rfCalChanged=()=>{const f=l=>JSON.stringify((l||[]).map(o=>[o.date,o.startTime,o.endTime]).sort());return !!calSched&&f(calOverrides)!==f(calSched.overrides);};

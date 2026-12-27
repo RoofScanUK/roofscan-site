@@ -87,11 +87,13 @@ footer a{color:var(--navy);}
     <div class="choices" id="choices"></div>
   </section>
 
-  <!-- Roofing and main contractors (17 Nov 2026), block and property managers and surveyors (9 Dec 2026): two choices, a trade account (set up by email) or the referral programme -->
+  <!-- Roofing and main contractors (17 Nov 2026), block and property managers and surveyors (9 Dec 2026): two choices, a trade account (trade-signup.html, 26 Dec 2026) or the referral programme -->
   <section class="card" id="trade-card" hidden>
     <p style="margin-bottom:16px;" id="trade-intro">Roofing and main contractors can work with us in either of two ways.</p>
     <h2 class="legend" style="font-family:inherit;font-size:16px;margin-bottom:6px;">1. Pay for reports on a trade account</h2>
-    <p style="margin-bottom:14px;"><span id="trade-what">Book inspections for your customers and get one invoice at the end of each month.</span> To ask about a trade account, email <a id="trade-mail" href="mailto:info@roofscanuk.co.uk?subject=Trade%20account" style="color:var(--navy);font-weight:600;">info@roofscanuk.co.uk</a> with your company name and the areas you work in. Already have one? <a href="trade-portal.html" style="color:var(--navy);font-weight:600;">Open the trade portal</a>.</p>
+    <p style="margin-bottom:14px;"><span id="trade-what">Book inspections for your customers and get one invoice at the end of each month.</span> We check each firm, then email you when your account is open.</p>
+    <a class="btn" id="trade-form-btn" href="trade-signup.html" style="text-align:center;text-decoration:none;margin-bottom:12px;">Ask for a trade account</a>
+    <p style="margin-bottom:14px;">Already have one? <a href="trade-portal.html" style="color:var(--navy);font-weight:600;">Open the trade portal</a>.</p>
     <h2 class="legend" style="font-family:inherit;font-size:16px;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--line);" id="trade-ref-h">2. Refer customers and earn the referral fee</h2>
     <p style="margin-bottom:14px;"><span id="trade-ref-who">Send customers who want their roof checked</span> to us with your firm’s own referral link. They book and pay us directly. For every referred report that is paid in full, your firm receives £50, or 10% of the job on bigger jobs, whichever is higher, paid once a month. The fee is paid to your firm, never to individual staff.</p>
     <a class="btn" id="trade-ref-btn" href="join.html?type=roofer-referral" style="text-align:center;text-decoration:none;margin-bottom:16px;">Join the referral programme</a>
@@ -282,7 +284,6 @@ function withRep(href){ return REP && /^join\.html/.test(href) ? href + (href.in
 if (REP) {
   $('change-type').href = withRep('join.html');
   $('trade-alt-link').href = withRep($('trade-alt-link').getAttribute('href'));
-  $('trade-mail').href = 'mailto:info@roofscanuk.co.uk?subject=' + encodeURIComponent('Trade account (Sales Partner code ' + REP + ')') + '&body=' + encodeURIComponent('Sales Partner code: ' + REP + '\n\nCompany name:\nAreas we work in:\n');
 }
 
 if (key === 'contractor') { location.replace('contractor-apply.html'); return; }
@@ -313,6 +314,7 @@ if (TRADE[key]) {
   if (C.intro) $('trade-intro').textContent = C.intro;
   if (C.what) $('trade-what').textContent = C.what;
   if (key !== 'trade') { $('trade-ref-h').textContent = '2. Refer clients and earn the referral fee'; $('trade-ref-who').textContent = 'Send clients who want their roof checked'; }
+  $('trade-form-btn').href = 'trade-signup.html' + (function(q){ return q.length ? '?' + q.join('&') : ''; })([key === 'block-manager-trade' ? 'type=block' : key === 'surveyor-trade' ? 'type=surveyor' : '', REP ? 'rep=' + encodeURIComponent(REP) : ''].filter(Boolean));
   $('trade-ref-btn').href = withRep('join.html?type=' + C.ref);
   show('trade-card');
   return;

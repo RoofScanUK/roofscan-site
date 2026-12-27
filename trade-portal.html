@@ -72,7 +72,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 .rsa-row.tp-static:hover{background:none;}
 .rsa-row.tp-static .rsa-row__lead{margin-top:4px;}
 .rsa-row.tp-static .rsa-row__sub{white-space:normal;}
-.tp-end-badge{margin-top:6px;}
+.tp-end-badge{margin-top:6px;} .tp-end-badge .rsa-badge{white-space:normal;text-align:center;height:auto;min-height:20px;padding-top:2px;padding-bottom:2px;}   /* a long status, and the invoice date at 320 px, were cut off on phones */ @media (max-width:360px){.tp-screen .rsa-kpi .rsa-num.rsa-num{font-size:17px;}}
 .tp-gate{max-width:520px;margin:12vh auto 0;text-align:center;}
 @media (max-width:400px){.rsa-kpi .rsa-num{font-size:22px;}}
 #avatar{width:44px;height:44px;}
@@ -81,6 +81,20 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 #ref-detail-title:focus{outline:none;}
 .rsa-section-h button{min-height:44px;}
 #file-wrap input{max-width:100%;font-size:15px;min-height:44px;}
+/* trade add-ons: a count for each one, with its price (26 Dec 2026) */
+.tp-adds{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--rsa-line);}
+.tp-adds li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rsa-line);}
+.tp-adds__t{flex:1;min-width:0;font-size:15px;line-height:1.35;color:var(--rsa-ink);} .tp-adds__t b{font-weight:600;display:block;}
+.tp-adds__t span{font-size:13.5px;color:var(--rsa-mute);}
+.tp-cnt{display:flex;align-items:center;gap:4px;flex:none;}
+.tp-cnt button{width:44px;height:44px;border:1px solid var(--rsa-line-2);border-radius:var(--rsa-r-btn);background:#fff;color:var(--rsa-navy);font-size:22px;line-height:1;cursor:pointer;font-family:inherit;}
+.tp-cnt button:disabled{opacity:.4;cursor:default;} .tp-cnt button:focus-visible{outline:2px solid var(--rsa-navy);outline-offset:2px;}
+.tp-cnt input{width:40px;height:44px;border:0;background:none;text-align:center;font:inherit;font-size:17px;font-weight:700;color:var(--rsa-ink);-moz-appearance:textfield;appearance:textfield;padding:0;}
+.tp-cnt input::-webkit-outer-spin-button,.tp-cnt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+/* agreed prices, and the way to them */
+.tp-prog{margin-top:12px;} .tp-prog__l{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--rsa-ink);font-weight:600;margin-bottom:6px;}
+.tp-prog .rsa-progress{height:8px;border-radius:4px;} .tp-prog p{margin:6px 0 0;font-size:14px;color:var(--rsa-mute);line-height:1.45;}
+.rsa-kpi .rsa-num.tp-long{font-size:17px;}
 </style>
 <link rel="stylesheet" href="app-nav.css">
 <script src="app-nav.js" data-page="trade" defer></script>
@@ -117,6 +131,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
             <div class="rsa-kpi"><div class="rsa-cap">So far</div><div class="rsa-num" id="t-total">£0</div></div>
             <div class="rsa-kpi"><div class="rsa-cap" id="t-month-l">Invoice date</div><div class="rsa-num" id="t-month">-</div></div>
           </div>
+          <div class="rsa-card hide" id="rate-card" aria-live="polite"></div>
           <div>
             <div class="rsa-section-h" style="margin-top:8px"><span class="rsa-cap">Your inspections</span><button type="button" id="home-all" onclick="tradeShow('jobs')">See all</button></div>
             <div id="home-jobs"></div>
@@ -182,6 +197,11 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
               </div>
               <details class="tp-why"><summary>Why?</summary><p>A thermal moisture survey finds likely trapped water under flat roofs. It is flown about an hour after sunset, after a dry, sunny day.</p></details>
             </div>
+            <div id="adds" class="hide" role="group" aria-labelledby="adds-l">
+              <span class="rsa-label" id="adds-l">What is on the roof?</span>
+              <p class="tp-note">Added to the roof report price. Our pilot counts them on the day, and if the count is different we check the price with you.</p>
+              <ul class="tp-adds" id="adds-list"></ul>
+            </div>
             <div id="extras">
               <span class="rsa-label">Extras</span>
               <label class="tp-chk"><input type="checkbox" id="nextday"><span><b>Next-day report</b> <span id="nextday-p"></span><br><span class="rsa-small">Report within 24 hours of the flight.</span></span></label>
@@ -195,7 +215,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 
           <div class="rsa-stack tp-step" data-step="3" hidden>
             <div class="rsa-card"><dl class="rsa-kv" id="summary"></dl></div>
-            <p class="tp-note">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a schedule of works. <span id="pay-note">The price is added to this month's invoice.</span></p>
+            <p class="tp-note">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a findings list to share with roofers. <span id="pay-note">The price is added to this month's invoice.</span></p>
           </div>
         </div>
 
@@ -271,7 +291,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 <script>
 var API = 'https://roofscan-api.tiny-voice-ac40.workers.dev';
 var $ = function(id){ return document.getElementById(id); };
-var email = '', token = '', prices = null, terms = null;
+var email = '', token = '', prices = null, terms = null, prog = null;
 // Trade prices (19 Nov 2026): the home price list at the same footprint less 15%, rounded to the nearest 5, floors 250
 // (report) and 335 (thermal), the same 10% bundle rule. Mirrors the Worker (tradeQuote), which works out the real price.
 // An account's own agreed prices (prices.own) win, by the size band of the footprint.
@@ -281,20 +301,33 @@ function hThermal(fp, p){ return Math.min(950, Math.max(350, Math.round(200 + 3 
 function r5(n){ return Math.round(n/5)*5; }
 function bandFor(fp){ return fp < 500 ? 'Small' : fp < 1500 ? 'Medium' : fp <= 3000 ? 'Large' : 'Very large'; }
 function bigFrom(fp){ var t = (prices && prices.bigFrom) || [[1000,895],[2000,1295],[3000,1795]]; for (var i = 0; i < t.length; i++) if (fp <= t[i][0]) return t[i][1]; return null; }
-function quoteFor(fp, p, service, nextDay){
+// TRADE ADD-ONS (26 Dec 2026): the prices and the most of each come from the Worker (prices.addons); older Worker = not asked.
+var ADDS = [['chimneys','Chimneys','chimney','chimneys'],['extensions','Extensions or flat roofs','extension or flat roof','extensions or flat roofs'],['dormers','Dormers','dormer','dormers'],['outbuildings','Outbuildings or garages','outbuilding or garage','outbuildings or garages']];
+function addOn(){ var a = prices && prices.addons; return a && a.units && a.max ? a : null; }
+function addCounts(){ var o = {}, a = addOn(); ADDS.forEach(function(x){ var el = $('add-' + x[0]), n = el ? Math.round(Number(el.value)) : 0; o[x[0]] = a && n > 0 ? Math.min(n, a.max[x[0]] || 0) : 0; }); return o; }
+function addSum(c){ var a = addOn(), t = 0; if (a) ADDS.forEach(function(x){ t += (c[x[0]] || 0) * a.units[x[0]]; }); return Math.round(t * 100) / 100; }
+function addRows(c){ var a = addOn(); return !a ? [] : ADDS.filter(function(x){ return c[x[0]] > 0; }).map(function(x){ return c[x[0]] + ' ' + (c[x[0]] === 1 ? x[2] : x[3]) + ', ' + money(Math.round(c[x[0]] * a.units[x[0]] * 100) / 100); }); }
+// FIXED TRADE RATES (26 Dec 2026): only once RoofScan has agreed them (prices.rate). Mirrors the Worker (tradeQuote): used only
+// when lower than the normal trade price, and with a thermal survey the lower of the two ways of adding it up.
+function quoteFor(fp, p, service, nextDay, adds){
   var own = (prices && prices.own) || {}, band = bandFor(fp), fixed = fp <= 400;
   var rep = typeof own[band] === 'number' ? own[band] : fixed ? Math.max(250, r5(hReport(fp, p) * 0.85)) : null;
   var th = typeof own.Thermal === 'number' ? own.Thermal : fixed ? Math.max(335, r5(hThermal(fp, p) * 0.85)) : null;
   var nd = nextDay && service !== 'thermal' ? ((prices && prices.NextDay) || 99) : 0;
-  var q = { report: rep, thermal: th, from: fixed ? null : bigFrom(fp), bundle: 0 };
+  var q = { report: rep, thermal: th, from: fixed ? null : bigFrom(fp), bundle: 0, fixed: false, adds: 0 };
+  var R = prices && prices.rate, bi = -1; if (R && R.p && R.bands) for (var i = 0; i < R.bands.length; i++) if (Math.round(fp) <= R.bands[i]) { bi = i; break; }
+  var fr = bi >= 0 && typeof own[band] !== 'number' && rep != null ? Math.max(prices.reportFloor || 250, R.p[bi]) : null; if (fr != null && fr >= rep) fr = null;
   if (service === 'thermal') q.total = th;
-  else if (service === 'both') { q.bundle = rep != null && th != null && typeof own.Thermal !== 'number' ? Math.max(0, Math.min(Math.round((rep + th) * 0.10), th - 320)) : 0; q.total = rep != null && th != null ? rep + th - q.bundle + nd : null; }
-  else q.total = rep != null ? rep + nd : null;
+  else if (service === 'both') { q.bundle = rep != null && th != null && typeof own.Thermal !== 'number' ? Math.max(0, Math.min(Math.round((rep + th) * 0.10), th - 320)) : 0; if (fr != null && th != null && fr + th < rep + th - q.bundle) { q.fixed = true; q.report = rep = fr; q.bundle = 0; } q.total = rep != null && th != null ? rep + th - q.bundle + nd : null; }
+  else { if (fr != null) { q.fixed = true; q.report = rep = fr; } q.total = rep != null ? rep + nd : null; }
+  if (adds && service !== 'thermal') { q.adds = addSum(adds); if (q.total != null) q.total += q.adds; }
+  if (q.total != null) q.total = Math.round(q.total * 100) / 100;
   return q;
 }
 function fpVal(){ var n = Number($('fp').value); return isFinite(n) && n >= 10 ? n : 0; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function money(n){ return '£' + Number(n || 0).toLocaleString('en-GB'); }
+function money(n){ n = Math.round((Number(n) || 0) * 100) / 100; return '£' + n.toLocaleString('en-GB', n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}); }
+function longDate(d){ return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}) : ''; }
 function fmtDate(d){ if (!d) return ''; var x = new Date(d + 'T12:00:00Z'); return x.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); }
 function showGate(h, p){ $('app').classList.add('hide'); $('out').classList.add('hide'); $('gate').classList.remove('hide'); if (h) $('gate-h').textContent = h; if (p) $('gate-p').textContent = p; }
 function signOut(){ try{ localStorage.removeItem('rs_trade_email'); localStorage.removeItem('rs_trade_token'); }catch(e){} location.href = 'login.html'; }
@@ -392,17 +425,31 @@ function summary(){
     ['Roof', (fpVal() ? fpVal().toLocaleString('en-GB') + ' m², ' : '') + (PITCH_NAMES[val('pitch')] || 'Pitched').toLowerCase()],
     ['When', when === 'date' ? (fmtDate($('date').value) + ($('time').value && $('time').value !== 'Any time' ? ', ' + $('time').value.toLowerCase() : '')) : (s !== 'report' ? 'Any evening in the next 5 working days, after sunset.' : 'Within the next 5 working days. Usually quickest.')],
     ['Service', SVC_NAMES[s] + (s !== 'thermal' && $('nextday').checked ? ', next-day report' : '')]];
+  if (s !== 'thermal' && addOn()) rows.push(['On the roof', addRows(addCounts()).join('; ') || 'No chimneys, extensions, dormers or outbuildings']);
   if ($('contact').value.trim()) rows.push(['Site contact', $('contact').value.trim()]);
   if ($('ref').value.trim()) rows.push(['Reference', $('ref').value.trim()]);
   if ($('notes').value.trim()) rows.push(['Notes', $('notes').value.trim()]);
   $('summary').innerHTML = rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
 }
 
+function addTidy(el){ var k = el.id.slice(4), a = addOn(), n = Math.round(Number(el.value)) || 0; el.value = Math.max(0, Math.min(a ? a.max[k] : 0, n)); }
+function drawAdds(){
+  var a = addOn(), show = !!a && svc() !== 'thermal'; $('adds').classList.toggle('hide', !show); if (!a || !$('adds-list').children.length) return;
+  ADDS.forEach(function(x){ var k = x[0], el = $('add-' + k), n = Math.round(Number(el.value)) || 0, b = document.querySelectorAll('button[data-add="' + k + '"]');
+    $('add-p-' + k).textContent = money(a.units[k]) + ' each'; el.max = a.max[k]; b[0].disabled = n <= 0; b[1].disabled = n >= a.max[k]; });
+}
 var wired = false;
 function renderBands(){
   if (wired) return; wired = true;
   thermalLabel();
   $('nextday-p').textContent = '+' + money(prices.NextDay);
+  if (addOn()) {
+    $('adds-list').innerHTML = ADDS.map(function(x){ var k = x[0];
+      return '<li><div class="tp-adds__t"><b id="add-l-' + k + '">' + x[1] + '</b><span id="add-p-' + k + '"></span></div><div class="tp-cnt"><button type="button" data-add="' + k + '" data-by="-1" aria-label="One less: ' + x[1] + '">&minus;</button>' +
+        '<input type="number" id="add-' + k + '" inputmode="numeric" min="0" step="1" value="0" aria-labelledby="add-l-' + k + '"><button type="button" data-add="' + k + '" data-by="1" aria-label="One more: ' + x[1] + '">+</button></div></li>'; }).join('');
+    $('adds-list').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('button[data-add]') : null; if (!b) return; var el = $('add-' + b.getAttribute('data-add')); el.value = (Math.round(Number(el.value)) || 0) + Number(b.getAttribute('data-by')); addTidy(el); update(); });
+    ADDS.forEach(function(x){ var el = $('add-' + x[0]); el.addEventListener('input', update); el.addEventListener('change', function(){ addTidy(el); update(); }); });
+  }
   document.querySelectorAll('input[name=pitch], input[name=when], input[name=svc], #nextday').forEach(function(el){ el.addEventListener('change', update); });
   $('fp').addEventListener('input', update);
 }
@@ -419,7 +466,7 @@ function thermalLabel(){
 function update(){
   var fp = fpVal(), when = val('when'), service = svc(), th = service !== 'report', sel = $('time');
   // Next day is a report option, so it is not offered for a thermal survey on its own.
-  $('extras').classList.toggle('hide', service === 'thermal');
+  $('extras').classList.toggle('hide', service === 'thermal'); drawAdds();
   if (service === 'thermal') $('nextday').checked = false;
   $('date-row').classList.toggle('hide', when !== 'date');
   // Thermal surveys only work after dark: the time is fixed to the evening.
@@ -432,10 +479,10 @@ function update(){
   setTimeout(barRoom, 0);
   var up = !!terms && terms.mode === 'upfront';
   if (!fp) { $('price').textContent = '-'; $('price-l').textContent = 'Enter the roof footprint to see the price'; payBits(up); return; }
-  var q = quoteFor(fp, val('pitch') || 'pitched', service, $('nextday').checked);
-  if (q.total == null) { $('price').textContent = q.from ? 'From ' + money(q.from) : 'We quote'; $('price-l').textContent = up ? 'Over 400 m²: please email info@roofscanuk.co.uk for a price first' : fp > 3000 ? 'Over 3,000 m²: we quote before flying' : 'Over 400 m²: we confirm the price before flying'; payBits(up); return; }
+  var q = quoteFor(fp, val('pitch') || 'pitched', service, $('nextday').checked, addCounts()), more = q.adds ? ', plus ' + money(q.adds) + ' for what is on the roof' : '';
+  if (q.total == null) { $('price').textContent = q.from ? 'From ' + money(q.from) : 'We quote'; $('price-l').textContent = up ? 'Over 400 m²: please email info@roofscanuk.co.uk for a price first' : fp > 3000 ? 'Over 3,000 m²: we quote before flying' + more : 'Over 400 m²: we confirm the price before flying' + more; payBits(up); return; }
   var card = byCard(q.total);
-  $('price').textContent = money(q.total); $('price-l').textContent = (card ? 'Paid by card when you book' : 'Added to this month\'s invoice') + (q.bundle ? ' (£' + q.bundle + ' bundle saving)' : '');
+  $('price').textContent = money(q.total); $('price-l').textContent = (card ? 'Paid by card when you book' : 'Added to this month\'s invoice') + (function(b){ return b.length ? ' (' + b.join(', ') + ')' : ''; })([q.fixed ? 'your agreed price' : '', q.bundle ? '£' + q.bundle + ' bundle saving' : '', q.adds ? 'includes ' + money(q.adds) + ' for what is on the roof' : ''].filter(Boolean));
   payBits(card);
 }
 // ── TRADE PAYMENT TERMS (18 Dec 2026): card at booking for a new account's first jobs, then the monthly invoice. The Worker
@@ -466,14 +513,15 @@ function drawAccount(d0){
   var a = { data: d0 };
   prices = a.data.prices;
   $('co').textContent = a.data.company || 'Your trade account';
-  terms = a.data.terms || null;
+  terms = a.data.terms || null; prog = a.data.progress || null;
   var tl = termsText(terms);
   $('who').textContent = (a.data.contact ? 'Signed in as ' + a.data.contact + '. ' : '') + (terms ? (terms.mode === 'invoice' ? 'One invoice at the end of each month.' : 'Pay by card when you book.') : 'One invoice at the end of each month.');
   $('terms-card').classList.toggle('hide', !tl); $('terms-line').textContent = tl;
   $('avatar').textContent = initials(a.data.contact || a.data.company);
   if (window.RSAppNav) RSAppNav.user({ name: a.data.contact || a.data.company || '', role: 'Trade account' });
   $('t-count').textContent = a.data.month.count;
-  $('t-total').textContent = money(a.data.month.total) + (a.data.month.quotesPending ? '+' : '');
+  $('t-total').textContent = money(a.data.month.total) + (a.data.month.quotesPending ? '+' : ''); $('t-total').classList.toggle('tp-long', $('t-total').textContent.length > 7);
+  drawRates();
   var now = new Date(), last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   var upfront = !!terms && terms.mode === 'upfront';
   $('t-month-l').textContent = upfront ? 'Payment' : 'Invoice date';
@@ -486,6 +534,34 @@ function drawAccount(d0){
   var h = HASH[(location.hash || '').slice(1)]; if (h && !opened) { opened = true; tradeShow(h); }
 }
 var opened = false;
+// FIXED TRADE RATES: how far along the firm is, the button once it has earned the right to ask, and its own agreed prices once
+// RoofScan has set them. Done and paid are shown apart, because an invoice is paid the month after the inspections.
+function drawRates(){
+  var c = $('rate-card'), P = prog, R = prices && prices.rate, h = '';
+  if (R) {
+    h = '<div class="rsa-cap">Your agreed prices</div>';
+    if (R.p) { var from = 0; h += '<dl class="rsa-kv rsa-mt2">' + R.bands.map(function(b, i){ var t = from ? 'Over ' + from + ' to ' + b + ' m²' : 'Up to ' + b + ' m²'; from = b; return '<dt>' + t + '</dt><dd>' + money(R.p[i]) + '</dd>'; }).join('') + '</dl><p class="tp-note rsa-mt2">Per roof report. If your normal trade price is lower for a job, you pay the lower one. Roofs over ' + from + ' m² and thermal surveys are at your normal trade prices.</p>'; }
+    if (addOn()) h += '<p class="tp-note rsa-mt2">On every roof report: ' + ADDS.map(function(x){ return x[2] + ' ' + money(prices.addons.units[x[0]]); }).join(', ') + ' each.</p>';
+  } else if (P && P.starts) h = '<div class="rsa-cap">Your agreed prices</div><p class="rsa-small rsa-mt2">They start on ' + esc(longDate(P.starts)) + '. Until then you pay your normal trade prices.</p>';
+  else if (P && P.now && P.last && P.need) {
+    var bar = function(x){ return '<div class="tp-prog"><div class="tp-prog__l"><span>' + esc(x.month) + '</span><span>' + x.done + ' of ' + P.need + '</span></div><div class="rsa-progress" role="progressbar" aria-label="Inspections in ' + esc(x.month) + '" aria-valuemin="0" aria-valuemax="' + P.need + '" aria-valuenow="' + Math.min(x.done, P.need) + '"><i style="width:' + Math.min(100, Math.round(x.done / P.need * 100)) + '%"></i></div><p>' + x.done + ' done, ' + x.paid + ' paid.</p></div>'; };
+    h = '<div class="rsa-cap">Regular bookings</div>';
+    if (P.asked) h += '<p class="rsa-small rsa-mt2">You asked about fixed rates on ' + esc(longDate(P.asked)) + '. We will come back to you. Until then nothing changes.</p>';
+    else if (P.earned) h += '<p class="rsa-small rsa-mt2">You have had ' + P.need + ' or more paid inspections a month, ' + P.months + ' months in a row. You can now ask us about fixed rates.</p><button type="button" class="rsa-btn rsa-btn--primary rsa-mt3" id="rate-ask" onclick="askRates()">Ask about fixed rates</button>';
+    else h += '<p class="rsa-small rsa-mt2">' + P.need + ' or more paid inspections a month, ' + P.months + ' months in a row, and you can ask us about fixed rates.</p>' + (P.last.done ? bar(P.last) : '') + bar(P.now) +
+      '<div class="tp-prog"><p><b>Month ' + P.step + ' of ' + P.months + '.</b> ' + (P.waitingPay ? 'You have done enough. Once those invoices are paid you can ask.' : 'An inspection counts once it is paid, so an earlier month can still go up when you pay its invoice.') + '</p></div>';
+    h += '<div class="err rsa-mt3" id="rate-err" role="alert"></div>';
+  }
+  c.innerHTML = h; c.classList.toggle('hide', !h);
+}
+async function askRates(){
+  var b = $('rate-ask'); if (!b || b.disabled) return; b.disabled = true; b.textContent = 'Asking…'; $('rate-err').style.display = 'none';
+  var r = await brandPost('/trade-rates-ask', { email: email });
+  if (r.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
+  if (r.ok && r.data.ok) { prog = Object.assign({}, prog, { asked: r.data.asked }); drawRates(); return; }
+  var e = $('rate-err'); if (e) { e.textContent = r.data.error || 'That did not go through. Please try again.'; e.style.display = 'block'; }
+  b = $('rate-ask'); if (b) { b.disabled = false; b.textContent = 'Ask about fixed rates'; }
+}
 // POWERED BY ROOFSCAN (22 Dec 2026): the embed code for the firm's own website, only when its account has a Partner Code.
 var EMBED_SITE = 'https://roofscanuk.co.uk/';
 function embedShow(code){
@@ -555,6 +631,7 @@ function jobRow(j){
   return '<div class="rsa-row tp-static"><span class="rsa-row__lead' + lead + '">' + icon(j.stage === 'Report ready' ? 'reports' : j.stage === 'Cancelled' ? 'close' : 'jobs', true) + '</span>' +
     '<div class="rsa-row__body"><div class="rsa-row__title">' + esc(j.address) + '</div><div class="rsa-row__sub">' + esc(when) + (j.ref ? ' · Ref ' + esc(j.ref) : '') + '</div>' +
     (extras ? '<div class="tp-sub2">' + esc(extras) + '</div>' : '') +
+    (j.addons ? '<div class="tp-sub2">On the roof: ' + esc(j.addons) + '</div>' : '') + (j.checking ? '<div class="tp-sub2">The pilot counted something different on the roof. We are checking the price.</div>' : '') +
     (j.reportLink ? '<div><a class="tp-row-link" href="' + esc(j.reportLink) + '" target="_blank" rel="noopener">' + (j.surveyType === 'Thermal leak scan' ? 'Open thermal report' : 'Open report') + '</a>' + (j.roofScore ? '<span class="rsa-small">RoofScore ' + esc(j.roofScore) + '/100</span>' : '') + '</div>' : '') +
     '</div><div class="rsa-row__end">' + (j.price == null ? '<span>To quote</span>' : '<b>' + money(j.price) + '</b>') + '<div class="tp-end-badge"><span class="rsa-badge rsa-badge--' + badge + '">' + esc(j.stage) + '</span></div></div></div>';
 }
@@ -576,26 +653,27 @@ async function book(){
   if (!/\b[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}\b/i.test(addr)) { tradeStep(1); showErr('Please enter the full site address, including the postcode.', 'addr'); return; }
   if (!fpVal()) { tradeStep(1); showErr('Please enter the roof footprint in m², for example 120.', 'fp'); return; }
   if (when === 'date' && !$('date').value) { tradeStep(2); showErr('Please choose a date, or pick Any time.', 'date'); return; }
+  var counts = svc() !== 'thermal' && addOn() ? addCounts() : null, seen = quoteFor(fpVal(), val('pitch') || 'pitched', svc(), $('nextday').checked, counts).total;
   var btn = $('book'), going = false; btn.disabled = true; btn.textContent = 'Booking…'; _saves++; _saving++;
   try {
     var r = await fetch(API + '/trade-submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify({ email: email, address: addr, footprint: fpVal(), pitch: val('pitch') || 'pitched', timing: when, date: $('date').value, time: $('time').value,
-        service: svc(), thermal: svc() === 'both', nextDay: svc() !== 'thermal' && $('nextday').checked, siteContact: $('contact').value, ref: $('ref').value, notes: $('notes').value }) });
+        service: svc(), thermal: svc() === 'both', nextDay: svc() !== 'thermal' && $('nextday').checked, siteContact: $('contact').value, ref: $('ref').value, notes: $('notes').value, addons: counts || undefined, shown: seen == null ? undefined : seen }) });
     var d = {}; try { d = await r.json(); } catch(e) {}
-    if (!r.ok) { err.textContent = d.error || 'That did not go through. Please try again.'; err.style.display = 'block'; if (r.status === 400 && d.needsQuote) loadAll(); return; }
+    if (!r.ok) { err.textContent = d.error || 'That did not go through. Please try again.'; err.style.display = 'block'; if ((r.status === 400 && d.needsQuote) || d.priceChanged) loadAll(); return; }
     if (d.pay) {
       // Card booking: Stripe's own payment page. The inspection is booked once the payment goes through.
       if (typeof d.url !== 'string' || !/^https:\/\/checkout\.stripe\.com\//.test(d.url)) { err.textContent = 'Card payment is not available right now, so nothing has been booked or charged. Please try again in a few minutes.'; err.style.display = 'block'; return; }
       going = true; btn.textContent = 'Opening card payment…'; location.assign(d.url); return;
     }
     ok.textContent = 'Booked. ' + (when === 'flexible' ? 'We will fly it by ' + fmtDate(d.date) + '.' : 'Booked for ' + fmtDate(d.date) + '.') + (d.price == null ? ' We will send you a price before flying' + (d.from ? ' (from ' + money(d.from) + ')' : '') + '.' : ' ' + money(d.price) + ' added to this month\'s invoice.');
-    ['addr','fp','contact','ref','notes'].forEach(function(id){ $(id).value = ''; }); document.querySelector('input[name=svc][value=report]').checked = true; $('nextday').checked = false;
+    ['addr','fp','contact','ref','notes'].forEach(function(id){ $(id).value = ''; }); document.querySelector('input[name=svc][value=report]').checked = true; $('nextday').checked = false; ADDS.forEach(function(x){ var el = $('add-' + x[0]); if (el) el.value = 0; });
     tradeStep(1); update();
     ok.style.display = 'block';
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) {}
     loadAll();
   } catch(e) { err.textContent = 'Connection problem. Please try again.'; err.style.display = 'block'; }
-  finally { if (!going) { btn.disabled = false; payBits(fpVal() ? byCard(quoteFor(fpVal(), val('pitch') || 'pitched', svc(), $('nextday').checked).total) : !!terms && terms.mode === 'upfront'); } _saves++; _saving--; }
+  finally { if (!going) { btn.disabled = false; payBits(fpVal() ? byCard(quoteFor(fpVal(), val('pitch') || 'pitched', svc(), $('nextday').checked, addCounts()).total) : !!terms && terms.mode === 'upfront'); } _saves++; _saving--; }
 }
 // Back from Stripe: ?tradepaid=<checkout id> (paid) or ?paycancel=1. The Worker makes the booking once, whoever asks first.
 function homeMsg(okText, errText){ var o = $('home-ok'), e = $('home-err'); o.textContent = okText || ''; o.style.display = okText ? 'block' : 'none'; e.textContent = errText || ''; e.style.display = errText ? 'block' : 'none'; }
@@ -642,7 +720,7 @@ window.RS_REFRESH = {
   },
   busy: function(){ return _saving > 0; },
   // the choices left over from the last booking are not work in progress
-  stored: function(el){ return (el.type === 'radio' || el.id === 'nextday' || el.id === 'time') && !$('addr').value.trim() && !$('fp').value; },
+  stored: function(el){ return (el.type === 'radio' || el.id === 'nextday' || el.id === 'time' || /^add-/.test(el.id)) && !$('addr').value.trim() && !$('fp').value; },
   save: function(){ return { cur: cur, step: stepNow }; },
   restore: function(s){ if (!s) return; stepNow = s.step || 0; tradeShow(s.cur); }
 };
