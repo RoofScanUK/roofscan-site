@@ -273,6 +273,108 @@ details.sp-more{background:var(--cd);border:1px solid var(--br);border-radius:14
 </style>
 <link rel="stylesheet" href="app-nav.css">
 <link rel="stylesheet" href="rs-app.css">
+<style id="portal-colours">
+/* ═══ PORTAL COLOUR GROUPS, version B (29 Dec 2026, asked for by Takhy Ndiaye Marrero). Looks only. ═══
+   Things that belong together share one colour, on every screen and in every pop-up:
+     navy  = do this now (the Call next card and main buttons, as before)
+     blue  = firms and leads        teal  = what to say        plum = calls, notes and transcripts
+     gold  = your code and money    stone = rules, prices and help
+   Red, amber and green keep their own meaning (stop, waiting, done) and are never a group colour.
+   To reuse on another portal: copy parts 1 and 3 as they are, and rewrite part 2 for that page. Must come after rs-app.css. */
+
+/* ── 1. Colours (the same on every portal) ── band: heading strip, panel: background, edge: outline, key: icon tile and accents */
+:root{
+  --firm-band:#C9D9F0; --firm-panel:#EAF1FB; --firm-edge:#9FB8DC; --firm-key:#33548C;
+  --say-band:#BEDDDE; --say-panel:#E5F3F3; --say-edge:#8BBDBF; --say-key:#17626B;
+  --log-band:#DECDE7; --log-panel:#F4EDF7; --log-edge:#BFA3CC; --log-key:#634073;
+  --money-band:#EBD9A3; --money-panel:#FAF4E2; --money-edge:#CFB468; --money-key:#C9A84C;
+  --help-band:#DDD8CA; --help-panel:#F3F0E8; --help-edge:#BDB6A3; --help-key:#5C574B;
+  --i-firm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4h9v17M14 9h5v12M3 21h18M8.5 8h2M8.5 12h2M8.5 16h2'/%3E%3C/svg%3E");
+  --i-say:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5'/%3E%3C/svg%3E");
+  --i-log:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E");
+  --i-money:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C2B4A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7.5A4 4 0 0 0 9 8c0 4 1 5.500-2 11h11M6 13h8'/%3E%3C/svg%3E");
+  --i-help:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 11v6M12 7.200v.1'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");
+  --pg-field:#7C8392;
+}
+
+/* ── 2. Which things on THIS page belong to which group (the only part that changes per portal) ── */
+.pg-firm,#today,#follow,#leads,#firms,#sheet,.ld-why,#money>.card:nth-child(2),#money .grid2>.card:last-child,#sp-who,#owner .card{--pg-band:var(--firm-band);--pg-panel:var(--firm-panel);--pg-edge:var(--firm-edge);--pg-key:var(--firm-key);--pg-ico:var(--i-firm);}
+.pg-money,#code,#money{--pg-band:var(--money-band);--pg-panel:var(--money-panel);--pg-edge:var(--money-edge);--pg-key:var(--money-key);--pg-ico:var(--i-money);}
+.pg-help,[data-rs-notes],#limits,.sp-more[data-sp="rule"],.sp-more[data-sp="price"]{--pg-band:var(--help-band);--pg-panel:var(--help-panel);--pg-edge:var(--help-edge);--pg-key:var(--help-key);--pg-ico:var(--i-help);}
+.pg-say,#script,#help-bg,.dial-say,.tr-say:not(#limits),#code>.card:last-child,#code>.card:nth-last-child(2),#oscripts .card{--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-say);}
+.pg-log,.ld-last,.ld-h,.ld-calls,.lt-more,.pc,#mycalls,.sp-more[data-sp="log"],#tr-found .tr-say,#ocalls .card,#ocalls .tr-say,#odetail .card{--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-log);}
+/* pop-ups are told apart by their own title (kept apart: a browser without :has() skips these and shows the plain group) */
+#sheet:has(>#call-title),#sheet:has(#mc-title),#sheet:has(#tr-title){--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-log);}
+#sheet:has(#os-title){--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-say);}
+#help-bg:has([data-hp="rules"][aria-pressed="true"]),#help-bg:has([data-hp="price"][aria-pressed="true"]){--pg-band:var(--help-band);--pg-panel:var(--help-panel);--pg-edge:var(--help-edge);--pg-key:var(--help-key);--pg-ico:var(--i-help);}
+#odetail .card:has(#st-month){--pg-band:var(--money-band);--pg-panel:var(--money-panel);--pg-edge:var(--money-edge);--pg-key:var(--money-key);--pg-ico:var(--i-money);}
+
+/* ── 3. The look (the same on every portal) ── */
+/* cards: a tinted heading strip with a small icon, and an outline in the same colour */
+#rep .card,#owner .card,#rep .rsa-card:not(.rsa-card--hero),#sheet .rsa-card{border-color:var(--pg-edge);background:var(--pg-body);}
+#rep .card>h3:first-child,#owner .card>h3:first-child,.rs-pn>.rsa-title:first-child,#sheet>h2:first-child,#sheet>.row:first-child:has(>h2),.ld-head,.ld-last>.rsa-cap,.ld-h,#today .rsa-section-h,.sp-top,.help-top{background:var(--pg-band);color:var(--n);}
+#rep .card>h3:first-child,#owner .card>h3:first-child{display:flex;align-items:center;gap:9px;margin:-16px -16px 6px;padding:5px 16px;border-radius:13px 13px 0 0;}
+#rep .card:has(>h3:first-child){padding-bottom:12px;}
+.rs-pn>.rsa-title:first-child{display:flex;align-items:center;gap:9px;margin:-20px -20px 10px !important;padding:9px 20px;border-radius:13px 13px 0 0;}
+#rep .card>h3:first-child::before,#owner .card>h3:first-child::before,.rs-pn>.rsa-title:first-child::before,#sheet>h2:first-child::before,#sheet>.row:first-child>h2::before,.ld-last>.rsa-cap::before,.ld-h>.rsa-cap::before,#today .rsa-section-h>.rsa-cap::before,.script h2.sp-h::before,#help-title::before{
+  content:"";flex:none;display:inline-block;width:24px;height:24px;border-radius:7px;background:var(--pg-key) var(--pg-ico) center/16px 16px no-repeat;}
+/* small capital headings */
+.ld-last>.rsa-cap,.ld-h>.rsa-cap,#today .rsa-section-h>.rsa-cap{display:flex;align-items:center;gap:8px;color:var(--n);}
+.ld-last>.rsa-cap::before,.ld-h>.rsa-cap::before,#today .rsa-section-h>.rsa-cap::before{width:20px;height:20px;border-radius:6px;background-size:14px 14px;}
+.script h2.sp-h{display:flex;align-items:center;gap:9px;}
+/* Today: numbers and the follow-up list */
+button.rsa-kpi{border-color:var(--pg-edge);background:var(--pg-body);}
+#today .rsa-section-h{margin:18px 0 0;padding:3px 12px;border:1px solid var(--pg-edge);border-radius:14px 14px 0 0;}
+#today .rsa-section-h button{margin:-8px 0;}
+#today{margin-bottom:0;}
+#follow{padding-top:6px;}
+.cl{border-color:var(--pg-edge);} .cl li+li{border-top-color:var(--pg-line);}
+/* leads table on a laptop: firm and contact columns blue, the call columns plum */
+.lt-box{border-color:var(--pg-edge);} table.lt th{background:var(--firm-band);border-bottom-color:var(--firm-edge);} table.lt th:nth-child(n+3){background:var(--log-band);border-bottom-color:var(--log-edge);}
+table.lt th .lt-sort:hover{background:rgba(255,255,255,.55);}
+table.lt td:nth-child(3){box-shadow:inset 1px 0 0 var(--log-edge);}
+/* pop-ups: the strip runs across the top */
+#sheet>h2:first-child{display:flex;align-items:center;gap:9px;margin:-16px -16px 4px;padding:11px 16px 5px;}
+#ans-title::before,#tr-title::before,#help-title::before{display:none !important;}   /* long titles: the icon would push them onto another line */
+#sheet>.row:first-child:has(>h2){margin:-16px -16px 4px;padding:6px 16px;} #sheet>.row:first-child>h2{display:flex;align-items:center;gap:9px;margin:0;min-width:0;overflow-wrap:anywhere;}
+.ld-head{margin:-16px -16px 0;padding:16px 16px 8px;} .ld-acts{margin-top:8px;} .ld-head .rsa-iconbtn:hover{background:rgba(255,255,255,.6);} .ld-head .ld-sub{color:#4C525B;}
+.help-top{margin:0 -16px;padding:14px 16px 10px;border-bottom-color:var(--pg-edge);} #help-title{display:flex;align-items:center;gap:9px;}
+.fm{border-top-color:var(--pg-line);}
+#sheet h2,#help-title{min-width:0;overflow-wrap:anywhere;} #sheet>p{overflow-wrap:break-word;}   /* a very long word in a firm's name wraps, instead of making the pop-up scroll sideways as it did */
+/* a lead: why call, last time, details, calls */
+.ld-why{background:var(--pg-panel);border:1px solid var(--pg-edge);padding:11px 13px;margin-top:12px;}
+#sheet .ld-last{margin-top:12px;padding:0 16px 12px;} .ld-last>.rsa-cap{margin:0 -16px 8px;padding:6px 16px;border-radius:13px 13px 0 0;} #sheet .ld-card{margin-top:12px;}
+.ld-h{margin:10px 0 0;padding:6px 12px 6px 16px;border:1px solid var(--pg-edge);border-bottom:0;border-radius:14px 14px 0 0;align-items:center;} .ld-h>.rsa-small{color:var(--n);font-weight:600;}
+.ld-h+p{border:1px solid var(--pg-edge);border-radius:0 0 14px 14px;padding:6px 16px;}
+.ld-calls{border-color:var(--pg-edge);border-radius:0 0 14px 14px;} .ld-calls .rsa-row{align-items:flex-start;} .ld-calls>li+li>.rsa-row{border-top-color:var(--pg-line);}
+.ld-calls .rsa-row__lead,.sp-more>summary .rsa-row__lead{background:var(--pg-band);color:var(--pg-dark,var(--n));}
+/* what to say, and what a call left behind */
+.dial-say .g,.tr-say{background:var(--pg-panel);color:var(--n);border:1px solid var(--pg-edge);padding:9px 11px;}
+.pc-s{background:var(--pg-panel);color:var(--n);border:1px solid var(--pg-edge);padding:7px 9px;}
+#mycalls-b{background:var(--pg-panel);}
+/* script page */
+#rep .sp-card{overflow:clip;} #rep .sp-top,.sp-tip{border-bottom-color:var(--pg-edge);} .script p.sp-tip{margin:0;background:var(--pg-panel);} .sp-step{border-top-color:var(--pg-line);}
+.sp-n{background:var(--pg-band);} .script .sp-why .sp-hi{background:var(--pg-panel);border-left-color:var(--pg-key);} .sp-why .rsa-badge{background:var(--pg-band);color:var(--n);}
+#rep details.sp-more{border-color:var(--pg-edge);} #rep .sp-in{border-top-color:var(--pg-edge);} .sp-more[open]>summary,.sp-more>summary:hover{background:var(--pg-panel);}
+#leads>.err,#follow>.err{margin:0;}
+/* edges of fields and outline buttons: 3 to 1 against every background here */
+#rep input,#rep select,#rep textarea,#sheet input,#sheet select,#sheet textarea,#owner select,#owner input,#owner textarea,.btn.sec,.cl-chip,.chips label,.sp-types button,#rep .rsa-btn--secondary,#sheet .rsa-btn--secondary,.lt-exp{border-color:var(--pg-field);}
+.cl-sort select{border:0;} .btn.sec[aria-pressed="true"],.cl-chip[aria-pressed="true"],.lt-exp[aria-expanded="true"],.sp-types button[aria-pressed="true"],.chips label:has(input:checked){border-color:var(--n);}
+#rep .rsa-card--hero .btn.sec{border-color:#fff;}
+#sheet textarea[aria-invalid="true"],#rep textarea[aria-invalid="true"]{border-color:var(--rd);}
+/* version B: the inside of each group is tinted too, and the lists sit on a panel */
+:root{--pg-line:#D5D9E0;--pg-field:#6A7182;}
+#rep .card,#owner .card,#rep .rsa-card:not(.rsa-card--hero),#sheet .rsa-card,button.rsa-kpi{--pg-body:var(--pg-panel);}
+#leads,#follow{background:var(--pg-panel);border:1px solid var(--pg-edge);}
+#follow{border-top:0;border-radius:0 0 14px 14px;margin:0 -10px;padding:6px 9px 10px;} #leads{border-radius:14px;margin:-10px -10px 0;padding:9px 9px 10px;} #mycalls{margin-top:5px;} #today .rsa-section-h{margin-left:-10px;margin-right:-10px;}
+.sp-more>summary{background:var(--pg-panel);}
+.sp-why .card,#rep .sp-card,#money .grid2>.card{background:var(--pg-panel);} #rep .sp-card{background:#fff;}
+#rep .sp-tip,.sp-for{background:var(--pg-panel);} .sp-for{background:#fff;border-color:var(--pg-edge);} .script .sp-why .sp-hi{background:#fff;}
+.ld-calls,.ld-h+p{background:#fff;} .ld-why{background:var(--pg-panel);}
+#rep .rs-pn-mine{border-top-color:var(--pg-edge);} #rep .rs-pn-list li{border-top-color:var(--pg-line);}
+/* on a phone the list panel runs to the screen edges, so the list itself is as wide as before */
+@media(max-width:899.98px){#leads,#follow{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-left:0;border-right:0;border-radius:0;} #leads{margin-top:-8px;padding-top:7px;} #today .rsa-section-h{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-left:0;border-right:0;border-radius:0;}}
+</style>
 <script src="app-nav.js" data-page="sales" defer></script>
 </head>
 <body>
