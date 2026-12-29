@@ -1,80 +1,113 @@
+RoofScan UK: frequently asked questions
 
-Frequently Asked Questions
-Everything about booking, payment, and your report
-🔍
-All
-Booking
-On the day
-Payment
-Your report
-Trade accounts
+This is a plain text copy of https://roofscanuk.co.uk/faq.html
+Get a price and book: https://roofscanuk.co.uk/
+
 BOOKING
-How do I book an inspection?
-+
-Book directly through our online calendar at cal.com/roofscanuk/inspection. Choose a date and time, pay a £50 deposit to secure it, and you're confirmed.
-Why do I need to pay a deposit?
-+
-The £50 deposit secures your slot in the diary. It's deducted from your total inspection fee, so you're not paying extra, just confirming the booking. The remaining balance is only due after your inspection is complete.
-Can I cancel or reschedule?
-+
-Yes, at no charge until 6pm (UK time) the evening before your flight, so our pilot knows before setting off. Your deposit is refunded or transferred to a new date. Home bookings also have a 14 day right to cancel; see section 5 of our terms. Outside that, cancellations after 6pm (UK time) the evening before your flight may result in the deposit being retained.
-Do you cover my area?
-+
-We cover Brighton & Hove free of charge, with a small travel fee for wider Mid Sussex and Sussex addresses. Enter your postcode at booking and your instant estimate will show automatically. The final price is confirmed after the flight and is never more than the maximum shown.
+
+Q: How do I book an inspection?
+A: Book directly on this site, enter your postcode, choose a date, and pay a £50 deposit to secure it. Everything happens here, no external calendar or account needed.
+
+Q: Is the price I see online final?
+A: It is an estimate, based on the footprint of your home and the roof shape you pick (Not sure is fine). We confirm your final price once we have flown and measured the roof, so it can go down or up, but it is never more than the maximum we show you for that footprint. Your balance is the final price less the £50 deposit, and we tell you the final price before you pay it.
+
+Q: Why do I need to pay a deposit?
+A: The £50 deposit secures your slot in the diary. It's deducted from your total inspection fee, so you're not paying extra, just confirming the booking. The remaining balance is only due after your inspection is complete.
+
+Q: Can I cancel or reschedule?
+A: Yes. Change your date or cancel at no charge until 6pm (UK time) the evening before your flight. Your deposit moves with you, or you get your £50 deposit back. If you book for your own home, you also have 14 days from booking to cancel for any reason; if your inspection falls in those 14 days and you cancel late, you pay only for the work already done. Otherwise, after 6pm (UK time) the evening before your flight, or if we can't access the property on the day, the deposit is kept. If we move the date because of the weather, there's no charge. Full details are in section 5 of our terms.
+
+Q: Do you cover my area?
+A: We work across the UK. Enter your postcode on the quote page to see if a pilot is near you. Travel is free within 10 miles of the nearest pilot, then 90p per extra mile, and the full price including any mileage shows before you book.
+
+Q: Which areas do you cover?
+A: Our pilots cover Sussex, Hampshire, Surrey, London, Essex, Hertfordshire, Berkshire, Oxfordshire and Cambridgeshire, parts of Kent, Suffolk, Lincolnshire and East Yorkshire, and areas around Bristol, Yeovil, Birmingham and Wigan, with more joining. Towns with their own page include Brighton and Hove, Portsmouth, Chichester and Worthing. See areas we cover or enter your postcode to check.
+
+Q: How much does a drone roof inspection cost?
+A: From £255 for a terraced house with a pitched roof, £296 for a semi-detached, £406 for a detached and £563 for a large detached house. Chimney stacks, dormers, extensions and outbuildings are added at set prices, and you see your price online before you book. See drone roof inspection cost.
+
+Q: Do you do thermal leak scans?
+A: Yes, from £350, flown after dark and priced by roof size, where a thermal pilot covers the address. The thermal quote page checks your postcode.
+
 ON THE DAY
-Do I need to be home?
-+
-No, you don't need to be present. If you are, we'll brief you on arrival before the drone takes off. Please keep pets indoors during the flight.
-How long does the inspection take?
-+
-Around 45 minutes on site, including setup and safety checks. The drone flight itself is usually much shorter.
-What happens if it's raining or too windy?
-+
-We won't fly in unsafe conditions. This protects the quality of your inspection as much as the equipment. If your slot needs to move because of weather, we'll offer the next available date at no extra cost, and your deposit carries over automatically.
-Is it safe? Will anyone be walking on my roof?
-+
-Nobody walks on your roof at any point. The entire inspection is external and aerial, flown by a CAA-licensed pilot with full public liability insurance. It's safer than a ladder-based inspection for everyone involved.
-What if my property has trees or obstructions?
-+
-In most cases this isn't a problem, we can manoeuvre around obstructions to get a clear view of every roof element. If access is genuinely restricted we'll let you know on arrival before proceeding.
+
+Q: Do I need to be home?
+A: No, you don't need to be present. If you are, we'll brief you on arrival before the drone takes off. Please keep pets indoors during the flight.
+
+Q: How long does the inspection take?
+A: Usually 30 minutes to an hour on site, including setup and safety checks. Larger or more complex roofs can take a little longer. The drone flight itself is usually much shorter.
+
+Q: What happens if it's raining or too windy?
+A: We won't fly in unsafe conditions. This protects the quality of your inspection as much as the equipment. If your slot needs to move because of weather, we'll offer the next available date at no extra cost, and your deposit carries over automatically.
+
+Q: Is it safe? Will anyone be walking on my roof?
+A: Nobody walks on your roof at any point. The entire inspection is external and aerial, flown by a pilot whose CAA IDs and insurance we check before they fly. It's safer than a ladder-based inspection for everyone involved.
+
+Q: What if my property has trees or obstructions?
+A: In most cases this isn't a problem, we can manoeuvre around obstructions to get a clear view of every roof element. If access is genuinely restricted we'll let you know on arrival before proceeding.
+
+Q: Can a drone fly anywhere?
+A: No. Some places have airspace limits, such as near airports and some military sites. Before each flight the pilot checks the airspace for your address. If a restriction means we cannot fly at that time, we tell you and move the date at no charge.
+
+Q: Can you inspect a roof in a conservation area or a listed building?
+A: Yes. We only photograph the roof from the air and touch nothing. Any repair rules are for your roofer and the council.
+
+Q: Who flies the drone, and are they checked?
+A: A drone pilot who works with RoofScan UK. Before anyone flies for us we check their CAA Operator ID, Flyer ID and commercial drone insurance, and copies are available on request. See how to choose a drone roof inspection company.
+
 PAYMENT
-When do I pay the rest of the fee?
-+
-Once your inspection is complete and your report is ready, we'll send a secure payment link for the remaining balance. Your report is released once payment is received.
-What payment methods do you accept?
-+
-All major debit and credit cards via our secure Stripe checkout. No cash or cheques on the day.
-Is my payment secure?
-+
-Yes, all payments are processed through Stripe, a global payment provider. We never see or store your card details.
+
+Q: When do I pay the rest of the fee?
+A: Once your inspection is complete, we'll send a secure payment link for the remaining balance. Your report is then written and released once payment is received.
+
+Q: What payment methods do you accept?
+A: All major debit and credit cards via our secure Stripe checkout. No cash or cheques on the day.
+
+Q: Is my payment secure?
+A: Yes, all payments are processed through Stripe, a global payment provider. We never see or store your card details.
+
 YOUR REPORT
-How long until I get my report?
-+
-Within 5 working days of your balance payment being received (excluding weekends and bank holidays). Your inspection findings are ready as soon as payment clears, so paying promptly means a faster report.
-What's a RoofScore?
-+
-A RoofScore is a condition rating out of 100, calculated from every element we inspect: coverings, chimneys, rainwater goods and more. It gives you an instant snapshot of overall roof health, alongside the full written findings.
-Where can I access my report?
-+
-Your report is emailed to you directly, and also saved permanently in your personal portal at roofscanuk.co.uk/my-roof. Log in any time with the email you booked with to see your full inspection history.
-Is a drone inspection as good as a full survey?
-+
-A drone inspection gives a thorough external visual assessment, but it's not a replacement for a structural survey. If our findings suggest a deeper structural concern, we'll always recommend you consult a chartered surveyor.
-Can I share my report with an estate agent or buyer?
-+
-Yes, once you've paid in full the report is yours to share as you wish, with agents, buyers, contractors, or your insurer.
-TRADE ACCOUNTS
-Do you work with letting and estate agents?
-+
-Yes, we offer Trade Accounts for agents, property managers and roofing contractors, with volume-based discounts and monthly invoicing. Email info@roofscanuk.co.uk to set one up.
-How does billing work for Trade Accounts?
-+
-Trade Account jobs are invoiced monthly rather than paid individually. Reports are delivered as soon as they're ready, so you're not waiting on payment per job.
-Who receives the report for a trade job?
-+
-Both the agent's Trade Account portal and the property owner or tenant's email, based on the client email address entered at job submission.
-Still have a question?
-We're happy to help. Call or email us directly.
-Call 07498 364197
-RoofScan UK · Brighton, East Sussex
-info@roofscanuk.co.uk · roofscanuk.co.uk
+
+Q: How long until I get my report?
+A: Within 5 working days of your balance payment (excluding weekends and bank holidays). We send the payment link once the pilot has uploaded the photos and we have confirmed your final price. With Express, the report comes within 24 hours of your balance payment.
+
+Q: What is Express?
+A: Express costs £99 extra. You can book from 48 hours ahead instead of 72, and your report arrives within 24 hours of your balance payment. Handy for house sales and insurance deadlines.
+
+Q: What's a RoofScore?
+A: A RoofScore is a condition rating out of 100, calculated from every element we inspect: coverings, chimneys, rainwater goods and more. It gives you an instant snapshot of overall roof health, alongside the full written findings.
+
+Q: Where can I access my report?
+A: Your report is delivered to your secure client portal at roofscanuk.co.uk/my-roof. Log in any time with the email you booked with to see your full inspection history and download your reports.
+
+Q: Is a drone inspection as good as a full survey?
+A: A drone inspection gives a thorough external visual assessment, but it's not a replacement for a structural survey. If our findings suggest a deeper structural concern, we'll always recommend you consult a chartered surveyor.
+
+Q: Can I share my report with an estate agent or buyer?
+A: Yes, once you've paid in full the report is yours to share as you wish, with agents, buyers, contractors, or your insurer.
+
+Q: What does the report not cover?
+A: It is a visual inspection of the outside of the roof, not a structural survey. The report states the areas the drone could not see.
+
+Q: What does a drone roof inspection report include?
+A: Photos of every part of the roof the drone can see, a Satisfactory, Monitor or Repair Required rating for each part, a RoofScore out of 100, the key risks and a findings list you can hand to a roofer. See the sample report explained page by page.
+
+Q: Do you do roof repairs?
+A: No. RoofScan UK inspects and reports only, so the report has no reason to find work that is not there. You can send it to any roofer for quotes. Read independent report or a roofer's quote.
+
+REFERRAL PARTNERS
+
+Q: Do you work with letting and estate agents?
+A: Yes. Estate agents, letting agents, block managers, surveyors, solicitors and roofing contractors can set up a referral partnership at roofscanuk.co.uk/join.html. For every referred report that is paid in full, your firm receives £50, or 10% of the job on bigger jobs, whichever is higher. Clients pay our standard price and are told about the referral fee before they book.
+
+Q: Do I need a contract?
+A: No. There's no contract, no minimum, and no cost to sign up. You get your own tracked referral link, so everything runs automatically from there.
+
+Q: How does the reward get paid?
+A: Once a referred client's report is paid in full, it's tracked automatically against your referral link, and the fee is paid to your firm monthly: £50, or 10% of the job on bigger jobs, whichever is higher. The job price is what the client pays for the report, not counting travel or the Express fee.
+
+Q: Who receives the report for a referred client?
+A: The property owner or tenant, sent to the email address entered at booking. They can then share it with you as their agent, solicitor, or contractor if they choose to.
+
+STILL HAVE A QUESTION?
+Call 07498 364197 or email info@roofscanuk.co.uk
