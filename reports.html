@@ -1150,6 +1150,15 @@ var RS_DRAFT_KEY = CT_MODE ? 'rs_report_draft_' + CT_JOB : 'rs_report_draft'; //
 var RS_OLD_LAYOUT = { chimneys:3, coverings:4, rainwater:3, ancillary:1 };
 function rsIsOldDraft(d){ return !!d && !Object.prototype.hasOwnProperty.call(d, 'storm'); }
 function rsStdCount(secId){ var s = SECTIONS.filter(function(x){ return x.id === secId; })[0]; return s ? s.obs.length : 0; }
+// LOST EXTRA ITEMS (29 Dec 2026): items added with "+ Add observation" were saved, but their boxes were never put back when a
+// saved report was opened again. rsExtraKeys lists the added boxes for the save; rsEnsureExtraRows puts back any that are missing.
+// Repaired areas have their own version, rsEnsureRepairRows.
+function rsExtraKeys(){ return [].map.call(document.querySelectorAll('.obs-block'), function(b){ return b.id.slice(9); }).filter(function(k){ var m = /^(.+)_(\d+)$/.exec(k); return m && m[1] !== 'repair' && +m[2] >= rsStdCount(m[1]); }); }
+function rsEnsureExtraRows(keys){
+  keys.map(function(k){ return /^(.+)_(\d{1,3})$/.exec(k); }).filter(function(m){ return m && m[1] !== 'repair' && +m[2] >= rsStdCount(m[1]); })
+    .sort(function(a, b){ return a[2] - b[2]; })
+    .forEach(function(m){ var body = document.getElementById('secbody_' + m[1]); if(body && !document.getElementById('obsblock_' + m[0])) addObservation(m[1], body, +m[2]); });
+}
 var _autosaveTimer = null;
 var _pendingDraft = null;
 
@@ -1159,8 +1168,9 @@ function collectDraftFields(){
   var slimState = {};
   Object.keys(state).forEach(function(k){
     var s = state[k];
-    if(!s || (!s.status && !s.zone)) return;
-    slimState[k] = {status: s.status, priority: s.priority || ''};
+    var pr = document.getElementById('pri_' + k) ? _draftFieldVal('pri_' + k) : (s.priority || '');   // the priority box was never read, so priorities were lost
+    if(!s || (!s.status && !s.zone && !pr)) return;
+    slimState[k] = {status: s.status, priority: pr};
     if(s.zone) slimState[k].zone = s.zone;
   });
   var obsText = {};
@@ -1178,7 +1188,7 @@ function collectDraftFields(){
     maintenance: _draftFieldVal('maintenance'), notSeen: _draftFieldVal('notSeen'), conditionIdx: conditionIdx, storm: rsStormCollect(),
     measJob: _draftFieldVal('measJob'), measArea: _draftFieldVal('measArea'), measMethod: _draftFieldVal('measMethod'),
     condTime: _draftFieldVal('condTime'), condWeather: _draftFieldVal('condWeather'), condDrone: _draftFieldVal('condDrone'), condExtent: _draftFieldVal('condExtent'),
-    state: slimState, obsText: obsText, reasons: rsCollectReasons(), rsAiLine: _rsAiLine || '',
+    state: slimState, extras: rsExtraKeys(), obsText: obsText, reasons: rsCollectReasons(), rsAiLine: _rsAiLine || '',
     buildingType: RS_BTYPE, repairAreas: RS_RAREAS, repairs: rsRepairCollect(),
     condOverride: rsCondOverride, condReason: _draftFieldVal('condReason'), mapFront: _draftFieldVal('rsMapFront')
   };
@@ -1234,9 +1244,12 @@ function resumeReport(){
   // BUILDING TYPES: a draft with no building type is a House draft (everything saved before 22 Dec 2026).
   rsApplyType(rsTypeKey(draft.buildingType) || 'house', !!draft.repairAreas, { silent: true });
   if(RS_RAREAS) rsEnsureRepairRows(Object.keys(draft.state || {}).concat(Object.keys(draft.repairs || {})));
-  if(rsIsOldDraft(draft)){
-    // Move added items past the new standard ones (they are only kept if that box exists, as before).
+  var xk = Object.keys(draft.state || {}).concat(Object.keys(draft.obsText || {}).map(function(id){ return id.replace(/^obstext_/, ''); }), Object.keys(draft.reasons || {}), draft.extras || []);
+  if(!rsIsOldDraft(draft)) rsEnsureExtraRows(xk);
+  else {
+    // Move added items past the new standard ones (their boxes are put back first).
     var mv = function(k){ var m = /^(chimneys|coverings|rainwater|ancillary)_(\d+)$/.exec(k); if(!m) return k; var old = RS_OLD_LAYOUT[m[1]], i = +m[2]; return i >= old ? m[1] + '_' + (i + rsStdCount(m[1]) - old) : k; };
+    rsEnsureExtraRows(xk.map(mv));
     var keep = function(k){ return mv(k) === k || !!document.getElementById('obsblock_' + mv(k)); };
     var st2 = {}; Object.keys(draft.state || {}).forEach(function(k){ if(keep(k)) st2[mv(k)] = draft.state[k]; }); draft.state = st2;
     var ot2 = {}; Object.keys(draft.obsText || {}).forEach(function(id){ var k = id.indexOf('obstext_') === 0 ? id.slice(8) : null; if(!k) ot2[id] = draft.obsText[id]; else if(keep(k)) ot2['obstext_' + mv(k)] = draft.obsText[id]; }); draft.obsText = ot2;
@@ -1458,7 +1471,7 @@ function makeObsEl(secId,idx,ref,title,removable){
     +'<div class="obs-fields">'
     +'<div class="obs-selects">'
     +'<div class="field"><label>Status</label><select onchange="handleStatus(\''+secId+'\','+idx+',this.value)"><option value="">-- Select --</option>'+sopts+'</select></div>'
-    +'<div class="field"><label>Priority</label><select id="pri_'+key+'"><option value="">-- Select --</option>'+popts+'</select></div>'
+    +'<div class="field"><label>Priority</label><select id="pri_'+key+'" onchange="autoSaveReport()"><option value="">-- Select --</option>'+popts+'</select></div>'
     +'</div>'
     +'<div class="field reason-field" id="reasonwrap_'+key+'"><label for="reason_'+key+'">Reason <span class="reason-count" id="reasoncount_'+key+'"></span><span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;"> (one line: what, how many, where. Needed for Repair required and Monitor; for Not inspected, say why)</span></label><input type="text" id="reason_'+key+'" maxlength="'+RS_REASON_MAX+'" placeholder="e.g. Slipped slate, 3 found, front slope" oninput="rsReasonInput(\''+key+'\')"></div>'
     +'<div class="field" style="flex:1;"><label>What can you see? <span style="font-weight:400;color:#A0ADB8;font-size:10px;text-transform:none;letter-spacing:0;">(write naturally: AI will polish before generating)</span></label>'
@@ -1470,9 +1483,10 @@ function makeObsEl(secId,idx,ref,title,removable){
   return div;
 }
 
-function addObservation(secId,body){
-  var existing=body.querySelectorAll("[data-sec='"+secId+"']");
-  var idx=existing.length;
+function addObservation(secId,body,atIdx){
+  var idx=atIdx;
+  // Always after the last box: counting the boxes gave a new item the same key as another one once an added item had been deleted.
+  if(idx==null){ idx=0; body.querySelectorAll("[data-sec='"+secId+"']").forEach(function(b){ idx=Math.max(idx,+b.id.slice(b.id.lastIndexOf("_")+1)+1); }); }
   var nums={chimneys:"2.1",coverings:"2.2",rainwater:"2.3",ancillary:"2.4"};
   if(!nums[secId]) SECTIONS.forEach(function(sx){ if(sx.id===secId) nums[secId]=sx.title.slice(0,3); });   // BUILDING TYPES
   var ref=nums[secId]+"."+(idx+1);
@@ -2421,7 +2435,7 @@ function buildDoc(d,obs){
       bod("The RoofScore is a summary, out of 100, of what could be seen from the air on the day of the inspection. It is not a valuation, a warranty or an insurance rating, and it says nothing about parts of the roof that could not be seen."),
       bod("Each standard element is rated Satisfactory (9 points), Monitor (5.5 points) or Repair required (2 points). The ratings in each section are averaged, and the sections are weighted: "+((d.btype&&d.btype!=="house")?SECTIONS.map(function(s){ return s.doc.charAt(0)+s.doc.slice(1).toLowerCase()+" "+(RS_SECTION_WEIGHTS[s.id]||10)+"%"; }).join(", "):"Chimneys and leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary elements 10%")+". Sections with nothing rated are left out."),
       bod("Items rated Not inspected could not be seen or checked. They are left out of the score, and the score says how many items it is based on."),
-      bod("Bands: 90 to 100 Excellent (no defects seen), 70 to 89 Good (some items to keep an eye on), 50 to 69 Fair (several items rated Monitor or Repair required), below 50 Poor (several items rated Repair required). The overall roof condition follows the band unless the report says why it does not. \"What moved the score\" lists the findings that took the most points off, worked out from the same figures. The report writer reviews the score before the report is issued."+(/^Excellent band/.test(d.rsDesc)?" This report has a score of 90 or more and still lists items rated Monitor or Repair required. Extra items added by the report writer are not part of the score.":""))];
+      bod("Bands: 90 to 100 Excellent (no defects seen), 70 to 89 Good (some items to keep an eye on), 50 to 69 Fair (several items rated Monitor or Repair required), below 50 Poor (several items rated Repair required). The overall roof condition follows the band unless the report says why it does not. \"What moved the score\" lists the findings that took the most points off, worked out from the same figures. The report writer reviews the score before the report is issued."+(/^Excellent band/.test(d.rsDesc)?" This report has a score of 90 or more and still lists items rated Monitor or Repair required. Extra items added by the report writer are not part of the score.":/^Good band/.test(d.rsDesc)?" This report has a score of 70 to 89 and lists at least one item rated Repair required. Extra items added by the report writer are not part of the score.":""))];
   }
 
   // RoofScore table for DOCX
@@ -3456,12 +3470,13 @@ function scoreColor(s){
 // REPORT PAGE FIXES (29 Dec 2026): the top band says "no defects seen", but extra items are not part of the score and the
 // AI score can sit in the top band too, so a report could say that next to an item marked Monitor or Repair required. The line then
 // says what is there instead. The score, the band and the overall condition are not changed.
+// 70 to 89 (same day): the same when an item is marked Repair required. With only Monitor items the usual Good line is still right.
 function rsBandLine(s){
-  if(s===null || s===undefined || s < 90) return scoreDesc(s);
+  if(s===null || s===undefined || s < 70) return scoreDesc(s);
   var r = 0, m = 0, n = function(x){ return x + (x === 1 ? ' item' : ' items'); };
   Object.keys(state).forEach(function(k){ var t = state[k]; if(!t || !document.getElementById('obsblock_' + k)) return; if(t.status === 'Repair required') r++; else if(t.status === 'Monitor') m++; });
-  if(!r && !m) return scoreDesc(s);
-  return 'Excellent band, with ' + (r ? n(r) + ' marked Repair required' : '') + (r && m ? ' and ' : '') + (m ? n(m) + ' marked Monitor' : '');
+  if(s >= 90 ? !r && !m : !r) return scoreDesc(s);
+  return (s >= 90 ? 'Excellent' : 'Good') + ' band, with ' + (r ? n(r) + ' marked Repair required' : '') + (r && m ? ' and ' : '') + (m ? n(m) + ' marked Monitor' : '');
 }
 function scoreDesc(s){
   if(s===null||s===undefined) return 'Set observation statuses below to calculate';
