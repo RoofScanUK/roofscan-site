@@ -1778,7 +1778,7 @@ function prStatement(i){
   const p=prData.payees[i], d=new Date().toLocaleDateString('en-GB');
   const out=['RoofScan UK pay statement','Paid to: '+p.name,'Date: '+d,''];
   p.items.forEach(x=>{out.push((x.kind==='scan'?'Flight':'Report')+' '+x.ref+', '+x.address);x.lines.forEach(l=>out.push('  '+l.label+': '+pound(l.amount)));});
-  out.push('','Total: '+pound(p.total),'','Thanks,','Takhy Ndiaye Marrero','RoofScan UK','07498 364197','info@roofscanuk.co.uk','roofscanuk.co.uk');
+  out.push('','Total: '+pound(p.total),'','Thanks,','Takhy Ndiaye Marrero','RoofScan UK','0330 822 6201','info@roofscanuk.co.uk','roofscanuk.co.uk');
   const txt=out.join('\n');
   navigator.clipboard.writeText(txt).then(()=>alert('Statement copied. Paste it into an email to '+(p.email||p.name)+'.'),()=>alert(txt));
 }
