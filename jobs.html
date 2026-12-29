@@ -182,6 +182,82 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
 @media (max-width:899.98px){#rs .pw-main .cal{gap:2px;} #rs .pw-main .cal .d{padding:3px;font-size:11px;} #rs .pw-main .cal .ev{font-size:9px;}}
 @media (max-width:360px){.rsa-kpi{padding:10px 8px;} .rsa-kpi .rsa-num{font-size:22px;}}
 </style>
+<style id="portal-colours">
+/* ═══ PORTAL COLOUR GROUPS (29 Dec 2026, asked for by Takhy Ndiaye Marrero; same colours as the partner portal, version B). Looks only. ═══
+   Things that belong together share one colour:
+     navy  = do this now (the next job card and main buttons, as before)     blue  = jobs, scans and new work
+     teal  = reports, checklists, drones and documents                       plum  = dates and the calendar
+     gold  = pay                                                             stone = settings and help
+   Red, amber and green keep their own meaning (stop, waiting, done) and are never a group colour. Removing this one block puts the old look back.
+   "#rs" and !important only where dash.css or the page's own block already use them. */
+
+/* ── 1. Colours (the same on every portal) ── band: heading strip, panel: background, edge: outline, key: icon tile */
+:root{
+  --firm-band:#C9D9F0; --firm-panel:#EAF1FB; --firm-edge:#9FB8DC; --firm-key:#33548C;
+  --say-band:#BEDDDE; --say-panel:#E5F3F3; --say-edge:#8BBDBF; --say-key:#17626B;
+  --log-band:#DECDE7; --log-panel:#F4EDF7; --log-edge:#BFA3CC; --log-key:#634073;
+  --money-band:#EBD9A3; --money-panel:#FAF4E2; --money-edge:#CFB468; --money-key:#C9A84C;
+  --help-band:#DDD8CA; --help-panel:#F3F0E8; --help-edge:#BDB6A3; --help-key:#5C574B;
+  --i-cal-log:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E");
+  --i-doc-say:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5'/%3E%3C/svg%3E");
+  --i-drone-firm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9.200a2.800 2.800 0 1 0 .01 0M5 3a2.200 2.200 0 1 0 .01 0M19 3a2.200 2.200 0 1 0 .01 0M5 17a2.200 2.200 0 1 0 .01 0M19 17a2.200 2.200 0 1 0 .01 0M6.5 6.5l3 3M17.5 6.5l-3 3M6.5 17.5l3-3M17.5 17.5l-3-3'/%3E%3C/svg%3E");
+  --i-help-help:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 .01 0M12 11v6M12 7.200v.1'/%3E%3C/svg%3E");
+  --i-money-money:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C2B4A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7.5A4 4 0 0 0 9 8c0 4 1 5.5-2 11h11M6 13h8'/%3E%3C/svg%3E");
+  --pg-field:#6A7182; --pg-line:#D5D9E0; --pg-ink:#1C2B4A;
+}
+
+/* ── 2. Which things on THIS page belong to which group ── */
+#stats>*,#pw-newwork,[data-screen="mine"],[data-screen="job"],#scans-wrap{--pg-band:var(--firm-band);--pg-panel:var(--firm-panel);--pg-edge:var(--firm-edge);--pg-key:var(--firm-key);--pg-ico:var(--i-drone-firm);}
+#stats>:nth-child(3),[data-screen="pay"]{--pg-band:var(--money-band);--pg-panel:var(--money-panel);--pg-edge:var(--money-edge);--pg-key:var(--money-key);--pg-ico:var(--i-money-money);}
+#pw-coming,[data-screen="calendar"]{--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-cal-log);}
+#reports-wrap,.pw-stephead,.pw-steps,.pw-section,[data-screen="drones"]{--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-doc-say);}
+[data-screen="profile"],[data-screen="notify"],#pw-pushrow{--pg-band:var(--help-band);--pg-panel:var(--help-panel);--pg-edge:var(--help-edge);--pg-key:var(--help-key);--pg-ico:var(--i-help-help);}
+/* the Reports side of My jobs (kept apart: a browser without :has() skips it) */
+[data-screen="mine"]:has(#pw-mineseg button:nth-child(2)[aria-pressed="true"]){--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-doc-say);}
+
+/* ── 3. The look ── */
+#rs #pw-main .rsa-card:not(.rsa-card--hero),#rs #pw-main .rsa-kpi,#rs #pw-main .card:not(.mine),#rs #pw-main .panel,#rs #push-box .rsn{background:var(--pg-panel) !important;border-color:var(--pg-edge) !important;}
+#rs #push-box .rsn{border-left-color:var(--pg-key) !important;}
+#rs #pw-main .rsa-list,#rs #pw-main .pw-steps{border-color:var(--pg-edge);}
+/* heading strips with a small icon, no taller than the plain headings were */
+#rs #pw-main .rsa-section-h,#rs #pw-main .sl,#rs #pw-main .pw-stephead,#rs #pw-main .pw-sh,#rs #pw-main #mypay .card>div:first-child[style],#rs #pw-main #mydrones .card>div:first-child,#rs #pw-main .rs-pn>.rsa-title:first-child{background:var(--pg-band);color:var(--pg-ink) !important;}
+#rs #pw-main .rsa-section-h>.rsa-cap::before,#rs #pw-main .sl::before,#rs #pw-main .pw-sh::before,#rs #mypay .card>div:first-child[style]::before,#rs #mydrones .card>div:first-child::before,#rs .rs-pn>.rsa-title:first-child::before{content:"";flex:none;display:inline-block;width:20px;height:20px;margin-right:9px;border-radius:6px;background:var(--pg-key) var(--pg-ico) center/14px 14px no-repeat;vertical-align:middle;}
+#rs #pw-main .rsa-section-h>.rsa-cap{display:flex;align-items:center;color:var(--pg-ink);}
+/* Today and My jobs: the strip sits on top of its list */
+#rs #pw-main #pw-coming .rsa-section-h,#rs #pw-main #pw-newwork .rsa-section-h{margin-bottom:0;padding:0 14px;border:1px solid var(--pg-edge);border-bottom:0;border-radius:14px 14px 0 0;min-height:32px;}
+#rs #pw-main #pw-coming .rsa-section-h button,#rs #pw-main #pw-newwork .rsa-section-h button{margin:-6px 0;flex:none;}
+#rs #pw-main #pw-coming .rsa-list,#rs #pw-main #pw-newwork .rsa-list,#rs #pw-main #pw-newwork .rsa-card{border-radius:0 0 14px 14px !important;}
+@media (max-width:899px){#rs #pw-main #pw-newwork .rsa-section-h{margin-top:10px;}}
+#rs #pw-main #my-jobs{margin:-12px 0 2px;padding:4px 12px;border:1px solid var(--pg-edge);border-radius:12px;}
+#rs #pw-main .rsa-row,#rs #pw-main .rsa-list>li+li>.rsa-row,#rs #pw-main .pw-steps .rsa-step,#rs #pw-main .pw-pbody{border-top-color:var(--pg-line);}
+#rs #pw-main .rsa-row__lead:not(.rsa-row__lead--warn),#rs #pw-main .rsa-empty__icon{background:var(--pg-band);}
+/* Find work */
+#rs #pw-main .sl{justify-content:flex-start;padding:4px 12px;margin:15px 0 5px;border:1px solid var(--pg-edge);border-radius:12px;} #rs #pw-main .sl em{margin-left:auto;}
+#rs #pw-main [data-screen="find"]>div:not(.pw-off)>.sl:first-child{margin:-6px 0 4px;}
+#rs #pw-main .card.pool .rsa-row:hover{background:rgba(255,255,255,.55);} #rs #pw-main .card.pool .pw-pbody{background:#fff;}
+#rs #pw-main .sl em,#rs #pw-main .rsa-cap em{background:#fff !important;color:var(--pg-ink) !important;}
+/* a job: its checklist */
+#rs #pw-main .pw-stephead{margin:0;padding:2px 10px;border:1px solid var(--pg-edge);border-bottom:0;border-radius:14px 14px 0 0;} #rs #pw-main .pw-stephead+.pw-steps{border-radius:0 0 14px 14px;}
+#rs #pw-main .pw-stephead button{flex:none;white-space:nowrap;}
+/* very narrow phones: no icon or side padding that would push a heading onto another line */
+@media (max-width:380px),(min-width:899.98px) and (max-width:959.98px){#rs #pw-main .pw-stephead{padding:2px 0 2px 5px;gap:0;} #rs #pw-main .pw-stephead button{flex:0 1 auto;white-space:normal;}}
+@media (max-width:380px){#rs #mypay .card>div:first-child[style]::before{content:none;}}
+#rs #pw-main .pw-stephead *{color:var(--pg-ink) !important;}
+#rs #pw-main .pw-steps .rsa-step--now{background:var(--pg-panel);} #rs #pw-main .pw-steps .rsa-step--now .chk,#rs #pw-main .pw-steps .chk{border-top-color:var(--pg-line);}
+#rs #pw-main .pw-section>.pw-sh{display:flex;align-items:center;margin:0 0 8px;padding:4px 12px;border:1px solid var(--pg-edge);border-radius:12px;}
+#rs #pw-main details.shots,#rs #pw-main .dz{border-color:var(--pg-edge) !important;}
+#rs .t-rep,#rs .cal .ev.rep{background:var(--say-band) !important;color:#0F4A51 !important;} #rs .t-scan,#rs .cal .ev.scan{background:var(--firm-band) !important;color:var(--pg-ink) !important;}
+/* pay, drones and documents, calendar, notes */
+#rs #pw-main #mypay .card>div:first-child[style],#rs #pw-main #mydrones .card>div:first-child{display:flex;align-items:center;margin:-20px -20px 8px;padding:6px 20px;border-radius:13px 13px 0 0;}
+#rs #pw-main .panel>.sl:first-child{margin:-21px -21px 10px;padding:6px 20px;border-radius:14px 14px 0 0;}
+#rs #pw-main .cal .d.off{background:none !important;}
+#rs #pw-main .rs-pn>.rsa-title:first-child{display:flex;align-items:center;margin:-20px -20px 10px !important;padding:9px 20px;} #rs #pw-main .rs-pn{overflow:hidden;}
+#rs #pw-main .rs-pn-mine,#rs #pw-main .rs-pn-list li,#rs #mydrones .card>div[style*="border-top"],#rs #dr-form{border-top-color:var(--pg-edge) !important;}
+#rs #pw-main .rsa-seg{background:var(--pg-band,#EFEDE6);} #rs #pw-main .rsa-seg>button{color:var(--pg-ink);} #rs #pw-findseg{--pg-band:var(--help-band);}
+/* edges of fields and outline buttons: 3 to 1 against every background here */
+#rs #pw-main input:not([type=checkbox]):not([type=radio]):not([type=range]),#rs #pw-main select,#rs #pw-main textarea,#rs #pw-main .btn.ghost,#rs #pw-main .card.mine .btn:not(.warn),#rs #pw-main .rsa-btn--secondary,#rs #push-box button.rsn-g{border-color:var(--pg-field) !important;}
+#rs #pw-main input:focus,#rs #pw-main select:focus,#rs #pw-main textarea:focus{border-color:var(--pg-ink) !important;}
+</style>
 </head>
 <body>
 <div id="login" style="display:none;">

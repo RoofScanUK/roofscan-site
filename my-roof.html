@@ -177,6 +177,60 @@ main{padding:16px;}
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="public.css">
 <link rel="stylesheet" href="dash.css">
+<style id="portal-colours">
+/* ═══ PORTAL COLOUR GROUPS (29 Dec 2026, asked for by Takhy Ndiaye Marrero; same colours as the partner portal, version B). Looks only. ═══
+   Things that belong together share one colour:
+     blue  = a property (its address)            plum  = where the inspection has got to, and past inspections
+     teal  = reports                             gold  = the balance and the prebook deposit
+     stone = signing in                          navy  = main buttons, as before
+   Red, amber and green keep their own meaning (RoofScore, done, waiting) and are never a group colour. Removing this one block puts the old look back.
+   "#rs" and !important only where dash.css already uses them. */
+
+/* ── 1. Colours (the same on every portal) ── band: heading strip, panel: background, edge: outline, key: icon tile */
+:root{
+  --firm-band:#C9D9F0; --firm-panel:#EAF1FB; --firm-edge:#9FB8DC; --firm-key:#33548C;
+  --say-band:#BEDDDE; --say-panel:#E5F3F3; --say-edge:#8BBDBF; --say-key:#17626B;
+  --log-band:#DECDE7; --log-panel:#F4EDF7; --log-edge:#BFA3CC; --log-key:#634073;
+  --money-band:#EBD9A3; --money-panel:#FAF4E2; --money-edge:#CFB468; --money-key:#C9A84C;
+  --help-band:#DDD8CA; --help-panel:#F3F0E8; --help-edge:#BDB6A3; --help-key:#5C574B;
+  --i-cal-log:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E");
+  --i-doc-say:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5'/%3E%3C/svg%3E");
+  --i-help-help:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 .01 0M12 11v6M12 7.200v.1'/%3E%3C/svg%3E");
+  --i-home-firm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9H4zM10 20v-6h4v6'/%3E%3C/svg%3E");
+  --i-money-money:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C2B4A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7.5A4 4 0 0 0 9 8c0 4 1 5.5-2 11h11M6 13h8'/%3E%3C/svg%3E");
+  --pg-field:#6A7182; --pg-line:#D5D9E0; --pg-ink:#1C2B4A;
+}
+
+/* ── 2. Which things on THIS page belong to which group ── */
+.prop-card,#tab-btn-props{--pg-band:var(--firm-band);--pg-panel:var(--firm-panel);--pg-edge:var(--firm-edge);--pg-key:var(--firm-key);--pg-ico:var(--i-home-firm);}
+.status-tracker,.insp-list,.due-reminder{--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-cal-log);}
+.report-row,#tab-btn-reports,.sp-box{--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-doc-say);}
+#balance-box,.rc-inline{--pg-band:var(--money-band);--pg-panel:var(--money-panel);--pg-edge:var(--money-edge);--pg-key:var(--money-key);--pg-ico:var(--i-money-money);}
+.login-card{--pg-band:var(--help-band);--pg-panel:var(--help-panel);--pg-edge:var(--help-edge);--pg-key:var(--help-key);--pg-ico:var(--i-help-help);}
+
+/* ── 3. The look ── */
+#rs .prop-card,#rs .report-row,#rs .login-card{border-color:var(--pg-edge) !important;}
+#rs .report-row{background:var(--pg-panel) !important;border-left:4px solid var(--pg-key) !important;padding-left:12px;}
+#rs .login-card{background:var(--pg-panel) !important;}
+/* the address strip, with a small house */
+#rs .prop-header{position:relative;background:var(--pg-band);border-bottom-color:var(--pg-edge);}
+#rs .prop-addr{color:var(--pg-ink);} #rs .prop-addr::before{content:"";display:inline-block;width:20px;height:20px;margin:-3px 9px -3px 0;border-radius:6px;background:var(--pg-key) var(--pg-ico) center/14px 14px no-repeat;vertical-align:middle;}
+@media (max-width:360px){#rs .prop-addr::before{content:none;}}
+#rs .prop-type{color:#4A5568 !important;}
+#rs .prop-score-row{margin:9px -16px -14px;padding:7px 16px;background:#fff;} #rs .prop-type + .prop-score-row,#rs .prop-addr + .prop-score-row{border-top:1px solid var(--pg-edge);}
+/* status, balance, prebook: each part of the card has its own colour */
+#rs .status-tracker{background:var(--pg-panel) !important;} #rs #balance-box{border-top:1px solid var(--pg-edge);border-bottom:1px solid var(--pg-edge);margin-bottom:-2px;padding-top:12px;}
+#rs .tracker-title{color:var(--pg-ink) !important;} #rs .tracker-title::before{content:"";display:inline-block;width:20px;height:20px;margin:-4px 9px -4px 0;border-radius:6px;background:var(--pg-key) var(--pg-ico) center/14px 14px no-repeat;vertical-align:middle;}
+#rs .status-tracker .tracker-label:not(.done):not(.current),#rs #balance-box div[style*="#6B7A8D"]{color:#4A5568 !important;}
+#rs .tracker-step::before{background:var(--pg-edge);} #rs .tracker-dot:not(.done):not(.current){background:#fff;border-color:var(--pg-edge);}
+#rs .rc-inline{background:var(--pg-panel) !important;border-top-color:var(--pg-edge) !important;} #rs .rc-small{opacity:1;color:#4A5568 !important;}
+#rs .due-reminder{background:var(--pg-panel) !important;border-color:var(--pg-edge) !important;}
+#rs .sp-box{background:var(--pg-panel);border-color:var(--pg-edge);}
+#rs .insp-item,#rs .book-section{border-color:var(--pg-line);}
+/* edges of fields and outline buttons: 3 to 1 against every background here */
+#rs .book-btn,#rs .new-prop-btn,#rs #login-email,#rs #login-code,#rs .rc-slot-select,#rs .rc-cal-nav,#rs .rc-inline [id^="rc-card-element"]{border-color:var(--pg-field) !important;}
+#rs #login-email:focus,#rs #login-code:focus{border-color:var(--pg-ink) !important;}
+</style>
 </head>
 <body>
 <div class="hdr">

@@ -97,6 +97,72 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 .rsa-kpi .rsa-num.tp-long{font-size:17px;}
 </style>
 <link rel="stylesheet" href="app-nav.css">
+<style id="portal-colours">
+/* ═══ PORTAL COLOUR GROUPS (29 Dec 2026, asked for by Takhy Ndiaye Marrero; same colours as the partner portal, version B). Looks only. ═══
+   Things that belong together share one colour:
+     navy  = do this now (main buttons, as before)     blue  = your inspections and the roof
+     teal  = your reports and logo                     plum  = dates and notes
+     gold  = prices and money                          stone = rules and help
+   Red, amber and green keep their own meaning (stop, waiting, done) and are never a group colour. Removing this one block puts the old look back. */
+
+/* ── 1. Colours (the same on every portal) ── band: heading strip, panel: background, edge: outline, key: icon tile */
+:root{
+  --firm-band:#C9D9F0; --firm-panel:#EAF1FB; --firm-edge:#9FB8DC; --firm-key:#33548C;
+  --say-band:#BEDDDE; --say-panel:#E5F3F3; --say-edge:#8BBDBF; --say-key:#17626B;
+  --log-band:#DECDE7; --log-panel:#F4EDF7; --log-edge:#BFA3CC; --log-key:#634073;
+  --money-band:#EBD9A3; --money-panel:#FAF4E2; --money-edge:#CFB468; --money-key:#C9A84C;
+  --help-band:#DDD8CA; --help-panel:#F3F0E8; --help-edge:#BDB6A3; --help-key:#5C574B;
+  --i-cal-log:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E");
+  --i-doc-say:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5'/%3E%3C/svg%3E");
+  --i-help-help:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 .01 0M12 11v6M12 7.200v.1'/%3E%3C/svg%3E");
+  --i-home-firm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9H4zM10 20v-6h4v6'/%3E%3C/svg%3E");
+  --i-log-log:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5a8.5 8.5 0 1 0 .01 0M12 7.5V12l3 2'/%3E%3C/svg%3E");
+  --i-money-money:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C2B4A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7.5A4 4 0 0 0 9 8c0 4 1 5.5-2 11h11M6 13h8'/%3E%3C/svg%3E");
+  --pg-field:#6A7182; --pg-line:#D5D9E0; --pg-ink:#1C2B4A;
+}
+
+/* ── 2. Which things on THIS page belong to which group ── */
+#scr-home .rsa-kpi:first-child,#scr-home .rsa-section-h,#home-jobs,#jobs-card,.tp-step[data-step="1"],#adds,.tp-step[data-step="3"]{--pg-band:var(--firm-band);--pg-panel:var(--firm-panel);--pg-edge:var(--firm-edge);--pg-key:var(--firm-key);--pg-ico:var(--i-home-firm);}
+#scr-home .rsa-kpi:nth-child(n+2),#rate-card,#terms-card,#price-box{--pg-band:var(--money-band);--pg-panel:var(--money-panel);--pg-edge:var(--money-edge);--pg-key:var(--money-key);--pg-ico:var(--i-money-money);}
+.tp-side>.rsa-card:nth-child(2),#brand-card>.rsa-split>.rsa-card--lg,#embed-card,.tp-step[data-step="2"]>div:nth-child(2),#extras{--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-doc-say);}
+.tp-step[data-step="2"]>div:nth-child(1){--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-cal-log);}
+.tp-step[data-step="2"]>.tp-row2,.tp-step[data-step="2"]>.rsa-field{--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-log-log);}
+.tp-side>.rsa-card:nth-child(3),#brand-card .rsa-stack>.rsa-card,[data-rs-notes]{--pg-band:var(--help-band);--pg-panel:var(--help-panel);--pg-edge:var(--help-edge);--pg-key:var(--help-key);--pg-ico:var(--i-help-help);}
+
+/* ── 3. The look ── */
+#app .rsa-card,#app .rsa-kpi,#app .rsa-list{border-color:var(--pg-edge);}
+#app .rsa-card,#app .rsa-kpi{background:var(--pg-panel);}
+/* heading strips with a small icon, no taller than the plain headings were */
+#app .rsa-card>.rsa-cap:first-child,#brand-card .rsa-card>h3:first-child,.rs-pn>.rsa-title:first-child,#scr-home .rsa-section-h,#jobs-card>.rsa-page-title,.tp-step[data-step="2"]>div>.rsa-label:first-child{display:flex;align-items:center;gap:9px;background:var(--pg-band);color:var(--pg-ink);}
+#app .rsa-card>.rsa-cap:first-child::before,#brand-card .rsa-card>h3:first-child::before,.rs-pn>.rsa-title:first-child::before,#scr-home .rsa-section-h>.rsa-cap::before,#jobs-card>.rsa-page-title::before,.tp-step[data-step="2"]>div>.rsa-label:first-child::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;background:var(--pg-key) var(--pg-ico) center/14px 14px no-repeat;}
+#app .rsa-card>.rsa-cap:first-child{margin:-16px -16px 8px;padding:6px 16px;border-radius:13px 13px 0 0;}
+#brand-card .rsa-card>h3:first-child,.rs-pn>.rsa-title:first-child{margin:-20px -20px 10px !important;padding:9px 20px;border-radius:13px 13px 0 0;}
+/* your inspections: the strip sits on top of the list */
+#scr-home .rsa-section-h{margin-top:-5px !important;margin-bottom:0;padding:3px 16px;border:1px solid var(--pg-edge);border-bottom:0;border-radius:14px 14px 0 0;}
+#scr-home .rsa-section-h>.rsa-cap{display:flex;align-items:center;gap:9px;color:var(--pg-ink);} #scr-home .rsa-section-h button{margin:-11px 0;}
+#home-jobs>.rsa-list,#home-jobs>.rsa-card,#jobs-card .rsa-list:first-child,#jobs-card>div>.rsa-card{border-radius:0 0 14px 14px;}
+#jobs-card>.rsa-page-title{padding:9px 16px;border:1px solid var(--pg-edge);border-bottom:0;border-radius:14px 14px 0 0;} #jobs-card>.rsa-page-title::before{width:26px;height:26px;border-radius:7px;background-size:17px 17px;} #jobs-card>.rsa-page-title+.rsa-mt5{margin-top:0;}
+#app .rsa-row,#app .rsa-list>li+li>.rsa-row{border-top-color:var(--pg-line);} #app .rsa-row__lead:not(.rsa-row__lead--ok):not(.rsa-row__lead--bad){background:var(--pg-band);}
+.rsa-empty__icon{background:var(--pg-band);}
+/* booking: each question sits on its own panel (to the screen edges on a phone, so nothing gets narrower) */
+.tp-step[data-step="1"],.tp-step[data-step="2"]>*{background:var(--pg-panel);border:1px solid var(--pg-edge);border-radius:14px;margin-left:-11px;margin-right:-11px;padding:9px 10px;}
+.tp-step[data-step="2"]>*{padding-bottom:7px;}
+.tp-step[data-step="1"]{margin-top:-10px;}
+.tp-step[data-step="2"]>*+*{margin-top:4px;} .tp-step[data-step="2"]>:first-child{margin-top:-12px;}
+.tp-step[data-step="2"]>div>.rsa-label:first-child{margin:-9px -10px 7px;padding:5px 10px;border-radius:13px 13px 0 0;}
+.tp-step[data-step="2"] .tp-why p{margin-bottom:0;}
+.tp-adds,.tp-adds li{border-color:var(--pg-line);}
+.tp-step[data-step="3"]>.rsa-card{border-color:var(--pg-edge);}
+#price-box{background:var(--pg-panel);border-color:var(--pg-edge);}
+#app .rsa-dots>i:not(.rsa-on){background:#C9CCD3;} #app .rsa-progress{background:#fff;box-shadow:inset 0 0 0 1px var(--pg-edge);}
+#app .rs-pn-mine,#app .rs-pn-list li{border-top-color:var(--pg-line);}
+/* edges of fields and outline buttons: 3 to 1 against every background here */
+#app .rsa-input,#app .opt div,#app .tp-cnt button,#app .rsa-btn--secondary,#embed-code,#embed-link{border-color:var(--pg-field);} #app .opt input:checked + div{border-color:var(--pg-ink);}
+#app .rsa-input:disabled{background:#ECEDF0;color:#4C525B;}
+@media (max-width:899.98px){.tp-step[data-step="1"],.tp-step[data-step="2"]>*{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-left:0;border-right:0;border-radius:0;} .tp-step[data-step="2"]>div>.rsa-label:first-child{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-radius:0;}}
+/* where this card is narrowest, the icon moves into the side padding so the heading stays on one line */
+@media (max-width:349.98px),(min-width:899.98px) and (max-width:939.98px){#brand-card .rsa-card>h3:first-child{padding-left:8px;padding-right:4px;gap:7px;}}
+</style>
 <script src="app-nav.js" data-page="trade" defer></script>
 </head>
 <body class="rsa">
