@@ -125,6 +125,7 @@ html.ct #ct-suggest{display:block!important;}
 .rs-bar-wrap{background:rgba(255,255,255,0.1);border-radius:4px;height:5px;overflow:hidden;}
 .rs-bar{height:100%;border-radius:4px;transition:width 0.4s,background 0.3s;}
 .rs-breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;}
+@media(max-width:700px){#reviewFoot{flex-wrap:wrap;}#reviewFoot>*{flex:1 1 100% !important;min-width:0;box-sizing:border-box;}}   /* 29 Dec 2026: "Edit more" was cut off on a phone */
 @media(max-width:560px){.rs-card{flex-wrap:wrap;}.rs-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .rs-cell{background:rgba(255,255,255,0.07);border-radius:7px;padding:7px 8px;text-align:center;}
 .rs-cell-label{font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
@@ -557,7 +558,7 @@ html.rp-allmode .autosave-bar{display:none !important;}
         <button onclick="closeReview()" style="background:rgba(255,255,255,0.15);border:none;color:white;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px;font-family:inherit;">✕ Close</button>
       </div>
       <div id="reviewContent" style="padding:1.5rem;"></div>
-      <div style="padding:1rem 1.5rem;border-top:1px solid #E0E8F0;display:flex;align-items:center;gap:12px;background:#F8F6F0;">
+      <div id="reviewFoot" style="padding:1rem 1.5rem;border-top:1px solid #E0E8F0;display:flex;align-items:center;gap:12px;background:#F8F6F0;">
         
 <!-- CLIENT PREVIEW + WHITE LABEL -->
 <div id="whiteLabelRow" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
@@ -1780,7 +1781,7 @@ function collectReportData(){
     basis:{ x:_rsBasis.x, y:_rsBasis.y, ni:_rsBasis.ni }, niCount:document.getElementById("countNi")?document.getElementById("countNi").textContent:"0",
     mapFront:(document.getElementById("rsMapFront")||{}).value||"",
     roofscore:_currentRoofScore,
-    rsDesc:_currentRoofScore?scoreDesc(_currentRoofScore):"",
+    rsDesc:_currentRoofScore?rsBandLine(_currentRoofScore):"",
     rsAiLine:_currentRoofScore?(_rsAiLine||""):"",   // printed only after the writer pressed "Use this sentence in the report"
     rsMovers:_currentRoofScore?rsScoreMovers():[],
     repairCheck:RS_REPAIR,
@@ -2197,7 +2198,7 @@ function buildDoc(d,obs){
   var dashT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[cw,cw,cw],rows:[new D.TableRow({children:[dc(d.redCount,"Repair Required",RED),dc(d.amberCount,"Monitor",AMBER),dc(d.greenCount,"Satisfactory",GREEN)]})]});
   var conds=["Poor","Fair","Moderate","Good","Excellent"];
   var condNote=d.conditionOverride?("Set by the report writer instead of following the RoofScore band"+(d.conditionBand?" ("+d.conditionBand+")":"")+". Reason: "+(d.conditionReason||"not given")+(/[.!?]$/.test(d.conditionReason||"")?"":"."))
-    :(d.condition?"Follows the RoofScore band.":"Not rated: no items were rated, so there is no overall condition.");
+    :(d.condition?"Follows the RoofScore band.":(+d.redCount+ +d.amberCount+ +d.greenCount&&!d.repairAreas?"Not rated: only extra items were rated. They are not part of the RoofScore, so there is no overall condition.":"Not rated: no items were rated, so there is no overall condition."));
   var ccw=Math.floor(CONTENT_W/5);
   var condT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ccw,ccw,ccw,ccw,ccw],rows:[new D.TableRow({children:conds.map(function(c){var act=c===d.condition;return new D.TableCell({borders:AB,shading:{fill:act?BLUE:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:ccw,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:80,right:80},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:c,font:"Arial",size:18,bold:act,color:act?WHITE:BLUE})]})]});})})]}); 
 
@@ -2420,7 +2421,7 @@ function buildDoc(d,obs){
       bod("The RoofScore is a summary, out of 100, of what could be seen from the air on the day of the inspection. It is not a valuation, a warranty or an insurance rating, and it says nothing about parts of the roof that could not be seen."),
       bod("Each standard element is rated Satisfactory (9 points), Monitor (5.5 points) or Repair required (2 points). The ratings in each section are averaged, and the sections are weighted: "+((d.btype&&d.btype!=="house")?SECTIONS.map(function(s){ return s.doc.charAt(0)+s.doc.slice(1).toLowerCase()+" "+(RS_SECTION_WEIGHTS[s.id]||10)+"%"; }).join(", "):"Chimneys and leadwork 25%, Roof coverings 40%, Rainwater goods 25%, Ancillary elements 10%")+". Sections with nothing rated are left out."),
       bod("Items rated Not inspected could not be seen or checked. They are left out of the score, and the score says how many items it is based on."),
-      bod("Bands: 90 to 100 Excellent (no defects seen), 70 to 89 Good (some items to keep an eye on), 50 to 69 Fair (several items rated Monitor or Repair required), below 50 Poor (several items rated Repair required). The overall roof condition follows the band unless the report says why it does not. \"What moved the score\" lists the findings that took the most points off, worked out from the same figures. The report writer reviews the score before the report is issued.")];
+      bod("Bands: 90 to 100 Excellent (no defects seen), 70 to 89 Good (some items to keep an eye on), 50 to 69 Fair (several items rated Monitor or Repair required), below 50 Poor (several items rated Repair required). The overall roof condition follows the band unless the report says why it does not. \"What moved the score\" lists the findings that took the most points off, worked out from the same figures. The report writer reviews the score before the report is issued."+(/^Excellent band/.test(d.rsDesc)?" This report has a score of 90 or more and still lists items rated Monitor or Repair required. Extra items added by the report writer are not part of the score.":""))];
   }
 
   // RoofScore table for DOCX
@@ -3452,6 +3453,16 @@ function scoreColor(s){
   return '#C0392B';
 }
 
+// REPORT PAGE FIXES (29 Dec 2026): the top band says "no defects seen", but extra items are not part of the score and the
+// AI score can sit in the top band too, so a report could say that next to an item marked Monitor or Repair required. The line then
+// says what is there instead. The score, the band and the overall condition are not changed.
+function rsBandLine(s){
+  if(s===null || s===undefined || s < 90) return scoreDesc(s);
+  var r = 0, m = 0, n = function(x){ return x + (x === 1 ? ' item' : ' items'); };
+  Object.keys(state).forEach(function(k){ var t = state[k]; if(!t || !document.getElementById('obsblock_' + k)) return; if(t.status === 'Repair required') r++; else if(t.status === 'Monitor') m++; });
+  if(!r && !m) return scoreDesc(s);
+  return 'Excellent band, with ' + (r ? n(r) + ' marked Repair required' : '') + (r && m ? ' and ' : '') + (m ? n(m) + ' marked Monitor' : '');
+}
 function scoreDesc(s){
   if(s===null||s===undefined) return 'Set observation statuses below to calculate';
   // Neutral band wording (report quality build, 22 Dec 2026, Takhy Ndiaye Marrero's choice): describes, never advises.
@@ -3513,7 +3524,7 @@ function renderRoofScore(score, sectionScores, anySet){
     numEl.style.color = col;
     barEl.style.width  = score + '%';
     barEl.style.background = col;
-    descEl.textContent = scoreDesc(score);
+    descEl.textContent = rsBandLine(score);
     if(aiBtn) aiBtn.disabled = false;
   } else {
     numEl.textContent = '—';
@@ -3614,7 +3625,7 @@ async function refineScoreWithAI(){
     var col = scoreColor(score);
     if(numEl){ numEl.textContent = score; numEl.style.color = col; }
     if(barEl){ barEl.style.width = score+'%'; barEl.style.background = col; }
-    if(descEl){ descEl.textContent = scoreDesc(score); }
+    if(descEl){ descEl.textContent = rsBandLine(score); }
     try{ rsCondSync(); }catch(e){}
 
     // Section scores from AI
