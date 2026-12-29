@@ -406,7 +406,22 @@ table.lt td:nth-child(3){box-shadow:inset 1px 0 0 var(--log-edge);}
   html.ph-on #rs-appside .rs-as-l{flex:none;width:100%;font-size:12px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word;} html.ph-on #rs-appside .rs-as-b{position:absolute;top:2px;right:0;padding:0 5px;}
 }
 </style>
-<script src="app-nav.js" data-page="sales" defer></script>
+
+<style id="needed-fields">
+/* 29 Dec 2026: which boxes are needed and which are optional, in Log a call, the leads table and Firm answers */
+.rq{display:inline-block;margin-left:7px;padding:1px 8px;border:1px solid var(--br);border-radius:999px;font-size:12px;line-height:18px;font-weight:600;color:var(--mu);background:#fff;vertical-align:1px;white-space:nowrap;}
+.rq.need{background:var(--n);border-color:var(--n);color:#fff;} .rq:empty{display:none;}
+.miss .rq{background:var(--rd);border-color:var(--rd);color:#fff;}
+.rq-hint{margin:4px 0 0;color:var(--mu);font-size:13px;} .rq-msg:empty{display:none;} .rq-msg{margin:14px 0 0;scroll-margin:80px;}
+#sheet .miss input[type=text],#sheet .miss input[type=number],#sheet .miss input[type=date],#sheet .miss textarea,#sheet .miss .chips label,table.lt .miss>input,table.lt .miss>select,table.lt .miss>textarea{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd);}
+table.lt td>.rq,table.lt td>div>.rq{margin:0 0 4px;} .lt-more-in label .rq{margin-left:0;}
+.ans-opt{margin-top:18px;border:1px solid var(--pg-edge,var(--br));border-radius:12px;background:#fff;}
+.ans-opt>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--n);border-radius:12px;background:var(--pg-panel,#F4F2EC);}
+.ans-opt>summary::-webkit-details-marker{display:none;} .ans-opt>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--n);border-width:0 2px 2px 0;transform:rotate(45deg);}
+.ans-opt[open]>summary::after{transform:rotate(-135deg);margin-top:4px;} .ans-opt[open]>summary{border-radius:12px 12px 0 0;border-bottom:1px solid var(--pg-edge,var(--br));}
+.ans-opt>summary:focus-visible{outline:3px solid var(--n);outline-offset:2px;} .ans-opt .muted{font-weight:500;} .ans-in{padding:2px 14px 14px;}
+.ans-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--abg);color:var(--am);font-weight:600;}
+</style><script src="app-nav.js" data-page="sales" defer></script>
 </head>
 <body>
 <div class="bar"><div class="bar-in rsa-head">
@@ -859,6 +874,53 @@ function confirmNo(l, i){
   if (i === 'Not interested') return confirm('Not interested is a final no from ' + firm + '. It comes off every list today and nobody at RoofScan will call or email it again.\n\nIf they only meant not right now, press Cancel and choose Cold.');
   return true;
 }
+// ── Needed and optional boxes (29 Dec 2026) ── The page asks for these; the Worker's own rules are unchanged.
+var RQ_HINT = 'If they did not say, write "not given".';
+function rqTag(k, t){ return '<span class="rq" data-rq="' + esc(k) + '">' + (t || '') + '</span>'; }
+function rqHint(id){ return '<p class="rq-hint" id="' + id + '">' + RQ_HINT + '</p>'; }
+function rqBox(root, k){ return root.querySelector('[data-rb="' + k + '"]'); }
+function rqEls(box){ var g = box.querySelector('[role=radiogroup]'); return g ? [g] : Array.prototype.slice.call(box.querySelectorAll('input,select,textarea')); }
+// need: true, false, or words such as "Needed if they answered". filled: the box has something in it.
+function rqSet(root, k, need, filled){
+  var box = rqBox(root, k); if (!box) return;
+  if (need !== true || filled) box.classList.remove('miss');
+  var miss = box.classList.contains('miss'), t = box.querySelector('[data-rq]');
+  if (t) { t.textContent = miss ? 'Still needed' : need === true ? 'Needed' : need || (need === '' ? '' : 'Optional'); t.classList.toggle('need', need === true); }
+  rqEls(box).forEach(function(e){
+    if (e.type !== 'checkbox') { if (need === true) e.setAttribute('aria-required', 'true'); else e.removeAttribute('aria-required'); }
+    if (!miss) { e.removeAttribute('aria-invalid'); var h = box.querySelector('.rq-hint'); if (h) e.setAttribute('aria-describedby', h.id); else e.removeAttribute('aria-describedby'); }
+  });
+}
+function rqMiss(root, k, msg){
+  var box = rqBox(root, k); if (!box) return null;
+  box.classList.add('miss'); var t = box.querySelector('[data-rq]'); if (t) t.textContent = 'Still needed';
+  rqEls(box).forEach(function(e){ var h = box.querySelector('.rq-hint'); e.setAttribute('aria-invalid', 'true'); e.setAttribute('aria-describedby', msg + (h ? ' ' + h.id : '')); });
+  return box;
+}
+// missing: [key, name, the full sentence when it is the only one].
+function rqText(m){ var n = m.map(function(x){ return x[1]; }); return !n.length ? '' : n.length === 1 ? m[0][2] || 'Still needed: ' + n[0] + '.' : 'Still needed: ' + n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + '.'; }
+function rqFocus(box){ var e = box && (box.querySelector('input:checked') || box.querySelector('input,select,textarea')); if (!e) return; try { e.focus({ preventScroll: true }); (box.querySelector('.rq-msg') || box).scrollIntoView({ block: 'center' }); } catch(x) {} }
+// One form in the sheet. state() gives { need: { key: true, false or words }, has: { key: filled }, miss: [...] }. check() is true when nothing is missing.
+function rqForm(form, id, state){
+  var msg = document.createElement('div'), on = false; msg.id = id; msg.className = 'rq-msg'; msg.setAttribute('role', 'status');
+  var update = function(){ var s = state(); Object.keys(s.need).forEach(function(k){ rqSet(form, k, s.need[k], s.has[k]); }); var left = s.miss.filter(function(m){ var b = rqBox(form, m[0]); return b && b.classList.contains('miss'); });
+    if (on) { var t = rqText(left); if (msg.textContent !== t) { msg.textContent = t; msg.classList.toggle('err', !!t); } if (!t) on = false; } };
+  form.addEventListener('input', update); form.addEventListener('change', update); update();
+  return { update: update, check: function(){
+    var s = state(); if (!s.miss.length) { msg.textContent = ''; msg.classList.remove('err'); on = false; return true; }
+    s.miss.forEach(function(m){ rqMiss(form, m[0], id); });
+    var first = rqBox(form, s.miss[0][0]); first.insertBefore(msg, first.firstChild); msg.className = 'rq-msg err'; msg.textContent = rqText(s.miss); on = true; rqFocus(first); return false;
+  } };
+}
+// What a call needs. Not interested and Do not contact stay quick: no next step and no date.
+function callNeeds(b, table){
+  var o = b.outcome, i = b.interest, no = i === 'Not interested' || i === 'Do not contact', a = o === 'Answered', later = o ? false : table ? '' : 'Needed if they answered', full = function(v){ return !!String(v || '').trim(); };
+  var need = { outcome: true, spoke: a || later, interest: a || later, next: no ? false : a || later, follow: table ? (needsFollow(o, i) || '') : o ? needsFollow(o, i) : no ? false : 'Needed', notes: !!b.passOn };
+  var names = [['outcome', 'Outcome', 'Please choose the outcome of the call.'], ['spoke', 'Who you spoke to'], ['interest', 'Interest'], ['next', 'Next step'], ['follow', 'Follow-up date', NO_FOLLOW], ['notes', 'Notes', PASS_NOTES]];
+  if (table) names = [names[0], names[2], names[3], names[4], names[1], names[5]];   // the order they are in on the row
+  var has = {}; names.forEach(function(n){ has[n[0]] = full(b[n[0]]); });
+  return { need: need, has: has, miss: names.filter(function(n){ return need[n[0]] === true && !has[n[0]]; }) };
+}
 function savedText(l, body, d){
   if (d.doNotContact) {
     var n = ' (' + d.doNotContact + ' record' + (d.doNotContact === 1 ? '' : 's') + ')';
@@ -1214,17 +1276,17 @@ function ltRow(p, l, n){
   tr.innerHTML = '<td class="lt-firm"><div class="lt-fn"><button type="button" class="lt-exp" aria-expanded="false" aria-controls="' + id + '-more" aria-label="Who you spoke to, role and notes for ' + esc(l.firm) + '">&#9656;</button><span>' + esc(l.firm) + '</span></div>' + (sub ? '<div class="lt-sub">' + esc(sub) + '</div>' : '') + '<div class="lt-why' + (l.reason ? '' : ' muted') + '">' + esc(why.length > 220 ? why.slice(0, 200).replace(/\s+\S*$/, '') + '... (open the row for the rest)' : why) + '</div></td>' +
     '<td>' + esc(l.contact) + (l.role ? '<div class="muted">' + esc(l.role) + '</div>' : '') + '<div class="lt-ph">' + (phone && callsOn() ? dialBtn(l, 'btn small', 'Call', '') + dialSay(l, true) : phone ? '<a data-call="' + esc(l.id) + '" href="' + esc(telHref(phone)) + '">' + esc(phone) + '</a>' : can ? '' : '<div class="lt-no">' + esc(whyNot(l)) + '</div>') + '</div>' +
     '<div><a class="lt-mail"' + mailTab() + ' href="' + esc(mailFor(l)) + '" title="' + esc(mailTip()) + '" aria-label="Email ' + esc(l.firm) + '">Email</a></div></td>' +
-    '<td><div class="lt-cur" data-c="last"></div><label class="sr" for="' + id + '-o">Outcome of this call, ' + esc(l.firm) + '</label><select id="' + id + '-o" data-f="outcome">' + ltOpts(OUTCOMES, 'Outcome...') + '</select></td>' +
-    '<td><div class="lt-cur" data-c="interest"></div><label class="sr" for="' + id + '-i">Interest</label><select id="' + id + '-i" data-f="interest">' + ltOpts(INTEREST, 'Interest...') + '</select></td>' +
-    '<td><div class="lt-cur" data-c="next"></div><label class="sr" for="' + id + '-x">Next step</label><input type="text" id="' + id + '-x" data-f="next" maxlength="200" autocomplete="off" placeholder="New next step"></td>' +
-    '<td><div class="lt-cur" data-c="follow"></div><label class="sr" for="' + id + '-f">Follow-up date</label><input type="date" id="' + id + '-f" data-f="follow" min="' + esc(TODAY) + '"><label class="sr" for="' + id + '-h">Call-back time (UK), if they gave one</label><input type="time" id="' + id + '-h" data-f="time" title="Call-back time (UK), if they gave one">' + (l.lockUntil ? '<div class="lt-until">Yours until ' + esc(day(l.lockUntil)) + '</div>' : '') + '</td>' +
-    '<td class="lt-act"><button type="button" class="btn small" data-f="save">Save</button>' + (can ? '' : '<button type="button" class="btn small" data-act="dnc">Asked not to be called</button>') + '<button type="button" class="btn sec small" data-act="answers">Firm answers</button><button type="button" class="btn sec small" data-act="help">Script</button><div class="lt-st" role="status" aria-live="polite"></div></td>';
+    '<td data-rb="outcome"><div class="lt-cur" data-c="last"></div>' + rqTag('outcome') + '<label class="sr" for="' + id + '-o">Outcome of this call, ' + esc(l.firm) + '</label><select id="' + id + '-o" data-f="outcome">' + ltOpts(OUTCOMES, 'Outcome...') + '</select></td>' +
+    '<td data-rb="interest"><div class="lt-cur" data-c="interest"></div>' + rqTag('interest') + '<label class="sr" for="' + id + '-i">Interest</label><select id="' + id + '-i" data-f="interest">' + ltOpts(INTEREST, 'Interest...') + '</select></td>' +
+    '<td data-rb="next"><div class="lt-cur" data-c="next"></div>' + rqTag('next') + '<label class="sr" for="' + id + '-x">Next step</label><input type="text" id="' + id + '-x" data-f="next" maxlength="200" autocomplete="off" placeholder="New next step"></td>' +
+    '<td><div class="lt-cur" data-c="follow"></div><div data-rb="follow">' + rqTag('follow') + '<label class="sr" for="' + id + '-f">Follow-up date</label><input type="date" id="' + id + '-f" data-f="follow" min="' + esc(TODAY) + '"></div><label class="sr" for="' + id + '-h">Call-back time (UK), if they gave one</label><input type="time" id="' + id + '-h" data-f="time" title="Call-back time (UK), if they gave one">' + (l.lockUntil ? '<div class="lt-until">Yours until ' + esc(day(l.lockUntil)) + '</div>' : '') + '</td>' +
+    '<td class="lt-act"><button type="button" class="btn small" data-f="save">Save</button>' + (can ? '' : '<button type="button" class="btn small" data-act="dnc">Asked not to be called</button>') + '<button type="button" class="btn sec small" data-act="answers">Firm answers</button><button type="button" class="btn sec small" data-act="help">Script</button><div class="lt-st" id="' + id + '-st" role="status" aria-live="polite"></div></td>';
   more.className = 'lt-more'; more.id = id + '-more'; more.hidden = true;
   more.innerHTML = '<td colspan="7"><div class="lt-more-in">' +
-    '<div><label for="' + id + '-s">Who you spoke to</label><input type="text" id="' + id + '-s" data-f="spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception"></div>' +
-    '<div><label for="' + id + '-r">Their role</label><input type="text" id="' + id + '-r" data-f="role" maxlength="80" autocomplete="off"></div>' +
-    '<div><label for="' + id + '-t">Notes (what they said)</label><textarea id="' + id + '-t" data-f="notes" maxlength="3000"></textarea></div>' +
-    '<div><label for="' + id + '-p">Pass to Takhy Ndiaye Marrero</label><select id="' + id + '-p" data-f="pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p></div>' +
+    '<div data-rb="spoke"><label for="' + id + '-s">Who you spoke to ' + rqTag('spoke') + '</label><input type="text" id="' + id + '-s" data-f="spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">' + rqHint(id + '-hs') + '</div>' +
+    '<div><label for="' + id + '-r">Their role ' + rqTag('role', 'Optional') + '</label><input type="text" id="' + id + '-r" data-f="role" maxlength="80" autocomplete="off"></div>' +
+    '<div data-rb="notes"><label for="' + id + '-t">Notes (what they said) ' + rqTag('notes') + '</label><textarea id="' + id + '-t" data-f="notes" maxlength="3000"></textarea></div>' +
+    '<div><label for="' + id + '-p">Pass to Takhy Ndiaye Marrero ' + rqTag('pass', 'Optional') + '</label><select id="' + id + '-p" data-f="pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p></div>' +
     '<div class="w"><b>Why call:</b> ' + esc(l.reason || NO_WHY) + (l.source ? ' <span class="muted">Found through: ' + esc(l.source) + '.</span>' : '') + '</div>' +
     '<p class="muted w">' + FOLLOW_HELP + '</p><div class="w"><b>Your calls to this firm</b><div data-c="hist"></div></div></div></td>';
   ltFill(r);
@@ -1248,12 +1310,21 @@ function ltRow(p, l, n){
     note(!r.touched && fo.value ? g.why : '');
   };
   oc.addEventListener('change', suggest); it.addEventListener('change', suggest);
+  [tr, more].forEach(function(x){ ['input', 'change'].forEach(function(e){ x.addEventListener(e, function(){ ltNeeds(r); if (r.asked) { var left = r.asked.filter(function(m){ var b = rqBox(r.tr, m[0]) || rqBox(r.more, m[0]); return b.classList.contains('miss'); }), was = rqText(r.asked); if (r.tr.querySelector('.lt-st').textContent === was && left.length < r.asked.length) ltMsg(r, rqText(left), 'bad'); r.asked = left.length ? left : null; } }); }); }); ltNeeds(r);
   [fo, ti].forEach(function(e){ e.addEventListener('input', function(){ if (e === fo) r.touched = !!fo.value; note(''); }); });
   [tr, more].forEach(function(x){
     x.addEventListener('input', function(){ var s = tr.querySelector('.lt-st'); if (s.querySelector('.ok')) s.innerHTML = ''; });
     x.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ltSave(r); } });
   });
   return r;
+}
+function ltRead(r){ var g = function(f){ return (r.tr.querySelector('[data-f="' + f + '"]') || r.more.querySelector('[data-f="' + f + '"]')).value; };
+  return { lead: r.l.id, ref: r.ref, outcome: g('outcome'), interest: g('interest'), spoke: g('spoke'), role: g('role'), next: g('next'), follow: g('follow'), time: g('time'), notes: g('notes'), passOn: g('pass') }; }
+// The words Needed and Optional show on a row once a call is being filled in on it, so 50 rows are not covered in them.
+function ltNeeds(r){
+  var b = ltRead(r), s = callNeeds(b, true), on = !!(b.outcome || b.interest || b.next || b.spoke);
+  Object.keys(s.need).forEach(function(k){ var n = !on && k !== 'notes' && k !== 'spoke' ? '' : !on && k === 'spoke' ? 'Needed if they answered' : k === 'spoke' && !b.outcome ? 'Needed if they answered' : s.need[k]; [r.tr, r.more].forEach(function(x){ rqSet(x, k, n, s.has[k]); }); });
+  return s;
 }
 function ltFill(r){
   var last = r.l.last, c = function(k){ return r.tr.querySelector('[data-c="' + k + '"]'); };
@@ -1307,11 +1378,14 @@ function ltSave(r){
   var g = function(f){ return r.tr.querySelector('[data-f="' + f + '"]') || r.more.querySelector('[data-f="' + f + '"]'); };
   var btn = g('save'), l = r.l;
   if (btn.disabled) return;
-  if (!g('outcome').value) { ltMsg(r, 'Please choose the outcome of the call.', 'bad'); try { g('outcome').focus(); } catch(e) {} return; }
-  var body = { lead: l.id, ref: r.ref, outcome: g('outcome').value, interest: g('interest').value, spoke: g('spoke').value, role: g('role').value, next: g('next').value, follow: g('follow').value, time: g('time').value, notes: g('notes').value, passOn: g('pass').value };
+  var body = ltRead(r), miss = callNeeds(body, true).miss;
+  if (miss.length) {
+    ltMsg(r, rqText(miss), 'bad'); r.asked = miss; var first = null;
+    miss.forEach(function(m){ if (rqBox(r.more, m[0]) && r.more.hidden) r.tr.querySelector('.lt-exp').click(); var x = rqMiss(r.tr, m[0], r.tr.querySelector('.lt-st').id) || rqMiss(r.more, m[0], r.tr.querySelector('.lt-st').id); first = first || x; });
+    var e0 = first && first.querySelector('input,select,textarea'); if (e0) try { e0.focus(); } catch(e) {}
+    return;
+  }
   if (!needsFollow(body.outcome, body.interest)) body.follow = body.time = '';
-  else if (!body.follow) { ltMsg(r, NO_FOLLOW, 'bad'); try { g('follow').focus(); } catch(e) {} return; }
-  if (body.passOn && !body.notes.trim()) { ltMsg(r, PASS_NOTES, 'bad'); if (r.more.hidden) r.tr.querySelector('.lt-exp').click(); try { g('notes').focus(); } catch(e) {} return; }
   if (!confirmNo(l, body.interest)) return;
   if (body.interest === 'Not interested') body.confirmNo = true;
   btn.disabled = true; btn.textContent = 'Saving...'; ltMsg(r, '', '');
@@ -1322,19 +1396,19 @@ function ltSave(r){
     var hist = [last].concat(callsOf(l)).slice(0, 25), back = d.timeLost ? '' : body.time;
     l.last = last; l.calls = hist; l.backTime = back; r.ref = newRef(); r.touched = false;
     LEADS.forEach(function(x){ if (x.id === l.id) { x.last = last; x.calls = hist; x.backTime = back; } });
-    ['outcome','interest','next','follow','time','spoke','role','notes','pass'].forEach(function(f){ g(f).value = ''; g(f).disabled = false; });
+    ['outcome','interest','next','follow','time','spoke','role','notes','pass'].forEach(function(f){ g(f).value = ''; g(f).disabled = false; }); ltNeeds(r);
     ltFill(r); dialLogged(l.id); renderToday();
     if (d.doNotContact) {
       ltClosed(r, body.interest === 'Not interested' ? 'Saved. Off every list for good.' : 'Saved. Marked Do Not Contact.');
       flash($('msg'), savedText(l, body, d), true);
     } else if (d.timeLost || body.passOn) { ltMsg(r, 'Saved', 'ok'); flash($('msg'), savedText(l, body, d), !d.timeLost); } else ltMsg(r, 'Saved', 'ok');
     loadMe();
-    if (d.answers) openAnswers(l, d.id);
+    if (d.answers) openAnswers(l, d.id, body);
   }).catch(function(err){ if (err.message === 'auth') return; btn.disabled = false; btn.textContent = 'Save'; ltMsg(r, err.message, 'bad'); });
 }
 if (WIDE) { var ltSwap = function(){ if (mode !== 'rep' || !LEADS_OK) return; renderLeads(); if (FOLLOW) renderFollow(); ltWide(); }; try { WIDE.addEventListener('change', ltSwap); } catch(e) { try { WIDE.addListener(ltSwap); } catch(e2) {} } }
-function chips(name, list, type, value){
-  return '<div class="chips" role="group">' + list.map(function(v, i){
+function chips(name, list, type, value, by){
+  return '<div class="chips" role="' + (by && type === 'radio' ? 'radiogroup' : 'group') + '"' + (by ? ' aria-labelledby="' + esc(by) + '"' : '') + '>' + list.map(function(v, i){
     var sel = Array.isArray(value) ? value.indexOf(v) >= 0 : value === v;
     return '<label><input type="' + type + '" name="' + esc(name) + '" value="' + esc(v) + '"' + (sel ? ' checked' : '') + '> ' + esc(v) + '</label>';
   }).join('') + '</div>';
@@ -1343,21 +1417,21 @@ function logCall(l){
   if (!canCall(l)) { closeSheet(); flash($('msg'), whyNot(l)); renderLeads(); return; }
   var ref = newRef(), touched = false, phone = phoneOf(l);
   var h = '<h2 id="call-title">Log a call</h2><p class="muted">' + esc(l.firm) + (phone && !callsOn() ? ', ' + esc(phone) : '') + '. Date, time and your name are filled in for you.</p><div class="row" style="margin-top:8px;"><button type="button" class="btn sec small" data-hp0="script">Script</button><button type="button" class="btn sec small" data-hp0="obj">Objections</button></div>' + dialSay(l);
-  h += '<form id="call-form" novalidate><label>Outcome</label>' + chips('outcome', OUTCOMES, 'radio', '');
-  h += '<label for="c-spoke">Who you spoke to</label><input type="text" id="c-spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">';
-  h += '<label for="c-role">Their role</label><input type="text" id="c-role" maxlength="80" autocomplete="off">';
-  h += '<label>Interest</label>' + chips('interest', INTEREST, 'radio', '');
+  h += '<form id="call-form" novalidate><div data-rb="outcome"><label id="c-lo">Outcome ' + rqTag('outcome') + '</label>' + chips('outcome', OUTCOMES, 'radio', '', 'c-lo') + '</div>';
+  h += '<div data-rb="spoke"><label for="c-spoke">Who you spoke to ' + rqTag('spoke') + '</label><input type="text" id="c-spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">' + rqHint('c-hs') + '</div>';
+  h += '<div data-rb="interest"><label id="c-li">Interest ' + rqTag('interest') + '</label>' + chips('interest', INTEREST, 'radio', '', 'c-li') + '</div>';
   h += '<p class="muted" style="margin-top:6px;">' + FOLLOW_HELP + '</p>';
-  h += '<label for="c-next">Next step</label><input type="text" id="c-next" maxlength="200" autocomplete="off" placeholder="e.g. email sign-up link">';
-  h += '<div id="c-fbox"><label for="c-follow">Follow-up date (needed)</label><div class="row"><input type="date" id="c-follow" min="' + esc(TODAY) + '" style="flex:1 1 160px;">' +
-    '<button type="button" class="btn sec small" data-days="1">Tomorrow</button><button type="button" class="btn sec small" data-days="3">In 3 days</button><button type="button" class="btn sec small" data-days="7">Next week</button></div>' +
-    '<label for="c-time">Call-back time, UK (only if they gave one)</label><input type="time" id="c-time" style="max-width:200px;"><div class="fnote" id="c-fnote" role="status"></div></div>';
-  h += '<label for="c-notes">Notes (what they said)</label><textarea id="c-notes" maxlength="3000"></textarea>';
-  h += '<label for="c-pass">Pass to Takhy Ndiaye Marrero</label><select id="c-pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p>';
+  h += '<div data-rb="next"><label for="c-next">Next step ' + rqTag('next') + '</label><input type="text" id="c-next" maxlength="200" autocomplete="off" placeholder="e.g. email sign-up link"></div>';
+  h += '<div id="c-fbox"><div data-rb="follow"><label for="c-follow">Follow-up date ' + rqTag('follow') + '</label><div class="row"><input type="date" id="c-follow" min="' + esc(TODAY) + '" style="flex:1 1 160px;">' +
+    '<button type="button" class="btn sec small" data-days="1">Tomorrow</button><button type="button" class="btn sec small" data-days="3">In 3 days</button><button type="button" class="btn sec small" data-days="7">Next week</button></div></div>' +
+    '<label for="c-time">Call-back time, UK (only if they gave one) ' + rqTag('time', 'Optional') + '</label><input type="time" id="c-time" style="max-width:200px;"><div class="fnote" id="c-fnote" role="status"></div></div>';
+  h += '<label for="c-role">Their role ' + rqTag('role', 'Optional') + '</label><input type="text" id="c-role" maxlength="80" autocomplete="off">';
+  h += '<div data-rb="notes"><label for="c-notes">Notes (what they said) ' + rqTag('notes') + '</label><textarea id="c-notes" maxlength="3000"></textarea></div>';
+  h += '<label for="c-pass">Pass to Takhy Ndiaye Marrero ' + rqTag('pass', 'Optional') + '</label><select id="c-pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p>';
   h += '<div id="call-err"></div><div class="row" style="margin-top:14px;"><button type="submit" class="btn" id="call-save">Save call</button><button type="button" class="btn sec" id="call-cancel">Cancel</button></div></form>';
   openSheet(h);
   $('sheet').querySelectorAll('[data-hp0]').forEach(function(b){ b.addEventListener('click', function(){ openHelp(l, b.getAttribute('data-hp0')); }); });
-  $('sheet').querySelectorAll('[data-days]').forEach(function(b){ b.addEventListener('click', function(){ $('c-follow').value = addDays(TODAY, Number(b.getAttribute('data-days'))); touched = true; note(''); }); });
+  $('sheet').querySelectorAll('[data-days]').forEach(function(b){ b.addEventListener('click', function(){ $('c-follow').value = addDays(TODAY, Number(b.getAttribute('data-days'))); touched = true; note(''); rq.update(); }); });
   var val = function(n){ var x = $('sheet').querySelector('input[name=' + n + ']:checked'); return x ? x.value : ''; };
   function note(why){ $('c-fnote').innerHTML = followNoteHtml(followNotes(l, $('c-follow').value, $('c-time').value, why)); }
   function suggest(){
@@ -1368,15 +1442,14 @@ function logCall(l){
   }
   $('sheet').querySelectorAll('input[name=outcome],input[name=interest]').forEach(function(x){ x.addEventListener('change', suggest); });
   $('c-follow').addEventListener('input', function(){ touched = !!this.value; note(''); }); $('c-time').addEventListener('input', function(){ note(''); });
+  var read = function(){ return { lead: l.id, ref: ref, outcome: val('outcome'), interest: val('interest'), spoke: $('c-spoke').value, role: $('c-role').value, next: $('c-next').value, follow: $('c-follow').value, time: $('c-time').value, notes: $('c-notes').value, passOn: $('c-pass').value }; };
+  var rq = rqForm($('call-form'), 'call-need', function(){ return callNeeds(read()); });
   $('call-cancel').addEventListener('click', closeSheet);
   $('call-form').addEventListener('submit', function(e){
     e.preventDefault();
-    var o = $('sheet').querySelector('input[name=outcome]:checked'), it = $('sheet').querySelector('input[name=interest]:checked');
-    if (!o) return flash($('call-err'), 'Please choose the outcome of the call.');
-    var body = { lead: l.id, ref: ref, outcome: o.value, interest: it ? it.value : '', spoke: $('c-spoke').value, role: $('c-role').value, next: $('c-next').value, follow: $('c-follow').value, time: $('c-time').value, notes: $('c-notes').value, passOn: $('c-pass').value };
-    if (!needsFollow(body.outcome, body.interest)) body.follow = body.time = '';
-    else if (!body.follow) return flash($('call-err'), NO_FOLLOW);
-    if (body.passOn && !body.notes.trim()) { flash($('call-err'), PASS_NOTES); try { $('c-notes').focus(); } catch(x) {} return; }
+    if ($('call-save').disabled) return;
+    $('call-err').innerHTML = ''; if (!rq.check()) return;
+    var body = read(); if (!needsFollow(body.outcome, body.interest)) body.follow = body.time = '';
     if (!confirmNo(l, body.interest)) return;
     if (body.interest === 'Not interested') body.confirmNo = true;
     $('call-save').disabled = true; $('call-save').textContent = 'Saving...';
@@ -1384,32 +1457,53 @@ function logCall(l){
       closeSheet(); dialLogged(l.id);
       flash($('msg'), savedText(l, body, d), !d.timeLost);
       loadMe(); loadLeads().then(function(){ if (!$('follow').closest('section').classList.contains('hide')) loadFollow(); });
-      if (d.answers) openAnswers(l, d.id);
+      if (d.answers) openAnswers(l, d.id, body);
     }).catch(function(err){ if (err.message === 'auth') return; $('call-save').disabled = false; $('call-save').textContent = 'Save call'; flash($('call-err'), err.message); });
   });
 }
-function openAnswers(l, callId){
+// The fields come from the Worker, so they are found by their label. A label that is missing or new only means it is optional.
+var ANS_NEED = ['spoke to', 'interest'], ANS_WARM = ['services of interest', 'who decides', 'who signs off spend'];
+function ansKey(f){ return String(f.label || '').trim().toLowerCase(); }
+function ansEmpty(v){ return v === null || v === undefined || (Array.isArray(v) ? !v.length : !String(v).trim()); }
+// call: what was just logged. Opened from the button within half an hour of an answered call, that call is used.
+function openAnswers(l, callId, call){
+  if (!call && l.last && l.last.outcome === 'Answered' && Math.abs(Date.now() - Date.parse(l.last.at)) < 18e5) call = l.last;
   openSheet('<p class="empty">Loading the answers form...</p>');
   api('GET', '/rep/answers?lead=' + encodeURIComponent(l.id)).then(function(d){
     var h = '<h2 id="ans-title">Firm answers: ' + esc(d.label) + '</h2><p class="muted">' + esc(d.firm || l.firm) + '. ' + (d.recordId ? 'Saved before: change anything that is new.' : 'Fill in what the decision maker told you.') + '</p><form id="ans-form" novalidate>';
-    d.fields.forEach(function(f){
-      var v = f.value, id = 'a-' + f.id;
-      if (f.kind === 's') h += '<label>' + esc(f.label) + '</label>' + chips(f.id, f.choices, 'radio', v == null ? '' : v);
-      else if (f.kind === 'm') h += '<label>' + esc(f.label) + '</label>' + chips(f.id, f.choices, 'checkbox', Array.isArray(v) ? v : []);
-      else if (f.kind === 'l') h += '<label for="' + id + '">' + esc(f.label) + '</label><textarea id="' + id + '" data-f="' + esc(f.id) + '" maxlength="3000">' + esc(v == null ? '' : v) + '</textarea>';
-      else h += '<label for="' + id + '">' + esc(f.label) + '</label><input type="' + (f.kind === 'n' ? 'number' : 'text') + '" ' + (f.kind === 'n' ? 'inputmode="decimal" min="0" step="any" ' : 'maxlength="200" ') + 'id="' + id + '" data-f="' + esc(f.id) + '" value="' + esc(v == null ? '' : v) + '">';
-    });
+    if (!call) h = h.replace('<form id="ans-form"', '<p class="ans-note">' + (l.last || callsOf(l).length ? 'This does not log the call. Save your answers, then press Log a call.' : 'This does not log the call. Press Log a call first: answers can only be saved once a call to this firm is logged.') + '</p><form id="ans-form"');
+    var carry = { 'spoke to': 'spoke', 'their role': 'role', 'interest': 'interest' };
+    d.fields.forEach(function(f){ var c = call && carry[ansKey(f)], v = c ? String(call[c] || '').trim() : ''; if (v && ansEmpty(f.value) && (!f.choices || f.choices.indexOf(v) >= 0)) { f.value = v; f.carried = true; } });
+    var top = ANS_NEED.concat(ANS_WARM).map(function(k){ return d.fields.filter(function(f){ return ansKey(f) === k; }); }).reduce(function(x, y){ return x.concat(y); }, []), rest = d.fields.filter(function(f){ return top.indexOf(f) < 0; });
+    var one = function(f, up){
+      var v = f.value, id = 'a-' + f.id, tag = up ? ' ' + rqTag(f.id) : '', hint = up && (f.kind === 't' || f.kind === 'l') ? rqHint(id + '-h') : '', s = '<div data-rb="' + esc(f.id) + '">';
+      if (f.kind === 's') s += '<label id="' + id + '-l">' + esc(f.label) + tag + '</label>' + chips(f.id, f.choices, 'radio', v == null ? '' : v, id + '-l');
+      else if (f.kind === 'm') s += '<label id="' + id + '-l">' + esc(f.label) + tag + '</label>' + chips(f.id, f.choices, 'checkbox', Array.isArray(v) ? v : [], id + '-l');
+      else if (f.kind === 'l') s += '<label for="' + id + '">' + esc(f.label) + tag + '</label><textarea id="' + id + '" data-f="' + esc(f.id) + '" maxlength="3000">' + esc(v == null ? '' : v) + '</textarea>';
+      else s += '<label for="' + id + '">' + esc(f.label) + tag + '</label><input type="' + (f.kind === 'n' ? 'number' : 'text') + '" ' + (f.kind === 'n' ? 'inputmode="decimal" min="0" step="any" ' : 'maxlength="200" ') + 'id="' + id + '" data-f="' + esc(f.id) + '" value="' + esc(v == null ? '' : v) + '">';
+      return s + hint + '</div>';
+    };
+    h += top.map(function(f){ return one(f, true); }).join('');
+    if (rest.length) h += '<details class="ans-opt" id="ans-opt"' + (rest.some(function(f){ return !f.carried && !ansEmpty(f.value); }) ? ' open' : '') + '><summary><span>Optional, fill in if they told you <span class="muted" id="ans-n"></span></span></summary><div class="ans-in">' + rest.map(function(f){ return one(f); }).join('') + '</div></details>';
     h += '<div id="ans-err"></div><div class="row" style="margin-top:14px;"><button type="submit" class="btn" id="ans-save">Save answers</button><button type="button" class="btn sec" id="ans-cancel">Close</button></div></form>';
     openSheet(h);
+    var read = function(f){
+      if (f.kind === 's') { var c = $('sheet').querySelector('input[name="' + f.id + '"]:checked'); return c ? c.value : ''; }
+      if (f.kind === 'm') return Array.prototype.map.call($('sheet').querySelectorAll('input[name="' + f.id + '"]:checked'), function(x){ return x.value; });
+      var v = $('sheet').querySelector('[data-f="' + f.id + '"]').value.trim(); return f.kind === 'n' ? (v === '' ? '' : Number(v)) : v;
+    };
+    var rq = rqForm($('ans-form'), 'ans-need', function(){
+      var s = { need: {}, has: {}, miss: [] }, it = top.filter(function(f){ return ansKey(f) === 'interest'; })[0], i = it ? read(it) : '', hot = i === 'Hot' || i === 'Warm';
+      top.forEach(function(f){ var n = ANS_NEED.indexOf(ansKey(f)) >= 0 || hot || (it && !i ? 'Needed if Hot or Warm' : false); s.need[f.id] = n; s.has[f.id] = !ansEmpty(read(f)); if (n === true && !s.has[f.id]) s.miss.push([f.id, f.label]); });
+      if ($('ans-n')) { var c = rest.filter(function(f){ return !ansEmpty(read(f)); }).length; $('ans-n').textContent = c ? '(' + c + ' filled in)' : ''; }
+      return s;
+    });
     $('ans-cancel').addEventListener('click', closeSheet);
     $('ans-form').addEventListener('submit', function(e){
       e.preventDefault();
-      var values = {};
-      d.fields.forEach(function(f){
-        if (f.kind === 's') { var c = $('sheet').querySelector('input[name="' + f.id + '"]:checked'); values[f.id] = c ? c.value : ''; }
-        else if (f.kind === 'm') values[f.id] = Array.prototype.map.call($('sheet').querySelectorAll('input[name="' + f.id + '"]:checked'), function(x){ return x.value; });
-        else { var el = $('sheet').querySelector('[data-f="' + f.id + '"]'); var t = el.value.trim(); values[f.id] = f.kind === 'n' ? (t === '' ? '' : Number(t)) : t; }
-      });
+      if ($('ans-save').disabled) return;
+      $('ans-err').innerHTML = ''; if (!rq.check()) return;
+      var values = {}; d.fields.forEach(function(f){ values[f.id] = read(f); });
       var saysNo = d.fields.some(function(f){ return f.label === 'Interest' && values[f.id] === 'Not interested'; });
       if (saysNo && !confirmNo(l, 'Not interested')) return;
       $('ans-save').disabled = true; $('ans-save').textContent = 'Saving...';
@@ -1419,7 +1513,8 @@ function openAnswers(l, callId){
           if (tableMode()) { ['leads','follow'].forEach(function(p){ LT[p].rows.forEach(function(x){ if (x.l.id === l.id) ltClosed(x, 'Off every list for good.'); }); }); if (FOLLOW) FOLLOW = FOLLOW.filter(function(c){ return c.lead !== l.id; }); }
           else loadLeads().then(function(){ if (FOLLOW) loadFollow(); });
         }
-      }).catch(function(err){ if (err.message === 'auth') return; $('ans-save').disabled = false; $('ans-save').textContent = 'Save answers'; flash($('ans-err'), err.message); });
+      }).catch(function(err){ if (err.message === 'auth') return; $('ans-save').disabled = false; $('ans-save').textContent = 'Save answers'; flash($('ans-err'), err.message);
+        if (rest.some(function(f){ return err.message.indexOf('"' + f.label + '"') >= 0; })) $('ans-opt').open = true; });
     });
   }).catch(function(err){ if (err.message === 'auth') return; openSheet('<h2 id="ansx-title">Firm answers</h2><div class="err">' + esc(err.message) + '</div><button type="button" class="btn sec" id="ansx-cancel">Close</button>'); $('ansx-cancel').addEventListener('click', closeSheet); });
 }
