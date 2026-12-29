@@ -266,7 +266,10 @@ details.sp-more{background:var(--cd);border:1px solid var(--br);border-radius:14
 @media(prefers-reduced-motion:no-preference){.sp-more::details-content{height:0;overflow:clip;transition:height .22s ease,content-visibility .22s allow-discrete;} .sp-more[open]::details-content{height:auto;} .sp-types button{transition:background .15s;}}
 .os-h{font-size:15px;font-weight:650;color:var(--ink);margin:18px 0 4px;} .os-t{min-width:720px;} @media(max-width:599px){.os-t{min-width:0;}}
 .os-diff{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5;margin:4px 0;} #sheet ins{background:var(--gbg);color:var(--gr);text-decoration:none;font-weight:600;border-radius:3px;} #sheet del{background:var(--rbg);color:var(--rd);border-radius:3px;}
+.dial-say{font-size:14px;line-height:1.45;margin-top:8px;} .dial-say:empty{display:none;} .dial-say p{margin:0 0 6px;} .dial-say .g{background:#E9F1FA;color:#12304F;border-radius:10px;padding:10px 12px;text-align:left;} .dial-say .b{background:#FBEAE7;color:#8A1F11;border-radius:10px;padding:10px 12px;text-align:left;}
+.tr-say{background:#E9F1FA;color:#12304F;border-radius:10px;padding:10px 12px;margin:0 0 12px;} .tr-say span{display:block;font-size:14px;margin-bottom:4px;} .tr-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5;margin-top:10px;} table.lt .lt-ph .btn{width:100%;padding:6px 5px;font-size:14px;} .tr-say b,.dial-say .say b{display:block;font-size:16px;} .tr-say b + span{margin:4px 0 0;} .dial-say .say span{display:block;font-size:14px;} .tr-del{display:inline-block;margin-top:6px;max-width:100%;} .tr-del .btn{margin:0 6px 4px 0;} .btn.danger{background:#B3261E;color:#fff;border:1px solid #B3261E;} .tr-ask{display:block;font-size:14px;line-height:1.4;margin-bottom:6px;} .pc{margin-top:8px;} .pc-s{background:#F4F6F9;color:#12304F;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:14px;line-height:1.45;} .pc-s div{white-space:pre-wrap;overflow-wrap:anywhere;} #mycalls{margin-top:16px;}
 .lt-hist{list-style:none;padding:0;margin:4px 0 0;} .lt-hist li{padding:6px 0;border-top:1px solid var(--ln,#E3E7EE);overflow-wrap:anywhere;}
+.tr-say ul{margin:0;padding-left:18px;} .tr-say li{margin:6px 0;overflow-wrap:anywhere;} .tr-say li span{display:inline;font-size:16px;} .tr-say p{margin:4px 0 0;} #limits{margin-top:12px;}
 </style>
 <link rel="stylesheet" href="app-nav.css">
 <link rel="stylesheet" href="rs-app.css">
@@ -319,6 +322,7 @@ details.sp-more{background:var(--cd);border:1px solid var(--br);border-radius:14
     </div>
     <div id="odesk"></div>
     <div id="ochecks"></div>
+    <div id="ocalls"></div>
     <div id="oscripts"></div>
     <div id="odetail"></div>
   </div>
@@ -394,7 +398,7 @@ var helpFocus = null, helpTop = 0;
 function helpOpen(){ return $('help-bg').classList.contains('open'); }
 function openHelp(l, part){
   var type = l && has(PACK.B, l.type) ? l.type : '', script = type ? '<p class="muted">' + esc(scState(type)) + '</p>' + scPlainHtml(type) : '<p>No script is set for this type of firm. Pick the closest one below.</p>' + Object.keys(PACK.B).map(function(k){ return '<h2>' + esc(PACK.B[k].title) + '</h2><p class="muted">' + esc(scState(k)) + '</p>' + scPlainHtml(k); }).join('');
-  var parts = [['script', 'Script', script], ['obj', 'Objections', PACK.C], ['desk', 'Reception', PACK.D], ['price', 'Prices', PACK.A], ['rules', 'Rules', PACK.E]];
+  var parts = [['script', 'Script', script], ['obj', 'Objections', PACK.C], ['desk', 'Reception', PACK.D], ['price', 'Prices', PACK.A], ['rules', 'Rules', rulesText()]];
   if (!helpOpen()) { helpFocus = document.activeElement; helpTop = $('sheet-bg').firstElementChild.scrollTop; }
   $('help-tabs').innerHTML = parts.map(function(x){ return '<button type="button" class="btn sec small" data-hp="' + x[0] + '">' + x[1] + '</button>'; }).join('');
   var show = function(k){ var x = parts.filter(function(y){ return y[0] === k; })[0] || parts[0]; $('help-title').textContent = (x[0] === 'script' && type ? 'Script for ' + TYPE_NAMES[type].toLowerCase() : x[1]) + (l && l.firm ? ': ' + l.firm : ''); $('help-body').innerHTML = x[2]; $('help-bg').firstElementChild.scrollTop = 0;
@@ -440,6 +444,170 @@ document.addEventListener('click', function(e){
   flash($('msg'), l ? whyNot(l) : 'This firm is no longer on your list, so do not call it.'); renderLeads(); if (FOLLOW) renderFollow();
   try { window.scrollTo(0, 0); } catch(x) {}
 }, true);
+// ── Call button and transcripts (29 Dec 2026) ── only when the Worker says so (CALLS_ON). Otherwise nothing here is used and the
+// page is the portal release. The number is looked up by the Worker; the page sends only which lead. DIAL: calls started from this
+// page, by lead. DEL: where a Delete transcript press has got to, by call.
+var SAY_LINE = 'Just so you know, this call is recorded for our notes.', SAY_NO = 'If they object, press Delete transcript and carry on without it.', SAY_ASK = 'If someone asks whether the call is transcribed or AI is used, say yes, and point them to our privacy policy at roofscanuk.co.uk/privacy.html.', DIAL = {}, DIAL_WAIT = 30000, DEL = {}, FAR = {};
+function callsOn(){ return !!(mode === 'rep' && ME && ME.calls === true); }
+function dialBtn(l, cls, label, more){ return '<button type="button" class="' + cls + '" data-dial="' + esc(l.id) + '"' + more + (dialHeld(l.id) ? ' disabled' : '') + ' aria-label="Call ' + esc(l.firm) + '">' + (cls.indexOf('rsa-') === 0 ? ico('phone') : '') + label + '</button>'; }
+function dialHeld(id){ var d = has(DIAL, id) ? DIAL[id] : null; return !!(d && (d.busy || d.until > Date.now())); }
+// Next to every Call button. short: the lead table, where the line also stands above the table, shows it in the row during a call.
+function dialSay(l, short){ return callsOn() ? '<div class="dial-say" data-say="' + esc(l.id) + '"' + (short ? ' data-short="1"' : '') + ' role="status">' + dialText(l.id, short) + '</div>' : ''; }
+function sayHtml(){ return '<p class="g say"><span>Say this near the start of every call:</span><b>"' + SAY_LINE + '"</b><span>' + SAY_NO + '</span></p>'; }
+function dialText(id, short){
+  var d = has(DIAL, id) ? DIAL[id] : null, l = LEADS.filter(function(x){ return x.id === id; })[0], old = l && l.dialled, h = '';
+  var call = d && d.call && Date.now() - d.at < 72e5 ? d.call : old ? old.id : '', full = old && old.id === call && (old.gone || (old.stage && old.stage !== 'waiting')), done = !!(d ? d.logged : l && l.logged);
+  if (d && Date.now() - d.at < 600000) h += d.busy ? '<p class="g"><b>Your CloudTalk app is about to ring. Pick up within 20 seconds and it rings the firm.</b></p>' : d.err ? '<p class="b">' + esc(d.err) + '</p>' : done || full ? '' : '<p class="g">Call started in your CloudTalk app. If it did not ring, open the app, sign in, set yourself to Online and press Call again.</p>';
+  var say = (short ? (d && d.busy) || (call && !done) : l && canCall(l) && phoneOf(l)) ? sayHtml() : '';
+  if (done && call && l && callsOf(l).some(function(c){ return c.pc && c.pc.id === call; })) call = '';   // it is in the list of calls now, with its own Delete
+  var rest = call ? (d && d.lost ? '<p class="muted">We could not check what came of this call. Refresh the page to look again.</p>' : '') + (full ? pcHtml(old) : delBox(call)) : '';
+  return h + (short ? rest + say : say + rest);   // in the narrow table column Delete comes first, so it is on screen during the call
+}
+function dialLogged(id){ if (!callsOn()) return; LEADS.forEach(function(x){ if (x.id === id) x.logged = true; }); if (has(DIAL, id)) DIAL[id].logged = true; dialDraw(id); }
+function dialDraw(id){
+  document.querySelectorAll('[data-say]').forEach(function(e){ if (e.getAttribute('data-say') === id) e.innerHTML = dialText(id, !!e.getAttribute('data-short')); });
+  document.querySelectorAll('[data-dial]').forEach(function(b){ if (b.getAttribute('data-dial') === id) b.disabled = dialHeld(id); });
+}
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('button[data-dial]') : null; if (!b || !callsOn()) return;
+  var id = b.getAttribute('data-dial'), l = LEADS.filter(function(x){ return x.id === id; })[0];
+  if (!l || !canCall(l)) { if ($('sheet-bg').classList.contains('open')) closeSheet(); flash($('msg'), l ? whyNot(l) : 'This firm is no longer on your list, so do not call it.'); renderLeads(); if (FOLLOW) renderFollow(); return; }
+  if (dialHeld(id)) return;
+  var d = DIAL[id] = { at: Date.now(), busy: true, until: 0, err: '', call: '' }; l.logged = false; dialDraw(id);
+  var done = function(err, hold){ d.busy = false; d.at = Date.now(); d.err = err; d.until = hold ? Date.now() + DIAL_WAIT : 0; dialDraw(id); if (hold) setTimeout(function(){ dialDraw(id); }, DIAL_WAIT + 200); };
+  api('POST', '/rep/dial', { leadId: id }).then(function(r){ d.call = r.call || ''; done('', true); pcPoll(d.call, id, 0); }, function(x){ if (x.message === 'auth') { d.busy = false; return; } d.call = (x.data && x.data.call) || ''; pcPoll(d.call, id, 0); done(x.message, !!(x.data && x.data.wait) || !x.data); });
+});
+// After a call the page asks a few times where it has got to. Asking stops when there is a summary, or when there will not be one.
+var PC_ASK = [40, 120, 300, 600, 1200, 1920, 2760];   // seconds after the call was started
+function pcPoll(id, lead, n, bad){
+  if (!id) return;
+  if (n >= PC_ASK.length) { if (bad && has(DIAL, lead) && DIAL[lead].call === id) { DIAL[lead].lost = true; dialDraw(lead); } return; }
+  setTimeout(function(){
+    if (!callsOn() || DEL[id] === 'gone' || DEL[id] === 'busy') return;
+    api('GET', '/rep/portal-call?id=' + encodeURIComponent(id)).then(function(r){
+      var c = r.call, seen = false; if (!c || DEL[id] === 'gone' || DEL[id] === 'busy') return;
+      pcEach(id, function(p){ Object.assign(p, c); seen = true; }); if (!seen) LEADS.forEach(function(l){ if (l.id === lead) l.dialled = c; });
+      pcDraw(id, c); dialDraw(lead); if (n > 1) loadLimits();
+      if (!c.gone && !c.sum && c.stage !== 'none' && c.stage !== 'noanswer') pcPoll(id, lead, n + 1);
+    }, function(x){ if (x.message !== 'auth') pcPoll(id, lead, n + 1, true); });
+  }, (PC_ASK[n] - (n ? PC_ASK[n - 1] : 0)) * 1000);
+}
+// CloudTalk's fair use: a calm note at the top of the page, only when this partner is near a limit.
+function limitsHtml(notes){ return '<b>Phone system limits</b>' + notes.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join(''); }
+function loadLimits(){
+  if (!callsOn()) return;
+  api('GET', '/rep/limits').then(function(d){ var e = $('limits'), n = d.notes || []; if (!n.length) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'limits'; e.className = 'tr-say'; $('msg').parentNode.insertBefore(e, $('msg').nextSibling); } e.innerHTML = limitsHtml(n); }, function(){});
+}
+function trSay(){ return callsOn() ? '<div class="tr-say"><span>Say this near the start of every call:</span><b>"' + SAY_LINE + '"</b><span>' + SAY_NO + '</span><span>' + SAY_ASK + '</span></div>' : ''; }
+function rulesText(){
+  if (!callsOn()) return PACK.E;
+  return PACK.E.replace('<li>That a call is recorded. Calls are not recorded.</li>', '<li>That a call is not recorded. Calls made with the Call button are.</li>').replace('<h3>Calling rules</h3><ul>', '<h3>Calling rules</h3><ul><li>The Call button rings your own CloudTalk app first, so keep the app open, signed in and set to Online. Pick up within 20 seconds and it rings the firm.</li><li>Calls made with the Call button are recorded and transcribed. Near the start of every one you must say: "' + SAY_LINE + '" ' + SAY_NO + ' Never transcribe or record a call any other way.</li><li>' + SAY_ASK + '</li>');
+}
+// What a button call left behind: summary, next steps, a way into the transcript, and Delete.
+function trBtn(c){ return c && c.pc ? pcHtml(c.pc) : ''; }
+function pcHtml(p){ return p && callsOn() ? '<div class="pc" data-pc="' + esc(p.id) + '">' + pcInner(p) + '</div>' : ''; }
+var PC_NOTE = {
+  waiting: 'The transcript and summary come after the call: often in a few minutes, at most about half an hour.',
+  noanswer: 'This call did not connect, so there is nothing to show. If your CloudTalk app did not ring, or you did not pick up within 20 seconds, open the app, sign in, set yourself to Online and press Call again.',
+  short: 'This call was too short for a summary. CloudTalk writes one only for calls of 30 seconds or more.',
+  none: 'No transcript or summary is saved for this call.',
+  nothing: 'No transcript or summary came for this call. If this keeps happening, tell Takhy Ndiaye Marrero.' };
+function pcInner(p){
+  if (p.gone || DEL[p.id] === 'gone') { if (p.far) FAR[p.id] = true; return delBox(p.id, true); }
+  var some = p.text || p.sum || p.next, note = p.sum ? '' : some ? p.short ? PC_NOTE.short : p.later ? 'The summary is not here yet.' : p.next ? '' : 'No summary came with this call.' : PC_NOTE[p.stage] || '';
+  return (p.sum ? '<div class="pc-s"><b>AI summary, please check</b><div>' + esc(p.sum) + '</div></div>' : '') + (p.next ? '<div class="pc-s"><b>AI next steps, please check</b><div>' + esc(p.next) + '</div></div>' : '') +
+    (note ? '<p class="muted" data-pcnote="' + esc(p.stage || '') + '">' + note + '</p>' : '') + (some ? '<button type="button" class="btn sec small" data-tr="' + esc(p.id) + '">' + (p.text ? 'Transcript and summary' : 'Open the summary') + '</button> ' : '') + delBox(p.id);
+}
+function delBox(id, gone){ return '<span class="tr-del" data-delbox="' + esc(id) + '">' + delInner(id, gone) + '</span>'; }
+function delInner(id, gone){
+  var s = has(DEL, id) ? DEL[id] : '', b = function(a, t, c){ return '<button type="button" class="btn ' + c + ' small" data-del="' + a + '" data-id="' + esc(id) + '">' + t + '</button> '; };
+  if (gone || s === 'gone') return '<span class="muted">Deleted from RoofScan. We will ask CloudTalk to erase its copy. Nothing more will be saved for this call. ' + (FAR[id] ? 'The sound recording is deleted.' : 'The sound recording is not confirmed deleted yet. We keep trying.') + '</span>';
+  if (s === 'busy') return '<span class="muted">Deleting...</span>';
+  if (s === 'ask') return '<span class="tr-ask">Delete the transcript, summary and next steps of this call from RoofScan for good? The sound recording goes too.</span>' + b('yes', 'Yes, delete', 'danger') + b('no', 'Keep', 'sec');
+  return (s ? '<span class="tr-ask red">' + esc(s) + '</span>' : '') + b('ask', 'Delete transcript', 'sec');
+}
+function delDraw(id){ document.querySelectorAll('[data-delbox]').forEach(function(e){ if (e.getAttribute('data-delbox') === id) e.innerHTML = delInner(id); }); }
+// Every copy of one button call this page holds.
+function pcEach(id, fn){ LEADS.concat(FOLLOW || []).forEach(function(l){ [l.dialled, l.last && l.last.pc].concat((l.calls || []).map(function(c){ return c.pc; })).forEach(function(p){ if (p && p.id === id) fn(p); }); }); }
+function pcDraw(id, p){ document.querySelectorAll('[data-pc]').forEach(function(e){ if (e.getAttribute('data-pc') === id) e.innerHTML = pcInner(p); }); }
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('button[data-del]') : null; if (!b) return;
+  var id = b.getAttribute('data-id'), a = b.getAttribute('data-del'); if (DEL[id] === 'busy' || DEL[id] === 'gone') return;
+  if (a !== 'yes') { var box = b.closest('[data-delbox]'); DEL[id] = a === 'ask' ? 'ask' : ''; delDraw(id); try { box.querySelector('button').focus(); } catch(x) {} return; }
+  DEL[id] = 'busy'; delDraw(id);
+  api('POST', mode === 'rep' ? '/rep/transcript/delete' : '/owner/reps/transcript/delete', { id: id }).then(function(r){
+    DEL[id] = 'gone'; if (r && r.far) FAR[id] = true; pcEach(id, function(p){ p.gone = true; p.text = false; p.sum = p.next = ''; }); pcDraw(id, { id: id, gone: true }); delDraw(id);
+    if ($('tr-box') && $('tr-box').getAttribute('data-id') === id) $('tr-box').innerHTML = '<p>' + delInner(id) + '</p>';
+    if (mode !== 'rep') loadOwnerCalls();
+  }, function(x){ DEL[id] = x.message === 'auth' ? '' : x.data ? x.message : 'It may NOT have been deleted. Please try again.'; delDraw(id); });
+});
+// The partner's own button calls, also for firms that are no longer on their list.
+function myCallsBtn(){ if (!callsOn() || $('mycalls')) return; var d = document.createElement('div'); d.id = 'mycalls'; d.innerHTML = '<button type="button" class="btn sec small" id="mycalls-b">My calls and transcripts</button>'; $('leads').parentNode.appendChild(d); $('mycalls-b').addEventListener('click', openMyCalls); loadLimits(); }
+function openMyCalls(){
+  openSheet('<div class="row" style="justify-content:space-between;flex-wrap:nowrap;"><h2 id="mc-title">My calls</h2><button type="button" class="btn sec small" id="mc-close">Close</button></div><div id="mc-box"><p class="empty">Loading your calls...</p></div>'); $('mc-close').addEventListener('click', closeSheet);
+  api('GET', '/rep/portal-calls').then(function(d){ if ($('mc-box')) $('mc-box').innerHTML = '<p class="muted">Calls you made with the Call button in the last 90 days.</p>' + (d.calls.length ? '<ul class="lt-hist">' + d.calls.map(function(c){ return '<li><b>' + esc(when(c.at)) + ': ' + esc(c.firm) + '</b>' + pcHtml(c) + '</li>'; }).join('') + '</ul>' : '<p class="empty">No calls yet.</p>'); },
+    function(x){ if (x.message !== 'auth' && $('mc-box')) $('mc-box').innerHTML = '<div class="err">' + esc(x.message) + '</div>'; });
+}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('button[data-tr]') : null; if (b) openTranscript(b.getAttribute('data-tr')); });
+function openTranscript(id){
+  openSheet('<div class="row" style="justify-content:space-between;flex-wrap:nowrap;"><h2 id="tr-title">Transcript</h2><button type="button" class="btn sec small" id="tr-close">Close</button></div><div id="tr-box" data-id="' + esc(id) + '"><p class="empty">Loading the transcript...</p></div>'); $('tr-close').addEventListener('click', closeSheet);
+  api('GET', (mode === 'rep' ? '/rep/transcript?id=' : '/owner/reps/transcript?id=') + encodeURIComponent(id)).then(function(d){
+    var box = $('tr-box'); if (!box || box.getAttribute('data-id') !== id) return; $('tr-title').textContent = 'Transcript: ' + (d.firm || 'Firm');
+    var part = function(k, t, none){ return d.edit ? '<label for="tr-' + k + '">' + t + '</label><textarea id="tr-' + k + '" maxlength="8000" rows="5" data-rs-nosave></textarea>' : '<h3>' + t + '</h3><div class="tr-text" id="tr-' + k + '"></div>' + (d[k] ? '' : '<p class="muted">' + none + '</p>'); };
+    box.innerHTML = '<p class="muted">Call on ' + esc(when(d.at)) + '. Written by AI, which can mishear names and leave things out' + (d.edit ? ', so check it and correct what is wrong' : '') + '.</p>' + part('sum', 'AI summary, please check', d.short ? PC_NOTE.short : 'No summary came with this call.') + (d.edit && d.short && !d.sum ? '<p class="muted">' + PC_NOTE.short + '</p>' : '') + part('next', 'AI next steps, please check', 'No next steps came with this call.') + (d.edit ? '<div id="tr-found"></div>' : '') +
+      (d.edit ? '<div class="row" style="margin-top:8px;"><button type="button" class="btn small" id="tr-save">Save changes</button><span id="tr-msg" role="status"></span></div>' : '') +
+      '<h3>Transcript</h3>' + (d.text ? '<div class="tr-text" id="tr-words"></div>' : '<p class="muted">' + (d.cleared ? 'RoofScan\'s copy of the transcript was deleted after 90 days. The summary stays.' : 'No transcript came with this call.') + '</p>') + '<p>' + delBox(id) + '</p>';
+    ['sum', 'next'].forEach(function(k){ $('tr-' + k)[d.edit ? 'value' : 'textContent'] = d[k] || ''; }); if (d.text) $('tr-words').textContent = d.text;   // set as text: never read as HTML
+    if (d.edit) trFound(d);
+    if (d.edit) $('tr-save').addEventListener('click', function(){
+      var b = this, say = function(t, c){ if ($('tr-msg')) { $('tr-msg').className = c; $('tr-msg').textContent = t; } }; b.disabled = true; say('Saving...', 'muted');
+      api('POST', '/rep/summary', { id: id, sum: $('tr-sum').value, next: $('tr-next').value }).then(function(r){ b.disabled = false; say('Saved.', 'ok'); pcEach(id, function(p){ p.sum = r.sum; p.next = r.next; pcDraw(id, p); }); }, function(x){ if (x.message === 'auth') return; b.disabled = false; say(x.message, 'red'); });
+    });
+  }).catch(function(x){ if (x.message !== 'auth' && $('tr-box')) $('tr-box').innerHTML = '<div class="err">' + esc(x.message) + '</div>'; });
+}
+// Email addresses and dates said in the call, which the AI summary may leave out. Only offered: a press puts one in the next
+// steps box, and nothing is saved until the partner presses Save changes.
+function trFind(text){
+  var mails = [], dates = [], add = function(a, v){ v = v.replace(/\s+/g, ' ').trim(); if (v && a.length < 5 && !a.some(function(x){ return x.toLowerCase() === v.toLowerCase(); })) a.push(v); }, m, t = String(text || '').slice(0, 100000);
+  var mail = function(v){ v = v.toLowerCase().replace(/[.,]+$/, ''); if (/^[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(v) && !/@roofscanuk\.co(\.uk|m)$/.test(v)) add(mails, v); };
+  var re = /[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi; while ((m = re.exec(t))) mail(m[0]);
+  re = /\b((?:[a-z0-9]+ (?:dot|underscore|dash|hyphen) ){0,3}[a-z0-9._-]+) at ([a-z0-9-]+(?:(?: dot |\.)[a-z0-9-]+){1,3})\b/gi;   // as it is said out loud: "sam at example dot com"
+  while ((m = re.exec(t))) { if (/^(us|me|look|looking|is|it|find|website|site|online|email|here|them|that|be|or|and)$/i.test(m[1])) continue; mail(m[1].replace(/ dot /gi, '.').replace(/ underscore /gi, '_').replace(/ (dash|hyphen) /gi, '-') + '@' + m[2].replace(/ dot /gi, '.')); }
+  var mon = '(?:January|February|March|April|May|June|July|August|September|October|November|December)', wd = '(?:Monday|Tuesday|Wednesday|Thursday|Friday)';
+  re = new RegExp('\\b(?:' + wd + ',? (?:the )?)?\\d{1,2}(?:st|nd|rd|th)?(?: of)? ' + mon + '(?: 20\\d\\d)?\\b|\\b' + mon + ' (?:the )?\\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}/\\d{1,2}/(?:20)?\\d\\d\\b|\\b(?:next |this |on )?' + wd + '\\b|\\btomorrow\\b|\\bnext week\\b', 'gi');
+  while ((m = re.exec(t))) add(dates, m[0].replace(/^on /i, ''));
+  return { mails: mails, dates: dates };
+}
+function trFound(d){
+  var f = trFind(d.text), b = function(k, v){ return '<li><span>' + esc(v) + '</span> <button type="button" class="btn sec small" data-found="' + k + '" data-v="' + esc(v) + '">Add to next steps</button></li>'; };
+  if (!f.mails.length && !f.dates.length) return;
+  $('tr-found').innerHTML = '<div class="tr-say"><b>Said in the call. Add what is right.</b><span>Not saved until you press Save changes. Check the spelling of any email address.</span><ul>' + f.mails.map(function(v){ return b('Email', v); }).join('') + f.dates.map(function(v){ return b('Date', v); }).join('') + '</ul></div>';
+  $('tr-found').addEventListener('click', function(e){
+    var x = e.target.closest ? e.target.closest('button[data-found]') : null; if (!x) return;
+    var k = x.getAttribute('data-found'), n = $('tr-next'), line = '- ' + (k === 'Email' ? 'Email: ' : 'Date said: ') + x.getAttribute('data-v') + (k === 'Date' ? ' (said on ' + day(String(d.at).slice(0, 10)) + ')' : '');
+    n.value = (n.value.trim() ? n.value.replace(/\s+$/, '') + '\n' : '') + line; x.disabled = true; x.textContent = 'Added'; $('tr-msg').className = 'muted'; $('tr-msg').textContent = 'Not saved yet.';
+  });
+}
+// Owner only: calls CloudTalk still has to be asked to erase, ready to paste into an email to it. This page sends nothing.
+function eraseText(cs){
+  var d = function(c){ return new Date(c.at).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; };
+  return 'Please erase the transcripts, AI summaries and all other data of these calls.\n\n' + cs.map(function(c){ return c.callId ? 'Call ID ' + c.callId + ' (' + d(c) + ')' : 'Call ID not known, started about ' + d(c); }).join('\n');
+}
+function loadErase(){ return api('GET', '/owner/reps/erase').then(function(r){
+  var box = $('erase'), cs = r.calls || [], no = cs.filter(function(c){ return c.why === 'objected'; }).length; if (!box) return; if (!cs.length) { box.innerHTML = '<p class="muted" id="er-none">CloudTalk has nothing left to erase.</p>'; return; }
+  box.innerHTML = '<div class="tr-say"><b>Ask CloudTalk to erase ' + r.total + ' call' + (r.total === 1 ? '' : 's') + '</b><p>' + (no ? no + ' deleted from RoofScan by you or a Sales Partner: ask straight away. ' : '') + (r.total - no > 0 ? (cs.length < r.total ? 'The rest are' : (cs.length - no) + (cs.length - no === 1 ? ' is' : ' are')) + ' more than 90 days old: ask once a month.' : '') + (cs.length < r.total ? ' The first ' + cs.length + ' are shown.' : '') + '</p><p>Email this list to privacy@cloudtalk.io, then press the second button. Nothing is sent from here.</p><textarea id="er-text" rows="6" readonly aria-label="List for CloudTalk" data-rs-nosave></textarea><div class="row" style="margin-top:8px;"><button type="button" class="btn sec small" id="er-copy">Copy the list</button><button type="button" class="btn small" id="er-done">I have asked CloudTalk</button><span id="er-msg" role="status"></span></div></div>';
+  $('er-text').value = eraseText(cs);
+  $('er-copy').addEventListener('click', function(){ var t = $('er-text'), old = function(){ t.focus(); t.select(); $('er-msg').textContent = document.execCommand('copy') ? 'Copied.' : 'Select the list and copy it.'; }; if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function(){ $('er-msg').textContent = 'Copied.'; }, old); else old(); });
+  $('er-done').addEventListener('click', function(){
+    if (!confirm('Have you emailed this list to CloudTalk? These ' + cs.length + ' calls then leave the list.')) return;
+    var b = this, ids = cs.map(function(c){ return c.id; }), next = function(){ return ids.length ? api('POST', '/owner/reps/erase', { ids: ids.splice(0, 40) }).then(next) : loadErase(); }; b.disabled = true; $('er-msg').textContent = 'Saving...';
+    next().catch(function(x){ if (x.message === 'auth') return; b.disabled = false; $('er-msg').textContent = 'Not all were marked. ' + x.message; });
+  });
+}).catch(function(x){ if (x.message !== 'auth' && $('erase')) $('erase').innerHTML = '<div class="err">The list for CloudTalk could not be loaded. ' + esc(x.message) + '</div>'; }); }
+// The owner's list: every call made with the button in the last 90 days, and what happened to its transcript.
+function loadOwnerCalls(){ return api('GET', '/owner/reps/portal-calls').then(function(d){
+  $('ocalls').innerHTML = '<div class="card"><h3>Calls and transcripts</h3><p class="muted">Calls made with the Call button. A transcript is kept only when it clearly belongs to one of them. It is deleted after 90 days, and so is CloudTalk\'s sound recording. The summary stays. CloudTalk keeps its own copy of the text until it is asked to erase it: see the list for that.</p><div id="erase"></div>' + (d.limits || []).map(function(x){ return '<div class="tr-say" data-limit>' + limitsHtml([(x.repName || 'A Sales Partner') + ':'].concat(x.notes)) + '</div>'; }).join('') + (d.failed ? '<div class="err">This list could not be read just now. Refresh to try again.</div>' : d.calls.length ? '<div class="tablewrap" style="margin-top:8px;"><table id="calls-table"><thead><tr><th>When</th><th>Firm</th><th>Sales Partner</th><th>Transcript</th></tr></thead><tbody>' + d.calls.map(function(c){
+    return '<tr><td class="nowrap">' + esc(when(c.at)) + '</td><td>' + esc(c.firm) + '</td><td>' + esc(c.repName) + '</td><td>' + (c.gone ? 'Deleted from RoofScan' + (c.far ? '' : '<br><span class="muted">The sound recording is not confirmed deleted yet.</span>') : c.has ? '<button type="button" class="btn sec small" data-tr="' + esc(c.id) + '">' + (c.state === 'Saved' ? 'View' : 'View summary') + '</button> ' + delBox(c.id) : (c.status === 'Failed' ? 'The call did not start' : ({ waiting: 'Not here yet', noanswer: 'Did not connect', short: 'Too short for a summary' })[c.stage] || 'None') + (Date.now() - Date.parse(c.at) < 864e5 && c.status !== 'Failed' ? ' ' + delBox(c.id) : '')) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="empty">No calls yet.</p>') + '</div>'; loadErase(); }).catch(function(e){ if (e.message !== 'auth') $('ocalls').innerHTML = '<div class="card"><h3>Calls and transcripts</h3><div class="err">This list could not be loaded. ' + esc(e.message) + '</div></div>'; }); }
 // Working days: Monday to Friday, not an England and Wales bank holiday (gov.uk dates to the end of 2028).
 var BANK = ' 2026-12-25 2026-12-28 2027-01-01 2027-03-26 2027-03-29 2027-05-03 2027-05-31 2027-08-30 2027-12-27 2027-12-28 2028-01-03 2028-04-14 2028-04-17 2028-05-01 2028-05-29 2028-08-28 2028-12-25 2028-12-26 ';
 function workDay(iso){ var d = new Date(iso + 'T12:00:00Z').getUTCDay(); return d !== 0 && d !== 6 && BANK.indexOf(' ' + iso + ' ') < 0; }
@@ -507,14 +675,20 @@ function mailFor(l){
   var lines = [mailHello(l.contact), ''].concat(spoke ? ['Thanks for speaking with me.', ''] : []).concat(['RoofScan UK does drone roof inspections with a written report and photos, and thermal scans that show where to check for trapped moisture or heat loss. We inspect and report only. We do not do repairs, so the report is independent.', ''])
     .concat(link ? ['You can see how it works and sign up here:', link, ''] : []).concat(['Any questions, just reply to this email.', '', 'If you would rather not hear from us again, reply and say so and I will take you off our list.', '', 'Thanks,'])
     .concat(ME && ME.name ? [ME.name.replace(/[\u2013\u2014]/g, '-'), 'Sales Partner'] : []).concat(['RoofScan UK', '07498 364197', 'info@roofscanuk.co.uk', 'roofscanuk.co.uk']);
-  return (to || 'mailto:') + '?cc=info@roofscanuk.co.uk&subject=' + encodeURIComponent('RoofScan UK: drone roof reports' + (firm ? ' for ' + firm : '')) + '&body=' + encodeURIComponent(lines.join('\r\n'));
+  var rest = 'cc=info@roofscanuk.co.uk&subject=' + encodeURIComponent('RoofScan UK: drone roof reports' + (firm ? ' for ' + firm : '')) + '&body=' + encodeURIComponent(lines.join('\r\n'));
+  // A partner with their own RoofScan address (29 Dec 2026): Gmail's write window for that account, in the browser.
+  if (mailGmail()) return 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(ME.mailFrom) + '&view=cm&fs=1&to=' + encodeURIComponent(to.slice(7)) + '&' + rest.replace('subject=', 'su=');
+  return (to || 'mailto:') + '?' + rest;
 }
+function mailGmail(){ return callsOn() && !!ME.mailFrom; }
+function mailTab(){ return mailGmail() ? ' target="_blank" rel="noopener noreferrer"' : ''; }
+function mailTip(){ return mailGmail() ? 'Email opens a ready-made message in Gmail, from ' + ME.mailFrom + ' and copied to RoofScan. If Gmail shows another account, sign in to that one first. Read it, then send it only if they asked for it or said yes.' : MAIL_TIP; }
 var MAIL_TIP = 'Email opens a ready-made message in your own email app, copied to RoofScan. Read it, then send it only if they asked for it or said yes.';
 // The partner's own calls to a lead, newest first, with what was said.
 function callsOf(l){ return (Array.isArray(l.calls) && l.calls.length ? l.calls.slice() : l.last ? [l.last] : []).filter(function(c){ return c && c.at; }).sort(function(a, b){ return String(b.at).localeCompare(String(a.at)); }); }
 function callWho(c){ return c.spoke ? 'Spoke to ' + c.spoke + (c.role ? ', ' + c.role : '') : c.role ? 'Spoke to: ' + c.role : ''; }
 function callSub(c){ return [callWho(c), c.interest, c.next ? 'Next: ' + c.next : '', c.follow ? 'follow up ' + day(c.follow) : '', c.passed ? 'passed to Takhy Ndiaye Marrero' : ''].filter(Boolean).join(' \u00b7 '); }
-function histHtml(l){ var cs = callsOf(l); return cs.length ? '<ul class="lt-hist">' + cs.map(function(c){ var s = callSub(c); return '<li><b>' + esc(when(c.at)) + ': ' + esc(c.outcome || 'Call') + '</b>' + (s ? '<br>' + esc(s) : '') + (c.notes ? '<div class="nt">' + esc(c.notes) + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted">Not called yet.</p>'; }
+function histHtml(l){ var cs = callsOf(l); return cs.length ? '<ul class="lt-hist">' + cs.map(function(c){ var s = callSub(c); return '<li><b>' + esc(when(c.at)) + ': ' + esc(c.outcome || 'Call') + '</b>' + (s ? '<br>' + esc(s) : '') + (c.notes ? '<div class="nt">' + esc(c.notes) + '</div>' : '') + trBtn(c) + '</li>'; }).join('') + '</ul>' : '<p class="muted">Not called yet.</p>'; }
 
 /* TODAY-PICK START (who to call next; tested on its own in tests/e2e/rep-today-pick.mjs) */
 // Next call, in this order: the earliest follow-up that is due (overdue first; on the same day a call-back whose time has come,
@@ -569,9 +743,9 @@ function renderToday(){
         '<button type="button" class="tdy-firm" data-act="open" aria-label="Open the lead: ' + esc(n.firm) + '">' + esc(n.firm || 'Firm') + '</button>' +
         '<p class="tdy-why">' + esc(bits.join(' · ')) + (n.lockUntil ? '<br>Yours until ' + esc(day(n.lockUntil)) : '') + '</p>' +
         '<p class="tdy-reason">' + esc(n.reason ? 'Why call: ' + n.reason : NO_WHY) + '</p>' +
-        '<div class="tdy-act">' + (phone ? '<a class="rsa-btn rsa-btn--on-dark" id="tdy-call" data-call="' + esc(n.id) + '" href="' + esc(telHref(phone)) + '">' + ico('phone') + 'Call now</a>' : '<button type="button" class="rsa-btn rsa-btn--on-dark" data-act="open">Open lead</button>') +
+        '<div class="tdy-act">' + (phone && callsOn() ? dialBtn(n, 'rsa-btn rsa-btn--on-dark', 'Call now', ' id="tdy-call"') : phone ? '<a class="rsa-btn rsa-btn--on-dark" id="tdy-call" data-call="' + esc(n.id) + '" href="' + esc(telHref(phone)) + '">' + ico('phone') + 'Call now</a>' : '<button type="button" class="rsa-btn rsa-btn--on-dark" data-act="open">Open lead</button>') +
         '<button type="button" class="rsa-iconbtn tdy-ib" data-act="script" aria-label="Open the script" title="Script">' + ico('script') + '</button>' +
-        (phone ? '<button type="button" class="rsa-iconbtn tdy-ib" data-act="open" aria-label="Open the lead" title="Open the lead">' + ico('chev') + '</button>' : '') + '</div>' + book + '</div>';
+        (phone ? '<button type="button" class="rsa-iconbtn tdy-ib" data-act="open" aria-label="Open the lead" title="Open the lead">' + ico('chev') + '</button>' : '') + '</div>' + dialSay(n) + book + '</div>';
     } else {
       var u = t.upcoming, none = t.booked ? 'Nothing to call right now' : t.blocked && t.due ? 'Nothing you can call right now' : 'Nothing due today';
       h += heroOpen + '><p class="rsa-cap">Call next</p><p class="rsa-title" style="margin-top:8px;">' + none + '</p>' +
@@ -637,7 +811,7 @@ function drawMe(d){
     try { if (window.RSAppNav) window.RSAppNav.user({ name: d.name, role: 'Sales Partner' }); } catch(e) {}
     if (d.warn) { $('warn').textContent = 'No call logged for ' + d.daysSinceCall + ' days. Log a call soon: at ' + d.stopAt + ' days without a call your account is paused and your leads go back to the pool. Commission already earned is still paid.'; $('warn').classList.remove('hide'); }
     else $('warn').classList.add('hide');
-    renderCode(); if (!$('script').firstChild) renderScript();   // drawn once, so the parts opened stay open
+    myCallsBtn(); renderCode(); if (!$('script').firstChild) renderScript();   // drawn once, so the parts opened stay open
 }
 function loadLeads(){
   return api('GET', '/rep/leads').then(function(d){
@@ -736,24 +910,24 @@ function clDetail(l){
     (it ? '<p style="margin-top:6px;">' + interestBadge(it) + '</p>' : '') + '</div>' +
     '<button type="button" class="rsa-iconbtn" data-act="close" aria-label="Close">' + ico('close') + '</button></div>';
   // Call, Email, Script (contact details stay on screen only)
-  h += '<div class="ld-acts">' + (phone ? '<a class="rsa-btn rsa-btn--secondary" data-act="call" data-call="' + esc(l.id) + '" href="' + esc(telHref(phone)) + '">' + ico('phone') + 'Call</a>' : '') +
-    '<a class="rsa-btn rsa-btn--secondary" data-act="email" href="' + esc(mailFor(l)) + '" aria-label="Email ' + esc(l.firm) + '">' + ico('mail') + 'Email</a>' +
-    '<button type="button" class="rsa-btn rsa-btn--secondary" data-act="script">' + ico('script') + 'Script</button></div>';
+  h += '<div class="ld-acts">' + (phone && callsOn() ? dialBtn(l, 'rsa-btn rsa-btn--secondary', 'Call', '') : phone ? '<a class="rsa-btn rsa-btn--secondary" data-act="call" data-call="' + esc(l.id) + '" href="' + esc(telHref(phone)) + '">' + ico('phone') + 'Call</a>' : '') +
+    '<a class="rsa-btn rsa-btn--secondary" data-act="email"' + mailTab() + ' href="' + esc(mailFor(l)) + '" aria-label="Email ' + esc(l.firm) + '">' + ico('mail') + 'Email</a>' +
+    '<button type="button" class="rsa-btn rsa-btn--secondary" data-act="script">' + ico('script') + 'Script</button></div>' + dialSay(l);
   if (!can) h += '<div class="nocall" role="status">' + esc(whyNot(l)) + '</div>';
   h += '<div class="ld-why' + (l.reason ? '' : ' none') + '"><b>Why call</b>' + esc(l.reason || NO_WHY) + '</div>';
-  h += '<p class="rsa-small ld-tip">' + (mail ? '' : 'No email address on file: ask them for it and type it in. ') + MAIL_TIP + '</p>';
+  h += '<p class="rsa-small ld-tip">' + (mail ? '' : 'No email address on file: ask them for it and type it in. ') + esc(mailTip()) + '</p>';
   // what was said last time, before they ring
   if (last && last.at) h += '<div class="rsa-card ld-last"><p class="rsa-cap">Last time: ' + esc(when(last.at)) + ', ' + esc(last.outcome || 'Call') + '</p>' + (callWho(last) ? '<p>' + esc(callWho(last)) + '</p>' : '') +
     (last.notes ? '<div class="nt">' + esc(last.notes) + '</div>' : '<p class="rsa-small">No notes were written.</p>') + '</div>';
   h += '<div class="rsa-card ld-card"><dl class="rsa-kv">' + (l.contact ? '<dt>Contact</dt><dd>' + esc(l.contact) + (l.role ? ', ' + esc(l.role) : '') + '</dd>' : '') +
-    (phone ? '<dt>Phone</dt><dd>' + esc(phone) + '</dd>' : '') + (mail ? '<dt>Email</dt><dd>' + esc(String(l.email).trim()) + '</dd>' : '') +
+    (phone && !callsOn() ? '<dt>Phone</dt><dd>' + esc(phone) + '</dd>' : '') + (mail ? '<dt>Email</dt><dd>' + esc(String(l.email).trim()) + '</dd>' : '') +
     (l.source ? '<dt>Found through</dt><dd>' + esc(l.source) + '</dd>' : '') +
     '<dt>Next step</dt><dd>' + (last && last.next ? esc(last.next) : last ? 'None set' : 'First call') + (last && last.follow ? ' (follow up ' + esc(whenNext(last.follow, l.backTime)) + ')' : '') + '</dd></dl></div>';
   // calls history: every call the page knows about for this lead (the newest first)
   h += '<div class="rsa-section-h ld-h"><h3 class="rsa-cap">Calls</h3><span class="rsa-small">' + calls.length + '</span></div>';
   h += calls.length ? '<ul class="rsa-list ld-calls">' + calls.map(function(c){
     var sub = callSub(c);
-    return '<li><div class="rsa-row"><span class="rsa-row__lead">' + ico('clock') + '</span><div class="rsa-row__body"><div class="rsa-row__title">' + esc(when(c.at)) + ': ' + esc(c.outcome || 'Call') + '</div>' + (sub ? '<div class="rsa-row__sub">' + esc(sub) + '</div>' : '') + (c.notes ? '<div class="nt">' + esc(c.notes) + '</div>' : '') + '</div></div></li>';
+    return '<li><div class="rsa-row"><span class="rsa-row__lead">' + ico('clock') + '</span><div class="rsa-row__body"><div class="rsa-row__title">' + esc(when(c.at)) + ': ' + esc(c.outcome || 'Call') + '</div>' + (sub ? '<div class="rsa-row__sub">' + esc(sub) + '</div>' : '') + (c.notes ? '<div class="nt">' + esc(c.notes) + '</div>' : '') + trBtn(c) + '</div></div></li>';
   }).join('') + '</ul>' : '<p class="rsa-small">Not called yet.</p>';
   h += '<div class="ld-foot"><button type="button" class="rsa-btn rsa-btn--quiet" data-act="answers">Firm answers ' + ico('chev') + '</button>' +
     '<div id="ld-err"></div>' + (can ? '<button type="button" class="rsa-btn rsa-btn--primary rsa-btn--block" data-act="log">Log a call</button>' : '<button type="button" class="rsa-btn rsa-btn--secondary rsa-btn--block" data-act="dnc">They asked not to be called</button>') + '</div></div>';
@@ -802,7 +976,7 @@ function ltRender(p, list, emptyText){
   var h = '<div class="lt-tools"><div class="f"><label for="' + p + '-q">Search firm, type, area or contact</label><input type="search" id="' + p + '-q" autocomplete="off" value="' + esc(st.q) + '"></div>' +
     '<div><label for="' + p + '-fi">Interest</label><select id="' + p + '-fi" data-rs-nosave><option value="">All</option>' + INTEREST.map(function(v){ return '<option value="' + esc(v) + '"' + (st.i === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') +
     '<option value="-"' + (st.i === '-' ? ' selected' : '') + '>Not set yet</option></select></div><div class="lt-count" id="' + p + '-n" role="status" aria-live="polite"></div></div>';
-  h += '<div class="lt-box"><table class="lt" id="' + p + '-table"><thead><tr>' +
+  h += trSay() + '<div class="lt-box"><table class="lt" id="' + p + '-table"><thead><tr>' +
     LT_HEAD.map(function(g){ return '<th scope="col" aria-sort="none">' + g.map(function(k){ var c = LT_COLS.filter(function(x){ return x[0] === k; })[0]; return '<span data-k="' + k + '"><button type="button" class="lt-sort">' + esc(c[1]) + '<span class="lt-arr" aria-hidden="true"></span><span class="sr lt-said"></span></button></span>'; }).join('') + '</th>'; }).join('') +
     '<th scope="col"><span class="lt-plain">Log the call</span></th></tr></thead><tbody></tbody></table></div>';
   box.innerHTML = h;
@@ -825,8 +999,8 @@ function ltRow(p, l, n){
   tr.className = 'lt-r'; tr.setAttribute('data-lead', l.id);
   var why = l.reason || NO_WHY, sub = [l.type, l.area].filter(Boolean).join(', ');
   tr.innerHTML = '<td class="lt-firm"><div class="lt-fn"><button type="button" class="lt-exp" aria-expanded="false" aria-controls="' + id + '-more" aria-label="Who you spoke to, role and notes for ' + esc(l.firm) + '">&#9656;</button><span>' + esc(l.firm) + '</span></div>' + (sub ? '<div class="lt-sub">' + esc(sub) + '</div>' : '') + '<div class="lt-why' + (l.reason ? '' : ' muted') + '">' + esc(why.length > 220 ? why.slice(0, 200).replace(/\s+\S*$/, '') + '... (open the row for the rest)' : why) + '</div></td>' +
-    '<td>' + esc(l.contact) + (l.role ? '<div class="muted">' + esc(l.role) + '</div>' : '') + '<div class="lt-ph">' + (phone ? '<a data-call="' + esc(l.id) + '" href="' + esc(telHref(phone)) + '">' + esc(phone) + '</a>' : can ? '' : '<div class="lt-no">' + esc(whyNot(l)) + '</div>') + '</div>' +
-    '<div><a class="lt-mail" href="' + esc(mailFor(l)) + '" title="' + esc(MAIL_TIP) + '" aria-label="Email ' + esc(l.firm) + '">Email</a></div></td>' +
+    '<td>' + esc(l.contact) + (l.role ? '<div class="muted">' + esc(l.role) + '</div>' : '') + '<div class="lt-ph">' + (phone && callsOn() ? dialBtn(l, 'btn small', 'Call', '') + dialSay(l, true) : phone ? '<a data-call="' + esc(l.id) + '" href="' + esc(telHref(phone)) + '">' + esc(phone) + '</a>' : can ? '' : '<div class="lt-no">' + esc(whyNot(l)) + '</div>') + '</div>' +
+    '<div><a class="lt-mail"' + mailTab() + ' href="' + esc(mailFor(l)) + '" title="' + esc(mailTip()) + '" aria-label="Email ' + esc(l.firm) + '">Email</a></div></td>' +
     '<td><div class="lt-cur" data-c="last"></div><label class="sr" for="' + id + '-o">Outcome of this call, ' + esc(l.firm) + '</label><select id="' + id + '-o" data-f="outcome">' + ltOpts(OUTCOMES, 'Outcome...') + '</select></td>' +
     '<td><div class="lt-cur" data-c="interest"></div><label class="sr" for="' + id + '-i">Interest</label><select id="' + id + '-i" data-f="interest">' + ltOpts(INTEREST, 'Interest...') + '</select></td>' +
     '<td><div class="lt-cur" data-c="next"></div><label class="sr" for="' + id + '-x">Next step</label><input type="text" id="' + id + '-x" data-f="next" maxlength="200" autocomplete="off" placeholder="New next step"></td>' +
@@ -911,7 +1085,7 @@ function ltApply(p){
 function ltClosed(r, text){
   var l = r.l; r.tr.classList.add('lt-dnc');
   LEADS = LEADS.filter(function(x){ return x.id !== l.id; }); renderToday();
-  r.tr.querySelector('.lt-ph').innerHTML = '<b class="red">Do not call</b>';
+  r.tr.querySelector('.lt-ph').innerHTML = '<b class="red">Do not call</b>' + (callsOn() && has(DIAL, l.id) && DIAL[l.id].call ? '<div>' + delBox(DIAL[l.id].call) + '</div>' : '');
   var m = r.tr.querySelector('.lt-mail'); if (m) m.parentNode.removeChild(m);
   [r.tr, r.more].forEach(function(x){ x.querySelectorAll('select,input,textarea,[data-f=save]').forEach(function(e){ e.disabled = true; }); });
   ltMsg(r, text, 'ok');
@@ -936,7 +1110,7 @@ function ltSave(r){
     l.last = last; l.calls = hist; l.backTime = back; r.ref = newRef(); r.touched = false;
     LEADS.forEach(function(x){ if (x.id === l.id) { x.last = last; x.calls = hist; x.backTime = back; } });
     ['outcome','interest','next','follow','time','spoke','role','notes','pass'].forEach(function(f){ g(f).value = ''; g(f).disabled = false; });
-    ltFill(r); renderToday();
+    ltFill(r); dialLogged(l.id); renderToday();
     if (d.doNotContact) {
       ltClosed(r, body.interest === 'Not interested' ? 'Saved. Off every list for good.' : 'Saved. Marked Do Not Contact.');
       flash($('msg'), savedText(l, body, d), true);
@@ -955,7 +1129,7 @@ function chips(name, list, type, value){
 function logCall(l){
   if (!canCall(l)) { closeSheet(); flash($('msg'), whyNot(l)); renderLeads(); return; }
   var ref = newRef(), touched = false, phone = phoneOf(l);
-  var h = '<h2 id="call-title">Log a call</h2><p class="muted">' + esc(l.firm) + (phone ? ', ' + esc(phone) : '') + '. Date, time and your name are filled in for you.</p><div class="row" style="margin-top:8px;"><button type="button" class="btn sec small" data-hp0="script">Script</button><button type="button" class="btn sec small" data-hp0="obj">Objections</button></div>';
+  var h = '<h2 id="call-title">Log a call</h2><p class="muted">' + esc(l.firm) + (phone && !callsOn() ? ', ' + esc(phone) : '') + '. Date, time and your name are filled in for you.</p><div class="row" style="margin-top:8px;"><button type="button" class="btn sec small" data-hp0="script">Script</button><button type="button" class="btn sec small" data-hp0="obj">Objections</button></div>' + dialSay(l);
   h += '<form id="call-form" novalidate><label>Outcome</label>' + chips('outcome', OUTCOMES, 'radio', '');
   h += '<label for="c-spoke">Who you spoke to</label><input type="text" id="c-spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">';
   h += '<label for="c-role">Their role</label><input type="text" id="c-role" maxlength="80" autocomplete="off">';
@@ -994,7 +1168,7 @@ function logCall(l){
     if (body.interest === 'Not interested') body.confirmNo = true;
     $('call-save').disabled = true; $('call-save').textContent = 'Saving...';
     api('POST', '/rep/call', body).then(function(d){
-      closeSheet();
+      closeSheet(); dialLogged(l.id);
       flash($('msg'), savedText(l, body, d), !d.timeLost);
       loadMe(); loadLeads().then(function(){ if (!$('follow').closest('section').classList.contains('hide')) loadFollow(); });
       if (d.answers) openAnswers(l, d.id);
@@ -1275,7 +1449,7 @@ function scText(t){
   });
   return (h + (ul ? '</ul>' : '')) || '<p class="sp-line nt-only">Nothing written for this step.</p>';
 }
-function scPlainHtml(type){ return SCRIPT_STEPS.map(function(n, i){ return '<h3>' + n + '</h3>' + scText(scSteps(type)[i]); }).join(''); }   // the Script button on a lead
+function scPlainHtml(type){ return SCRIPT_STEPS.map(function(n, i){ return '<h3>' + n + '</h3>' + (i ? '' : trSay()) + scText(scSteps(type)[i]); }).join(''); }   // the Script button on a lead
 // Unsaved changes are kept on this device per type of firm, so a refresh, a lost signal or an ended session never loses them.
 function scDrafts(){ var d = null; try { d = JSON.parse(localStorage.getItem(SC_DRAFT) || 'null'); } catch(e) {} return d && ME && d.code === ME.code && d.t && typeof d.t === 'object' ? d.t : {}; }
 function scDraft(type){ var d = scDrafts(), v = has(d, type) ? d[type] : null; return v && Array.isArray(v.steps) && v.steps.length === 6 ? v : null; }
@@ -1292,7 +1466,7 @@ function renderScript(){
   var keys = Object.keys(PACK.B), last = get(SC_KEY);
   if (!SC.type) SC.type = has(PACK.B, last || '') ? last : ME && has(PACK.B, ME.outreachType || '') ? ME.outreachType : keys[0];
   if (SC.edit) return;
-  var more = [['obj', 'Objection answers', 'What to say when they push back', PACK.C], ['desk', 'Getting past reception', 'How to reach the right person', PACK.D], ['rule', 'Rules', 'Never say, calling rules and replies', PACK.E], ['log', 'How to log a call', 'Outcomes, interest and follow-up dates', PACK.F], ['price', 'What we sell and trade prices', 'Services, trade and referral prices, how each account works', PACK.A]];
+  var more = [['obj', 'Objection answers', 'What to say when they push back', PACK.C], ['desk', 'Getting past reception', 'How to reach the right person', PACK.D], ['rule', 'Rules', 'Never say, calling rules and replies', rulesText()], ['log', 'How to log a call', 'Outcomes, interest and follow-up dates', PACK.F], ['price', 'What we sell and trade prices', 'Services, trade and referral prices, how each account works', PACK.A]];
   $('script').innerHTML = '<h2 class="sp-h" id="sp-who" style="margin-top:4px;">Who are you calling?</h2><div class="sp-types" id="sp-types" role="group" aria-labelledby="sp-who"></div><div id="sp-why"></div><h2 class="sp-h">Your script</h2><div class="card sp-card" id="sp-body"></div>' +
     '<h2 class="sp-h">More help</h2><div class="sp-list">' + more.map(function(x){ return '<details class="sp-more" data-sp="' + x[0] + '"><summary><span class="rsa-row__lead">' + ico(x[0]) + '</span><span><b class="sp-mt">' + x[1] + '</b><span class="sp-ms">' + x[2] + '</span></span></summary><div class="sp-in">' + x[3] + '</div></details>'; }).join('') + '</div>' +
     '<p class="muted" style="margin-top:16px;">The RoofScan originals come from the Sales Partner training pack approved by Takhy Ndiaye Marrero on 9 Dec 2026, last updated on 26 Dec 2026. You can change your own copy of each script. The objection answers, rules and prices are the same for everyone. Takhy Ndiaye Marrero can see the versions you save and how the calls on each one went.</p>';
@@ -1326,8 +1500,8 @@ function scBody(keep){
   var steps = scSteps(type), o = PACK.B[type].steps, both = own && SC.orig;
   box.innerHTML = '<div class="sp-top"><div><div class="sp-t">' + esc(PACK.B[type].title) + '</div><div class="sp-state" id="sp-state"><span class="rsa-badge rsa-badge--' + (own ? 'info' : 'neutral') + '">' + esc(scState(type)) + '</span></div></div><div class="row">' +
     (own ? '<button type="button" class="btn sec small" id="sp-see" aria-pressed="' + (both ? 'true' : 'false') + '">' + (both ? 'Hide the original' : 'See the original') + '</button><button type="button" class="btn sec small" id="sp-back">Back to the original</button>' : '') + '<button type="button" class="btn small" id="sp-edit">Edit</button></div></div>' +
-    '<div class="sp-msg" id="sp-msg" role="status">' + (SC.ok === false ? '<div class="warn">Your saved versions could not be loaded, so this may be the RoofScan original. <button type="button" class="btn sec small" id="sp-again">Try again</button></div>' : '') + '</div><p class="sp-tip">' + esc(SC_TIP) + '</p>' +
-    SCRIPT_STEPS.map(function(n, i){ return '<section class="sp-step"><span class="sp-n" aria-hidden="true">' + (i + 1) + '</span><h3 class="sp-name">' + n + '</h3><div class="sp-body">' +
+    '<div class="sp-msg" id="sp-msg" role="status">' + (SC.ok === false ? '<div class="warn">Your saved versions could not be loaded, so this may be the RoofScan original. <button type="button" class="btn sec small" id="sp-again">Try again</button></div>' : '') + '</div><p class="sp-tip">' + esc(callsOn() ? SC_TIP.replace('Calls are not recorded, so never say they are.', 'Calls made with the Call button are recorded, so always say the line in step 1.') : SC_TIP) + '</p>' +
+    SCRIPT_STEPS.map(function(n, i){ return '<section class="sp-step"><span class="sp-n" aria-hidden="true">' + (i + 1) + '</span><h3 class="sp-name">' + n + '</h3><div class="sp-body">' + (i ? '' : trSay()) +
       (both ? steps[i] === o[i] ? '<span class="sp-lab">Same as the original</span>' + scText(steps[i]) : '<div class="sp-two"><div><span class="sp-lab">Yours</span>' + scText(steps[i]) + '</div><div class="sp-o"><span class="sp-lab">RoofScan original</span>' + scText(o[i]) + '</div></div>' : scText(steps[i])) + '</div></section>'; }).join('');
   $('sp-edit').addEventListener('click', function(){ scEdit(null); });
   if ($('sp-see')) $('sp-see').addEventListener('click', function(){ SC.orig = !SC.orig; scBody(); try { $('sp-see').focus(); } catch(e) {} });
@@ -1341,7 +1515,7 @@ function scEdit(draft){
   var v = draft ? draft.steps.map(String) : SC.from;
   $('sp-body').innerHTML = '<div class="sp-top"><div><div class="sp-t">Edit: ' + esc(PACK.B[type].title) + '</div><div class="sp-state"><span class="rsa-badge rsa-badge--warn">Editing from: ' + esc(scState(type)) + '</span></div></div></div>' +
     '<p class="sp-tip">Put the words to say in "quotes" and notes to yourself in (brackets). Start a line with "- " for a bullet point.<br><b>Prices, what the report can show, and the never-say words stay as they are.</b></p>' +
-    SCRIPT_STEPS.map(function(n, i){ return '<section class="sp-step"><span class="sp-n" aria-hidden="true">' + (i + 1) + '</span><h3 class="sp-name"><label for="sp-e' + i + '" style="all:unset;">' + n + '</label></h3><div class="sp-body"><textarea id="sp-e' + i + '" spellcheck="true" autocomplete="off"></textarea></div></section>'; }).join('') +
+    SCRIPT_STEPS.map(function(n, i){ return '<section class="sp-step"><span class="sp-n" aria-hidden="true">' + (i + 1) + '</span><h3 class="sp-name"><label for="sp-e' + i + '" style="all:unset;">' + n + '</label></h3><div class="sp-body">' + (i ? '' : trSay()) + '<textarea id="sp-e' + i + '" spellcheck="true" autocomplete="off"></textarea></div></section>'; }).join('') +
     '<div class="sp-msg" id="sp-msg" tabindex="-1"></div><div class="sp-bar"><button type="button" class="btn" id="sp-save">Save</button><button type="button" class="btn sec" id="sp-cancel">Cancel</button><span class="muted" id="sp-note" role="status"></span></div>';
   var ts = $('sp-body').querySelectorAll('textarea');
   ts.forEach(function(t, i){ t.defaultValue = SC.from[i]; t.value = v[i];   // set as text, so nothing typed is ever read as HTML
@@ -1365,7 +1539,7 @@ function scSave(kind, force){
   if (!orig) {
     var long = SCRIPT_STEPS.filter(function(n, i){ return steps[i].length > SCRIPT_MAX; });
     if (long.length) return scBad(long.map(function(n){ return { step: n, word: 'too long', why: 'Keep each step under ' + SCRIPT_MAX.toLocaleString('en-GB') + ' characters. This one has ' + steps[SCRIPT_STEPS.indexOf(n)].length.toLocaleString('en-GB') + '.' }; }));
-    var bad = scriptProblems(steps); if (bad.length) return scBad(bad);
+    var bad = scriptProblems(steps).filter(function(x){ return !callsOn() || !/^Calls are not recorded/.test(x.why); }); if (bad.length) return scBad(bad);
     if (!force && steps.every(function(x, i){ return x === scClean(SC.from[i]); })) return scSay('<div class="warn">Nothing has changed yet, so there is nothing to save.</div>');
     if (steps.every(function(x, i){ return x === PACK.B[type].steps[i]; })) { if (own) { orig = true; kind = 'Original'; } else if (SC.ok) { scKeep(type, null); SC.edit = false; scTypes(); scBody(); return scSay('<div class="okmsg">This is the same as the RoofScan original.</div>'); } }
   }
@@ -1459,7 +1633,7 @@ function loadOwner(){
   return api('GET', '/owner/reps').then(drawReps).catch(function(e){ if (e.message !== 'auth') flash($('omsg'), e.message); });
 }
 function drawReps(d){
-    REPS = d.reps || [];
+    REPS = d.reps || []; if (d.calls === true) loadOwnerCalls();
     var tb = $('reps-table').querySelector('tbody');
     tb.innerHTML = REPS.length ? REPS.map(function(r){
       var ds = r.daysSinceCall == null ? '' : '<span class="' + (r.daysSinceCall >= 21 ? 'red' : '') + '">' + r.daysSinceCall + '</span>';
