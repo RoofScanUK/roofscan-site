@@ -1068,6 +1068,68 @@ section[id],#how-it-works{scroll-margin-top:88px;}
 }
 @media (prefers-reduced-motion:reduce){ .hamburger span{transition:none;} }
 @keyframes mmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* ===================== Quote start (29 Dec 2026) ===================== */
+/* Four matching choices. The chosen one opens a panel straight under its own row, joined to it by the small pointer. */
+#page-book .svc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 4px;}
+/* The browser must not shift the page by itself when a panel opens: pickService keeps the pressed card still. */
+html:has(#page-book.active){overflow-anchor:none;}
+#page-book .svc-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:2px solid #E3DDCD;border-radius:18px;background:#fff;color:var(--navy);font-family:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:border-color .15s,background-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}
+#page-book .svc-pic{display:block;flex:none;width:100%;aspect-ratio:200/104;overflow:hidden;background:#E3EBF5;}
+#page-book .svc-pic svg{display:block;width:100%;height:100%;}
+#page-book .svc-txt{display:block;flex:1;padding:13px 16px 15px;}
+#page-book .svc-card .t{display:block;font-size:16px;font-weight:700;line-height:1.3;}
+#page-book .svc-card .d{display:block;font-size:13px;line-height:1.45;margin-top:3px;color:#56627A;}
+#page-book .svc-tick{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;border:2px solid var(--navy);background:#fff;box-sizing:border-box;box-shadow:0 0 0 2px #fff;}
+#page-book .svc-tick svg{display:none;width:100%;height:100%;}
+@media (hover:hover){ #page-book .svc-card:not(.sel):hover{border-color:#8A94A8;box-shadow:0 12px 26px -20px rgba(17,28,51,.6);} }
+#page-book .svc-card.sel{border-color:var(--navy);background:#FFF7E3;}
+#page-book .svc-card.sel .d{color:#3D4A63;}
+#page-book .svc-card.sel .svc-tick{background:var(--navy);}
+#page-book .svc-card.sel .svc-tick svg{display:block;}
+#page-book .svc-card:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:18px;}
+#page-book .svc-panel{position:relative;grid-column:1/-1;min-width:0;padding:20px 22px 22px;border:2px solid var(--navy);border-radius:18px;background:#FFFCF4;animation:svcOpen .18s ease-out;}
+#page-book .svc-panel[hidden]{display:none;}
+#page-book .svc-panel::before{content:"";position:absolute;top:-10px;left:calc(var(--svc-x,25%) - 9px);width:16px;height:16px;background:#FFFCF4;border:2px solid var(--navy);border-right:0;border-bottom:0;transform:rotate(45deg);box-sizing:border-box;}
+@keyframes svcOpen{from{opacity:.35;transform:translateY(-5px)}to{opacity:1;transform:none}}
+#page-book .svc-what{margin:0;font-size:14.5px;line-height:1.6;color:var(--navy);}
+#page-book #book-step-1 .svc-panel h2{font-size:1.15rem !important;letter-spacing:-.01em;margin:18px 0 6px !important;}
+#page-book .svc-panel #repair-block{margin:0;}
+#page-book .svc-panel .rc-opt{background:#fff;border:1.5px solid #DDD8CA;border-radius:14px;}
+#page-book .svc-panel .rc-opt input{accent-color:var(--navy);}
+#page-book .svc-panel .rc-opt:has(input:checked){border-color:var(--navy);background:#FFF7E3;}
+#page-book .svc-panel .muted,#page-book .svc-panel .rc-sub{color:#56627A;}
+#page-book .svc-panel input:not([type=checkbox]):not([type=radio]),#page-book .svc-panel select{background:#fff !important;border-color:#8A94A8 !important;}
+#page-book .svc-panel input:not([type=checkbox]):not([type=radio]):focus,#page-book .svc-panel select:focus{border-color:var(--navy) !important;}
+#page-book .svc-panel #repair-ref::placeholder{text-transform:none;}
+#page-book .svc-panel .town-wrap{margin-bottom:0;}
+#page-book .svc-panel #step1-next{margin-top:18px;}
+#page-book .svc-hint{font-size:14.5px;margin:0 0 16px;line-height:1.6;}
+html.rs-embed #page-book .svc-grid{grid-template-columns:minmax(0,1fr);}
+@media (max-width:560px){
+  #page-book .svc-grid{grid-template-columns:minmax(0,1fr);gap:10px;}
+  #page-book .svc-card{flex-direction:row;align-items:stretch;min-height:98px;}
+  #page-book .svc-card .t{font-size:15px;}
+  #page-book .svc-pic{width:30%;aspect-ratio:auto;}
+  #page-book .svc-txt{align-self:center;padding:10px 40px 10px 11px;}
+  #page-book .svc-tick{top:calc(50% - 12px);left:auto;right:11px;width:24px;height:24px;}
+  #page-book .svc-panel{padding:16px 14px 18px;}
+  #page-book .svc-panel #step1-next{padding:16px 10px;font-size:15px;}
+}
+@media (min-width:561px) and (max-width:900px){ #page-book .svc-card .d{min-height:2.9em;} }
+@media (max-width:374px){ #page-book .svc-card{min-height:106px;} }
+@media (max-width:350px){ #page-book .svc-card{min-height:124px;} }
+@media (prefers-reduced-motion:reduce){ #page-book .svc-card,#page-book .svc-panel{transition:none;animation:none;} #page-book .svc-card:active{transform:none;} }
+/* Thermal steps, in the same style as the rest of the form */
+#page-book .th-ta{display:block;width:100%;box-sizing:border-box;min-height:88px;padding:14px 16px;border:1px solid #DDD8CA;border-radius:14px;background:#FBFAF7;color:var(--navy);font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;}
+#page-book .th-ta:focus{outline:none;border-color:var(--sun);background:#fff;box-shadow:0 0 0 4px rgba(242,182,64,.22);}
+#page-book select.th-sel{width:100%;box-sizing:border-box;color:var(--navy);font-family:inherit;}
+#page-book .th-note{margin-top:12px;padding:12px 14px;border:1px solid #E6D3A8;border-radius:14px;background:#FCF6E6;color:var(--navy);font-size:13.5px;line-height:1.6;}
+#page-book .th-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);font-size:13.5px;line-height:1.6;color:var(--navy);}
+#page-book .th-box ul{margin:8px 0 0 18px;padding:0;} #page-book .th-box li{margin-bottom:6px;}
+#page-book .th-none{display:flex;gap:10px;align-items:flex-start;margin:0 0 20px;font-size:14px;line-height:1.5;color:var(--navy);cursor:pointer;}
+#page-book .th-none input{width:20px;height:20px;margin:1px 0 0;flex:none;}
+#page-book .th-dep{margin-top:8px;}
+#page-book #book-step-t3 .row-btns{margin-top:22px;}
 </style>
 </head>
 <body>
@@ -1599,14 +1661,16 @@ section[id],#how-it-works{scroll-margin-top:88px;}
         </div>
 
         <div id="book-step-1">
-          <h2 style="font-size:1.15rem;margin:0 0 6px;">What do you need?</h2>
-          <p class="muted" style="font-size:13px;margin:0 0 16px;line-height:1.6;">Pick one to start.</p>
-          <div class="svc-grid" id="svc-grid" role="radiogroup" aria-label="What do you need?">
-            <button type="button" class="prop-btn svc-btn" id="svc-report" role="radio" aria-checked="false" onclick="pickService('report')"><div class="t">Roof report</div><div class="d">Close-up drone photos of every part of the roof, condition ratings and a written report.</div></button>
-            <button type="button" class="prop-btn svc-btn" id="svc-thermal" role="radio" aria-checked="false" onclick="pickService('thermal')"><div class="t">Thermal leak scan</div><div class="d">For a damp patch or leak you can't trace. Flown after dark, it shows patterns consistent with trapped moisture or heat loss, and works best on flat roofs.</div></button>
-            <button type="button" class="prop-btn svc-btn" id="svc-both" role="radio" aria-checked="false" onclick="pickService('both')"><div class="t">Report plus thermal</div><div class="d">Both reports booked together, and save up to 10% on the two.</div></button>
-            <button type="button" class="prop-btn svc-btn" id="svc-repair" role="radio" aria-checked="false" onclick="pickService('repair')"><div class="t">Repair check</div><div class="d">Had work done after an earlier RoofScan report? We fly again and record what can be seen now.</div></button>
-          </div>
+          <h2 id="svc-h" style="font-size:1.15rem;margin:0 0 6px;">What do you need?</h2>
+          <p class="muted svc-hint">Pick one to start.</p>
+          <!-- QUOTE START (29 Dec 2026): four matching choices. The panel sits right after the chosen card's row (placePanel). -->
+          <div class="svc-grid" id="svc-grid" role="radiogroup" aria-labelledby="svc-h">
+            <button type="button" class="svc-card" id="svc-report" role="radio" aria-checked="false" tabindex="0" onclick="pickService('report', this)"><span class="svc-pic"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#E3EBF5" d="M0 0H200V120H0Z"/><path fill="#CFC8B4" d="M0 108H200V120H0Z"/><path fill="#B8945F" d="M120 34H133V52H120Z"/><path fill="#8F6F40" d="M118 31H135V36H118Z"/><path fill="#FFFFFF" d="M52 78H148V108H52Z"/><g fill="#A9BCD6"><path d="M62 85H78V97H62Z"/><path d="M122 85H138V97H122Z"/></g><path fill="#1C2B4A" d="M94 86H106V108H94Z"/><path fill="#5A6C8E" d="M40 78L62 46H138L160 78Z"/><g stroke="#1C2B4A" stroke-width="1.5" opacity=".55"><path d="M55 56H145M48 66H152"/><path d="M72 46L66 56M90 46L87 56M110 46L113 56M128 46L134 56M76 56L70 66M100 56V66M124 56L130 66M62 66L56 78M86 66L83 78M114 66L117 78M138 66L144 78"/></g><path fill="#F2B640" opacity=".45" d="M76 27L60 72H104L80 27Z"/><g fill="none" stroke="#1C2B4A" stroke-width="2.6" stroke-linecap="round"><path d="M61 18H95M61 18V14M95 18V14M52 13H70M86 13H104"/></g><rect x="69" y="14" width="18" height="9" rx="4" fill="#1C2B4A"/><circle cx="78" cy="25" r="3.6" fill="#1C2B4A"/><circle cx="78" cy="25" r="1.5" fill="#F2B640"/><path fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M58 57V50H66M98 50H106V57M106 67V74H98M66 74H58V67"/></svg></span><span class="svc-tick" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.500l4 4L18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="svc-txt"><span class="t">Roof report</span> <span class="d">Close-up drone photos and a written report</span></span></button>
+            <button type="button" class="svc-card" id="svc-thermal" role="radio" aria-checked="false" tabindex="-1" onclick="pickService('thermal', this)"><span class="svc-pic"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><clipPath id="atr"><path d="M40 78L62 46H138L160 78Z"/></clipPath><linearGradient id="ats" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3A1C71"/><stop offset=".4" stop-color="#C23A74"/><stop offset=".75" stop-color="#F2923B"/><stop offset="1" stop-color="#FFE59A"/></linearGradient></defs><path fill="#111C33" d="M0 0H200V120H0Z"/><path fill="#0A1222" d="M0 108H200V120H0Z"/><g fill="#FFFFFF" opacity=".75"><circle cx="20" cy="22" r="1.4"/><circle cx="48" cy="12" r="1.1"/><circle cx="92" cy="10" r="1.2"/><circle cx="30" cy="48" r="1.1"/><circle cx="168" cy="46" r="1.2"/></g><path fill="#F5E9C8" d="M176 12a11 11 0 1 0 8 17a9.500 9.500 0 0 1-8-17Z"/><path fill="#4B3A86" d="M120 34H133V52H120Z"/><path fill="#6A4AA0" d="M118 31H135V36H118Z"/><path fill="#2A3C64" d="M52 78H148V108H52Z"/><g fill="#F2B640"><path d="M62 85H78V97H62Z"/><path d="M122 85H138V97H122Z"/></g><path fill="#111C33" d="M94 86H106V108H94Z"/><g clip-path="url(#atr)"><path fill="#3A1C71" d="M36 40H164V80H36Z"/><ellipse cx="116" cy="62" rx="40" ry="24" fill="#7B2A85"/><ellipse cx="120" cy="63" rx="28" ry="17" fill="#C23A74"/><ellipse cx="123" cy="64" rx="18" ry="11" fill="#F2923B"/><ellipse cx="125" cy="65" rx="9" ry="5.500" fill="#FFE59A"/><ellipse cx="66" cy="72" rx="15" ry="8" fill="#7B2A85"/><ellipse cx="66" cy="73" rx="7" ry="4" fill="#C23A74"/></g><rect x="180" y="52" width="8" height="48" rx="4" fill="url(#ats)"/><g fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"><path d="M109 20H143M109 20V16M143 20V16M100 15H118M134 15H152"/></g><rect x="117" y="16" width="18" height="9" rx="4" fill="#FFFFFF"/><circle cx="126" cy="27" r="3.6" fill="#FFFFFF"/><circle cx="126" cy="27" r="1.5" fill="#F2B640"/></svg></span><span class="svc-tick" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.500l4 4L18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="svc-txt"><span class="t">Thermal leak scan</span> <span class="d">For a damp patch or leak you can't trace</span></span></button>
+            <button type="button" class="svc-card" id="svc-both" role="radio" aria-checked="false" tabindex="-1" onclick="pickService('both', this)"><span class="svc-pic"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><clipPath id="abHalfL"><path d="M0 0H100V120H0Z"/></clipPath><clipPath id="abHalfR"><path d="M100 0H200V120H100Z"/></clipPath></defs><g clip-path="url(#abHalfL)"><path fill="#E3EBF5" d="M0 0H200V120H0Z"/><path fill="#CFC8B4" d="M0 108H200V120H0Z"/><path fill="#B8945F" d="M120 34H133V52H120Z"/><path fill="#8F6F40" d="M118 31H135V36H118Z"/><path fill="#FFFFFF" d="M52 78H148V108H52Z"/><g fill="#A9BCD6"><path d="M62 85H78V97H62Z"/><path d="M122 85H138V97H122Z"/></g><path fill="#1C2B4A" d="M94 86H106V108H94Z"/><path fill="#5A6C8E" d="M40 78L62 46H138L160 78Z"/><g stroke="#1C2B4A" stroke-width="1.5" opacity=".55"><path d="M55 56H145M48 66H152"/><path d="M72 46L66 56M90 46L87 56M110 46L113 56M128 46L134 56M76 56L70 66M100 56V66M124 56L130 66M62 66L56 78M86 66L83 78M114 66L117 78M138 66L144 78"/></g><path fill="#F2B640" opacity=".45" d="M62 27L50 72H92L66 27Z"/><g fill="none" stroke="#1C2B4A" stroke-width="2.6" stroke-linecap="round"><path d="M47 18H81M47 18V14M81 18V14M38 13H56M72 13H90"/></g><rect x="55" y="14" width="18" height="9" rx="4" fill="#1C2B4A"/><circle cx="64" cy="25" r="3.6" fill="#1C2B4A"/><circle cx="64" cy="25" r="1.5" fill="#F2B640"/><path fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M56 57V50H64M82 50H90V57M90 67V74H82M64 74H56V67"/></g><g clip-path="url(#abHalfR)"><defs><clipPath id="abr"><path d="M40 78L62 46H138L160 78Z"/></clipPath><linearGradient id="abs" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3A1C71"/><stop offset=".4" stop-color="#C23A74"/><stop offset=".75" stop-color="#F2923B"/><stop offset="1" stop-color="#FFE59A"/></linearGradient></defs><path fill="#111C33" d="M0 0H200V120H0Z"/><path fill="#0A1222" d="M0 108H200V120H0Z"/><g fill="#FFFFFF" opacity=".75"><circle cx="20" cy="22" r="1.4"/><circle cx="48" cy="12" r="1.1"/><circle cx="92" cy="10" r="1.2"/><circle cx="30" cy="48" r="1.1"/><circle cx="168" cy="46" r="1.2"/></g><path fill="#F5E9C8" d="M176 12a11 11 0 1 0 8 17a9.500 9.500 0 0 1-8-17Z"/><path fill="#4B3A86" d="M120 34H133V52H120Z"/><path fill="#6A4AA0" d="M118 31H135V36H118Z"/><path fill="#2A3C64" d="M52 78H148V108H52Z"/><g fill="#F2B640"><path d="M62 85H78V97H62Z"/><path d="M122 85H138V97H122Z"/></g><path fill="#111C33" d="M94 86H106V108H94Z"/><g clip-path="url(#abr)"><path fill="#3A1C71" d="M36 40H164V80H36Z"/><ellipse cx="116" cy="62" rx="40" ry="24" fill="#7B2A85"/><ellipse cx="120" cy="63" rx="28" ry="17" fill="#C23A74"/><ellipse cx="123" cy="64" rx="18" ry="11" fill="#F2923B"/><ellipse cx="125" cy="65" rx="9" ry="5.500" fill="#FFE59A"/><ellipse cx="66" cy="72" rx="15" ry="8" fill="#7B2A85"/><ellipse cx="66" cy="73" rx="7" ry="4" fill="#C23A74"/></g><rect x="180" y="52" width="8" height="48" rx="4" fill="url(#abs)"/><g fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"><path d="M125 18H159M125 18V14M159 18V14M116 13H134M150 13H168"/></g><rect x="133" y="14" width="18" height="9" rx="4" fill="#FFFFFF"/><circle cx="142" cy="25" r="3.6" fill="#FFFFFF"/><circle cx="142" cy="25" r="1.5" fill="#F2B640"/></g><path stroke="#FFFFFF" stroke-width="4" d="M100 0V120"/></svg></span><span class="svc-tick" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.500l4 4L18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="svc-txt"><span class="t">Report plus thermal</span> <span class="d">Both together, save up to 10% on the two</span></span></button>
+            <button type="button" class="svc-card" id="svc-repair" role="radio" aria-checked="false" tabindex="-1" onclick="pickService('repair', this)"><span class="svc-pic"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#FBEBC8" d="M0 0H200V120H0Z"/><path fill="#CFC8B4" d="M0 108H200V120H0Z"/><path fill="#B8945F" d="M120 34H133V52H120Z"/><path fill="#8F6F40" d="M118 31H135V36H118Z"/><path fill="#FFFFFF" d="M52 78H148V108H52Z"/><g fill="#A9BCD6"><path d="M62 85H78V97H62Z"/><path d="M122 85H138V97H122Z"/></g><path fill="#1C2B4A" d="M94 86H106V108H94Z"/><path fill="#5A6C8E" d="M40 78L62 46H138L160 78Z"/><g stroke="#1C2B4A" stroke-width="1.5" opacity=".55"><path d="M55 56H145M48 66H152"/><path d="M72 46L66 56M90 46L87 56M110 46L113 56M128 46L134 56M76 56L70 66M100 56V66M124 56L130 66M62 66L56 78M86 66L83 78M114 66L117 78M138 66L144 78"/></g><g><path fill="#111C33" d="M62 56H76L70 66H56ZM76 56H88L86 66H70Z"/><path fill="#C2563B" d="M61 72L74 69L77 77L64 80Z"/></g><path fill="#F2B640" d="M112 56H124L130 66H113ZM124 56H138L145 66H130Z"/><path fill="none" stroke="#1C2B4A" stroke-width="1.5" d="M124 56L130 66"/><path stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6 5" d="M100 42V108"/><path fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M107 58V51H115M142 51H150V58M150 64V71H142M115 71H107V64"/><g fill="none" stroke="#1C2B4A" stroke-width="2.6" stroke-linecap="round"><path d="M129 17H163M129 17V13M163 17V13M120 12H138M154 12H172"/></g><rect x="137" y="13" width="18" height="9" rx="4" fill="#1C2B4A"/><circle cx="146" cy="24" r="3.6" fill="#1C2B4A"/><circle cx="146" cy="24" r="1.5" fill="#F2B640"/><path fill="none" stroke="#1C2B4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M66 36C78 24 96 22 110 30M103 23L111 31L101 34"/></svg></span><span class="svc-tick" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.500l4 4L18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="svc-txt"><span class="t">Repair check</span> <span class="d">Had work done after an earlier RoofScan report?</span></span></button>
+            <div class="svc-panel" id="svc-panel" role="group" aria-label="Your choice" hidden>
+              <p class="svc-what" id="svc-what"></p>
           <!-- REPAIR CHECK (22 Dec 2026): two kinds. Prices are only shown here; the Worker works out the real price. -->
           <div id="repair-block" style="display:none;">
             <h2 style="font-size:1.05rem;margin:0 0 8px;">Which repair check?</h2>
@@ -1617,8 +1681,7 @@ section[id],#how-it-works{scroll-margin-top:88px;}
             <input id="repair-ref" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. RSU-261026JO" aria-describedby="repair-ref-help">
             <p class="muted" id="repair-ref-help" style="font-size:12px;line-height:1.6;margin:6px 0 0;">It is on the front page of your report. A repair check records what could be seen from the air on the day of the flight. It is not a sign-off of the work.</p>
           </div>
-          <div id="svc-msg" class="muted" aria-live="polite" style="font-size:13px;margin-top:10px;display:none;"></div>
-          <div id="pc-block" style="display:none;">
+          <div id="pc-block">
           <h2 style="font-size:1.15rem;margin:22px 0 6px;">Where is the property?</h2>
           <p class="muted" style="font-size:13px;margin:0 0 18px;line-height:1.6;">Enter the postcode, then pick your address from the list. We start working out your estimate straight away.</p>
           <div class="town-wrap">
@@ -1632,7 +1695,10 @@ section[id],#how-it-works{scroll-margin-top:88px;}
             <div id="address-select-note" class="muted" style="font-size:12px;margin-top:8px;"></div>
           </div>
           </div>
-          <button class="btn full" id="step1-next" onclick="nextFromStep(1)">Next: about your property →</button>
+              <button class="btn full" id="step1-next" onclick="nextFromStep(1)">Next: about your property →</button>
+            </div>
+          </div>
+          <div id="svc-msg" class="muted" aria-live="polite" style="font-size:13px;margin-top:10px;display:none;"></div>
         </div>
 
         <div id="book-step-2" style="display:none;">
@@ -1641,16 +1707,18 @@ section[id],#how-it-works{scroll-margin-top:88px;}
           <div class="prop-grid" id="prop-grid"></div>
           <div style="margin:22px 0 8px;font-size:13px;font-weight:600;color:var(--navy);">What shape is the roof, mostly?</div>
           <div id="pitch-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:8px;"></div>
+          <p class="muted" id="th-roof-note" style="display:none;font-size:12px;margin:0 0 8px;line-height:1.6;">Thermal scans work best on flat roofs, where trapped water shows clearly at night. On pitched roofs they mainly show heat escaping through missing or damp insulation.</p>
           <p class="muted" style="font-size:12px;margin:0 0 22px;line-height:1.6;">Not sure is fine. Your price is an estimate, and we confirm the final price once we have flown the roof.</p>
-          <div class="row-btns"><button class="back-btn" onclick="goStep(1)">← Back</button><button class="btn full" onclick="nextFromStep(2)">Next: roof features →</button></div>
+          <div class="row-btns"><button class="back-btn" onclick="goStep(1)">← Back</button><button class="btn full" id="step2-next" onclick="nextFromStep(2)">Next: roof features →</button></div>
         </div>
 
         <div id="book-step-3" style="display:none;">
           <h2 style="font-size:1.15rem;margin:0 0 6px;">Does your roof have any of these?</h2>
-          <p class="muted" style="font-size:13px;margin:0 0 22px;line-height:1.6;">Add any that apply. Skip if none. Our pilot checks these on the day, and if the count is different we adjust your balance up or down and tell you why before you pay.</p>
+          <p class="muted" id="features-intro" style="font-size:13px;margin:0 0 22px;line-height:1.6;">Add any that apply. Skip if none. Our pilot checks these on the day, and if the count is different we adjust your balance up or down and tell you why before you pay.</p>
           <p class="muted" id="addon-flat-note" style="display:none;font-size:13px;margin:0 0 14px;line-height:1.6;">These do not change the price of this booking, but they help our pilot plan the flight.</p>
           <div class="addon-list" id="addon-card"></div>
-          <div class="row-btns"><button class="back-btn" onclick="goStep(2)">← Back</button><button class="btn full" id="step3-next" onclick="goStep(oaQuote()?5:4)">Next: your details →</button></div>
+          <label class="th-none" id="th-none-row" style="display:none;"><input type="checkbox" id="th-none" autocomplete="off" onchange="formErr('book-step-3','')"> <span>None of these</span></label>
+          <div class="row-btns"><button class="back-btn" onclick="goStep(2)">← Back</button><button class="btn full" id="step3-next" onclick="step3Next()">Next: your details →</button></div>
         </div>
 
         <div id="book-step-4" style="display:none;">
@@ -1673,15 +1741,15 @@ section[id],#how-it-works{scroll-margin-top:88px;}
           </div>
           <label style="display:flex;align-items:flex-start;gap:10px;margin:18px 0 4px;cursor:pointer;">
             <input type="checkbox" id="c-optout" style="margin-top:3px;width:16px;height:16px;flex-shrink:0;">
-            <span class="muted" style="font-size:12.5px;line-height:1.6;">We may email you about your quote. Tick this box if you do NOT want emails about your quote. You can unsubscribe at any time.</span>
+            <span class="muted" id="optout-text" style="font-size:12.5px;line-height:1.6;">We may email you about your quote. Tick this box if you do NOT want emails about your quote. You can unsubscribe at any time.</span>
           </label>
-          <label style="display:flex;align-items:flex-start;gap:10px;margin:8px 0 4px;cursor:pointer;">
+          <label id="photos-row" style="display:flex;align-items:flex-start;gap:10px;margin:8px 0 4px;cursor:pointer;">
             <input type="checkbox" id="c-photos" style="margin-top:3px;width:16px;height:16px;flex-shrink:0;">
             <span class="muted" style="font-size:12.5px;line-height:1.6;">Optional: happy for us to use photos of your roof in our marketing, with your address removed. It makes no difference to your inspection or price.</span>
           </label>
           <p class="muted rs-priv" style="font-size:12.5px;line-height:1.6;margin:10px 0 4px;">We use your details to give you your quote and deal with your booking. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>
           <div class="row-btns">
-            <button class="back-btn" onclick="goStep(3)">← Back</button>
+            <button class="back-btn" onclick="goStep(stepBefore(4))">← Back</button>
             <button class="btn" style="flex:2;" id="step4-next" onclick="nextFromStep(4)">See your estimate →</button>
           </div>
         </div>
@@ -1801,6 +1869,98 @@ section[id],#how-it-works{scroll-margin-top:88px;}
           </div>
 
           <div style="margin-top:22px;"><button class="back-btn" id="step6-back" style="width:auto;padding:9px 18px;font-size:12px;" onclick="goStep(5)">← Back</button></div>
+        </div>
+
+        <!-- THERMAL IN THIS FORM (29 Dec 2026): the thermal questions, price and deposit steps. Same wording, prices and requests as thermal-quote.html. -->
+        <div id="book-step-t3" style="display:none;">
+          <h2 style="font-size:1.15rem;margin:0 0 6px;">A few thermal questions</h2>
+          <p class="muted" style="font-size:13px;margin:0 0 22px;line-height:1.6;">These help the pilot plan the evening and the thermographer read the images.</p>
+          <label class="fld" for="th-why">Main reason for the scan</label>
+          <select id="th-why" class="th-sel" onchange="formErr('book-step-t3','')"><option value="">Choose…</option><option>Leak or damp patch showing inside</option><option>Flat roof I am worried about</option><option>Buying or selling the property</option><option>Insurance claim</option><option>Checking after a repair</option><option>Heat loss and insulation</option><option>Other</option></select>
+          <label class="fld" for="th-heating">Can the heating be on inside for at least 3 hours before the visit?</label>
+          <select id="th-heating" class="th-sel" onchange="formErr('book-step-t3','');thHeatNote()"><option value="">Choose…</option><option>Yes</option><option>No</option><option>Not sure</option></select>
+          <div class="th-note" id="th-heat-note" role="status" style="display:none;">Thermal imaging needs the inside of the building warmer than outside (about 10°C or more). Without heating on, heat-loss patterns may not show. Moisture patterns on flat roofs can still show, so you can still book.</div>
+          <label class="fld" for="th-where">Where are the problems, if you know? (optional)</label>
+          <textarea id="th-where" class="th-ta" placeholder="e.g. damp patch on the kitchen ceiling under the rear flat roof"></textarea>
+          <div class="row-btns"><button class="back-btn" onclick="goStep(stepBefore('t3'))">← Back</button><button class="btn full" onclick="thNext('t3')">Next: your details →</button></div>
+        </div>
+
+        <div id="book-step-t5" style="display:none;">
+          <h2 style="font-size:1.15rem;margin:0 0 6px;">Your price</h2>
+          <p class="muted" id="th-area-line" style="font-size:13px;margin:0 0 16px;line-height:1.6;"></p>
+          <div class="total-card" id="th-total" role="status">
+            <div class="label">Estimated price</div>
+            <div class="amt" id="th-amt">…</div>
+            <div id="th-lines"></div>
+            <div id="th-est" style="margin-top:12px;font-size:12.5px;line-height:1.6;color:rgba(251,250,247,.8);"></div>
+          </div>
+          <div id="th-promo-wrap" style="display:none;margin-top:10px;font-size:13px;line-height:1.6;">
+            <button type="button" id="th-promo-link" class="textlink" style="font-size:13px;cursor:pointer;padding:2px 0 1px;font-family:inherit;" aria-expanded="false" aria-controls="th-promo-box" onclick="thPromoOpen(true)">Have a code?</button>
+            <div id="th-promo-box" hidden style="margin-top:8px;">
+              <div style="display:flex;gap:8px;"><input id="th-promo-code" type="text" aria-label="Discount code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="e.g. SCAN10" style="flex:1;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;text-transform:uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();thApplyPromo();}"><button type="button" class="btn" style="flex:none;padding:9px 14px;font-size:13px;" onclick="thApplyPromo()">Apply</button></div>
+            </div>
+            <div id="th-promo-msg" role="status" aria-live="polite" style="margin-top:6px;"></div>
+          </div>
+          <div class="th-box" id="th-exact" style="display:none;">
+            <div id="th-exact-msg" style="margin-bottom:10px;"></div>
+            <label class="fld" for="th-exact-fp">Footprint of the house (m²)</label>
+            <div style="display:flex;gap:8px;align-items:center;"><input id="th-exact-fp" type="number" inputmode="decimal" min="25" placeholder="e.g. 70" style="flex:1;min-width:0;box-sizing:border-box;font-family:inherit;"><button type="button" class="btn" style="flex:none;padding:10px 16px;font-size:13px;" onclick="thApplyExact()">Update price</button></div>
+            <div id="th-exact-err" role="alert" style="display:none;"></div>
+            <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.6;">The area the house covers on the ground, between 25 and 400 m². Pace out the outside walls or use the ground floor area on a floor plan. Do not add anything for the slope of the roof, we add that ourselves. Bigger than 400 m²? Enter it and we will give you a personal quote.</div>
+          </div>
+          <div class="th-box" id="th-big" style="display:none;">
+            <div id="th-big-msg" style="font-size:14px;margin-bottom:10px;"></div>
+            <label class="fld" for="th-big-note">Anything we should know (optional)</label>
+            <textarea id="th-big-note" class="th-ta" maxlength="600" placeholder="e.g. a block of flats, a farm, access"></textarea>
+            <div id="th-big-err" role="alert" style="display:none;"></div>
+            <button type="button" class="btn full" id="th-big-btn" style="margin-top:10px;" onclick="thSendBig()">Request my personal quote</button>
+            <div id="th-big-ok" role="status" style="display:none;font-size:14px;margin-top:10px;"></div>
+          </div>
+          <div class="th-box">
+            <b>What happens next</b>
+            <ul>
+              <li>Thermal scans are flown after dark, on a dry evening. The pilot picks an evening in the next 5 working days and we email you the date at least 24 hours before.</li>
+              <li>Please have the heating on for a few hours before, if you can. You don't need to be home.</li>
+              <li id="th-next-both" style="display:none;">It is one visit, so travel is charged once: the roof report photos are taken in the last daylight, then the thermal scan once it is dark.</li>
+              <li>A qualified thermographer reviews the images. Your report shows each pattern found, what it is consistent with, and what to check next.</li>
+            </ul>
+          </div>
+          <div class="agent-disc" style="display:none;background:#F8F6F0;border:1px solid #E8E4D8;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;margin:14px 0;"></div>
+          <button class="book-cta" id="th-to-pay" onclick="thNext('t5')" style="width:100%;border:none;cursor:pointer;font-family:inherit;">Book with a £50 deposit →</button>
+          <div style="margin-top:22px;"><button class="back-btn" style="width:auto;padding:9px 18px;font-size:12px;" onclick="goStep(4)">← Edit details</button></div>
+        </div>
+
+        <div id="book-step-t6" style="display:none;">
+          <div id="th-pay">
+            <h2 style="font-size:1.15rem;margin:0 0 6px;">Pay your £50 deposit</h2>
+            <p class="muted" style="font-size:13px;margin:0 0 22px;line-height:1.6;">The deposit comes off your balance. The rest is one payment once the work is done, by a link we email you.</p>
+            <div class="total-card" style="margin-bottom:18px;">
+              <div class="label">Deposit due now</div>
+              <div class="amt">£50</div>
+              <div id="th-pay-est" style="margin-top:10px;font-size:12.5px;line-height:1.6;color:rgba(251,250,247,.8);"></div>
+            </div>
+            <div class="agent-disc" style="display:none;background:#F8F6F0;border:1px solid #E8E4D8;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:14px;"></div>
+            <div id="th-card-element" style="padding:16px;border:1px solid #DDD8CA;border-radius:14px;background:#FBFAF7;"></div>
+            <div id="th-card-errors" role="alert" style="color:#c0392b;font-size:13px;margin-top:8px;min-height:16px;"></div>
+            <p class="muted" style="font-size:13px;margin:8px 0 0;line-height:1.6;">By booking you agree to our <a href="terms.html" target="_blank" rel="noopener">terms</a>, including section 7a on thermal scans. If we move the evening because of weather there is no charge. You can change your date or cancel at no charge until 6pm (UK time) the evening before your flight, and home bookings have a 14 day right to cancel (see section 5).</p>
+            <div class="terms-row">
+              <input type="checkbox" id="th-early-ok" autocomplete="off" aria-describedby="th-early-err" onchange="thBoxErr('th-early-err','')">
+              <label for="th-early-ok">I ask RoofScan UK to carry out my inspection within the 14 day cancellation period. If I cancel in that period I pay for any work already done, and once the flight and my report are complete I lose the right to cancel. See the <a href="terms.html#cancel" target="_blank" rel="noopener">cancellation terms</a>.</label>
+            </div>
+            <div id="th-early-err" role="alert" style="display:none;"></div>
+            <div class="terms-row">
+              <input type="checkbox" id="th-terms-ok" autocomplete="off" aria-describedby="th-terms-err" onchange="thBoxErr('th-terms-err','')">
+              <label for="th-terms-ok">I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></label>
+            </div>
+            <div id="th-terms-err" role="alert" style="display:none;"></div>
+            <button class="btn full" id="th-pay-btn" style="margin-top:16px;" onclick="thPay()">Pay £50 deposit &amp; book →</button>
+            <div style="margin-top:22px;"><button class="back-btn" id="th-pay-back" style="width:auto;padding:9px 18px;font-size:12px;" onclick="goStep('t5')">← Back</button></div>
+          </div>
+          <div id="th-done" role="status" style="display:none;text-align:center;padding:32px 0;">
+            <h2 style="font-size:1.3rem;margin:0 0 10px;">You're booked!</h2>
+            <p style="font-size:15px;font-weight:600;margin:0 0 14px;line-height:1.6;" id="th-done-text"></p>
+            <p class="muted" style="font-size:14px;line-height:1.7;">A confirmation email is on its way. Questions: <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a>.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -1979,7 +2139,7 @@ async function initReferral(){
     const txtLaunch = '<b>' + who.replace(/[<>&"]/g, '') + '</b> referred you to RoofScan UK and receives a referral fee from us if you book. This report is optional. The November launch offer is for direct bookings only, so it does not apply to bookings made through a referral.';
     const now = Date.now(), inLaunch = now >= Date.UTC(2026,10,27) && now < Date.UTC(2026,11,1);
     document.querySelectorAll('.agent-disc').forEach(el=>{ el.innerHTML = inLaunch ? txtLaunch : txt; el.style.display = 'block'; });
-    renderLaunchBanner();
+    renderLaunchBanner(); if(thermalOn()) promoRender();
   }catch(e){}
 }
 window.addEventListener('DOMContentLoaded', ()=>{ loadLaunch(''); });
@@ -2030,6 +2190,11 @@ var OFFER_SRC = (function(){
 })();
 function offerApi(){ return typeof LM_API_BASE !== 'undefined' ? LM_API_BASE : API; }
 function offerReferred(){ try { return typeof referralCode === 'function' ? !!referralCode() : false; } catch(e) { return false; } }
+function offerNote(){ return quoteService === 'both' ? PROMO_BLOCK_MSG.bundle : 'Code noted. You will see it taken off on your price.'; }
+function offerMsgSync(){   // the note under the offer box follows the choice of service
+  var i = document.getElementById('offer-code'), m = document.getElementById('offer-code-msg');
+  if (promoCodeP(i && i.value) && m.textContent) m.textContent = offerNote();
+}
 function renderOfferApplied(){
   var el = document.getElementById('offer-applied'); if(!el) return;
   var st = OFFER_SRC.status;
@@ -2048,7 +2213,7 @@ function checkOfferSource(){
 function applyOfferCode(){
   var inp = document.getElementById('offer-code'), msg = document.getElementById('offer-code-msg'), v = (inp && inp.value || '').trim();
   if (!v) { msg.textContent = 'Type the code, for example BLACKFRIDAY.'; return; }
-  if (promoCodeP(v)) { promoSet(v); msg.textContent = 'Code noted. You will see it taken off on your price.'; if (bstep === 5) renderPrice(); return; }   // DISCOUNT CODES
+  if (promoCodeP(v)) { promoSet(v); msg.textContent = offerNote(); promoRender(); return; }   // DISCOUNT CODES
   msg.textContent = 'Checking…';
   fetch(offerApi() + '/launch-offer?code=' + encodeURIComponent(v)).then(function(r){ if (!r.ok) throw new Error('offer ' + r.status); return r.json(); }).then(function(d){
     var c = d && d.code;
@@ -2246,9 +2411,7 @@ function startRoofLookup(lat, lng, exact){
 // picking the exact one (when available) gives the roof-area lookup a much better chance of
 // matching the right building instead of just the postcode's general centroid.
 let addressList=[], selectedAddress=null;
-// Service-first quote (18 Nov 2026): the first question is what the customer wants. A roof report carries on here;
-// a thermal leak scan, or a report plus thermal, is quoted and booked on thermal-quote.html (unchanged prices and
-// booking), which checks thermal coverage right after the postcode. quoteService is null until they pick.
+// Service-first quote (18 Nov 2026): the first question is what the customer wants. quoteService is null until they pick.
 let quoteService=null, streetAutofill='';
 // True once a manually-entered roof area overrides the automated/fallback estimate, from the
 // "get an exact price" option shown when the automated lookup couldn't confirm the roof.
@@ -2289,11 +2452,12 @@ function initBooking(){
 }
 
 function renderProgress(){
-  const row = document.getElementById('progress-row');
-  row.innerHTML = SL.map((label,i)=>`
+  const row = document.getElementById('progress-row'), at = stepBar(bstep);
+  const labels = SL.slice(); if(bstep === 't3' || (quoteService === 'thermal' && bstep !== 1)) labels[2] = 'Thermal';
+  row.innerHTML = labels.map((label,i)=>`
     <div class="progress-step">
-      <div class="progress-bar ${bstep>=i+1?'active':''}"></div>
-      <div class="progress-label ${bstep===i+1?'active':''}">${label}</div>
+      <div class="progress-bar ${at>=i+1?'active':''}"></div>
+      <div class="progress-label ${at===i+1?'active':''}">${label}</div>
     </div>`).join('');
 }
 
@@ -2315,39 +2479,98 @@ function stepCount(id,d,max){
   document.getElementById('plus-'+id).disabled = counts[id]===max;
 }
 
-function pickService(s){
+// ── QUOTE START (29 Dec 2026, Takhy Ndiaye Marrero) ── All four choices open the same panel, in place, under their own card.
+// quoteService: 'report' (a roof report or a repair check), 'thermal', 'both', or null until they pick.
+const SVC_IDS = ['report','thermal','both','repair'];
+const SVC_WHAT = {
+  report: 'Close-up drone photos of every part of the roof, condition ratings and a written report.',
+  thermal: "For a damp patch or leak you can't trace. Flown after dark, it shows patterns consistent with trapped moisture or heat loss, and works best on flat roofs.",
+  both: 'Both reports booked together, and save up to 10% on the two.',
+  repair: 'Had work done after an earlier RoofScan report? We fly again and record what can be seen now.'
+};
+let svcPicked = '';
+function thermalOn(){ return quoteService === 'thermal' || quoteService === 'both'; }
+const svcOneCol = window.matchMedia('(max-width:560px)');
+// Puts the panel after the last card in the chosen card's row, so it always opens right under the thing that was clicked.
+function placePanel(){
+  const p = document.getElementById('svc-panel'), i = SVC_IDS.indexOf(svcPicked); if(!p || i < 0) return;
+  const one = svcOneCol.matches || !!RS_EMBED, last = document.getElementById('svc-' + SVC_IDS[one ? i : (i | 1)]);
+  p.style.setProperty('--svc-x', one ? '18%' : (i % 2 ? '75%' : '25%'));
+  if(last.nextElementSibling === p) return;
+  const f = p.contains(document.activeElement) ? document.activeElement : null;
+  last.after(p);
+  if(f) try{ f.focus({preventScroll:true}); }catch(e){}
+}
+if(svcOneCol.addEventListener) svcOneCol.addEventListener('change', placePanel); else svcOneCol.addListener(placePanel);
+// from: the card that was pressed. It stays exactly where it was on the screen while the panels above it open and close.
+function pickService(s, from){
+  const hold = from || (svcPicked && document.getElementById('postcode-input')), y0 = hold ? hold.getBoundingClientRect().top : 0;
+  const wasThermal = thermalOn(), first = !svcPicked;
+  nextTok++;
   formErr('book-step-1','');
-  const msg = document.getElementById('svc-msg');
-  ['report','thermal','both','repair'].forEach(k=>{ const b = document.getElementById('svc-'+k); if(b){ b.classList.toggle('sel', k===s); b.setAttribute('aria-checked', k===s ? 'true' : 'false'); } });
+  const msg = document.getElementById('svc-msg'); if(msg){ msg.textContent = ''; msg.style.display = 'none'; }
+  svcPicked = s;
+  SVC_IDS.forEach(k => { const b = document.getElementById('svc-'+k); if(b){ b.classList.toggle('sel', k===s); b.setAttribute('aria-checked', k===s ? 'true' : 'false'); b.tabIndex = k===s ? 0 : -1; } });
   const rb = document.getElementById('repair-block'); if(rb) rb.style.display = s === 'repair' ? 'block' : 'none';
   if(s !== 'repair') REPAIR_TYPE = '';
   else { const ch = document.querySelector('input[name="repair-type"]:checked'); pickRepairType(ch ? ch.value : ''); }
-  if(s === 'thermal' || s === 'both'){
-    // Thermal has its own quote page: carry the service and any postcode already typed across, so nothing is asked twice.
-    const pcv = (document.getElementById('postcode-input').value || '').trim();
-    const url = 'thermal-quote.html?service=' + s + (pcv ? '&pc=' + encodeURIComponent(pcv) : '');
-    if(msg){ msg.textContent = 'Opening the thermal leak scan quote…'; msg.style.display = 'block'; }
-    quoteService = null;
-    location.href = url;
-    return;
+  quoteService = s === 'thermal' || s === 'both' ? s : 'report';   // a repair check is a roof report booking (REPAIR_TYPE says which kind)
+  const p = document.getElementById('svc-panel');
+  document.getElementById('svc-what').textContent = SVC_WHAT[s];
+  p.setAttribute('aria-label', document.querySelector('#svc-' + s + ' .t').textContent);
+  p.hidden = false; placePanel();
+  if(!first){ p.style.animation = 'none'; }
+  thSyncShared();
+  // A postcode typed earlier (or carried in from the hero check or a region page) stays. Only the coverage is asked again when
+  // moving between a roof report and thermal, because fewer pilots fly thermal.
+  const typed = document.getElementById('postcode-input').value.trim();
+  if(typed){
+    const idle = !postcodeInfo && !postcodePending && !document.getElementById('oaBox');
+    if(pcGeo && (idle || wasThermal !== thermalOn())) pcRecheck();
+    else if(!pcGeo && idle) onPostcodeInput();
   }
-  quoteService = 'report';   // a repair check is a roof report booking (REPAIR_TYPE says which kind)
-  if(msg){ msg.textContent = ''; msg.style.display = 'none'; }
-  document.getElementById('pc-block').style.display = 'block';
-  const inp = document.getElementById('postcode-input');
-  // A postcode carried in (hero check, region page link) is checked now if it has not been already.
-  if(inp.value.trim() && !postcodeInfo && !postcodeTimer) onPostcodeInput();
-  else if(!inp.value.trim()) { try{ inp.focus({preventScroll:true}); }catch(e){} }
+  if(hold){ const d = hold.getBoundingClientRect().top - y0; if(Math.abs(d) > 1) window.scrollBy({top:d, behavior:'instant'}); }
 }
-// Coming back with the browser's Back button after choosing thermal: clear the "Opening…" note and the thermal tick.
-window.addEventListener('pageshow', function(){
-  if(quoteService === 'report') return;
-  ['thermal','both'].forEach(k=>{ const b = document.getElementById('svc-'+k); if(b){ b.classList.remove('sel'); b.setAttribute('aria-checked','false'); } });
-  const m = document.getElementById('svc-msg'); if(m){ m.textContent = ''; m.style.display = 'none'; }
+// Arrow keys move between the four choices, as in any set of radio buttons.
+document.addEventListener('keydown', e => {
+  if(!e.target.classList || !e.target.classList.contains('svc-card') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const step = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key]; if(!step) return;
+  const ids = SVC_IDS.filter(k => { const b = document.getElementById('svc-'+k); return b && b.offsetParent; });
+  const b = document.getElementById('svc-' + ids[(ids.indexOf(e.target.id.slice(4)) + step + ids.length) % ids.length]);
+  e.preventDefault(); b.focus(); pickService(b.id.slice(4), b);
 });
+// The steps each choice goes through. Thermal has its own questions, price and deposit steps.
+function stepList(){ return quoteService === 'thermal' ? [1,2,'t3',4,'t5','t6'] : quoteService === 'both' ? [1,2,3,'t3',4,'t5','t6'] : [1,2,3,4,5,6]; }
+function stepBefore(n){ const l = stepList(); return l[Math.max(0, l.indexOf(n) - 1)]; }
+function stepAfter(n){ const l = stepList(); return l[l.indexOf(n) + 1]; }
+// Which of the six progress bars a step belongs to (Report plus thermal has two steps in the third).
+function stepBar(n){ return typeof n === 'number' ? n : Number(n.slice(1)); }
+// Wording on the shared steps that is different for thermal (each version is the one that page already used).
+let homeWords = null;
+function thSyncShared(){
+  const th = thermalOn(), both = quoteService === 'both', show = (id, on, d) => { const el = document.getElementById(id); if(el) el.style.display = on ? (d || '') : 'none'; };
+  if(!homeWords) homeWords = { opt: document.getElementById('optout-text').textContent, feat: document.getElementById('features-intro').innerHTML };
+  show('th-roof-note', th); show('th-none-row', both, 'flex'); show('photos-row', !th, 'flex');
+  document.getElementById('optout-text').textContent = th ? 'We may email you about your quote, offers and storm alerts. Tick this box if you do NOT want these emails. You can unsubscribe at any time.' : homeWords.opt;
+  document.getElementById('features-intro').innerHTML = both ? 'Each one is inspected close up on the roof report. Our pilot checks them on the day and we adjust the balance up or down, and tell you why, before you pay.' : homeWords.feat;
+  document.getElementById('step2-next').textContent = quoteService === 'thermal' ? 'Next: thermal questions →' : 'Next: roof features →';
+  try{ renderOfferApplied(); offerMsgSync(); }catch(e){}
+}
+// A new step starts with its heading on the screen. The steps are different heights, so without this a phone could land halfway down one.
+function stepIntoView(){
+  const h = document.getElementById('progress-row'); if(!h || !h.getClientRects().length || RS_EMBED) return;
+  const nav = document.querySelector('.topnav'), top = (nav ? nav.getBoundingClientRect().height : 0) + 14, y = h.getBoundingClientRect().top;
+  if(y < top || y > window.innerHeight * .6) window.scrollBy({top: y - top, behavior:'instant'});
+}
+function step3Next(){
+  if(quoteService !== 'both') return goStep(oaQuote() ? 5 : 4);
+  formErr('book-step-3','');
+  if(!document.getElementById('th-none').checked && !AD.some(a => counts[a.id] > 0)){ formErr('book-step-3', 'Tell us about chimneys, extensions, dormers and outbuildings: add any the roof has, or tick None of these.', 'th-none-row'); return; }
+  goStep('t3');
+}
 function onPostcodeInput(){
   formErr('book-step-1','');
-  clearTimeout(postcodeTimer); postcodeTimer = null; postcodePending = null;
+  clearTimeout(postcodeTimer); postcodeTimer = null; postcodePending = null; pcReset();
   postcodeInfo = null;
   roofAreaInfo = null;
   roofAreaPromise = null;
@@ -2360,17 +2583,77 @@ function onPostcodeInput(){
   const info = document.getElementById('postcode-info');
   const val = document.getElementById('postcode-input').value.trim();
   if(!val){ info.style.display='none'; return; }
+  pcRun(500, ()=>checkPostcode(val));
+}
+let postcodePending = null;
+// One postcode box for all four choices. pcGeo is the postcode as found; cover replies are kept for the postcode in the box, so
+// switching between choices does not ask twice. pcSeq drops any reply that is no longer for what is on the screen.
+// pcFree lets go of a Next press that was waiting for a check that has been replaced; nextTok says whether that press still counts.
+let pcSeq = 0, pcGeo = null, pcCover = {}, pcLooked = '', pcFree = null, nextTok = 0;
+function pcReset(){ nextTok++; if(pcFree) pcFree(); pcSeq++; pcGeo = null; pcCover = {}; pcLooked = ''; }
+function pcRun(wait, job){
+  const info = document.getElementById('postcode-info');
   info.textContent = 'Checking postcode…';
   info.style.display = 'block';
   // 19 Nov 2026: Next waits for this check instead of showing an error while it runs.
   // 20 Dec 2026 (site audit B3): the first coverage check can take several seconds, so say so after 3 seconds.
   const slowT = setTimeout(()=>{ if(info.textContent === 'Checking postcode…') info.textContent = 'Still checking your postcode, this can take a few seconds…'; }, 3000);
-  postcodePending = new Promise(res=>{ postcodeTimer = setTimeout(()=>{ postcodeTimer = null; Promise.resolve(checkPostcode(val)).finally(()=>{ clearTimeout(slowT); res(); }); }, 500); });
+  postcodePending = new Promise(res=>{ pcFree = ()=>{ clearTimeout(slowT); res(); }; postcodeTimer = setTimeout(()=>{ postcodeTimer = null; Promise.resolve(job()).finally(()=>{ clearTimeout(slowT); res(); }); }, wait); });
   const mine = postcodePending; mine.finally(()=>{ if(postcodePending === mine) postcodePending = null; });
 }
-let postcodePending = null;
+// Moving between a roof report and thermal with a postcode already found: same postcode, same address, new coverage answer.
+function pcRecheck(){
+  clearTimeout(postcodeTimer); postcodeTimer = null; postcodePending = null; pcSeq++; if(pcFree) pcFree();
+  postcodeInfo = null;
+  const key = thermalOn() ? 'thermal' : 'roof';
+  if(pcCover[key] && (key === 'roof' || pcCover.thermal.covered || 'roof' in pcCover)){ pcApply(key, pcCover[key]); return; }
+  pcRun(0, ()=>pcCoverage());
+}
+async function pcAsk(key){
+  if(pcCover[key]) return pcCover[key];
+  const g = pcGeo;
+  try{ const cr = await fetch(LM_API_BASE+'/coverage?'+(key === 'thermal' ? 'service=thermal&' : '')+'postcode='+encodeURIComponent(g.postcode)); const cov = cr.ok ? await cr.json() : null; if(cov && pcGeo === g) pcCover[key] = cov; return cov; }catch(e){ return null; }
+}
+async function pcCoverage(){
+  const my = pcSeq, key = thermalOn() ? 'thermal' : 'roof', cov = await pcAsk(key);
+  if(my !== pcSeq) return;
+  if(cov && key === 'thermal' && !cov.covered){ await pcAsk('roof'); if(my !== pcSeq) return; }   // is a roof report possible there instead?
+  pcApply(key, cov);
+}
+function pcApply(key, cov){
+  const info = document.getElementById('postcode-info'), wrap = document.getElementById('address-select-wrap');
+  const {latitude, longitude, postcode, town} = pcGeo;
+  info.style.display = 'block';
+  if(!cov){
+    postcodeInfo = null; wrap.style.display = 'none';
+    info.textContent = "Couldn't check that postcode right now, please try again in a moment.";
+    return;
+  }
+  document.getElementById('postcode-clear').style.display='block';
+  if(!cov.covered && key === 'thermal'){ postcodeInfo = null; wrap.style.display = 'none'; info.innerHTML = thNotHere(postcode, town, pcCover.roof); return; }
+  if(!cov.covered){
+    // 17 Dec 2026 (Takhy Ndiaye Marrero): outside the area they still see their exact price (without travel, which needs a
+    // pilot), cannot book, and can save the quote for 10% off if we start covering the area within 6 months.
+    postcodeInfo = {postcode, charge: 0, town, out: true};
+    const pcSafe = String(postcode).replace(/[^A-Z0-9 ]/gi,'');
+    info.innerHTML = '<div class="oa-box" id="oa-note"><b>We don\'t cover '+pcSafe+' yet.</b>You can still see your instant estimate and save your quote. It cannot be booked until we cover your area.</div>';
+  } else {
+    const charge = cov.travel || 0;
+    postcodeInfo = {postcode, charge, town};
+    if(window.rsTrack && window._rsPcSent !== postcode){ window._rsPcSent = postcode; rsTrack('PostcodeChecked', {covered: true}); }   // once per postcode, whichever choice asked
+    info.textContent = postcode+(charge>0?' · +£'+charge+' mileage':' · no mileage charge');
+  }
+  // Kick off the roof-area lookup immediately using the postcode centroid, so by the price step it has almost always resolved.
+  // If they go on to pick a specific address, onAddressSelect() re-runs it with more precise coordinates. Once per postcode:
+  // moving between the choices keeps the address picked and its measurement.
+  if(pcLooked !== postcode){
+    pcLooked = postcode;
+    startRoofLookup(latitude, longitude, false);
+    loadAddressList(postcode, latitude, longitude);
+  } else if(addressList.length) wrap.style.display = 'block';
+}
 async function checkPostcode(raw){
-  const info = document.getElementById('postcode-info');
+  const info = document.getElementById('postcode-info'), my = ++pcSeq;
   const cleaned = raw.replace(/\s+/g,'').toUpperCase();
   const ukPostcodeRe = /^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/;
   if(!ukPostcodeRe.test(cleaned)){
@@ -2381,48 +2664,20 @@ async function checkPostcode(raw){
   try{
     const res = await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(cleaned));
     const data = await res.json();
+    if(my !== pcSeq) return;
     if(data.status!==200 || !data.result){
       info.textContent = "We couldn't find that postcode, please check and try again.";
       info.style.display = 'block';
       return;
     }
     const {latitude, longitude, postcode, admin_district} = data.result;
+    pcGeo = {latitude, longitude, postcode, town: admin_district || ''};
     // Coverage and mileage come from the Worker: covered if any approved flyer (or RoofScan's own home area) reaches
     // this postcode; mileage is 45p a mile round trip from the nearest one, first 10 miles free. The Worker re-checks at booking.
-    let cov = null;
-    try{ const cr = await fetch(LM_API_BASE+'/coverage?postcode='+encodeURIComponent(postcode)); cov = cr.ok ? await cr.json() : null; }catch(e){}
-    if(!cov){
-      postcodeInfo = null;
-      info.textContent = "Couldn't check that postcode right now, please try again in a moment.";
-      info.style.display = 'block';
-      return;
-    }
-    if(!cov.covered){
-      // 17 Dec 2026 (Takhy Ndiaye Marrero): outside the area they still see their exact price (without travel, which needs a
-      // pilot), cannot book, and can save the quote for 10% off if we start covering the area within 6 months.
-      postcodeInfo = {postcode, charge: 0, town: admin_district || '', out: true};
-      document.getElementById('postcode-clear').style.display='block';
-      const pcSafe = String(postcode).replace(/[^A-Z0-9 ]/gi,'');
-      info.innerHTML = '<div class="oa-box" id="oa-note"><b>We don\'t cover '+pcSafe+' yet.</b>You can still see your instant estimate and save your quote. It cannot be booked until we cover your area.</div>';
-      info.style.display = 'block';
-      startRoofLookup(latitude, longitude, false);
-      loadAddressList(postcode, latitude, longitude);
-      return;
-    }
-    const charge = cov.travel || 0;
-    postcodeInfo = {postcode, charge, town: admin_district || ''};
-    if(window.rsTrack) rsTrack('PostcodeChecked', {covered: true});
-    document.getElementById('postcode-clear').style.display='block';
-    info.textContent = postcode+(charge>0?' · +£'+charge+' mileage':' · no mileage charge');
-    info.style.display = 'block';
-    // Kick off the roof-area lookup immediately using the postcode centroid — by the time the
-    // customer reaches the price step (after property, features, and details), this has
-    // almost always already resolved, so the "final" price appears instantly instead of
-    // making them wait. If they go on to pick a specific address below, loadAddressList()
-    // re-runs this lookup with more precise coordinates, refining the result in place.
-    startRoofLookup(latitude, longitude, false);
-    loadAddressList(postcode, latitude, longitude);
+    // Thermal asks for a thermal-approved pilot (service=thermal), the same check thermal-quote.html makes.
+    await pcCoverage();
   }catch(err){
+    if(my !== pcSeq) return;
     console.error('Postcode lookup failed:', err);
     info.textContent = "Couldn't check that postcode right now, please try again in a moment.";
     info.style.display = 'block';
@@ -2443,6 +2698,7 @@ async function joinWaitlist(postcode, town){
   }catch(e){ if(btn) btn.disabled = false; formErr('book-step-1', "We couldn't save that just now. Please try again in a moment.", 'wait-email'); }
 }
 function clearPostcode(){
+  clearTimeout(postcodeTimer); postcodeTimer = null; postcodePending = null; pcReset();
   postcodeInfo = null;
   roofAreaInfo = null;
   roofAreaPromise = null;
@@ -2468,7 +2724,7 @@ async function loadAddressList(postcode, centroidLat, centroidLng){
     const list = await fetchAddressesForPostcode(postcode, centroidLat, centroidLng);
     // The postcode may have changed (or been cleared) while this was in flight — only apply
     // the result if it's still relevant to what's currently in the input.
-    if(!postcodeInfo || postcodeInfo.postcode !== postcode) return;
+    if(!pcGeo || pcGeo.postcode !== postcode) return;
     addressList = list;
     if(!list.length){
       wrap.style.display='none';
@@ -2478,7 +2734,7 @@ async function loadAddressList(postcode, centroidLat, centroidLng){
       + list.map(a=>`<option value="${a.id}">${a.label}</option>`).join('')
       + '<option value="__none__">Can\'t find it? That\'s fine, continue with postcode only</option>';
     note.textContent = '';
-    wrap.style.display = 'block';
+    if(postcodeInfo) wrap.style.display = 'block';
   }catch(err){
     console.error('Address lookup failed:', err);
     wrap.style.display='none';
@@ -2558,8 +2814,8 @@ function goStep(n){
   if(paying) return;   // the card is being processed: stay here until it finishes
   if(oaQuote()){ if(n === 6) return; if(n === 4) n = 5; }   // never booked; no details step (the save form asks instead)
   bstep = n;
-  if(n === 6 && window.rsTrack) rsTrack('InitiateCheckout', {value: window._rsLastTotal || 0, currency: 'GBP'});
-  for(let i=1;i<=6;i++){ const el=document.getElementById('book-step-'+i); if(el) el.style.display = (i===n?'block':'none'); }
+  if((n === 6 || n === 't6') && window.rsTrack && !window._rsCheckoutSent){ window._rsCheckoutSent = true; rsTrack('InitiateCheckout', {value: window._rsLastTotal || 0, currency: 'GBP'}); }
+  for(const i of [1,2,3,4,5,6,'t3','t5','t6']){ const el=document.getElementById('book-step-'+i); if(el) el.style.display = (i===n?'block':'none'); }
   renderProgress();
   const titles = {
     1:["What do you need?","Pick a service, then enter the postcode. We start working out your price straight away."],
@@ -2568,11 +2824,14 @@ function goStep(n){
     4:["Your details","We'll use these to confirm your booking and deliver your report."],
     5:["Your inspection price","Here's your full breakdown, ready to book whenever you are."],
     6:["Pick your date","Choose a slot and pay your £50 deposit to confirm."],
+    t3:["A few thermal questions","These help the pilot plan the evening and the thermographer read the images."],
+    t5:["Your price","Here's your full breakdown, ready to book whenever you are."],
+    t6:["Pay your £50 deposit","The deposit comes off your balance. The rest is one payment once the work is done, by a link we email you."],
   };
   if(oaQuote()) titles[5] = ["Your price","Your instant estimate for this roof. We don't cover your area yet, so it cannot be booked today."];
   document.getElementById('book-step-title').textContent = titles[n][0];
   document.getElementById('book-step-sub').textContent = titles[n][1];
-  const s3 = document.getElementById('step3-next'); if(s3) s3.textContent = oaQuote() ? 'Next: see your price →' : 'Next: your details →';
+  const s3 = document.getElementById('step3-next'); if(s3) s3.textContent = oaQuote() ? 'Next: see your price →' : quoteService === 'both' ? 'Next: thermal questions →' : 'Next: your details →';
   const s5b = document.getElementById('step5-back'); if(s5b) s5b.textContent = oaQuote() ? '← Change roof features' : '← Edit details';
   const s5i = document.getElementById('step5-intro'); if(s5i) s5i.textContent = oaQuote() ? 'Your instant estimate for this roof, without travel. We don\'t cover your area yet.' : 'Here\'s your full breakdown. Ready to book whenever you are.';
   if(n===3){
@@ -2600,11 +2859,14 @@ function goStep(n){
   }
   if(n===5){ renderPrice(); loadLaunch(document.getElementById('c-street') ? document.getElementById('c-street').value : ''); }
   if(n===6){ initBookingStep(); applyAnytime(); }
+  if(n==='t5') thLoadPrice();
+  if(n==='t6') thInitPay();
+  stepIntoView();
 }
 
 function nextFromStep(n){
   formErr('book-step-'+n, '');
-  if(n===1 && quoteService!=='report'){ formErr('book-step-1', 'Choose what you need first.', 'svc-grid'); return; }
+  if(n===1 && !quoteService){ const m = document.getElementById('svc-msg'); m.textContent = 'Choose what you need first.'; m.style.display = 'block'; return; }
   if(n===1 && document.getElementById('svc-repair') && document.getElementById('svc-repair').classList.contains('sel')){
     if(!REPAIR_TYPE){ formErr('book-step-1', 'Choose which repair check you need.', 'repair-block'); return; }
     if(REPAIR_TYPE === 'areas' && !/^[A-Z0-9-]{4,30}$/.test(repairRefVal())){ formErr('book-step-1', 'Add the reference from your earlier RoofScan report, for example RSU-261026JO.', 'repair-ref'); return; }
@@ -2613,10 +2875,11 @@ function nextFromStep(n){
     // Still checking the postcode: wait for it, then carry on (no red error while it runs).
     const b = document.getElementById('step1-next'), t = b ? b.textContent : '';
     if(b){ if(b.dataset.wait) return; b.dataset.wait = '1'; b.textContent = 'Checking your postcode…'; }
-    postcodePending.finally(()=>{ if(b){ delete b.dataset.wait; b.textContent = t; } if(bstep===1) nextFromStep(1); });
+    const tok = nextTok; postcodePending.finally(()=>{ if(b){ delete b.dataset.wait; b.textContent = t; } if(bstep===1 && tok===nextTok) nextFromStep(1); });
     return;
   }
   // Out of our area: the waiting list box already says so, so no second red message under it.
+  if(n===1 && !postcodeInfo && document.getElementById('oaBox')){ const w = document.getElementById('waitEmail'); if(w) w.focus({preventScroll:false}); return; }
   if(n===1 && !postcodeInfo && document.getElementById('oa-box')){ const w = document.getElementById('wait-email'); if(w) w.focus({preventScroll:false}); return; }
   if(n===1 && !postcodeInfo){ formErr('book-step-1', 'Enter a full postcode in our area, for example SW1A 1AA.', 'postcode-input'); return; }
   if(n===2 && !prop){ formErr('book-step-2', 'Pick the type of property so we can work out the roof size.', 'prop-grid'); return; }
@@ -2632,8 +2895,8 @@ function nextFromStep(n){
     const bad = checks.find(c => !c[1]);
     if(bad){ formErr('book-step-4', bad[2], bad[0]); return; }
   }
-  if(n===4) captureLead('details');
-  goStep(n+1);
+  if(n===4){ if(thermalOn()) thLead('details'); else captureLead('details'); }
+  goStep(stepAfter(n));
 }
 
 // Resolves which roof area to price from: the automated lookup if it came back trustworthy
@@ -2749,6 +3012,7 @@ function promoOpen(){
 }
 // Good to use on this booking right now? (Any time, free Storm Check Express, a running offer or a referral rule it out.)
 function promoBlock(expressOn, anyOn){
+  if (thermalOn()) return thPromoBlock();
   if (repairAreasOn()) return 'repair';
   if (partnerOn()) return 'partner';
   if (referralCode()) return 'referral';
@@ -2768,7 +3032,8 @@ const PROMO_BLOCK_MSG = {
   referral: 'Codes are for direct bookings, so they do not apply to bookings made through a referral.',
   anytime: 'Your code does not apply to Any time bookings. Pick Standard or Express to use it.',
   storm: 'Your code cannot be used with free Express from Storm Check. One offer per booking.',
-  offer: 'Another offer is already on this booking, and only one can be used.'
+  offer: 'Another offer is already on this booking, and only one can be used.',
+  bundle: "Booking both together already has its own saving, and only one offer can be used on a booking. Your code works on a roof report or a thermal leak scan booked on its own."
 };
 function promoShow(pOn, total, expressOn, anyOn, oa){
   const m = document.getElementById('promo-msg'), w = document.getElementById('promo-wrap'); if (!m || !w) return;
@@ -2787,6 +3052,7 @@ function promoOpenQuiet(){ const box = document.getElementById('promo-box'), l =
   if (i && !i.value && PROMO.code) i.value = PROMO.code; }
 // Asks the Worker about the code for the email on the booking. Asks again if the email changes.
 let promoReq = 0;
+function promoRender(){ if (thermalOn()) { if (bstep === 't5' || bstep === 't6') thShowPrice(); } else if (bstep === 5) renderPrice(); }
 function promoSync(){
   if (!PROMO.code) return;
   const em = String(contact && contact.email || '').trim().toLowerCase();
@@ -2796,13 +3062,13 @@ function promoSync(){
   const need = PROMO.state === 'pending' || pcMoved || ((PROMO.state === 'ok' || (PROMO.state === 'bad' && PROMO.reason === 'used')) && PROMO.email !== em);
   if (!need || PROMO.state === 'checking') return;
   const my = ++promoReq; PROMO.state = 'checking';
-  fetch(LM_API_BASE + '/promo-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, agentCode: referralCode() || undefined, surveyType: surveyType(), postcode: pc || undefined, repairCheck: REPAIR_TYPE || undefined, partnerCode: partnerOn() ? RS_PARTNER.code : undefined }) })
+  fetch(LM_API_BASE + '/promo-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, agentCode: referralCode() || undefined, surveyType: thermalOn() ? quoteService : surveyType(), postcode: pc || undefined, repairCheck: REPAIR_TYPE || undefined, partnerCode: partnerOn() ? RS_PARTNER.code : undefined }) })
     .then(r => { if (!r.ok) throw new Error('promo ' + r.status); return r.json(); })
     .then(d => { if (my !== promoReq) return;
       if (d && d.valid) { PROMO.state = 'ok'; PROMO.msg = ''; PROMO.reason = ''; }
       else { PROMO.state = 'bad'; PROMO.reason = (d && d.reason) || 'unknown'; PROMO.msg = (d && d.message) || ''; }
-      PROMO.email = em; PROMO.pc = pc; promoSave(); if (bstep === 5) renderPrice(); })
-    .catch(() => { if (my !== promoReq) return; PROMO.state = 'bad'; PROMO.reason = 'network'; PROMO.msg = "We couldn't check that code just now. Please try again in a moment."; PROMO.email = ''; if (bstep === 5) renderPrice(); });
+      PROMO.email = em; PROMO.pc = pc; promoSave(); promoRender(); })
+    .catch(() => { if (my !== promoReq) return; PROMO.state = 'bad'; PROMO.reason = 'network'; PROMO.msg = "We couldn't check that code just now. Please try again in a moment."; PROMO.email = ''; promoRender(); });
 }
 function applyPromoCode(){
   const i = document.getElementById('promo-code'), v = (i && i.value || '').trim();
@@ -2813,6 +3079,7 @@ function applyPromoCode(){
 function renderPromoOnly(){ const m = document.getElementById('promo-msg'); if (m) { m.textContent = PROMO.msg; m.className = 'promo-bad'; m.style.color = '#B3261E'; } if (bstep === 5) renderPrice(); }
 
 function renderPrice(){
+  if(thermalOn()) return;   // the thermal steps have their own price (thLoadPrice)
   // The lookup started back on step 1, so by now it's almost always already resolved. On the
   // rare chance it hasn't, show a short, purposeful "calculating" state rather than a wrong
   // number or a dead spinner, then re-render the instant it settles.
@@ -3106,14 +3373,13 @@ let slotsByDay = {};
 // "Any time" option: no slot to pick, the pilot chooses a time in the next 5 working days and the client is emailed it.
 const ANYTIME_DISCOUNT = 20;
 const SURVEY_TYPES = ['visual','thermal','both'];
-// Thermal leak scans are LIVE (13 Nov 2026): this shows the link to thermal-quote.html under the roof report quote.
+// Thermal leak scans are LIVE (13 Nov 2026): this shows the thermal link under the roof report quote.
 const THERMAL_LIVE = true;
-// Thermal leak scans have their own quote page (thermal-quote.html), so this page only books roof reports.
-// Once thermal is live, a link to that page shows where the survey tiles used to be.
+// The old survey tiles stay hidden: the service is chosen in step 1. A link here opens the thermal choice in this form (29 Dec 2026).
 document.addEventListener('DOMContentLoaded', function(){
   const g = document.querySelector('.sv-grid'); if(!g) return;
   g.style.display = 'none';
-  if(THERMAL_LIVE){ const a = document.createElement('div'); a.className = 'rs-th-link'; a.style.cssText = 'font-size:14px;margin:6px 0 12px;'; a.innerHTML = 'Thermal leak scans are now available. Flown after dark, they show patterns consistent with trapped moisture or heat loss, and work best on flat roofs. <a href="thermal-quote.html">Get a thermal quote</a> (book a roof report with it and save up to 10%).'; g.parentNode.insertBefore(a, g.nextSibling); }
+  if(THERMAL_LIVE){ const a = document.createElement('div'); a.className = 'rs-th-link'; a.style.cssText = 'font-size:14px;margin:6px 0 12px;'; a.innerHTML = 'Thermal leak scans are now available. Flown after dark, they show patterns consistent with trapped moisture or heat loss, and work best on flat roofs. <a href="thermal-quote.html" onclick="event.preventDefault();thFromReport();">Get a thermal quote</a> (book a roof report with it and save up to 10%).'; g.parentNode.insertBefore(a, g.nextSibling); }
 });
 function surveyType(){ return 'visual'; }
 function anytimeOn(){ const el = document.getElementById('anytime-opt'); return !!(el && el.checked); }
@@ -3299,7 +3565,12 @@ function selectSlot(iso, btn){
   updateEarly();
 }
 
-async function createDepositIntent(){
+let piAsked = null;   // one deposit for the whole form, whichever choice asks for it first
+function createDepositIntent(){
+  if(piClientSecret) return Promise.resolve();
+  return piAsked || (piAsked = askDepositIntent().finally(()=>{ piAsked = null; }));
+}
+async function askDepositIntent(){
   try{
     // termsBox: this page shows the Terms & Conditions box (the Worker only starts a deposit for pages that do).
     const res = await fetch(`${LM_API_BASE}/create-payment-intent`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({termsBox: true})});
@@ -3483,6 +3754,256 @@ async function payAndBook(slot){
     payBtn.textContent = 'Try the booking again →';
   }
 }
+
+// ── THERMAL IN THIS FORM (29 Dec 2026) ── Thermal leak scan and Report plus thermal, booked here instead of on thermal-quote.html.
+// The requests, their fields and the figures are the same as on that page (compared field by field in the tests); the Worker works out every price.
+// Partner codes, SCAN10 and STORM10, and the ad events work here as they do on a roof report (29 Dec 2026, chosen by Takhy Ndiaye Marrero).
+const TH = { price: null, pa: null, sent: '', src: '', total: null, max: null, leadId: null, chain: Promise.resolve(), req: 0, stripe: null, card: null, mounting: false };
+const thEl = id => document.getElementById(id);
+function thHeatNote(){ const v = thEl('th-heating').value; thEl('th-heat-note').style.display = v === 'No' || v === 'Not sure' ? 'block' : 'none'; }
+function thContact(){ checkContactFields(); return { name: contact.name.trim(), email: contact.email.trim(), phone: contact.phone.trim(), address: contact.address.trim() }; }
+// No thermal pilot reaches it: offer the roof report where that is covered, else the waiting list.
+function thNotHere(postcode, tw, roof){
+  const pcE = promoEsc(postcode);
+  const box = (body, extra) => '<div class="oa-box" id="oaBox"><b>Thermal scans are not available in your area yet.</b>' + body + (extra || '') + thWaitForm(postcode, tw) + '</div>';
+  if(roof && roof.covered) return box('We can do a roof report at ' + pcE + ': close-up drone photos of every part of the roof and a written report.',
+    '<div style="margin-top:12px;"><button type="button" class="btn" id="roofInstead" onclick="thRoofInstead()">Get a roof report quote</button></div><div style="margin-top:12px;">Or leave your email and we\'ll tell you when thermal scans reach you.</div>');
+  return box((roof ? 'We don\'t reach ' + pcE + ' yet for any of our services. ' : '') + 'We work across the UK and are adding pilots all the time. Leave your email and we\'ll tell you when we reach you.');
+}
+function thRoofInstead(){ pickService('report'); thEl('svc-report').focus({preventScroll:true}); }
+function thWaitForm(pc, tw){
+  const a = "'" + String(pc).replace(/[^A-Za-z0-9 ]/g, '') + "','" + String(tw).replace(/[^A-Za-z \-]/g, '') + "'";
+  return '<div class="oa-row"><input id="waitEmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" aria-label="Email for updates" placeholder="you@email.com" onkeydown="if(event.key===\'Enter\'){event.preventDefault();thJoinWait(' + a + ');}">'
+    + '<button type="button" class="btn" id="waitBtn" onclick="thJoinWait(' + a + ')">Notify me</button></div><div id="waitErr" role="alert" style="color:#9B2C2C;font-size:13.5px;margin-top:8px;"></div>'
+    + '<div class="rs-priv" style="font-size:12px;line-height:1.5;margin-top:8px;">We use your email to tell you when we cover your area. See our <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</div>';
+}
+async function thJoinWait(pc, tw){
+  const em = (thEl('waitEmail') ? thEl('waitEmail').value : '').trim(), b = thEl('waitBtn'), box = thEl('oaBox');
+  thEl('waitErr').textContent = '';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ thEl('waitErr').textContent = 'Check your email address, for example you@example.com.'; thEl('waitEmail').focus(); return; }
+  if(b.disabled) return; b.disabled = true;
+  const say = t => { if(thEl('oaBox') === box) thEl('waitErr').textContent = t; };
+  try{
+    const r = await fetch(LM_API_BASE + '/area-waitlist', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: em, postcode: pc, town: tw, service: quoteService === 'both' ? 'both' : 'thermal' }) });
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok){ b.disabled = false; say(d.error || 'Please check your email address.'); return; }
+    const row = box.querySelector('.oa-row'); if(row) row.outerHTML = '<div style="margin-top:10px;font-weight:600;">Thanks, you\'re on the list. We\'ll email you when it\'s available there.</div>';
+  }catch(e){ b.disabled = false; say("We couldn't save that just now. Please try again in a moment."); }
+}
+function thNext(n){
+  formErr('book-step-' + n, '');
+  if(n === 't3'){
+    if(!thEl('th-why').value){ formErr('book-step-t3', 'Choose the main reason for the scan.', 'th-why'); return; }
+    if(!thEl('th-heating').value){ formErr('book-step-t3', 'Let us know about the heating.', 'th-heating'); return; }
+  }
+  if(n === 't5' && !TH.price) return;   // the button is off until the price is in
+  goStep(stepAfter(n));
+}
+// The footprint to price from: the customer's own figure, else a trusted measurement that is normal for the property type,
+// else null (the Worker then uses the property type's typical area). measuredHigh: measured but not charged.
+function thPriceArea(){
+  if(manualAreaM2 != null) return { area: manualAreaM2, src: 'manual' };
+  const p = PT.find(x => x.id === prop), hi = p ? p.typicalRange[1] : 0;
+  const m = roofAreaInfo && roofAreaInfo.confidence === 'high' && typeof roofAreaInfo.areaM2 === 'number' ? roofAreaInfo.areaM2 : null;
+  if(m && m >= AREA_PLAUSIBLE_MIN && m <= AREA_PLAUSIBLE_MAX && (!p || m <= hi)) return { area: m, src: 'measured', got: m };
+  return { area: null, src: 'estimate', got: m, measuredHigh: m && (m > AREA_PLAUSIBLE_MAX || (p && m > hi)) ? Math.round(m) : 0 };
+}
+// Extensions are part of a measured or entered footprint, so they are only charged on an estimated one.
+function thExtras(pa){ return { chimneys: counts.chimneys, extensions: pa.src !== 'estimate' ? 0 : counts.extensions, dormers: counts.dormers, outbuildings: counts.outbuildings }; }
+function thNotes(){
+  return ['Reason: ' + thEl('th-why').value, 'Heating on 3h before: ' + thEl('th-heating').value, thEl('th-where').value.trim() ? 'Problem areas: ' + thEl('th-where').value.trim() : ''].filter(Boolean).join('. ');
+}
+// Saves the enquiry on its own thermal row (as before), one call after another so the price lands on the row the details made.
+function thLead(stage, total, breakdown){
+  const c = thContact(); if(!c.email || (stage === 'details' && TH.leadId)) return;
+  if(stage === 'details') rsLeadOnce('Quote details entered');
+  const job = { stage, propertyType: prop, town: postcodeInfo ? postcodeInfo.town : '', quoteTotal: total, contact: c, marketingOptOut: thEl('c-optout').checked, service: quoteService === 'both' ? 'both' : 'thermal',
+    breakdown: stage === 'quoted' && breakdown ? breakdown : undefined, reason: thEl('th-why').value || undefined };
+  TH.chain = TH.chain.then(() => fetch(LM_API_BASE + '/capture-lead', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign(job, { existingId: TH.leadId || undefined })) })
+    .then(r => r.json()).then(d => { if(d && d.quoteId) TH.leadId = d.quoteId; })).catch(() => {});
+}
+function thShowBig(){
+  const on = !!bigRoofM2, f = bigRoofFrom(bigRoofM2);
+  thEl('th-big').style.display = on ? 'block' : 'none'; thEl('th-total').style.display = on ? 'none' : ''; thEl('th-to-pay').style.display = on ? 'none' : '';
+  if(on) thEl('th-promo-wrap').style.display = 'none';
+  if(on) thEl('th-big-msg').innerHTML = 'Your roof is about <b>' + bigRoofM2.toLocaleString('en-GB') + ' m²</b> of footprint, bigger than we price online. ' + (f ? 'Roofs this size are usually <b>from ' + fmt(f) + '</b>' : 'Roofs over 3,000 m² are always quoted personally') + '. Send us the details and we will reply with a personal quote. This cannot be booked online.';
+}
+function thApplyExact(){
+  const v = Number(thEl('th-exact-fp').value);
+  if(!isFinite(v) || v < 25){ thBoxErr('th-exact-err', 'Enter the footprint of the house in square metres, at least 25.'); return; }
+  thBoxErr('th-exact-err', '');
+  if(v > 400){ bigRoofM2 = Math.round(v); manualAreaM2 = null; TH.req++; thShowBig(); return; }
+  bigRoofM2 = 0; manualAreaM2 = v; thLoadPrice();
+}
+async function thSendBig(){
+  const b = thEl('th-big-btn'); if(b.disabled) return; b.disabled = true; thBoxErr('th-big-err', '');
+  const c = thContact(), fail = t => { b.disabled = false; thBoxErr('th-big-err', t); };
+  try{
+    const r = await fetch(LM_API_BASE + '/big-roof-request', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: c.name, email: c.email, phone: c.phone, address: c.address,
+      footprint: bigRoofM2, pitch: pitchType, service: quoteService === 'both' ? 'both' : 'thermal', message: thEl('th-big-note').value.slice(0, 600), marketingOptOut: thEl('c-optout').checked }) });
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) return fail(d.error || 'That did not send. Please try again in a moment.');
+    thEl('th-big-ok').textContent = 'Thanks, your request is with us. We will email you a personal quote, usually within 2 working days.'; thEl('th-big-ok').style.display = 'block'; b.style.display = 'none';
+    rsLeadOnce('Personal quote request');
+  }catch(e){ fail('That did not send. Please try again in a moment.'); }
+}
+async function thLoadPrice(){
+  const my = ++TH.req, both = quoteService === 'both', line = thLine;
+  TH.price = null; TH.total = TH.max = null; TH.sent = ''; thEl('th-promo-wrap').style.display = 'none'; thEl('th-to-pay').disabled = true; thEl('th-to-pay').style.opacity = '.55';
+  thEl('th-amt').textContent = '…'; thEl('th-lines').innerHTML = line('Working out your price…', ''); thEl('th-est').textContent = ''; thEl('th-area-line').textContent = '';
+  thShowBig(); if(bigRoofM2){ thEl('th-exact').style.display = 'block'; return; }
+  thEl('th-next-both').style.display = both ? '' : 'none';
+  // The roof measurement runs in the background from step 1. Give it a few seconds to finish so the price uses it.
+  if(roofAreaPromise) await Promise.race([roofAreaPromise, new Promise(r => setTimeout(r, 4000))]);
+  if(my !== TH.req) return;
+  try{
+    const pa = thPriceArea(), c = thContact();
+    const r = await fetch(LM_API_BASE + '/thermal-price', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ postcode: postcodeInfo.postcode, street: c.address, roofAreaM2: pa.area, pitchType: pitchType, propertyType: prop, withRoof: both, addons: thExtras(pa), agentCode: referralCode() || undefined }) });
+    const p = await r.json(); if(!r.ok) throw new Error(p.error || r.status);
+    if(my !== TH.req) return;
+    TH.price = p; TH.pa = pa; TH.src = pa.src;
+    thEl('th-area-line').textContent = pa.src === 'manual' ? 'Priced from the footprint you entered, ' + p.area + ' m².' : pa.src === 'measured' ? 'Measured footprint about ' + p.area + ' m².' : 'Footprint estimated at about ' + p.area + ' m² from the property type (we could not measure it from the map).';
+    thEl('th-exact').style.display = pa.src === 'measured' ? 'none' : 'block';
+    thEl('th-exact-msg').textContent = pa.measuredHigh ? 'Our map measured ' + pa.measuredHigh + ' m², which is more than usual for this type of home (it often includes the houses next door), so we have priced a typical one for now. Enter the footprint of your house for a closer estimate.' : pa.src === 'manual' ? 'Change the footprint if you need to.' : 'Know the footprint of your house? Enter it for a closer estimate.';
+    thEl('th-to-pay').disabled = false; thEl('th-to-pay').style.opacity = '';
+    thShowPrice();
+  }catch(e){ if(my === TH.req) thEl('th-lines').innerHTML = line('We could not work out your price just now. Please try again in a moment.', ''); }
+}
+function thLine(l, v){ return '<div class="total-row"><span class="l">' + l + '</span><span class="v">' + v + '</span></div>'; }
+// Shows the price the Worker gave, less a code when one can be used. Called again when a code is accepted, refused or no longer applies.
+function thShowPrice(){
+    const p = TH.price, pa = TH.pa, both = quoteService === 'both', line = thLine; if(!p || bigRoofM2) return;
+    thPromoSync();
+    const L = p.launch && p.launch.off > 0 ? p.launch : null, code = promoSend(), off = code ? promoOffP(p.thermal) : 0;
+    let h = line('Thermal leak scan', fmt(p.thermal));
+    if(both){
+      h += line('Roof condition report' + (p.addons ? ' (incl. ' + fmt(p.addons) + ' extras)' : ''), fmt(p.roof)) + line('Bundle discount', '−' + fmt(p.bundle));
+      if(p.travel) h += line('Mileage (one visit, charged once)', fmt(p.travel));
+    } else if(p.travel) h += line('Mileage', fmt(p.travel));
+    if(L) h += line('Launch offer: ' + Number(L.pct || 20) + '% off (bookings made 27 to 30 Nov)', '−' + fmt(L.off));
+    if(off) h += line(promoEsc(code) + ' code: 10% off', '−' + fmt(off));
+    TH.total = (L ? L.totalAfter : p.total) - off;
+    // The most it can be: the code is worked out again on the highest scan price. Travel is never discounted.
+    const most = L && typeof L.maxAfter === 'number' ? L.maxAfter : (typeof p.max === 'number' ? p.max : TH.total + off);
+    TH.max = Math.max(TH.total, most - (off ? promoOffP(most - (p.travel || 0)) : 0));
+    thEl('th-amt').textContent = fmt(TH.total); thEl('th-lines').innerHTML = h;
+    thEl('th-est').innerHTML = estimateText(TH.total, TH.max) + '<div class="th-dep">£50 deposit today. The balance is your final price less the £50, paid after ' + (both ? 'both scans are done' : 'the scan') + ', by a link we email you.</div>';
+    if(bstep === 't6') thEl('th-pay-est').textContent = estimateText(TH.total, TH.max);
+    thPromoShow();
+    window._rsLastTotal = TH.total;
+    if(!window._rsPriceTracked && window.rsTrack){ window._rsPriceTracked = true; rsTrack('ViewContent', {value: TH.total, currency: 'GBP', content_name: both ? 'Report plus thermal price' : 'Thermal scan price'}); }
+    if(TH.sent === TH.total + '|' + TH.max) return; TH.sent = TH.total + '|' + TH.max;
+    let bd = null;
+    try{ bd = { page: 'thermal', service: both ? 'both' : 'thermal', pitch: pitchType, area: pa.area != null ? pa.area : p.area, areaSrc: pa.src, measuredHigh: pa.measuredHigh || 0,
+      lookup: pa.src === 'estimate' ? (pa.got ? 'low' : 'failed') : '', roof: both ? p.roof - (p.addons || 0) : 0, addons: both ? thExtras(pa) : {},
+      thermal: p.thermal, bundle: both ? (p.bundle || 0) : 0, express: false, anytime: false, launchOff: L ? L.off : 0,
+      travel: p.travel || 0, postcode: postcodeInfo.postcode || '', max: TH.max }; }catch(e){ bd = null; }
+    thLead('quoted', TH.total, bd);
+}
+// Discount codes on a thermal booking. The same PROMO state and Worker check as a roof report, with this step's own box.
+// Not with a partner's referral, a running offer, or Report plus thermal, which already has its own saving.
+function thPromoBlock(){ return referralCode() ? 'referral' : quoteService === 'both' ? 'bundle' : TH.price && TH.price.launch && TH.price.launch.off > 0 ? 'offer' : ''; }
+function thPromoSync(){ if(!thPromoBlock()) promoSync(); }
+function thPromoOpen(focus){
+  const l = thEl('th-promo-link'), i = thEl('th-promo-code');
+  thEl('th-promo-box').hidden = false; l.setAttribute('aria-expanded', 'true'); l.style.display = 'none';
+  if(PROMO.code && !i.value) i.value = PROMO.code;
+  if(focus) i.focus();
+}
+function thPromoShow(){
+  const m = thEl('th-promo-msg'), b = thPromoBlock(); let t = '', cls = '';
+  thEl('th-promo-wrap').style.display = '';
+  if(PROMO.code && PROMO.state) thPromoOpen();
+  if(PROMO.code && b){ t = PROMO_BLOCK_MSG[b]; cls = 'bad'; }
+  else if(PROMO.state === 'checking' || PROMO.state === 'pending') t = 'Checking your code…';
+  else if(PROMO.state === 'ok'){ t = '<b>10% off applied.</b> Your new estimated price is ' + fmt(TH.total) + '.'; cls = 'ok'; }
+  else if(PROMO.state === 'bad'){ t = promoEsc(PROMO.msg) || 'That code is not recognised. Check the spelling, for example SCAN10.'; cls = 'bad'; }
+  m.innerHTML = t; m.style.color = cls === 'bad' ? '#B3261E' : cls === 'ok' ? '#1E7A46' : '';
+}
+function thApplyPromo(){
+  const v = thEl('th-promo-code').value.trim();
+  if(promoCodeP(v)) promoSet(v);
+  else { PROMO.code = ''; PROMO.state = 'bad'; PROMO.reason = v ? 'unknown' : 'empty'; PROMO.msg = v ? 'That code is not recognised. Check the spelling, for example SCAN10.' : 'Type your code, for example SCAN10.'; promoSave(); }
+  thShowPrice();
+}
+// ── Deposit and booking ── One deposit for the whole form: a deposit started or paid on the roof report steps is reused here.
+async function thInitPay(){
+  thEl('th-pay-est').textContent = TH.total != null ? estimateText(TH.total, TH.max || TH.total) : '';
+  thMountCard(0);
+  await createDepositIntent();
+  if(!piClientSecret) thEl('th-card-errors').textContent = 'Could not start payment. Please refresh and try again.';
+}
+function thMountCard(tries){
+  if(TH.card || (TH.mounting && !tries)) return;
+  if(window.Stripe){
+    TH.stripe = stripeClient || Stripe(STRIPE_PK);
+    TH.card = TH.stripe.elements().create('card', {style:{base:{fontSize:'15px',fontFamily:'inherit'}}});
+    TH.card.mount('#th-card-element');
+    TH.card.on('change', e => { thEl('th-card-errors').textContent = e.error ? e.error.message : ''; });
+    return;
+  }
+  TH.mounting = true;
+  if(tries === 20){ const sc = document.createElement('script'); sc.src = 'https://js.stripe.com/v3/'; document.head.appendChild(sc); }
+  if(tries > 60){ TH.mounting = false; thEl('th-card-errors').textContent = 'The card form could not load. Please refresh the page, or call 07498 364197.'; return; }
+  setTimeout(() => thMountCard(tries + 1), 250);
+}
+function thBoxErr(id, msg){ const b = thEl(id); b.textContent = msg || ''; b.className = msg ? 'form-err' : ''; b.style.display = msg ? '' : 'none'; }
+async function thPay(){
+  if(paying) return;
+  const eOk = thEl('th-early-ok').checked, tOk = thEl('th-terms-ok').checked;
+  thBoxErr('th-early-err', eOk ? '' : 'Your scan is within 14 days of booking, so please tick the box to ask us to start in the cancellation period.');
+  thBoxErr('th-terms-err', tOk ? '' : 'Please tick the box to agree to the Terms & Conditions');
+  if(!eOk || !tOk){ const b = thEl(eOk ? 'th-terms-ok' : 'th-early-ok'); b.focus(); try{ b.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} return; }
+  const errs = thEl('th-card-errors'), btn = thEl('th-pay-btn');
+  if(!piClientSecret || !TH.card){ errs.textContent = 'Payment is not ready yet. Wait a moment and try again.'; return; }
+  paying = true; btn.disabled = true; btn.textContent = 'Processing…';
+  try{ await thPayAndBook(thContact(), errs, btn); } finally { paying = false; }
+}
+async function thPayAndBook(c, errs, btn){
+  const both = quoteService === 'both', again = t => { btn.disabled = false; btn.textContent = t; };
+  // If the card was already charged and only the booking step failed, a retry only re-sends the booking (never charges twice).
+  if(!depositPaid){
+    const res = await TH.stripe.confirmCardPayment(piClientSecret, { payment_method: { card: TH.card, billing_details: { name: c.name, email: c.email } } });
+    if(res.error){ errs.textContent = res.error.message; again('Pay £50 deposit & book →'); return; }
+    depositPaid = true;
+  }
+  try{
+    const pa = thPriceArea();
+    const r = await fetch(LM_API_BASE + '/confirm-booking', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      paymentIntentId: piId, flexible: true, surveyType: both ? 'both' : 'thermal', propertyType: prop, addons: both ? thExtras(pa) : {},
+      postcode: postcodeInfo.postcode, roofAreaM2: pa.area, pitchType: pitchType, offerSource: OFFER_SRC.src || undefined, offerCode: OFFER_SRC.src ? OFFER_SRC.code : undefined, agentCode: referralCode() || undefined, promoCode: promoSend() || undefined, contact: c, thermalNotes: thNotes(), areaFlagged: false,
+      termsAccepted: thEl('th-terms-ok').checked, earlyStart: thEl('th-early-ok').checked }) });
+    const d = await r.json(); if(!r.ok){ const be = new Error(d.error || 'booking failed'); be.termsRequired = !!d.termsRequired; be.promoRefused = !!d.promoRefused; be.promoReason = d.promoReason || ''; throw be; }
+    // Purchase: only after the deposit is taken and the Worker has confirmed the booking. Once per visit, no personal details.
+    if(window.rsTrack && depositPaid && !window._rsPurchaseSent){
+      window._rsPurchaseSent = true;
+      rsTrack('Purchase', {value: [d.quoteTotal, d.estimate, TH.total].find(v => typeof v === 'number' && v > 0) || 0, currency: 'GBP', content_name: both ? 'Report plus thermal booked, deposit paid' : 'Thermal scan booked, deposit paid'});
+    }
+    const dl = d.deadline ? new Date(d.deadline + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }) : 'the next 5 working days';
+    thEl('th-pay').style.display = 'none'; thEl('th-done').style.display = 'block';
+    document.getElementById('progress-row').parentElement.style.display = 'none';
+    document.getElementById('book-step-title').textContent = 'Booking confirmed';
+    document.getElementById('book-step-sub').textContent = "Thanks, here's what happens next.";
+    thEl('th-done-text').textContent = 'Booked. Our thermal pilot will fly on an evening by ' + dl + ', after dark, and we will email you the exact date and time at least 24 hours before.'
+      + (both ? ' Your roof condition report is booked too: one visit, with the daylight photos taken first and the thermal scan once it is dark. You will get two reports.' : '')
+      + (typeof d.estimate === 'number' && typeof d.maxPrice === 'number' ? ' ' + estimateText(d.estimate, d.maxPrice) : '')
+      + (d.launchRefused ? ' The launch offer was not applied because this home has already used it.' : '')
+      + (d.promoApplied && typeof d.discount === 'number' ? ' Your ' + d.promoApplied + ' code took ' + fmt(d.discount) + ' off.' : d.promoRefused ? ' Your code was not applied because it has already been used with this email address' + (typeof d.estimate === 'number' ? ', so your estimated price is ' + fmt(d.estimate) : '') + '.' : '');
+    try{ if(d.promoApplied) sessionStorage.removeItem('rs_promo'); }catch(x){}
+  }catch(e){
+    // The Worker refused the code before booking anything: say why, take it off the price, and let them book on the same deposit.
+    if(e && e.promoRefused){
+      PROMO.state = 'bad'; PROMO.reason = e.promoReason; PROMO.msg = e.message; promoSave(); thShowPrice();
+      errs.textContent = e.message + ' Your deposit is paid and safe. Press the button to book at the price shown without the code (you will not be charged again).';
+      again('Book without the code →'); return;
+    }
+    if(e && e.termsRequired){ thBoxErr('th-terms-err', 'Please tick the box to agree to the Terms & Conditions, then press the button again (you will not be charged again).'); again('Try the booking again →'); return; }
+    errs.textContent = 'Your deposit was paid, but the booking did not go through. Press the button to try again (you will not be charged again). If it keeps failing, email info@roofscanuk.co.uk with your payment reference: ' + piId;
+    again('Try the booking again →'); thEl('th-pay-back').style.display = 'none';
+  }
+}
+// From the roof report price: "Get a thermal quote" opens the thermal choice in this form, with everything already typed kept.
+function thFromReport(){ goStep(1); pickService('thermal'); thEl('svc-thermal').focus({preventScroll:true}); }
 
 // ============ CLIENT LOGIN MODAL ============
 var LM_API_BASE = 'https://roofscan-api.tiny-voice-ac40.workers.dev';

@@ -151,6 +151,11 @@ a{color:#1E4080;}
     <p class="sub" id="areaLine"></p>
     <div class="launch-banner hidden" id="launchBanner" style="background:#FFF4D6;border:1px solid #F2B640;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:10px;"></div>
     <div id="priceBox">Working out your price…</div>
+    <div id="promoWrap" class="hidden" style="margin-top:10px;font-size:13px;line-height:1.6;">
+      <button type="button" id="promoLink" style="background:none;border:0;padding:4px 0;font:inherit;color:#1E4080;text-decoration:underline;cursor:pointer;" aria-expanded="false" aria-controls="promoBox" onclick="promoOpen(true)">Have a code?</button>
+      <div id="promoBox" class="hidden" style="margin-top:6px;"><div style="display:flex;gap:8px;"><input id="promoCode" type="text" aria-label="Discount code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="e.g. SCAN10" style="flex:1;min-width:0;text-transform:uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyPromo();}"><button type="button" class="btn" style="flex:none;" onclick="applyPromo()">Apply</button></div></div>
+      <div id="promoMsg" role="status" aria-live="polite" style="margin-top:6px;"></div>
+    </div>
     <div id="exactWrap" class="hidden" style="margin-top:10px;">
       <div class="sub" id="exactMsg" style="margin:0 0 6px;"></div>
       <label for="exactFp">Footprint of the house (m²)</label>
@@ -172,6 +177,7 @@ a{color:#1E4080;}
         <li>A qualified thermographer reviews the images. Your report shows each pattern found, what it is consistent with, and what to check next.</li>
       </ul>
     </div>
+    <div class="agent-disc note" style="display:none;margin-bottom:12px;background:#F8F6F0;border-color:#E8E4D8;"></div>
     <div class="err" id="err5"></div>
     <div class="row"><button class="btn ghost" onclick="go(4)">Back</button><button class="btn" id="toPay" onclick="next(5)">Book with a £50 deposit</button></div>
   </div>
@@ -182,6 +188,7 @@ a{color:#1E4080;}
       <h2>Pay your £50 deposit</h2>
       <p class="sub">The deposit comes off your balance. The rest is one payment once the work is done, by a link we email you.</p>
       <div class="info" id="payEst"></div>
+      <div class="agent-disc note" style="display:none;margin-bottom:12px;background:#F8F6F0;border-color:#E8E4D8;"></div>
       <div id="card-element"></div>
       <div class="err" id="card-errors"></div>
       <div class="info">By booking you agree to our <a href="terms.html" target="_blank">terms</a>, including section 7a on thermal scans. If we move the evening because of weather there is no charge. You can change your date or cancel at no charge until 6pm (UK time) the evening before your flight, and home bookings have a 14 day right to cancel (see section 5).</div>
@@ -253,13 +260,14 @@ function money(n){ return '£' + Number(n || 0).toLocaleString('en-GB'); }
 var OFFER_SRC = (function(){
   var src = '', code = '';
   try { var u = new URLSearchParams(location.search), o = (u.get('offer') || '').trim(), c = (u.get('code') || '').trim();
-    if (o) { src = 'link'; code = o; } else if (c) { src = 'link'; code = c; }
+    if (o) { src = 'link'; code = o; } else if (c && !promoCodeP(c)) { src = 'link'; code = c; }
     if (src) { sessionStorage.setItem('rs_offer_src', src); sessionStorage.setItem('rs_offer_code', code); }
     else { src = sessionStorage.getItem('rs_offer_src') || ''; code = sessionStorage.getItem('rs_offer_code') || ''; } } catch(e) {}
   return { src: src, code: code, status: null };
 })();
 function offerApi(){ return typeof LM_API_BASE !== 'undefined' ? LM_API_BASE : API; }
 function offerReferred(){ try { return typeof referralCode === 'function' ? !!referralCode() : false; } catch(e) { return false; } }
+function offerNote(){ return $('withRoof').checked ? PROMO_BLOCK_MSG.bundle : 'Code noted. You will see it taken off on your price.'; }
 function renderOfferApplied(){
   var el = document.getElementById('offer-applied'); if(!el) return;
   var st = OFFER_SRC.status;
@@ -278,6 +286,7 @@ function checkOfferSource(){
 function applyOfferCode(){
   var inp = document.getElementById('offer-code'), msg = document.getElementById('offer-code-msg'), v = (inp && inp.value || '').trim();
   if (!v) { msg.textContent = 'Type the code, for example BLACKFRIDAY.'; return; }
+  if (promoCodeP(v)) { promoSet(v); msg.textContent = offerNote(); showPrice(); return; }
   msg.textContent = 'Checking…';
   fetch(offerApi() + '/launch-offer?code=' + encodeURIComponent(v)).then(function(r){ if (!r.ok) throw new Error('offer ' + r.status); return r.json(); }).then(function(d){
     var c = d && d.code;
@@ -290,6 +299,84 @@ function applyOfferCode(){
   }).catch(function(){ msg.textContent = "We couldn't check that code just now. Please try again in a moment."; });
 }
 document.addEventListener('DOMContentLoaded', checkOfferSource);
+// ── Partner codes, discount codes and ad events (29 Dec 2026) ── The same rules, words and saved values as the quote form on index.html.
+// Partner link: ?agent=CODE is remembered, checked with the Worker, shown before paying and sent with the booking so the partner is credited.
+var referralAgentCode = '';
+function referralCode(){ return referralAgentCode; }
+async function initReferral(){
+  var code = '';
+  try { code = (new URLSearchParams(location.search).get('agent') || '').trim(); } catch(e) {}
+  try { if(code) localStorage.setItem('rs_agent_code', code); else code = localStorage.getItem('rs_agent_code') || ''; } catch(e) {}
+  if(!code) return;
+  try {
+    var r = await fetch(API + '/validate-agent?code=' + encodeURIComponent(code)), d = await r.json();
+    if(!d.valid){ try { localStorage.removeItem('rs_agent_code'); } catch(e) {} return; }
+    referralAgentCode = code;
+    var who = esc(d.agency || 'The agency that referred you');
+    document.querySelectorAll('.agent-disc').forEach(function(el){ el.innerHTML = '<b>' + who + '</b> referred you to RoofScan UK and receives a referral fee from us if you book. This report is optional, and the price is the same whether or not you book through them.'; el.style.display = 'block'; });
+    renderOfferApplied(); showPrice();
+  } catch(e) {}
+}
+// Lead goes to Google and Meta once per page visit, the first time contact details are handed over. Never a name, email or postcode.
+var rsLeadSent = false;
+function rsLeadOnce(what){ if(rsLeadSent || !window.rsTrack) return; rsLeadSent = true; rsTrack('Lead', { content_name: what }); }
+// SCAN10 and STORM10: 10% off the scan, rounded up to the pound, never off travel. The Worker checks the code and works the price out again.
+function promoCodeP(c){ var k = String(c == null ? '' : c).trim().toUpperCase().replace(/\s+/g, ''); return k === 'SCAN10' || k === 'SCAN' ? 'SCAN10' : k === 'STORM10' ? 'STORM10' : ''; }
+function promoOffP(amount){ var pence = Math.round(Math.max(0, Number(amount) || 0) * 100); return pence ? Math.ceil(pence * 10 / 10000 - 1e-9) : 0; }
+var PROMO_BLOCK_MSG = {
+  referral: 'Codes are for direct bookings, so they do not apply to bookings made through a referral.',
+  offer: 'Another offer is already on this booking, and only one can be used.',
+  bundle: "Booking both together already has its own saving, and only one offer can be used on a booking. Your code works on a roof report or a thermal leak scan booked on its own."
+};
+var PROMO = (function(){
+  var p = { code: '', state: '', msg: '', reason: '', email: '', pc: '' };
+  try { var u = promoCodeP(new URLSearchParams(location.search).get('code')), sv = JSON.parse(sessionStorage.getItem('rs_promo') || 'null');
+    if(u){ p.code = u; p.state = 'pending'; }
+    else if(sv && promoCodeP(sv.code)){ p.code = promoCodeP(sv.code); p.state = 'pending'; if(sv.state === 'bad'){ p.state = 'bad'; p.msg = String(sv.msg || ''); p.reason = String(sv.reason || ''); p.email = String(sv.email || ''); } } } catch(e) {}
+  return p;
+})();
+var promoReq = 0;
+function promoSave(){ try { sessionStorage.setItem('rs_promo', JSON.stringify({ code: PROMO.code, state: PROMO.state, msg: PROMO.msg, reason: PROMO.reason, email: PROMO.email })); } catch(e) {} }
+function promoSet(v){ PROMO.code = promoCodeP(v); PROMO.state = 'pending'; PROMO.msg = PROMO.reason = PROMO.email = PROMO.pc = ''; promoSave(); }
+// Not with a partner's referral, a running offer, or Report plus thermal, which already has its own saving.
+function promoBlock(){ return referralCode() ? 'referral' : $('withRoof').checked ? 'bundle' : st.price && st.price.launch && st.price.launch.off > 0 ? 'offer' : ''; }
+function promoSend(){ return PROMO.state === 'ok' && !promoBlock() ? PROMO.code : ''; }
+// Asks the Worker about the code for the email on the booking, and again if the email changes (or, for STORM10, the postcode).
+function promoSync(){
+  if(!PROMO.code || promoBlock()) return;
+  var em = $('email').value.trim().toLowerCase(), pc = st.postcode || '';
+  var moved = PROMO.code === 'STORM10' && (PROMO.state === 'ok' || (PROMO.state === 'bad' && /^storm(area|where)$/.test(PROMO.reason))) && PROMO.pc !== pc;
+  var need = PROMO.state === 'pending' || moved || ((PROMO.state === 'ok' || (PROMO.state === 'bad' && PROMO.reason === 'used')) && PROMO.email !== em);
+  if(!need) return;
+  var my = ++promoReq; PROMO.state = 'checking';
+  fetch(API + '/promo-code', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ code: PROMO.code, email: em, surveyType: 'thermal', postcode: pc || undefined }) })
+    .then(function(r){ if(!r.ok) throw new Error('promo ' + r.status); return r.json(); })
+    .then(function(d){ if(my !== promoReq) return;
+      if(d && d.valid){ PROMO.state = 'ok'; PROMO.msg = PROMO.reason = ''; } else { PROMO.state = 'bad'; PROMO.reason = (d && d.reason) || 'unknown'; PROMO.msg = (d && d.message) || ''; }
+      PROMO.email = em; PROMO.pc = pc; promoSave(); showPrice(); })
+    .catch(function(){ if(my !== promoReq) return; PROMO.state = 'bad'; PROMO.reason = 'network'; PROMO.msg = "We couldn't check that code just now. Please try again in a moment."; PROMO.email = ''; showPrice(); });
+}
+function promoOpen(focus){
+  $('promoBox').classList.remove('hidden'); $('promoLink').setAttribute('aria-expanded', 'true'); $('promoLink').classList.add('hidden');
+  if(PROMO.code && !$('promoCode').value) $('promoCode').value = PROMO.code;
+  if(focus) $('promoCode').focus();
+}
+function promoShow(){
+  var m = $('promoMsg'), b = promoBlock(), t = '', cls = '';
+  $('promoWrap').classList.remove('hidden');
+  if(PROMO.code && PROMO.state) promoOpen();
+  if(PROMO.code && b){ t = PROMO_BLOCK_MSG[b]; cls = 'bad'; }
+  else if(PROMO.state === 'checking' || PROMO.state === 'pending') t = 'Checking your code…';
+  else if(PROMO.state === 'ok'){ t = '<b>10% off applied.</b> Your new estimated price is ' + money(st.shownTotal) + '.'; cls = 'ok'; }
+  else if(PROMO.state === 'bad'){ t = esc(PROMO.msg) || 'That code is not recognised. Check the spelling, for example SCAN10.'; cls = 'bad'; }
+  m.innerHTML = t; m.style.color = cls === 'bad' ? '#B3261E' : cls === 'ok' ? '#1E7A46' : '';
+}
+function applyPromo(){
+  var v = $('promoCode').value.trim();
+  if(promoCodeP(v)) promoSet(v);
+  else { PROMO.code = ''; PROMO.state = 'bad'; PROMO.reason = v ? 'unknown' : 'empty'; PROMO.msg = v ? 'That code is not recognised. Check the spelling, for example SCAN10.' : 'Type your code, for example SCAN10.'; promoSave(); }
+  showPrice();
+}
 function init(){
   $('propChoices').innerHTML = PT.map(function(p){ return '<button type="button" class="choice" data-v="' + p.id + '" onclick="pick(\'prop\',this)"><b>' + p.label + '</b><small>' + p.desc + '</small></button>'; }).join('');
   $('pitchChoices').innerHTML = PITCH.map(function(p){ return '<button type="button" class="choice' + (p.id === st.pitch ? ' on' : '') + '" data-v="' + p.id + '" onclick="pick(\'pitch\',this)"><span style="display:block;line-height:0;margin-bottom:4px;">' + (PITCH_ICON[p.id] || '') + '</span><b>' + p.label + '</b><small>' + p.desc + '</small></button>'; }).join('');
@@ -305,6 +392,7 @@ function pickSvc(s){
   ['thermal','both'].forEach(function(k){ var b = $('svc-' + k); if(b){ b.classList.toggle('on', k === s); b.setAttribute('aria-checked', k === s ? 'true' : 'false'); } });
   $('withRoof').checked = (s === 'both');
   $('addonWrap').classList.toggle('hidden', s !== 'both');
+  if (promoCodeP($('offer-code').value) && $('offer-code-msg').textContent) $('offer-code-msg').textContent = offerNote();
 }
 function roofLink(pc){ return 'index.html?service=report' + (pc ? '&pc=' + encodeURIComponent(pc) : '') + '#book'; }
 function go(n){
@@ -312,6 +400,7 @@ function go(n){
   document.querySelectorAll('.step').forEach(function(el){ el.classList.toggle('hidden', Number(el.dataset.step) !== n); });
   document.querySelectorAll('#steps span').forEach(function(el, i){ el.classList.toggle('on', i < n); });
   if(n === 5) loadPrice();
+  if(n === 6 && window.rsTrack && !window._rsCheckoutSent){ window._rsCheckoutSent = true; rsTrack('InitiateCheckout', { value: st.shownTotal || 0, currency: 'GBP' }); }
   if(n === 6){ initPay(); if($('payEst')) $('payEst').textContent = st.shownTotal != null ? estimateText(st.shownTotal, st.maxTotal || st.shownTotal) : ''; }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -338,7 +427,7 @@ function applyExact(){
   st.big = 0; st.manual = v; loadPrice();
 }
 function showBig(){
-  $('bigWrap').classList.toggle('hidden', !st.big); $('priceBox').classList.toggle('hidden', !!st.big); $('toPay').classList.toggle('hidden', !!st.big);
+  $('promoWrap').classList.add('hidden'); $('bigWrap').classList.toggle('hidden', !st.big); $('priceBox').classList.toggle('hidden', !!st.big); $('toPay').classList.toggle('hidden', !!st.big);
   if(!st.big) return;
   var f = bigFrom(st.big);
   $('bigMsg').innerHTML = 'Your roof is about <b>' + st.big.toLocaleString('en-GB') + ' m²</b> of footprint, bigger than we price online. ' + (f ? 'Roofs this size are usually <b>from ' + money(f) + '</b>' : 'Roofs over 3,000 m² are always quoted personally') + '. Send us the details and we will reply with a personal quote. This cannot be booked online.';
@@ -351,6 +440,7 @@ async function sendBig(){
     var d = await r.json().catch(function(){ return {}; });
     if(!r.ok){ b.disabled = false; return err(5, d.error || 'That did not send. Please try again in a moment.'); }
     $('bigOk').textContent = 'Thanks, your request is with us. We will email you a personal quote, usually within 2 working days.'; $('bigOk').classList.remove('hidden'); b.classList.add('hidden');
+    rsLeadOnce('Personal quote request');
   } catch(e){ b.disabled = false; err(5, 'That did not send. Please try again in a moment.'); }
 }
 function onBundle(){ pickSvc($('withRoof').checked ? 'both' : 'thermal'); }
@@ -385,6 +475,7 @@ async function checkPostcode(raw){
       else $('pcInfo').innerHTML = box('Thermal scans are not available in your area yet.', (roof ? 'We don\'t reach ' + pcE + ' yet for any of our services. ' : '') + 'We work across the UK and are adding pilots all the time. Leave your email and we\'ll tell you when we reach you.');
       return;
     }
+    if(window.rsTrack && window._rsPcSent !== res.postcode){ window._rsPcSent = res.postcode; rsTrack('PostcodeChecked', { covered: true }); }
     st.postcode = res.postcode; st.lat = res.latitude; st.lng = res.longitude; town = res.admin_district || ''; $('roofOnly').href = roofLink(res.postcode);
     $('pcInfo').textContent = res.postcode + (cov.travel > 0 ? ' · +£' + cov.travel + ' mileage' : ' · no mileage charge');
     measure(res.latitude, res.longitude);
@@ -474,6 +565,7 @@ function captureLead(stage, total, breakdown){
   var contact = { name: $('name').value.trim(), email: $('email').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim() };
   if(!contact.email) return;
   if(stage === 'details' && leadId) return;
+  if(stage === 'details') rsLeadOnce('Quote details entered');
   // Calls run one after another, so the "quoted" update always lands on the row the "details" call created.
   leadChain = leadChain.then(function(){
     return fetch(API + '/capture-lead', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ stage: stage, propertyType: st.prop, town: town, quoteTotal: total,
@@ -488,7 +580,7 @@ function thermalNotes(){
   return ['Reason: ' + $('why').value, 'Heating on 3h before: ' + $('heating').value, $('where').value.trim() ? 'Problem areas: ' + $('where').value.trim() : ''].filter(Boolean).join('. ');
 }
 async function loadPrice(){
-  st.price = null; $('toPay').disabled = true; $('priceBox').textContent = 'Working out your price…';
+  st.price = null; st.leadSent = ''; $('toPay').disabled = true; $('priceBox').textContent = 'Working out your price…';
   showBig(); if(st.big) return;
   var withRoof = $('withRoof').checked;
   $('nextBoth').classList.toggle('hidden', !withRoof);
@@ -496,13 +588,20 @@ async function loadPrice(){
   if(measuring) await Promise.race([measuring, new Promise(function(r){ setTimeout(r, 4000); })]);
   try {
     var pa = priceArea();
-    var r = await fetch(API + '/thermal-price', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ postcode: st.postcode, street: $('address').value.trim(), roofAreaM2: pa.area, pitchType: st.pitch, propertyType: st.prop, withRoof: withRoof, addons: extrasToSend(pa) }) });
+    var r = await fetch(API + '/thermal-price', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ postcode: st.postcode, street: $('address').value.trim(), roofAreaM2: pa.area, pitchType: st.pitch, propertyType: st.prop, withRoof: withRoof, addons: extrasToSend(pa), agentCode: referralCode() || undefined }) });
     var p = await r.json(); if(!r.ok) throw new Error(p.error || r.status);
-    st.price = p; st.priceSrc = pa.src;
+    st.price = p; st.pa = pa; st.priceSrc = pa.src;
     $('areaLine').textContent = pa.src === 'manual' ? 'Priced from the footprint you entered, ' + p.area + ' m².' : pa.src === 'measured' ? 'Measured footprint about ' + p.area + ' m².' : 'Footprint estimated at about ' + p.area + ' m² from the property type (we could not measure it from the map).';
     $('exactWrap').classList.toggle('hidden', pa.src === 'measured');
     $('exactMsg').textContent = pa.measuredHigh ? 'Our map measured ' + pa.measuredHigh + ' m², which is more than usual for this type of home (it often includes the houses next door), so we have priced a typical one for now. Enter the footprint of your house for a closer estimate.' : pa.src === 'manual' ? 'Change the footprint if you need to.' : 'Know the footprint of your house? Enter it for a closer estimate.';
-    var L = p.launch && p.launch.off > 0 ? p.launch : null;
+    showPrice(true); $('toPay').disabled = false;
+  } catch(e){ $('priceBox').textContent = 'We could not work out your price just now. Please try again in a moment.'; }
+}
+// Shows the price the Worker gave, less a code when one can be used. Called again when a code is accepted, refused or no longer applies.
+function showPrice(fresh){
+    var p = st.price, pa = st.pa, withRoof = $('withRoof').checked; if(!p || st.big || (st.step < 5 && fresh !== true)) return;
+    promoSync();
+    var L = p.launch && p.launch.off > 0 ? p.launch : null, code = promoSend(), off = code ? promoOffP(p.thermal) : 0;
     $('launchBanner').classList.toggle('hidden', !L || !!(OFFER_SRC.src && OFFER_SRC.status && OFFER_SRC.status.code && OFFER_SRC.status.code.open)); renderOfferApplied();
     if(L) $('launchBanner').innerHTML = '<b>Launch offer: ' + Number(L.pct || 20) + '% off</b> home bookings made from 27 to 30 November 2026. Taken off automatically, one per household.';
     var h = '';
@@ -516,13 +615,19 @@ async function loadPrice(){
       if(p.travel) h += '<div class="price-line"><span>Mileage</span><span>' + money(p.travel) + '</span></div>';
     }
     if(L) h += '<div class="price-line disc"><span>Launch offer: ' + Number(L.pct || 20) + '% off (bookings made 27 to 30 Nov)</span><span>−' + money(L.off) + '</span></div>';
-    var shownTotal = L ? L.totalAfter : p.total; st.shownTotal = shownTotal;
-    var maxTotal = L && typeof L.maxAfter === 'number' ? L.maxAfter : (typeof p.max === 'number' ? p.max : shownTotal);
+    if(off) h += '<div class="price-line disc"><span>' + esc(code) + ' code: 10% off</span><span>−' + money(off) + '</span></div>';
+    var shownTotal = (L ? L.totalAfter : p.total) - off; st.shownTotal = shownTotal;
+    var maxTotal = L && typeof L.maxAfter === 'number' ? L.maxAfter : (typeof p.max === 'number' ? p.max : shownTotal + off);
+    // The most it can be: the code is worked out again on the highest scan price. Travel is never discounted.
+    if(off) maxTotal -= promoOffP(maxTotal - (p.travel || 0));
     st.maxTotal = Math.max(shownTotal, maxTotal);
     h += '<div class="price-line total"><span>Estimated price</span><span>' + money(shownTotal) + '</span></div>';
     h += '<div class="info" id="estNote">' + estimateText(shownTotal, st.maxTotal) + '</div>';
     h += '<div class="info">£50 deposit today. The balance is your final price less the £50, paid after ' + (withRoof ? 'both scans are done' : 'the scan') + ', by a link we email you.</div>';
-    $('priceBox').innerHTML = h; $('toPay').disabled = false;
+    $('priceBox').innerHTML = h; if(st.step === 6) $('payEst').textContent = estimateText(shownTotal, st.maxTotal);
+    promoShow();
+    if(!window._rsPriceTracked && window.rsTrack){ window._rsPriceTracked = true; rsTrack('ViewContent', { value: shownTotal, currency: 'GBP', content_name: withRoof ? 'Report plus thermal price' : 'Thermal scan price' }); }
+    if(st.leadSent === shownTotal + '|' + st.maxTotal) return; st.leadSent = shownTotal + '|' + st.maxTotal;
     // 24 Nov 2026: the same figures, line by line, so the Worker can save a Quote Breakdown with the quote (text only).
     var bd = null;
     try { bd = { page: 'thermal', service: withRoof ? 'both' : 'thermal', pitch: st.pitch, area: pa.area != null ? pa.area : p.area, areaSrc: pa.src, measuredHigh: pa.measuredHigh || 0,
@@ -530,7 +635,6 @@ async function loadPrice(){
       thermal: p.thermal, bundle: withRoof ? (p.bundle || 0) : 0, express: false, anytime: false, launchOff: L ? L.off : 0,
       travel: p.travel || 0, postcode: st.postcode || '', max: st.maxTotal }; } catch(e) { bd = null; }
     captureLead('quoted', shownTotal, bd);
-  } catch(e){ $('priceBox').textContent = 'We could not work out your price just now. Please try again in a moment.'; }
 }
 
 // ── Deposit and booking ──
@@ -575,21 +679,34 @@ async function pay(){
     var withRoof = $('withRoof').checked;
     var r = await fetch(API + '/confirm-booking', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
       paymentIntentId: piId, flexible: true, surveyType: withRoof ? 'both' : 'thermal', propertyType: st.prop, addons: withRoof ? extrasToSend(priceArea()) : {},
-      postcode: st.postcode, roofAreaM2: priceArea().area, pitchType: st.pitch, offerSource: OFFER_SRC.src || undefined, offerCode: OFFER_SRC.src ? OFFER_SRC.code : undefined, contact: contact, thermalNotes: thermalNotes(), areaFlagged: false, termsAccepted: $('termsOk').checked, earlyStart: $('earlyOk').checked }) });
-    var d = await r.json(); if(!r.ok){ var be = new Error(d.error || 'booking failed'); be.termsRequired = !!d.termsRequired; throw be; }
+      postcode: st.postcode, roofAreaM2: priceArea().area, pitchType: st.pitch, offerSource: OFFER_SRC.src || undefined, offerCode: OFFER_SRC.src ? OFFER_SRC.code : undefined, agentCode: referralCode() || undefined, promoCode: promoSend() || undefined, contact: contact, thermalNotes: thermalNotes(), areaFlagged: false, termsAccepted: $('termsOk').checked, earlyStart: $('earlyOk').checked }) });
+    var d = await r.json(); if(!r.ok){ var be = new Error(d.error || 'booking failed'); be.termsRequired = !!d.termsRequired; be.promoRefused = !!d.promoRefused; be.promoReason = d.promoReason || ''; throw be; }
+    // Purchase: only after the deposit is taken and the Worker has confirmed the booking. Once per visit, no personal details.
+    if(window.rsTrack && paid && !window._rsPurchaseSent){
+      window._rsPurchaseSent = true;
+      rsTrack('Purchase', { value: [d.quoteTotal, d.estimate, st.shownTotal].filter(function(v){ return typeof v === 'number' && v > 0; })[0] || 0, currency: 'GBP', content_name: withRoof ? 'Report plus thermal booked, deposit paid' : 'Thermal scan booked, deposit paid' });
+    }
     var dl = d.deadline ? new Date(d.deadline + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }) : 'the next 5 working days';
     $('paySection').classList.add('hidden'); $('done').classList.remove('hidden');
     $('doneText').textContent = 'Booked. Our thermal pilot will fly on an evening by ' + dl + ', after dark, and we will email you the exact date and time at least 24 hours before.'
       + (withRoof ? ' Your roof condition report is booked too: one visit, with the daylight photos taken first and the thermal scan once it is dark. You will get two reports.' : '')
       + (typeof d.estimate === 'number' && typeof d.maxPrice === 'number' ? ' ' + estimateText(d.estimate, d.maxPrice) : '')
-      + (d.launchRefused ? ' The launch offer was not applied because this home has already used it.' : '');
+      + (d.launchRefused ? ' The launch offer was not applied because this home has already used it.' : '')
+      + (d.promoApplied && typeof d.discount === 'number' ? ' Your ' + d.promoApplied + ' code took ' + money(d.discount) + ' off.' : d.promoRefused ? ' Your code was not applied because it has already been used with this email address' + (typeof d.estimate === 'number' ? ', so your estimated price is ' + money(d.estimate) : '') + '.' : '');
+    try { if(d.promoApplied) sessionStorage.removeItem('rs_promo'); } catch(x){}
   } catch(e){
+    // The Worker refused the code before booking anything: say why, take it off the price, and let them book on the same deposit.
+    if(e && e.promoRefused){
+      PROMO.state = 'bad'; PROMO.reason = e.promoReason; PROMO.msg = e.message; promoSave(); showPrice();
+      $('card-errors').textContent = e.message + ' Your deposit is paid and safe. Press the button to book at the price shown without the code (you will not be charged again).';
+      btn.disabled = false; btn.textContent = 'Book without the code'; return;
+    }
     if(e && e.termsRequired){ termsErr('Please tick the box to agree to the Terms & Conditions, then press the button again (you will not be charged again).'); btn.disabled = false; btn.textContent = 'Try the booking again'; return; }
     $('card-errors').textContent = 'Your deposit was paid, but the booking did not go through. Press the button to try again (you will not be charged again). If it keeps failing, email info@roofscanuk.co.uk with your payment reference: ' + piId;
     btn.disabled = false; btn.textContent = 'Try the booking again'; $('payBack').classList.add('hidden');
   }
 }
-init();
+init(); initReferral();
 </script>
 </body>
 </html>
