@@ -375,7 +375,58 @@ table.lt td:nth-child(3){box-shadow:inset 1px 0 0 var(--log-edge);}
 /* on a phone the list panel runs to the screen edges, so the list itself is as wide as before */
 @media(max-width:899.98px){#leads,#follow{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-left:0;border-right:0;border-radius:0;} #leads{margin-top:-8px;padding-top:7px;} #today .rsa-section-h{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-left:0;border-right:0;border-radius:0;}}
 </style>
-<script src="app-nav.js" data-page="sales" defer></script>
+<style id="built-in-phone">
+/* ═══ BUILT-IN PHONE (29 Dec 2026, asked for by Takhy Ndiaye Marrero) ═══
+   A panel on the right that holds CloudTalk's own phone. The page moves over for it, and pop-ups open beside it, so it never
+   covers a lead, the script or the recording line. Plum, like calls and notes in the colour groups. It is only ever hidden (visibility), never removed, during a call. */
+:root{--ph-w:440px;}
+#ph{position:fixed;top:0;right:0;bottom:0;z-index:35;width:min(var(--ph-w),100%);display:flex;flex-direction:column;background:#fff;color:var(--n);border-left:1px solid var(--log-edge);box-shadow:-10px 0 30px -22px rgba(22,24,29,.6);font-size:14px;line-height:1.45;}
+#ph.ph-away{visibility:hidden;pointer-events:none;}
+.ph-top{flex:none;display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 10px 6px 14px;background:var(--log-key);color:#fff;}
+.ph-top>div{flex:1;min-width:0;} .ph-top b{display:block;font-size:15px;line-height:1.25;} #ph-st{display:block;font-size:13px;line-height:1.3;}
+#ph .ph-top .btn{flex:none;background:#fff;color:var(--log-key);border-color:#fff;min-height:40px;}
+#ph .btn:focus-visible,#ph a:focus-visible,#ph-pill:focus-visible{outline:3px solid var(--log-edge);outline-offset:2px;}
+.ph-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#AEB8C6;} [data-ph="ring"] .ph-dot,[data-ph="start"] .ph-dot{background:#F2B24C;} [data-ph="call"] .ph-dot{background:#4FC583;}
+.ph-in{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;}
+#ph-steps,#ph-msg{flex:none;padding:12px 14px;border-bottom:1px solid var(--log-edge);background:var(--log-panel);} #ph-steps ol{padding-left:20px;margin:6px 0;} #ph-steps li{margin:4px 0;} #ph-steps p{margin:6px 0 0;} #ph-steps .btn{margin-top:10px;}
+#ph-msg{background:var(--log-band);color:var(--n);} #ph-msg.bad{background:#FBEAE7;color:#8A1F11;} #ph-msg .btn{margin:8px 8px 0 0;} #ph-msg.bad a:not(.btn){color:inherit;}
+#ph iframe{flex:1 0 auto;display:block;width:100%;min-width:420px;height:700px;border:0;background:#fff;}
+#ph-open,#ph-pill{background:var(--log-key);} #ph-pill{position:fixed;right:18px;bottom:calc(18px + var(--rsa-bar,0px));z-index:35;box-shadow:0 10px 26px -10px rgba(22,24,29,.6);border:2px solid #fff;border-radius:999px;} #ph-pill .ph-dot{width:10px;height:10px;}
+#ph[data-ph="call"] .ph-top{background:var(--rd);} #ph[data-ph="call"] .ph-top .btn{color:var(--rd);} #ph[data-ph="call"] #ph-st{font-size:14px;font-weight:600;} #ph[data-ph="call"] #ph-how{display:none;}
+#ph-pill[data-ph="call"]{background:var(--rd);} .ph-live{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#FBEAE7;color:#8A1F11;} .ph-live b{display:block;}
+#ph-ask{padding:16px 14px;} #ph-ask p{margin:6px 0 12px;} #ph-ask .btn{min-height:44px;margin:0 8px 8px 0;}
+#ph-none{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--log-edge);border-radius:12px;background:var(--log-panel);color:var(--n);} #ph-none>div{flex:1 1 260px;} #ph-none p{margin:3px 0 0;} #ph-none .btn{min-height:44px;}
+html.ph-nologin button[data-dial],html.ph-nologin #ph-open,html.ph-nologin .bar #ph-open,html.ph-nologin #ph-note{display:none !important;}
+#ph-open,#ph-note{display:none;}
+@media(min-width:1100px){
+  #ph-open{display:inline-flex;}
+  html.ph-on body{padding-right:var(--ph-w) !important;} html.ph-on .sheet-bg{right:var(--ph-w);}
+}
+@media(max-width:1099.98px){html .bar #ph-open{display:none !important;} #ph-note{display:block;margin:0 0 18px;}}
+/* a laptop: the menu on the left shrinks to icons with small names while the phone is open, so the lead keeps its room */
+@media(min-width:1100px) and (max-width:1599.98px){
+  html.ph-on{--rs-side-w:88px;} html.ph-on .tdy-top{grid-template-columns:minmax(0,1fr);}
+  html.ph-on #rs-appside{padding-left:6px;padding-right:6px;} html.ph-on #rs-appside .rs-as-i{position:relative;flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;margin-bottom:4px;}
+  html.ph-on #rs-appside :is(.rs-as-mark,.rs-as-gl,.rs-as-av,.rs-as-who){display:none;} html.ph-on #rs-appside .rs-as-foot{padding:8px 0 0;justify-content:center;}
+  html.ph-on #rs-appside .rs-as-l{flex:none;width:100%;font-size:12px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word;} html.ph-on #rs-appside .rs-as-b{position:absolute;top:2px;right:0;padding:0 5px;}
+}
+</style>
+
+<style id="needed-fields">
+/* 29 Dec 2026: which boxes are needed and which are optional, in Log a call, the leads table and Firm answers */
+.rq{display:inline-block;margin-left:7px;padding:1px 8px;border:1px solid var(--br);border-radius:999px;font-size:12px;line-height:18px;font-weight:600;color:var(--mu);background:#fff;vertical-align:1px;white-space:nowrap;}
+.rq.need{background:var(--n);border-color:var(--n);color:#fff;} .rq:empty{display:none;}
+.miss .rq{background:var(--rd);border-color:var(--rd);color:#fff;}
+.rq-hint{margin:4px 0 0;color:var(--mu);font-size:13px;} .rq-msg:empty{display:none;} .rq-msg{margin:14px 0 0;scroll-margin:80px;}
+#sheet .miss input[type=text],#sheet .miss input[type=number],#sheet .miss input[type=date],#sheet .miss textarea,#sheet .miss .chips label,table.lt .miss>input,table.lt .miss>select,table.lt .miss>textarea{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd);}
+table.lt td>.rq,table.lt td>div>.rq{margin:0 0 4px;} .lt-more-in label .rq{margin-left:0;}
+.ans-opt{margin-top:18px;border:1px solid var(--pg-edge,var(--br));border-radius:12px;background:#fff;}
+.ans-opt>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--n);border-radius:12px;background:var(--pg-panel,#F4F2EC);}
+.ans-opt>summary::-webkit-details-marker{display:none;} .ans-opt>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--n);border-width:0 2px 2px 0;transform:rotate(45deg);}
+.ans-opt[open]>summary::after{transform:rotate(-135deg);margin-top:4px;} .ans-opt[open]>summary{border-radius:12px 12px 0 0;border-bottom:1px solid var(--pg-edge,var(--br));}
+.ans-opt>summary:focus-visible{outline:3px solid var(--n);outline-offset:2px;} .ans-opt .muted{font-weight:500;} .ans-in{padding:2px 14px 14px;}
+.ans-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--abg);color:var(--am);font-weight:600;}
+</style><script src="app-nav.js" data-page="sales" defer></script>
 </head>
 <body>
 <div class="bar"><div class="bar-in rsa-head">
@@ -514,6 +565,7 @@ $('help-close').addEventListener('click', closeHelp);
 $('help-bg').addEventListener('click', function(e){ if (e.target === $('help-bg')) closeHelp(); });
 
 $('logout-btn').addEventListener('click', function(){
+  if (phBusy()) { if (!confirm('You are on a call. Logging out ends it. Log out anyway?')) return; PH.leave = Date.now() + 60000; }
   var t = token, m = mode;
   fetch(API + (m === 'rep' ? '/rep/logout' : '/owner/logout'), { method:'POST', headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:'{}' }).catch(function(){})
     .then(function(){ del(m === 'rep' ? REP_KEY : OWNER_KEY); location.href = 'login.html'; });
@@ -559,7 +611,10 @@ function sayHtml(){ return '<p class="g say"><span>Say this near the start of ev
 function dialText(id, short){
   var d = has(DIAL, id) ? DIAL[id] : null, l = LEADS.filter(function(x){ return x.id === id; })[0], old = l && l.dialled, h = '';
   var call = d && d.call && Date.now() - d.at < 72e5 ? d.call : old ? old.id : '', full = old && old.id === call && (old.gone || (old.stage && old.stage !== 'waiting')), done = !!(d ? d.logged : l && l.logged);
-  if (d && Date.now() - d.at < 600000) h += d.busy ? '<p class="g"><b>Your CloudTalk app is about to ring. Pick up within 20 seconds and it rings the firm.</b></p>' : d.err ? '<p class="b">' + esc(d.err) + '</p>' : done || full ? '' : '<p class="g">Call started in your CloudTalk app. If it did not ring, open the app, sign in, set yourself to Online and press Call again.</p>';
+  if (phNone()) return (short ? '<p class="muted">Calls off for now</p>' : '<p class="g">' + PH_OFF + '</p>') + (call && !(done && l && callsOf(l).some(function(c){ return c.pc && c.pc.id === call; })) ? full ? pcHtml(old) : delBox(call) : '');
+  if (phTalk() && PH.lead === id) h += '<p class="b ph-vm"><b>Voicemail, or finished? Hang up ' + (short ? 'now.</b>' : 'in the phone straight away.</b> ' + PH_REC) + '</p>';
+  if (d && Date.now() - d.at < 600000) h += d.busy && phHere() ? '<p class="g"><b>Your phone here connects first, then it rings the firm.</b></p>' : d.busy ? '<p class="g"><b>Your CloudTalk app is about to ring. Pick up within 20 seconds and it rings the firm.</b></p>' : d.err ? '<p class="b">' + esc(d.err) + '</p>' : done || full || d.heard ? '' : phHere() ? '<p class="g">Call started. If the phone on this page rings and waits, press answer in it.</p>' : '<p class="g">Call started in your CloudTalk app. If it did not ring, open the app, sign in, set yourself to Online and press Call again.</p><p class="g"><b>Voicemail? Hang up in the app straight away.</b> ' + PH_REC + '</p>';
+  if (PH.want === id) h += '<p class="g"><b>Not ringing yet. When the phone on the right shows Online, press Call again.</b></p>';
   var say = (short ? (d && d.busy) || (call && !done) : l && canCall(l) && phoneOf(l)) ? sayHtml() : '';
   if (done && call && l && callsOf(l).some(function(c){ return c.pc && c.pc.id === call; })) call = '';   // it is in the list of calls now, with its own Delete
   var rest = call ? (d && d.lost ? '<p class="muted">We could not check what came of this call. Refresh the page to look again.</p>' : '') + (full ? pcHtml(old) : delBox(call)) : '';
@@ -574,10 +629,11 @@ document.addEventListener('click', function(e){
   var b = e.target && e.target.closest ? e.target.closest('button[data-dial]') : null; if (!b || !callsOn()) return;
   var id = b.getAttribute('data-dial'), l = LEADS.filter(function(x){ return x.id === id; })[0];
   if (!l || !canCall(l)) { if ($('sheet-bg').classList.contains('open')) closeSheet(); flash($('msg'), l ? whyNot(l) : 'This firm is no longer on your list, so do not call it.'); renderLeads(); if (FOLLOW) renderFollow(); return; }
-  if (dialHeld(id)) return;
+  if (dialHeld(id) || !phReady(l)) return;
+  phDial('go', '', id);
   var d = DIAL[id] = { at: Date.now(), busy: true, until: 0, err: '', call: '' }; l.logged = false; dialDraw(id);
-  var done = function(err, hold){ d.busy = false; d.at = Date.now(); d.err = err; d.until = hold ? Date.now() + DIAL_WAIT : 0; dialDraw(id); if (hold) setTimeout(function(){ dialDraw(id); }, DIAL_WAIT + 200); };
-  api('POST', '/rep/dial', { leadId: id }).then(function(r){ d.call = r.call || ''; done('', true); pcPoll(d.call, id, 0); }, function(x){ if (x.message === 'auth') { d.busy = false; return; } d.call = (x.data && x.data.call) || ''; pcPoll(d.call, id, 0); done(x.message, !!(x.data && x.data.wait) || !x.data); });
+  var done = function(err, hold){ if (/^Your phone is not set up yet/.test(err)) { delete DIAL[id]; PH.start = 0; phNo(true); return; } d.busy = false; d.at = Date.now(); d.err = err; d.until = hold ? Date.now() + DIAL_WAIT : 0; dialDraw(id); if (hold) setTimeout(function(){ dialDraw(id); }, DIAL_WAIT + 200); phDial(err ? 'no' : 'ok', err); };
+  api('POST', '/rep/dial', { leadId: id }).then(function(r){ d.call = r.call || ''; done('', true); pcPoll(d.call, id, 0); }, function(x){ if (x.message === 'auth') { d.busy = false; phDial('no', 'Your session has ended. Please log in again.'); return; } d.call = (x.data && x.data.call) || ''; pcPoll(d.call, id, 0); done(x.message, !!(x.data && x.data.wait) || !x.data); });
 });
 // After a call the page asks a few times where it has got to. Asking stops when there is a summary, or when there will not be one.
 var PC_ASK = [40, 120, 300, 600, 1200, 1920, 2760];   // seconds after the call was started
@@ -600,17 +656,119 @@ function loadLimits(){
   if (!callsOn()) return;
   api('GET', '/rep/limits').then(function(d){ var e = $('limits'), n = d.notes || []; if (!n.length) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'limits'; e.className = 'tr-say'; $('msg').parentNode.insertBefore(e, $('msg').nextSibling); } e.innerHTML = limitsHtml(n); }, function(){});
 }
+// ── Built-in phone (29 Dec 2026, asked for by Takhy Ndiaye Marrero) ── CloudTalk's own phone in a panel, so mute,
+// keypad and hang up are on this page. Only for a partner whose calls are switched on, and only loaded once they open it or press
+// Call. The page never sends anything into it: every call still starts at /rep/dial. What it tells us is used for the state only.
+var PH_FROM = 'https://phone.cloudtalk.io', PH_SRC = PH_FROM + '/?partner=roofscanuk', PH_TAB = PH_FROM + '/p/dialpad', PH_STEPS = 'rs_phone_steps';
+var PH = { box: null, frame: null, live: {}, start: 0, want: '', lead: '', end: 0, slow: 0, quiet: 0, leave: 0 }, PH_WIDE = null; try { PH_WIDE = window.matchMedia('(min-width: 1100px)'); } catch(e) {}
+// No CloudTalk login yet: the Call buttons go, one calm note says why, and the rest of the page is as it was. Known when the partner
+// says so, when the server refuses the call for it, or from /rep/me if it ever sends phone: false.
+var PH_REC = 'The call stays open and keeps recording what is said in the room until you do.', PH_NO = false, PH_LOGIN = 'rs_phone_login', PH_OFF = 'Calls are off for now: your phone login is not set up yet.';
+function phNone(){ return callsOn() && (PH_NO || ME.phone === false); }
+function phKnown(){ return !!ME && ME.phone === true || get(PH_LOGIN) === 'yes'; }
+function phClose(){ PH.box.remove(); $('ph-pill').remove(); PH.box = PH.frame = null; PH.live = {}; PH.start = 0; PH.want = ''; clearTimeout(PH.slow); clearTimeout(PH.quiet); document.documentElement.classList.remove('ph-on'); if ($('ph-open')) $('ph-open').classList.remove('hide'); }
+function phNo(on){
+  PH_NO = on; if (on) { del(PH_LOGIN); if (PH.box && !phBusy()) phClose(); } phSync();
+  document.querySelectorAll('[data-say]').forEach(function(e){ dialDraw(e.getAttribute('data-say')); });
+  var up = document.querySelector(helpOpen() ? '#help-bg button' : '#sheet-bg.open button:not([data-dial])');   // a window is open on top, so stay in it
+  if (on && $('ph-got-login')) try { (up || $('ph-got-login')).focus({ preventScroll: true }); if (!up) $('ph-none').scrollIntoView({ block: 'nearest' }); } catch(e) {}
+}
+function phHere(){ return !!PH.frame || (callsOn() && !!(PH_WIDE && PH_WIDE.matches)); }   // this screen uses the built-in phone
+function phTalk(){ return Object.keys(PH.live).some(function(k){ return PH.live[k] === 'call'; }); }
+function phBusy(){ return !!PH.frame && (Object.keys(PH.live).length > 0 || (PH.start > 0 && Date.now() - PH.start < 45000)); }
+function phShown(){ return !!PH.box && !PH.box.classList.contains('ph-away'); }
+function phTab(t){ return '<a href="' + PH_TAB + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; }
+function phDraw(){
+  if (!PH.box) return;
+  var ring = Object.keys(PH.live).some(function(k){ return PH.live[k] === 'ring'; }), s = phTalk() ? 'call' : ring ? 'ring' : PH.start ? 'start' : '';
+  var t = { call: 'On a call, being recorded. Voicemail, or finished? Hang up below now.', ring: 'Ringing. If it waits, press answer in the phone below.', start: 'Your phone here connects first, then it rings the firm.' }[s] || (PH.end ? 'Call ended.' : PH.frame ? 'Sign in below and set yourself to Online.' : 'Not open yet.');
+  PH.box.setAttribute('data-ph', s); if ($('ph-st').textContent !== t) $('ph-st').textContent = t;
+  var p = $('ph-pill'), w = s === 'call' ? 'On a call, recording: show phone' : s === 'ring' ? 'Ringing: show phone' : 'Show phone'; p.setAttribute('data-ph', s); p.classList.toggle('hide', phShown()); if (p.lastChild.textContent !== w) p.lastChild.textContent = w;
+  document.title = (s === 'call' ? 'ON A CALL: ' : '') + document.title.replace(/^ON A CALL: /, ''); var c = $('c-live'); if (c) c.classList.toggle('hide', s !== 'call');
+  if (PH.drawn !== s) { PH.drawn = s; if (PH.lead) dialDraw(PH.lead); }
+  document.documentElement.classList.toggle('ph-on', phShown()); if ($('ph-open')) $('ph-open').classList.add('hide');   // from here on the panel or the round button is the way in
+}
+function phMsg(html, bad){ var m = $('ph-msg'); if (!m) return; m.innerHTML = html; m.className = html ? bad ? 'bad' : '' : 'hide'; if (html) PH.box.querySelector('.ph-in').scrollTop = 0; }
+function phSteps(open){ $('ph-steps').classList.toggle('hide', !open); $('ph-how').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+function phShow(on, quiet){
+  if (!PH.box) return; PH.box.classList.toggle('ph-away', !on); PH.box.inert = !on; phDraw();
+  if (!quiet) try { (on ? $('ph-hide') : $('ph-pill')).focus({ preventScroll: true }); } catch(e) {}
+}
+function phLoad(){
+  if (PH.frame) PH.frame.remove();
+  var f = PH.frame = document.createElement('iframe'); f.title = 'CloudTalk phone'; f.setAttribute('allow', 'microphone ' + PH_FROM + '; autoplay ' + PH_FROM); f.src = PH_SRC;
+  clearTimeout(PH.slow); PH.slow = setTimeout(function(){
+    phMsg('<b>The phone has not loaded.</b><p>Try again, or open it in a new tab, sign in there and keep that tab open while you call.</p><button type="button" class="btn sec small" id="ph-again">Try again</button><a class="btn sec small" href="' + PH_TAB + '" target="_blank" rel="noopener noreferrer">Open the phone in a new tab</a>', true);
+    $('ph-again').addEventListener('click', function(){ if (phBusy()) return; phMsg(''); phLoad(); });
+  }, 20000);
+  f.addEventListener('load', function(){ clearTimeout(PH.slow); if ($('ph-again')) phMsg(''); });
+  PH.box.querySelector('.ph-in').appendChild(f);
+}
+function phOpen(quiet){   // quiet: opened by a Call button, so the keyboard stays where it was
+  quiet = quiet === true; if (PH.box) { phShow(true, quiet); return; } if (!phHere()) return;
+  var b = PH.box = document.createElement('aside'); b.id = 'ph'; b.setAttribute('aria-label', 'Phone');
+  b.innerHTML = '<div class="ph-top"><span class="ph-dot" aria-hidden="true"></span><div><b>Phone</b><span id="ph-st" role="status"></span></div><button type="button" class="btn sec small" id="ph-how" aria-controls="ph-steps">Steps</button><button type="button" class="btn sec small" id="ph-hide">Hide</button></div><div class="ph-in"><div id="ph-steps"><b>Get your phone ready</b><ol><li>Sign in below with your CloudTalk email and password.</li><li>If your browser asks to use the microphone, press Allow. Until you do, the phone shows a red message about the sound settings.</li><li>Set yourself to Online in the phone.</li><li>Press Call next to a firm. Mute, keypad and hang up are in the phone below.</li></ol><p>Close any other CloudTalk window first, so only one phone rings.</p><p>Nothing below, or you cannot sign in? ' + phTab('Open the phone in a new tab') + ' and keep that tab open while you call.</p><button type="button" class="btn sec small" id="ph-got">Got it, hide the steps</button></div><div id="ph-msg" class="hide" role="status"></div></div>';
+  var p = document.createElement('button'); p.type = 'button'; p.id = 'ph-pill'; p.className = 'btn hide'; p.innerHTML = '<span class="ph-dot" aria-hidden="true"></span><span></span>';
+  document.body.appendChild(b); document.body.appendChild(p);
+  $('ph-hide').addEventListener('click', function(){ phShow(false); }); p.addEventListener('click', function(){ phShow(true); });
+  $('ph-how').addEventListener('click', function(){ phSteps($('ph-steps').classList.contains('hide')); PH.box.querySelector('.ph-in').scrollTop = 0; });
+  $('ph-got').addEventListener('click', function(){ try { localStorage.setItem(PH_STEPS, 'hide'); } catch(e) {} phSteps(false); $('ph-how').focus(); });
+  var go = function(){ $('ph-how').classList.remove('hide'); phSteps(get(PH_STEPS) !== 'hide'); phLoad(); phDraw(); };
+  if (phKnown()) go(); else {   // asked once on each browser, so nobody without a login is left at a sign-in page
+    phSteps(false); $('ph-how').classList.add('hide'); var q = document.createElement('div'); q.id = 'ph-ask';
+    q.innerHTML = '<b>Do you have your CloudTalk login?</b><p>You need it to make calls from this page. Takhy Ndiaye Marrero gives it to you.</p><button type="button" class="btn small" id="ph-yes">Yes, open the phone</button><button type="button" class="btn sec small" id="ph-no">Not yet</button>'; PH.box.querySelector('.ph-in').appendChild(q);
+    $('ph-yes').addEventListener('click', function(){ try { localStorage.setItem(PH_LOGIN, 'yes'); } catch(e) {} q.remove(); go(); var l = LEADS.filter(function(x){ return x.id === PH.want; })[0]; if (l) phNotYet(l); $('ph-hide').focus({ preventScroll: true }); });
+    $('ph-no').addEventListener('click', function(){ phNo(true); });
+  }
+  phShow(true, quiet);
+}
+function phNotYet(l){ phMsg('<b>Not ringing yet.</b><p>When the phone below shows Online, press Call again.</p>' + dialBtn(l, 'btn small', 'Call ' + esc(l.firm), '')); }
+// Before a call. The phone needs a moment to load and sign in, and nothing tells us when it is ready, so the press that opens it
+// does not ring: that call would fail, and failed calls count against CloudTalk's fair use.
+function phReady(l){
+  if (PH.frame) { var w = PH.want; PH.want = ''; if (w && w !== l.id) dialDraw(w); phShow(true, true); return true; } if (!phHere()) return true;
+  var w0 = PH.want; PH.want = l.id; phOpen(true); if (PH.frame) phNotYet(l); if (w0 && w0 !== l.id) dialDraw(w0); dialDraw(l.id); return false;
+}
+function phDial(state, err, id){   // go: asked our server for a call. ok: it is on its way. no: refused.
+  if (!PH.frame) return; clearTimeout(PH.quiet);
+  if (state === 'no') { PH.start = 0; phMsg('<b>The call did not start.</b><p>' + esc(err) + '</p>', true); phDraw(); return; }
+  if (state === 'go') { PH.start = Date.now(); PH.lead = id; PH.end = 0; phMsg(''); phSteps(false); phDraw(); return; }
+  if (PH.start) PH.quiet = setTimeout(function(){ if (!PH.start) return; PH.start = 0; phMsg('<b>Did the phone below ring?</b><p>If not, check it is signed in and set to Online, then press Call again. If it still does not ring, ' + phTab('open the phone in a new tab') + '.</p>'); phDraw(); }, 25000);
+}
+window.addEventListener('message', function(e){
+  if (e.origin !== PH_FROM || !PH.frame || e.source !== PH.frame.contentWindow) return;
+  var d = e.data; if (typeof d === 'string') { if (d.length > 50000) return; try { d = JSON.parse(d); } catch(x) { return; } } if (!d || typeof d !== 'object' || typeof d.event !== 'string') return;
+  var ev = d.event, id = 'c' + String((d.properties && typeof d.properties === 'object' && d.properties.call_uuid) || '').slice(0, 100);   // only to tell two calls apart: never shown or kept
+  if (ev === 'ringing' || ev === 'dialing') { if (PH.live[id] !== 'call') PH.live[id] = 'ring'; }
+  else if (ev === 'calling') PH.live[id] = 'call';
+  else if (ev === 'ended' || ev === 'hangup') { if (id === 'c') PH.live = {}; else { delete PH.live[id]; delete PH.live.c; } PH.end = Date.now(); }
+  else return;
+  PH.start = 0; clearTimeout(PH.quiet); phMsg(''); if (Object.keys(PH.live).length) phSteps(false); phDraw();
+  if (has(DIAL, PH.lead) && !DIAL[PH.lead].heard) { DIAL[PH.lead].heard = true; dialDraw(PH.lead); }
+});
+// Never without a warning during a call. A mailto: link does not leave the page, so it does not count.
+document.addEventListener('click', function(e){ var a = e.target && e.target.closest ? e.target.closest('a[href^="mailto:"]') : null; if (a) PH.leave = Date.now() + 1000; }, true);
+window.addEventListener('beforeunload', function(e){ if (phBusy() && Date.now() > PH.leave) { e.preventDefault(); e.returnValue = ''; } });
+function phSync(){   // the button at the top, and the note on a small screen
+  var b = $('ph-open'), n = $('ph-note');
+  if (!callsOn()) { if (b) b.remove(); if (n) n.remove(); if (PH.box && !phBusy()) phClose(); if ($('ph-none')) $('ph-none').remove(); document.documentElement.classList.remove('ph-nologin'); return; }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'ph-open'; b.className = 'btn small'; b.innerHTML = ico('phone') + 'Open phone'; b.addEventListener('click', phOpen); $('logout-btn').parentNode.insertBefore(b, $('logout-btn').parentNode.firstChild); phDraw(); }
+  var off = phNone(), o = $('ph-none'); document.documentElement.classList.toggle('ph-nologin', off); if (!off && o) o.remove();
+  if (off && !o) { o = document.createElement('div'); o.id = 'ph-none'; o.setAttribute('role', 'status'); o.innerHTML = '<div><b>' + PH_OFF + '</b><p>Everything else on this page works as normal. Ask Takhy Ndiaye Marrero for your CloudTalk login.</p></div><button type="button" class="btn sec small" id="ph-got-login">I have my login now</button>'; $('msg').parentNode.insertBefore(o, $('msg'));
+    $('ph-got-login').addEventListener('click', function(){ var b = this; b.disabled = true; loadMe().then(function(){ b.disabled = false; phNo(false); if (phNone()) flash($('msg'), 'Your phone login is not switched on yet. Please tell Takhy Ndiaye Marrero.'); }, function(e){ b.disabled = false; if (e.message !== 'auth') flash($('msg'), e.message); }); }); }
+  if (!n) { n = document.createElement('p'); n.id = 'ph-note'; n.className = 'muted'; n.textContent = 'This screen is too narrow for the built-in phone. To make calls, use a computer with the window full size, or the CloudTalk app.'; $('msg').parentNode.insertBefore(n, $('msg')); }
+}
 function trSay(){ return callsOn() ? '<div class="tr-say"><span>Say this near the start of every call:</span><b>"' + SAY_LINE + '"</b><span>' + SAY_NO + '</span><span>' + SAY_ASK + '</span></div>' : ''; }
 function rulesText(){
   if (!callsOn()) return PACK.E;
-  return PACK.E.replace('<li>That a call is recorded. Calls are not recorded.</li>', '<li>That a call is not recorded. Calls made with the Call button are.</li>').replace('<h3>Calling rules</h3><ul>', '<h3>Calling rules</h3><ul><li>The Call button rings your own CloudTalk app first, so keep the app open, signed in and set to Online. Pick up within 20 seconds and it rings the firm.</li><li>Calls made with the Call button are recorded and transcribed. Near the start of every one you must say: "' + SAY_LINE + '" ' + SAY_NO + ' Never transcribe or record a call any other way.</li><li>' + SAY_ASK + '</li>');
+  return PACK.E.replace('<li>That a call is recorded. Calls are not recorded.</li>', '<li>That a call is not recorded. Calls made with the Call button are.</li>').replace('<h3>Calling rules</h3><ul>', '<h3>Calling rules</h3><ul><li>The Call button connects your own phone first, then it rings the firm. On a computer, press Open phone, sign in and set yourself to Online. On a narrow screen, do the same in the CloudTalk app. If your phone rings and waits, answer it within 20 seconds.</li><li>Calls made with the Call button are recorded and transcribed. Near the start of every one you must say: "' + SAY_LINE + '" ' + SAY_NO + ' Never transcribe or record a call any other way.</li><li>' + SAY_ASK + '</li>');
 }
 // What a button call left behind: summary, next steps, a way into the transcript, and Delete.
 function trBtn(c){ return c && c.pc ? pcHtml(c.pc) : ''; }
 function pcHtml(p){ return p && callsOn() ? '<div class="pc" data-pc="' + esc(p.id) + '">' + pcInner(p) + '</div>' : ''; }
 var PC_NOTE = {
   waiting: 'The transcript and summary come after the call: often in a few minutes, at most about half an hour.',
-  noanswer: 'This call did not connect, so there is nothing to show. If your CloudTalk app did not ring, or you did not pick up within 20 seconds, open the app, sign in, set yourself to Online and press Call again.',
+  noanswer: 'This call did not connect, so there is nothing to show. If your own phone did not ring, check it is signed in and set to Online, on this page or in the CloudTalk app, then press Call again.',
   short: 'This call was too short for a summary. CloudTalk writes one only for calls of 30 seconds or more.',
   none: 'No transcript or summary is saved for this call.',
   nothing: 'No transcript or summary came for this call. If this keeps happening, tell Takhy Ndiaye Marrero.' };
@@ -748,7 +906,56 @@ function confirmNo(l, i){
   if (i === 'Not interested') return confirm('Not interested is a final no from ' + firm + '. It comes off every list today and nobody at RoofScan will call or email it again.\n\nIf they only meant not right now, press Cancel and choose Cold.');
   return true;
 }
-function savedText(l, body, d){
+// ── Needed and optional boxes (29 Dec 2026) ── The page asks for these; the Worker's own rules are unchanged.
+var RQ_HINT = 'If they did not say, write "not given".';
+function rqTag(k, t){ return '<span class="rq" data-rq="' + esc(k) + '">' + (t || '') + '</span>'; }
+function rqHint(id){ return '<p class="rq-hint" id="' + id + '">' + RQ_HINT + '</p>'; }
+function rqBox(root, k){ return root.querySelector('[data-rb="' + k + '"]'); }
+function rqEls(box){ var g = box.querySelector('[role=radiogroup]'); return g ? [g] : Array.prototype.slice.call(box.querySelectorAll('input,select,textarea')); }
+// need: true, false, or words such as "Needed if they answered". filled: the box has something in it.
+function rqSet(root, k, need, filled){
+  var box = rqBox(root, k); if (!box) return;
+  if (need !== true || filled) box.classList.remove('miss');
+  var miss = box.classList.contains('miss'), t = box.querySelector('[data-rq]');
+  if (t) { t.textContent = miss ? 'Still needed' : need === true ? 'Needed' : need || (need === '' ? '' : 'Optional'); t.classList.toggle('need', need === true); }
+  rqEls(box).forEach(function(e){
+    if (e.type !== 'checkbox') { if (need === true) e.setAttribute('aria-required', 'true'); else e.removeAttribute('aria-required'); }
+    if (!miss) { e.removeAttribute('aria-invalid'); var h = box.querySelector('.rq-hint'); if (h) e.setAttribute('aria-describedby', h.id); else e.removeAttribute('aria-describedby'); }
+  });
+}
+function rqMiss(root, k, msg){
+  var box = rqBox(root, k); if (!box) return null;
+  box.classList.add('miss'); var t = box.querySelector('[data-rq]'); if (t) t.textContent = 'Still needed';
+  rqEls(box).forEach(function(e){ var h = box.querySelector('.rq-hint'); e.setAttribute('aria-invalid', 'true'); e.setAttribute('aria-describedby', msg + (h ? ' ' + h.id : '')); });
+  return box;
+}
+// missing: [key, name, the full sentence when it is the only one].
+function rqText(m){ var n = m.map(function(x){ return x[1]; }); return !n.length ? '' : n.length === 1 ? m[0][2] || 'Still needed: ' + n[0] + '.' : 'Still needed: ' + n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + '.'; }
+function rqFocus(box){ var e = box && (box.querySelector('input:checked') || box.querySelector('input,select,textarea')); if (!e) return; try { e.focus({ preventScroll: true }); (box.querySelector('.rq-msg') || box).scrollIntoView({ block: 'center' }); } catch(x) {} }
+// One form in the sheet. state() gives { need: { key: true, false or words }, has: { key: filled }, miss: [...] }. check() is true when nothing is missing.
+function rqForm(form, id, state){
+  var msg = document.createElement('div'), on = false; msg.id = id; msg.className = 'rq-msg'; msg.setAttribute('role', 'status');
+  var update = function(){ var s = state(); Object.keys(s.need).forEach(function(k){ rqSet(form, k, s.need[k], s.has[k]); }); var left = s.miss.filter(function(m){ var b = rqBox(form, m[0]); return b && b.classList.contains('miss'); });
+    if (on) { var t = rqText(left); if (msg.textContent !== t) { msg.textContent = t; msg.classList.toggle('err', !!t); } if (!t) on = false; } };
+  form.addEventListener('input', update); form.addEventListener('change', update); update();
+  return { update: update, check: function(){
+    var s = state(); if (!s.miss.length) { msg.textContent = ''; msg.classList.remove('err'); on = false; return true; }
+    s.miss.forEach(function(m){ rqMiss(form, m[0], id); });
+    var first = rqBox(form, s.miss[0][0]); first.insertBefore(msg, first.firstChild); msg.className = 'rq-msg err'; msg.textContent = rqText(s.miss); on = true; rqFocus(first); return false;
+  } };
+}
+// What a call needs. Not interested and Do not contact stay quick: no next step and no date.
+function callNeeds(b, table){
+  var o = b.outcome, i = b.interest, no = i === 'Not interested' || i === 'Do not contact', a = o === 'Answered', later = o ? false : table ? '' : 'Needed if they answered', full = function(v){ return !!String(v || '').trim(); };
+  var need = { outcome: true, spoke: a || later, interest: a || later, next: no ? false : a || later, follow: table ? (needsFollow(o, i) || '') : o ? needsFollow(o, i) : no ? false : 'Needed', notes: !!b.passOn };
+  var names = [['outcome', 'Outcome', 'Please choose the outcome of the call.'], ['spoke', 'Who you spoke to'], ['interest', 'Interest'], ['next', 'Next step'], ['follow', 'Follow-up date', NO_FOLLOW], ['notes', 'Notes', PASS_NOTES]];
+  if (table) names = [names[0], names[2], names[3], names[4], names[1], names[5]];   // the order they are in on the row
+  var has = {}; names.forEach(function(n){ has[n[0]] = full(b[n[0]]); });
+  return { need: need, has: has, miss: names.filter(function(n){ return need[n[0]] === true && !has[n[0]]; }) };
+}
+function phStill(){ if (!phTalk()) return ''; phShow(true, true); return ' Your call is still open and recording. Hang up in the phone now.'; }
+function savedText(l, body, d){ return savedText0(l, body, d) + phStill(); }
+function savedText0(l, body, d){
   if (d.doNotContact) {
     var n = ' (' + d.doNotContact + ' record' + (d.doNotContact === 1 ? '' : 's') + ')';
     var t = body.interest === 'Not interested' ? (l.firm || 'The firm') + ' said no, so it is off every list for good' + n + '. Nobody will call or email it again.' : 'The firm is marked Do Not Contact' + n + '.';
@@ -913,7 +1120,7 @@ function drawMe(d){
     try { if (window.RSAppNav) window.RSAppNav.user({ name: d.name, role: 'Sales Partner' }); } catch(e) {}
     if (d.warn) { $('warn').textContent = 'No call logged for ' + d.daysSinceCall + ' days. Log a call soon: at ' + d.stopAt + ' days without a call your account is paused and your leads go back to the pool. Commission already earned is still paid.'; $('warn').classList.remove('hide'); }
     else $('warn').classList.add('hide');
-    myCallsBtn(); renderCode(); if (!$('script').firstChild) renderScript();   // drawn once, so the parts opened stay open
+    myCallsBtn(); phSync(); renderCode(); if (!$('script').firstChild) renderScript();   // drawn once, so the parts opened stay open
 }
 function loadLeads(){
   return api('GET', '/rep/leads').then(function(d){
@@ -1103,17 +1310,17 @@ function ltRow(p, l, n){
   tr.innerHTML = '<td class="lt-firm"><div class="lt-fn"><button type="button" class="lt-exp" aria-expanded="false" aria-controls="' + id + '-more" aria-label="Who you spoke to, role and notes for ' + esc(l.firm) + '">&#9656;</button><span>' + esc(l.firm) + '</span></div>' + (sub ? '<div class="lt-sub">' + esc(sub) + '</div>' : '') + '<div class="lt-why' + (l.reason ? '' : ' muted') + '">' + esc(why.length > 220 ? why.slice(0, 200).replace(/\s+\S*$/, '') + '... (open the row for the rest)' : why) + '</div></td>' +
     '<td>' + esc(l.contact) + (l.role ? '<div class="muted">' + esc(l.role) + '</div>' : '') + '<div class="lt-ph">' + (phone && callsOn() ? dialBtn(l, 'btn small', 'Call', '') + dialSay(l, true) : phone ? '<a data-call="' + esc(l.id) + '" href="' + esc(telHref(phone)) + '">' + esc(phone) + '</a>' : can ? '' : '<div class="lt-no">' + esc(whyNot(l)) + '</div>') + '</div>' +
     '<div><a class="lt-mail"' + mailTab() + ' href="' + esc(mailFor(l)) + '" title="' + esc(mailTip()) + '" aria-label="Email ' + esc(l.firm) + '">Email</a></div></td>' +
-    '<td><div class="lt-cur" data-c="last"></div><label class="sr" for="' + id + '-o">Outcome of this call, ' + esc(l.firm) + '</label><select id="' + id + '-o" data-f="outcome">' + ltOpts(OUTCOMES, 'Outcome...') + '</select></td>' +
-    '<td><div class="lt-cur" data-c="interest"></div><label class="sr" for="' + id + '-i">Interest</label><select id="' + id + '-i" data-f="interest">' + ltOpts(INTEREST, 'Interest...') + '</select></td>' +
-    '<td><div class="lt-cur" data-c="next"></div><label class="sr" for="' + id + '-x">Next step</label><input type="text" id="' + id + '-x" data-f="next" maxlength="200" autocomplete="off" placeholder="New next step"></td>' +
-    '<td><div class="lt-cur" data-c="follow"></div><label class="sr" for="' + id + '-f">Follow-up date</label><input type="date" id="' + id + '-f" data-f="follow" min="' + esc(TODAY) + '"><label class="sr" for="' + id + '-h">Call-back time (UK), if they gave one</label><input type="time" id="' + id + '-h" data-f="time" title="Call-back time (UK), if they gave one">' + (l.lockUntil ? '<div class="lt-until">Yours until ' + esc(day(l.lockUntil)) + '</div>' : '') + '</td>' +
-    '<td class="lt-act"><button type="button" class="btn small" data-f="save">Save</button>' + (can ? '' : '<button type="button" class="btn small" data-act="dnc">Asked not to be called</button>') + '<button type="button" class="btn sec small" data-act="answers">Firm answers</button><button type="button" class="btn sec small" data-act="help">Script</button><div class="lt-st" role="status" aria-live="polite"></div></td>';
+    '<td data-rb="outcome"><div class="lt-cur" data-c="last"></div>' + rqTag('outcome') + '<label class="sr" for="' + id + '-o">Outcome of this call, ' + esc(l.firm) + '</label><select id="' + id + '-o" data-f="outcome">' + ltOpts(OUTCOMES, 'Outcome...') + '</select></td>' +
+    '<td data-rb="interest"><div class="lt-cur" data-c="interest"></div>' + rqTag('interest') + '<label class="sr" for="' + id + '-i">Interest</label><select id="' + id + '-i" data-f="interest">' + ltOpts(INTEREST, 'Interest...') + '</select></td>' +
+    '<td data-rb="next"><div class="lt-cur" data-c="next"></div>' + rqTag('next') + '<label class="sr" for="' + id + '-x">Next step</label><input type="text" id="' + id + '-x" data-f="next" maxlength="200" autocomplete="off" placeholder="New next step"></td>' +
+    '<td><div class="lt-cur" data-c="follow"></div><div data-rb="follow">' + rqTag('follow') + '<label class="sr" for="' + id + '-f">Follow-up date</label><input type="date" id="' + id + '-f" data-f="follow" min="' + esc(TODAY) + '"></div><label class="sr" for="' + id + '-h">Call-back time (UK), if they gave one</label><input type="time" id="' + id + '-h" data-f="time" title="Call-back time (UK), if they gave one">' + (l.lockUntil ? '<div class="lt-until">Yours until ' + esc(day(l.lockUntil)) + '</div>' : '') + '</td>' +
+    '<td class="lt-act"><button type="button" class="btn small" data-f="save">Save</button>' + (can ? '' : '<button type="button" class="btn small" data-act="dnc">Asked not to be called</button>') + '<button type="button" class="btn sec small" data-act="answers">Firm answers</button><button type="button" class="btn sec small" data-act="help">Script</button><div class="lt-st" id="' + id + '-st" role="status" aria-live="polite"></div></td>';
   more.className = 'lt-more'; more.id = id + '-more'; more.hidden = true;
   more.innerHTML = '<td colspan="7"><div class="lt-more-in">' +
-    '<div><label for="' + id + '-s">Who you spoke to</label><input type="text" id="' + id + '-s" data-f="spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception"></div>' +
-    '<div><label for="' + id + '-r">Their role</label><input type="text" id="' + id + '-r" data-f="role" maxlength="80" autocomplete="off"></div>' +
-    '<div><label for="' + id + '-t">Notes (what they said)</label><textarea id="' + id + '-t" data-f="notes" maxlength="3000"></textarea></div>' +
-    '<div><label for="' + id + '-p">Pass to Takhy Ndiaye Marrero</label><select id="' + id + '-p" data-f="pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p></div>' +
+    '<div data-rb="spoke"><label for="' + id + '-s">Who you spoke to ' + rqTag('spoke') + '</label><input type="text" id="' + id + '-s" data-f="spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">' + rqHint(id + '-hs') + '</div>' +
+    '<div><label for="' + id + '-r">Their role ' + rqTag('role', 'Optional') + '</label><input type="text" id="' + id + '-r" data-f="role" maxlength="80" autocomplete="off"></div>' +
+    '<div data-rb="notes"><label for="' + id + '-t">Notes (what they said) ' + rqTag('notes') + '</label><textarea id="' + id + '-t" data-f="notes" maxlength="3000"></textarea></div>' +
+    '<div><label for="' + id + '-p">Pass to Takhy Ndiaye Marrero ' + rqTag('pass', 'Optional') + '</label><select id="' + id + '-p" data-f="pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p></div>' +
     '<div class="w"><b>Why call:</b> ' + esc(l.reason || NO_WHY) + (l.source ? ' <span class="muted">Found through: ' + esc(l.source) + '.</span>' : '') + '</div>' +
     '<p class="muted w">' + FOLLOW_HELP + '</p><div class="w"><b>Your calls to this firm</b><div data-c="hist"></div></div></div></td>';
   ltFill(r);
@@ -1137,12 +1344,21 @@ function ltRow(p, l, n){
     note(!r.touched && fo.value ? g.why : '');
   };
   oc.addEventListener('change', suggest); it.addEventListener('change', suggest);
+  [tr, more].forEach(function(x){ ['input', 'change'].forEach(function(e){ x.addEventListener(e, function(){ ltNeeds(r); if (r.asked) { var left = r.asked.filter(function(m){ var b = rqBox(r.tr, m[0]) || rqBox(r.more, m[0]); return b.classList.contains('miss'); }), was = rqText(r.asked); if (r.tr.querySelector('.lt-st').textContent === was && left.length < r.asked.length) ltMsg(r, rqText(left), 'bad'); r.asked = left.length ? left : null; } }); }); }); ltNeeds(r);
   [fo, ti].forEach(function(e){ e.addEventListener('input', function(){ if (e === fo) r.touched = !!fo.value; note(''); }); });
   [tr, more].forEach(function(x){
     x.addEventListener('input', function(){ var s = tr.querySelector('.lt-st'); if (s.querySelector('.ok')) s.innerHTML = ''; });
     x.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ltSave(r); } });
   });
   return r;
+}
+function ltRead(r){ var g = function(f){ return (r.tr.querySelector('[data-f="' + f + '"]') || r.more.querySelector('[data-f="' + f + '"]')).value; };
+  return { lead: r.l.id, ref: r.ref, outcome: g('outcome'), interest: g('interest'), spoke: g('spoke'), role: g('role'), next: g('next'), follow: g('follow'), time: g('time'), notes: g('notes'), passOn: g('pass') }; }
+// The words Needed and Optional show on a row once a call is being filled in on it, so 50 rows are not covered in them.
+function ltNeeds(r){
+  var b = ltRead(r), s = callNeeds(b, true), on = !!(b.outcome || b.interest || b.next || b.spoke);
+  Object.keys(s.need).forEach(function(k){ var n = !on && k !== 'notes' && k !== 'spoke' ? '' : !on && k === 'spoke' ? 'Needed if they answered' : k === 'spoke' && !b.outcome ? 'Needed if they answered' : s.need[k]; [r.tr, r.more].forEach(function(x){ rqSet(x, k, n, s.has[k]); }); });
+  return s;
 }
 function ltFill(r){
   var last = r.l.last, c = function(k){ return r.tr.querySelector('[data-c="' + k + '"]'); };
@@ -1196,11 +1412,14 @@ function ltSave(r){
   var g = function(f){ return r.tr.querySelector('[data-f="' + f + '"]') || r.more.querySelector('[data-f="' + f + '"]'); };
   var btn = g('save'), l = r.l;
   if (btn.disabled) return;
-  if (!g('outcome').value) { ltMsg(r, 'Please choose the outcome of the call.', 'bad'); try { g('outcome').focus(); } catch(e) {} return; }
-  var body = { lead: l.id, ref: r.ref, outcome: g('outcome').value, interest: g('interest').value, spoke: g('spoke').value, role: g('role').value, next: g('next').value, follow: g('follow').value, time: g('time').value, notes: g('notes').value, passOn: g('pass').value };
+  var body = ltRead(r), miss = callNeeds(body, true).miss;
+  if (miss.length) {
+    ltMsg(r, rqText(miss), 'bad'); r.asked = miss; var first = null;
+    miss.forEach(function(m){ if (rqBox(r.more, m[0]) && r.more.hidden) r.tr.querySelector('.lt-exp').click(); var x = rqMiss(r.tr, m[0], r.tr.querySelector('.lt-st').id) || rqMiss(r.more, m[0], r.tr.querySelector('.lt-st').id); first = first || x; });
+    var e0 = first && first.querySelector('input,select,textarea'); if (e0) try { e0.focus(); } catch(e) {}
+    return;
+  }
   if (!needsFollow(body.outcome, body.interest)) body.follow = body.time = '';
-  else if (!body.follow) { ltMsg(r, NO_FOLLOW, 'bad'); try { g('follow').focus(); } catch(e) {} return; }
-  if (body.passOn && !body.notes.trim()) { ltMsg(r, PASS_NOTES, 'bad'); if (r.more.hidden) r.tr.querySelector('.lt-exp').click(); try { g('notes').focus(); } catch(e) {} return; }
   if (!confirmNo(l, body.interest)) return;
   if (body.interest === 'Not interested') body.confirmNo = true;
   btn.disabled = true; btn.textContent = 'Saving...'; ltMsg(r, '', '');
@@ -1211,19 +1430,19 @@ function ltSave(r){
     var hist = [last].concat(callsOf(l)).slice(0, 25), back = d.timeLost ? '' : body.time;
     l.last = last; l.calls = hist; l.backTime = back; r.ref = newRef(); r.touched = false;
     LEADS.forEach(function(x){ if (x.id === l.id) { x.last = last; x.calls = hist; x.backTime = back; } });
-    ['outcome','interest','next','follow','time','spoke','role','notes','pass'].forEach(function(f){ g(f).value = ''; g(f).disabled = false; });
+    ['outcome','interest','next','follow','time','spoke','role','notes','pass'].forEach(function(f){ g(f).value = ''; g(f).disabled = false; }); ltNeeds(r);
     ltFill(r); dialLogged(l.id); renderToday();
     if (d.doNotContact) {
       ltClosed(r, body.interest === 'Not interested' ? 'Saved. Off every list for good.' : 'Saved. Marked Do Not Contact.');
       flash($('msg'), savedText(l, body, d), true);
-    } else if (d.timeLost || body.passOn) { ltMsg(r, 'Saved', 'ok'); flash($('msg'), savedText(l, body, d), !d.timeLost); } else ltMsg(r, 'Saved', 'ok');
+    } else if (d.timeLost || body.passOn) { ltMsg(r, 'Saved', 'ok'); flash($('msg'), savedText(l, body, d), !d.timeLost); } else { ltMsg(r, 'Saved', 'ok'); var still = phStill(); if (still) flash($('msg'), 'Call saved.' + still); }
     loadMe();
-    if (d.answers) openAnswers(l, d.id);
+    if (d.answers) openAnswers(l, d.id, body);
   }).catch(function(err){ if (err.message === 'auth') return; btn.disabled = false; btn.textContent = 'Save'; ltMsg(r, err.message, 'bad'); });
 }
 if (WIDE) { var ltSwap = function(){ if (mode !== 'rep' || !LEADS_OK) return; renderLeads(); if (FOLLOW) renderFollow(); ltWide(); }; try { WIDE.addEventListener('change', ltSwap); } catch(e) { try { WIDE.addListener(ltSwap); } catch(e2) {} } }
-function chips(name, list, type, value){
-  return '<div class="chips" role="group">' + list.map(function(v, i){
+function chips(name, list, type, value, by){
+  return '<div class="chips" role="' + (by && type === 'radio' ? 'radiogroup' : 'group') + '"' + (by ? ' aria-labelledby="' + esc(by) + '"' : '') + '>' + list.map(function(v, i){
     var sel = Array.isArray(value) ? value.indexOf(v) >= 0 : value === v;
     return '<label><input type="' + type + '" name="' + esc(name) + '" value="' + esc(v) + '"' + (sel ? ' checked' : '') + '> ' + esc(v) + '</label>';
   }).join('') + '</div>';
@@ -1232,21 +1451,22 @@ function logCall(l){
   if (!canCall(l)) { closeSheet(); flash($('msg'), whyNot(l)); renderLeads(); return; }
   var ref = newRef(), touched = false, phone = phoneOf(l);
   var h = '<h2 id="call-title">Log a call</h2><p class="muted">' + esc(l.firm) + (phone && !callsOn() ? ', ' + esc(phone) : '') + '. Date, time and your name are filled in for you.</p><div class="row" style="margin-top:8px;"><button type="button" class="btn sec small" data-hp0="script">Script</button><button type="button" class="btn sec small" data-hp0="obj">Objections</button></div>' + dialSay(l);
-  h += '<form id="call-form" novalidate><label>Outcome</label>' + chips('outcome', OUTCOMES, 'radio', '');
-  h += '<label for="c-spoke">Who you spoke to</label><input type="text" id="c-spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">';
-  h += '<label for="c-role">Their role</label><input type="text" id="c-role" maxlength="80" autocomplete="off">';
-  h += '<label>Interest</label>' + chips('interest', INTEREST, 'radio', '');
+  h += '<p id="c-live" class="ph-live' + (phTalk() ? '' : ' hide') + '" role="status"><b>Your call is still open.</b> If you have finished, or reached voicemail, hang up in the phone first. ' + PH_REC + '</p>';
+  h += '<form id="call-form" novalidate><div data-rb="outcome"><label id="c-lo">Outcome ' + rqTag('outcome') + '</label>' + chips('outcome', OUTCOMES, 'radio', '', 'c-lo') + '</div>';
+  h += '<div data-rb="spoke"><label for="c-spoke">Who you spoke to ' + rqTag('spoke') + '</label><input type="text" id="c-spoke" maxlength="120" autocomplete="off" placeholder="Name, or reception">' + rqHint('c-hs') + '</div>';
+  h += '<div data-rb="interest"><label id="c-li">Interest ' + rqTag('interest') + '</label>' + chips('interest', INTEREST, 'radio', '', 'c-li') + '</div>';
   h += '<p class="muted" style="margin-top:6px;">' + FOLLOW_HELP + '</p>';
-  h += '<label for="c-next">Next step</label><input type="text" id="c-next" maxlength="200" autocomplete="off" placeholder="e.g. email sign-up link">';
-  h += '<div id="c-fbox"><label for="c-follow">Follow-up date (needed)</label><div class="row"><input type="date" id="c-follow" min="' + esc(TODAY) + '" style="flex:1 1 160px;">' +
-    '<button type="button" class="btn sec small" data-days="1">Tomorrow</button><button type="button" class="btn sec small" data-days="3">In 3 days</button><button type="button" class="btn sec small" data-days="7">Next week</button></div>' +
-    '<label for="c-time">Call-back time, UK (only if they gave one)</label><input type="time" id="c-time" style="max-width:200px;"><div class="fnote" id="c-fnote" role="status"></div></div>';
-  h += '<label for="c-notes">Notes (what they said)</label><textarea id="c-notes" maxlength="3000"></textarea>';
-  h += '<label for="c-pass">Pass to Takhy Ndiaye Marrero</label><select id="c-pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p>';
+  h += '<div data-rb="next"><label for="c-next">Next step ' + rqTag('next') + '</label><input type="text" id="c-next" maxlength="200" autocomplete="off" placeholder="e.g. email sign-up link"></div>';
+  h += '<div id="c-fbox"><div data-rb="follow"><label for="c-follow">Follow-up date ' + rqTag('follow') + '</label><div class="row"><input type="date" id="c-follow" min="' + esc(TODAY) + '" style="flex:1 1 160px;">' +
+    '<button type="button" class="btn sec small" data-days="1">Tomorrow</button><button type="button" class="btn sec small" data-days="3">In 3 days</button><button type="button" class="btn sec small" data-days="7">Next week</button></div></div>' +
+    '<label for="c-time">Call-back time, UK (only if they gave one) ' + rqTag('time', 'Optional') + '</label><input type="time" id="c-time" style="max-width:200px;"><div class="fnote" id="c-fnote" role="status"></div></div>';
+  h += '<label for="c-role">Their role ' + rqTag('role', 'Optional') + '</label><input type="text" id="c-role" maxlength="80" autocomplete="off">';
+  h += '<div data-rb="notes"><label for="c-notes">Notes (what they said) ' + rqTag('notes') + '</label><textarea id="c-notes" maxlength="3000"></textarea></div>';
+  h += '<label for="c-pass">Pass to Takhy Ndiaye Marrero ' + rqTag('pass', 'Optional') + '</label><select id="c-pass">' + ltOpts(PASS, 'No need') + '</select><p class="muted" style="margin-top:4px;">' + PASS_HELP + '</p>';
   h += '<div id="call-err"></div><div class="row" style="margin-top:14px;"><button type="submit" class="btn" id="call-save">Save call</button><button type="button" class="btn sec" id="call-cancel">Cancel</button></div></form>';
   openSheet(h);
   $('sheet').querySelectorAll('[data-hp0]').forEach(function(b){ b.addEventListener('click', function(){ openHelp(l, b.getAttribute('data-hp0')); }); });
-  $('sheet').querySelectorAll('[data-days]').forEach(function(b){ b.addEventListener('click', function(){ $('c-follow').value = addDays(TODAY, Number(b.getAttribute('data-days'))); touched = true; note(''); }); });
+  $('sheet').querySelectorAll('[data-days]').forEach(function(b){ b.addEventListener('click', function(){ $('c-follow').value = addDays(TODAY, Number(b.getAttribute('data-days'))); touched = true; note(''); rq.update(); }); });
   var val = function(n){ var x = $('sheet').querySelector('input[name=' + n + ']:checked'); return x ? x.value : ''; };
   function note(why){ $('c-fnote').innerHTML = followNoteHtml(followNotes(l, $('c-follow').value, $('c-time').value, why)); }
   function suggest(){
@@ -1257,15 +1477,14 @@ function logCall(l){
   }
   $('sheet').querySelectorAll('input[name=outcome],input[name=interest]').forEach(function(x){ x.addEventListener('change', suggest); });
   $('c-follow').addEventListener('input', function(){ touched = !!this.value; note(''); }); $('c-time').addEventListener('input', function(){ note(''); });
+  var read = function(){ return { lead: l.id, ref: ref, outcome: val('outcome'), interest: val('interest'), spoke: $('c-spoke').value, role: $('c-role').value, next: $('c-next').value, follow: $('c-follow').value, time: $('c-time').value, notes: $('c-notes').value, passOn: $('c-pass').value }; };
+  var rq = rqForm($('call-form'), 'call-need', function(){ return callNeeds(read()); });
   $('call-cancel').addEventListener('click', closeSheet);
   $('call-form').addEventListener('submit', function(e){
     e.preventDefault();
-    var o = $('sheet').querySelector('input[name=outcome]:checked'), it = $('sheet').querySelector('input[name=interest]:checked');
-    if (!o) return flash($('call-err'), 'Please choose the outcome of the call.');
-    var body = { lead: l.id, ref: ref, outcome: o.value, interest: it ? it.value : '', spoke: $('c-spoke').value, role: $('c-role').value, next: $('c-next').value, follow: $('c-follow').value, time: $('c-time').value, notes: $('c-notes').value, passOn: $('c-pass').value };
-    if (!needsFollow(body.outcome, body.interest)) body.follow = body.time = '';
-    else if (!body.follow) return flash($('call-err'), NO_FOLLOW);
-    if (body.passOn && !body.notes.trim()) { flash($('call-err'), PASS_NOTES); try { $('c-notes').focus(); } catch(x) {} return; }
+    if ($('call-save').disabled) return;
+    $('call-err').innerHTML = ''; if (!rq.check()) return;
+    var body = read(); if (!needsFollow(body.outcome, body.interest)) body.follow = body.time = '';
     if (!confirmNo(l, body.interest)) return;
     if (body.interest === 'Not interested') body.confirmNo = true;
     $('call-save').disabled = true; $('call-save').textContent = 'Saving...';
@@ -1273,32 +1492,53 @@ function logCall(l){
       closeSheet(); dialLogged(l.id);
       flash($('msg'), savedText(l, body, d), !d.timeLost);
       loadMe(); loadLeads().then(function(){ if (!$('follow').closest('section').classList.contains('hide')) loadFollow(); });
-      if (d.answers) openAnswers(l, d.id);
+      if (d.answers) openAnswers(l, d.id, body);
     }).catch(function(err){ if (err.message === 'auth') return; $('call-save').disabled = false; $('call-save').textContent = 'Save call'; flash($('call-err'), err.message); });
   });
 }
-function openAnswers(l, callId){
+// The fields come from the Worker, so they are found by their label. A label that is missing or new only means it is optional.
+var ANS_NEED = ['spoke to', 'interest'], ANS_WARM = ['services of interest', 'who decides', 'who signs off spend'];
+function ansKey(f){ return String(f.label || '').trim().toLowerCase(); }
+function ansEmpty(v){ return v === null || v === undefined || (Array.isArray(v) ? !v.length : !String(v).trim()); }
+// call: what was just logged. Opened from the button within half an hour of an answered call, that call is used.
+function openAnswers(l, callId, call){
+  if (!call && l.last && l.last.outcome === 'Answered' && Math.abs(Date.now() - Date.parse(l.last.at)) < 18e5) call = l.last;
   openSheet('<p class="empty">Loading the answers form...</p>');
   api('GET', '/rep/answers?lead=' + encodeURIComponent(l.id)).then(function(d){
     var h = '<h2 id="ans-title">Firm answers: ' + esc(d.label) + '</h2><p class="muted">' + esc(d.firm || l.firm) + '. ' + (d.recordId ? 'Saved before: change anything that is new.' : 'Fill in what the decision maker told you.') + '</p><form id="ans-form" novalidate>';
-    d.fields.forEach(function(f){
-      var v = f.value, id = 'a-' + f.id;
-      if (f.kind === 's') h += '<label>' + esc(f.label) + '</label>' + chips(f.id, f.choices, 'radio', v == null ? '' : v);
-      else if (f.kind === 'm') h += '<label>' + esc(f.label) + '</label>' + chips(f.id, f.choices, 'checkbox', Array.isArray(v) ? v : []);
-      else if (f.kind === 'l') h += '<label for="' + id + '">' + esc(f.label) + '</label><textarea id="' + id + '" data-f="' + esc(f.id) + '" maxlength="3000">' + esc(v == null ? '' : v) + '</textarea>';
-      else h += '<label for="' + id + '">' + esc(f.label) + '</label><input type="' + (f.kind === 'n' ? 'number' : 'text') + '" ' + (f.kind === 'n' ? 'inputmode="decimal" min="0" step="any" ' : 'maxlength="200" ') + 'id="' + id + '" data-f="' + esc(f.id) + '" value="' + esc(v == null ? '' : v) + '">';
-    });
+    if (!call) h = h.replace('<form id="ans-form"', '<p class="ans-note">' + (l.last || callsOf(l).length ? 'This does not log the call. Save your answers, then press Log a call.' : 'This does not log the call. Press Log a call first: answers can only be saved once a call to this firm is logged.') + '</p><form id="ans-form"');
+    var carry = { 'spoke to': 'spoke', 'their role': 'role', 'interest': 'interest' };
+    d.fields.forEach(function(f){ var c = call && carry[ansKey(f)], v = c ? String(call[c] || '').trim() : ''; if (v && ansEmpty(f.value) && (!f.choices || f.choices.indexOf(v) >= 0)) { f.value = v; f.carried = true; } });
+    var top = ANS_NEED.concat(ANS_WARM).map(function(k){ return d.fields.filter(function(f){ return ansKey(f) === k; }); }).reduce(function(x, y){ return x.concat(y); }, []), rest = d.fields.filter(function(f){ return top.indexOf(f) < 0; });
+    var one = function(f, up){
+      var v = f.value, id = 'a-' + f.id, tag = up ? ' ' + rqTag(f.id) : '', hint = up && (f.kind === 't' || f.kind === 'l') ? rqHint(id + '-h') : '', s = '<div data-rb="' + esc(f.id) + '">';
+      if (f.kind === 's') s += '<label id="' + id + '-l">' + esc(f.label) + tag + '</label>' + chips(f.id, f.choices, 'radio', v == null ? '' : v, id + '-l');
+      else if (f.kind === 'm') s += '<label id="' + id + '-l">' + esc(f.label) + tag + '</label>' + chips(f.id, f.choices, 'checkbox', Array.isArray(v) ? v : [], id + '-l');
+      else if (f.kind === 'l') s += '<label for="' + id + '">' + esc(f.label) + tag + '</label><textarea id="' + id + '" data-f="' + esc(f.id) + '" maxlength="3000">' + esc(v == null ? '' : v) + '</textarea>';
+      else s += '<label for="' + id + '">' + esc(f.label) + tag + '</label><input type="' + (f.kind === 'n' ? 'number' : 'text') + '" ' + (f.kind === 'n' ? 'inputmode="decimal" min="0" step="any" ' : 'maxlength="200" ') + 'id="' + id + '" data-f="' + esc(f.id) + '" value="' + esc(v == null ? '' : v) + '">';
+      return s + hint + '</div>';
+    };
+    h += top.map(function(f){ return one(f, true); }).join('');
+    if (rest.length) h += '<details class="ans-opt" id="ans-opt"' + (rest.some(function(f){ return !f.carried && !ansEmpty(f.value); }) ? ' open' : '') + '><summary><span>Optional, fill in if they told you <span class="muted" id="ans-n"></span></span></summary><div class="ans-in">' + rest.map(function(f){ return one(f); }).join('') + '</div></details>';
     h += '<div id="ans-err"></div><div class="row" style="margin-top:14px;"><button type="submit" class="btn" id="ans-save">Save answers</button><button type="button" class="btn sec" id="ans-cancel">Close</button></div></form>';
     openSheet(h);
+    var read = function(f){
+      if (f.kind === 's') { var c = $('sheet').querySelector('input[name="' + f.id + '"]:checked'); return c ? c.value : ''; }
+      if (f.kind === 'm') return Array.prototype.map.call($('sheet').querySelectorAll('input[name="' + f.id + '"]:checked'), function(x){ return x.value; });
+      var v = $('sheet').querySelector('[data-f="' + f.id + '"]').value.trim(); return f.kind === 'n' ? (v === '' ? '' : Number(v)) : v;
+    };
+    var rq = rqForm($('ans-form'), 'ans-need', function(){
+      var s = { need: {}, has: {}, miss: [] }, it = top.filter(function(f){ return ansKey(f) === 'interest'; })[0], i = it ? read(it) : '', hot = i === 'Hot' || i === 'Warm';
+      top.forEach(function(f){ var n = ANS_NEED.indexOf(ansKey(f)) >= 0 || hot || (it && !i ? 'Needed if Hot or Warm' : false); s.need[f.id] = n; s.has[f.id] = !ansEmpty(read(f)); if (n === true && !s.has[f.id]) s.miss.push([f.id, f.label]); });
+      if ($('ans-n')) { var c = rest.filter(function(f){ return !ansEmpty(read(f)); }).length; $('ans-n').textContent = c ? '(' + c + ' filled in)' : ''; }
+      return s;
+    });
     $('ans-cancel').addEventListener('click', closeSheet);
     $('ans-form').addEventListener('submit', function(e){
       e.preventDefault();
-      var values = {};
-      d.fields.forEach(function(f){
-        if (f.kind === 's') { var c = $('sheet').querySelector('input[name="' + f.id + '"]:checked'); values[f.id] = c ? c.value : ''; }
-        else if (f.kind === 'm') values[f.id] = Array.prototype.map.call($('sheet').querySelectorAll('input[name="' + f.id + '"]:checked'), function(x){ return x.value; });
-        else { var el = $('sheet').querySelector('[data-f="' + f.id + '"]'); var t = el.value.trim(); values[f.id] = f.kind === 'n' ? (t === '' ? '' : Number(t)) : t; }
-      });
+      if ($('ans-save').disabled) return;
+      $('ans-err').innerHTML = ''; if (!rq.check()) return;
+      var values = {}; d.fields.forEach(function(f){ values[f.id] = read(f); });
       var saysNo = d.fields.some(function(f){ return f.label === 'Interest' && values[f.id] === 'Not interested'; });
       if (saysNo && !confirmNo(l, 'Not interested')) return;
       $('ans-save').disabled = true; $('ans-save').textContent = 'Saving...';
@@ -1308,7 +1548,8 @@ function openAnswers(l, callId){
           if (tableMode()) { ['leads','follow'].forEach(function(p){ LT[p].rows.forEach(function(x){ if (x.l.id === l.id) ltClosed(x, 'Off every list for good.'); }); }); if (FOLLOW) FOLLOW = FOLLOW.filter(function(c){ return c.lead !== l.id; }); }
           else loadLeads().then(function(){ if (FOLLOW) loadFollow(); });
         }
-      }).catch(function(err){ if (err.message === 'auth') return; $('ans-save').disabled = false; $('ans-save').textContent = 'Save answers'; flash($('ans-err'), err.message); });
+      }).catch(function(err){ if (err.message === 'auth') return; $('ans-save').disabled = false; $('ans-save').textContent = 'Save answers'; flash($('ans-err'), err.message);
+        if (rest.some(function(f){ return err.message.indexOf('"' + f.label + '"') >= 0; })) $('ans-opt').open = true; });
     });
   }).catch(function(err){ if (err.message === 'auth') return; openSheet('<h2 id="ansx-title">Firm answers</h2><div class="err">' + esc(err.message) + '</div><button type="button" class="btn sec" id="ansx-cancel">Close</button>'); $('ansx-cancel').addEventListener('click', closeSheet); });
 }
@@ -1864,7 +2105,7 @@ window.RS_REFRESH = {
       });
     })();
   },
-  busy: function(){ return _saving > 0 || scDirty() || helpOpen() || $('sheet-bg').classList.contains('open') || (mode === 'owner' && !!$('odetail').firstChild) || !!$('rep').querySelector('.lt-more:not([hidden])'); },
+  busy: function(){ return !!PH.frame || _saving > 0 || scDirty() || helpOpen() || $('sheet-bg').classList.contains('open') || (mode === 'owner' && !!$('odetail').firstChild) || !!$('rep').querySelector('.lt-more:not([hidden])'); },
   save: function(){ return { cl: [CL.leads.f, CL.follow.f], lt: [LT.leads.q, LT.leads.i, LT.follow.q, LT.follow.i] }; },
   restore: function(v){ if (!v || mode !== 'rep') return; CL.leads.f = v.cl[0]; CL.follow.f = v.cl[1]; LT.leads.q = v.lt[0]; LT.leads.i = v.lt[1]; LT.follow.q = v.lt[2]; LT.follow.i = v.lt[3]; if (LEADS_OK) renderLeads(); if (FOLLOW) renderFollow(); }
 };
