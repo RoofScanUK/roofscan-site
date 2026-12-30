@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   // THE LAUNCH SWITCH. true = the chat loads on the hidden page chat-test.html and nowhere else. false = on every page with the tag.
-  var TEST_PAGE_ONLY = true;
+  var TEST_PAGE_ONLY = false;
   var me = document.currentScript;
   var API = ((me && me.getAttribute('data-api')) || '').replace(/\/+$/, '');
   if (!API || window.rsChatLoaded || !window.fetch || !Element.prototype.attachShadow) return;
