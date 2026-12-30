@@ -1402,24 +1402,37 @@ async function loadQfu(){
   if(!r.ok){ el.innerHTML='<span class="muted small">Could not load the quote follow-up.</span>'; return; }
   const d=r.data, when=v=>new Date(v).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   $('qfu-n').textContent=d.on?'On':'Off';
-  el.innerHTML=`<div class="small" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:${d.on?'#E8F5EC':'#F3F4F6'};">Follow-up emails: <b>${d.on?'On':'Off'}</b>. ${d.on?`One email about a day after someone sees a price and does not book, 9am to 6pm. Quotes made before ${esc(when(d.since))} are never emailed.`:'Nothing is sent.'} ${d.on||d.ready?`<button class="btn text" onclick="qfuToggle(${d.on?'false':'true'})">${d.on?'Turn off':'Turn on'}</button>`:'It is not set up yet.'}</div>`+
+  el.innerHTML=`<div class="small" style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:${d.on?'#E8F5EC':'#F3F4F6'};">Follow-up emails: <b>${d.on?'On':'Off'}</b>. ${d.on?`${d.three&&d.three.on?'Three emails, about 1 hour, 1 day and 5 days after someone sees a price and does not book, 7am to 9pm. They stop if the person books, unsubscribes or replies (tick Follow Up Stop on their quote in Airtable when somebody replies).':'One email about a day after someone sees a price and does not book, 9am to 6pm.'} Quotes made before ${esc(when(d.three&&d.three.on&&d.three.since>d.since?d.three.since:d.since))} are never emailed.`:'Nothing is sent.'} ${d.on||d.ready?`<button class="btn text" onclick="qfuToggle(${d.on?'false':'true'})">${d.on?'Turn off':'Turn on'}</button>`:'It is not set up yet.'}</div>`+
+    (d.three&&(d.three.on||d.three.ready)?`<div class="small" style="margin-bottom:8px;">Number of emails: <b>${d.three.on?'three':'one'}</b>. <button class="btn text" onclick="qfuThree(${d.three.on?'false':'true'})">${d.three.on?'Go back to one email':'Change to three emails'}</button> Test copies to info@: ${[1,2,3].map(n=>`<button class="btn text" onclick="qfuTest(${n})">Email ${n}</button>`).join(' ')}</div>`:'')+
     (d.paused?`<div class="small" style="color:var(--bad);margin-bottom:8px;">It turned itself off: ${esc(d.paused)}</div>`:'')+
     (d.last?`<div class="small muted">Last run ${esc(when(d.last.at))}: ${Number(d.last.sent)||0} sent.${d.last.problem?' '+esc(d.last.problem):''}</div>`:'')+
     `<div style="margin-top:8px;"><button class="btn" onclick="qfuPreview()">Show who would get it</button></div><div id="qfu-list"></div>`;
 }
 async function qfuToggle(on){
-  if(!confirm(on?'Turn on the quote follow-up? People who see a price from now on and do not book get ONE email about a day later. Quotes already made are never emailed.':'Turn off the quote follow-up? Nothing more is sent.')) return;
+  if(!confirm(on?'Turn on the quote follow-up? People who see a price from now on and do not book get the follow-up. Quotes already made are never emailed.':'Turn off the quote follow-up? Nothing more is sent.')) return;
   const r=await api('/owner/quote-followup','POST',{on});
   if(!r.ok) alert((r.data&&r.data.error)||'Could not change the setting.');
   loadQfu();
+}
+// 30 Dec 2026: one email or three. The Turn on and Turn off button above still switches all of it.
+async function qfuThree(three){
+  if(!confirm(three?'Change to three emails? Only people who see a price from now on get them. Quotes already made are never emailed.':'Go back to one email? Anyone part way through the three gets nothing more.')) return;
+  const r=await api('/owner/quote-followup','POST',{three});
+  if(!r.ok) alert((r.data&&r.data.error)||'Could not change the setting.');
+  loadQfu();
+}
+async function qfuTest(n){
+  if(!confirm('Send a test copy of email '+n+' to info@roofscanuk.co.uk? Nobody else gets it.')) return;
+  const r=await api('/owner/quote-followup','POST',{test:n,service:confirm('OK for a roof report example, Cancel for a thermal scan example.')?'report':'thermal'});
+  alert(r.ok?'Test sent to '+r.data.sentTo+'.':(r.data&&r.data.error)||'The test could not be sent.');
 }
 async function qfuPreview(){
   const el=$('qfu-list'); el.innerHTML='<div class="small muted" style="margin-top:8px;">Checking…</div>';
   const r=await api('/owner/quote-followup?dry=1');
   if(!r.ok){ el.innerHTML=`<div class="small" style="margin-top:8px;color:var(--bad);">${esc((r.data&&r.data.error)||'Could not check.')}</div>`; return; }
   const d=r.data, lab={send:d.on?'Next to be emailed':'Pass every check, but made before you turn it on, so never emailed',wait:'Too soon',before:'Made before it was turned on, never emailed',skip:'Left out'};
-  const part=k=>{ const x=d.list.filter(i=>i.decision===k); return x.length?`<div class="small" style="margin-top:10px;"><b>${lab[k]}: ${x.length}</b></div>`+x.map(i=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line,#E5E7EB);overflow-wrap:anywhere;">${esc(i.name||'No name')}, ${esc(i.email)}<br><span class="muted">${esc(i.service)}, £${Math.round(i.price)}${i.town?', '+esc(i.town):''}, ${esc(new Date(i.made).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${i.reason?'. Reason given: '+esc(i.reason):''}${k==='skip'?'. '+esc(i.why):''}</span></div>`).join(''):''; };
-  el.innerHTML='<div class="small muted" style="margin-top:8px;">Preview only, nothing was sent.</div>'+(d.list.length?['send','wait','before','skip'].map(part).join(''):'<div class="small muted">No quotes from the last 7 days to check.</div>')+(d.more?`<div class="small muted">And ${Number(d.more)} more.</div>`:'')+
+  const part=k=>{ const x=d.list.filter(i=>i.decision===k); return x.length?`<div class="small" style="margin-top:10px;"><b>${lab[k]}: ${x.length}</b></div>`+x.map(i=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line,#E5E7EB);overflow-wrap:anywhere;">${esc(i.name||'No name')}, ${esc(i.email)}<br><span class="muted">${esc(i.service)}, £${Math.round(i.price)}${i.town?', '+esc(i.town):''}, ${esc(new Date(i.made).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${i.reason?'. Reason given: '+esc(i.reason):''}${i.next&&(k==='send'||k==='wait')?'. Next: email '+Number(i.next)+' of 3':''}${k==='skip'?'. '+esc(i.why):''}</span></div>`).join(''):''; };
+  el.innerHTML='<div class="small muted" style="margin-top:8px;">Preview only, nothing was sent.</div>'+(d.list.length?['send','wait','before','skip'].map(part).join(''):'<div class="small muted">No recent quotes to check.</div>')+(d.more?`<div class="small muted">And ${Number(d.more)} more.</div>`:'')+
     (d.sample?`<div class="small" style="margin-top:10px;"><b>Example: ${esc(d.sample.subject)}</b></div><pre class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#F3F4F6;padding:10px;border-radius:8px;">${esc(d.sample.body)}</pre>`:'');
 }
 // Storm alerts: Met Office wind warnings in regions RoofScan covers, checked every hour. Send the storm email once it has passed.
