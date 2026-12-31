@@ -155,7 +155,7 @@ details.ctr>summary:hover{background:#FAF8F2;}
 /* ═══ MAP VIEWS START (18 Dec 2026): pilot map at the top of Team, one view at a time ═══ */
 .mapsec{margin-bottom:22px;}
 .mv-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
-#rs .mv-seg,.mv-seg{margin:0;flex:1 1 440px;max-width:640px;font-size:14px;}
+#rs .mv-seg,.mv-seg{margin:0;flex:1 1 600px;max-width:760px;font-size:14px;}#rs .mv-seg.own-seg{max-width:760px;}
 .mv-seg>button{min-height:40px;}
 .mv-find{display:flex;gap:6px;align-items:center;flex:0 1 260px;}
 .mv-find input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;text-transform:uppercase;}
@@ -181,8 +181,7 @@ details.ctr>summary:hover{background:#FAF8F2;}
 .mv-hide{display:none !important;}
 @media(max-width:960px){.mv-grid{grid-template-columns:1fr;}.mv-side{max-height:none;}}
 @media(max-width:600px){#covmap{height:340px;}#mv.mv-seg{flex-basis:100%;flex-wrap:wrap;}#mv.mv-seg>button{flex:1 1 30%;padding:0 4px;font-size:14px;}.mv-find{flex:1 1 100%;}}
-/* TEAM MAPS (31 Dec 2026): the Team view is two maps, thermal pilots and regular pilots, in place of the one coverage map. */
-.tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;}
+/* TEAM MAPS (31 Dec 2026): Regular pilots and Thermal pilots are two views in the row of buttons, each with its own map. */
 .tm-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:650;color:var(--ink,#16181D);line-height:1.3;}
 .tm-map{height:520px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#EEF0F2;position:relative;z-index:0;}
 .tm-map .leaflet-tile-pane{filter:grayscale(1);opacity:.45;}
@@ -195,18 +194,12 @@ details.ctr>summary:hover{background:#FAF8F2;}
 .tm-sub:empty,.tm-n:empty,#tm-msg:empty{display:none;}
 .tm-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px;color:var(--muted);}
 .tm-key span{display:inline-flex;align-items:center;gap:6px;}
-#tm{margin-top:6px;}
 #tm-msg{font-size:13px;color:var(--bad);margin-bottom:10px;}
 #tm.tm-nomap .tm-map{display:none;}
 .tm-map .tm-pin{display:flex;align-items:center;justify-content:center;}
 .tm-pin svg,.tm-h svg,.tm-key svg{display:block;flex:none;}
-.mv-grid.tm-on{grid-template-columns:minmax(0,1fr);margin-top:18px;padding-top:14px;border-top:1px solid var(--line);}
-.mv-grid.tm-on>div:first-child{display:none;}
 .mv-grid.tm-on .mv-side{max-height:none;}
-.mv-grid.tm-on #mv-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;align-items:start;}
-.mv-grid.tm-on #mv-team #demandlist{margin-top:0 !important;}
-.mv-grid.tm-on #mv-team #seatsline{grid-column:1/-1;}
-@media(max-width:760px){.tm-grid{grid-template-columns:minmax(0,1fr);gap:24px;}.tm-map{height:400px;}.mv-grid.tm-on #mv-team{grid-template-columns:minmax(0,1fr);gap:14px;}}
+@media(max-width:760px){.tm-map{height:400px;}}
 /* ═══ MAP VIEWS END ═══ */
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -542,7 +535,8 @@ section:has(>#trade-auto),section:has(>#trade-terms),#tr-sec,section:has(>#trade
       <section class="mapsec"><div class="lbl"><span>Pilot map</span><span id="mv-when" class="small"></span></div><div class="box pad">
         <div class="mv-bar">
           <div class="rsa rsa-seg own-seg mv-seg" id="mv" role="group" aria-label="Map view">
-            <button type="button" data-mv="team" aria-pressed="true">Team</button>
+            <button type="button" data-mv="regular" aria-pressed="true">Regular pilots</button>
+            <button type="button" data-mv="thermal" aria-pressed="false">Thermal pilots</button>
             <button type="button" data-mv="weather" aria-pressed="false">Weather</button>
             <button type="button" data-mv="demand" aria-pressed="false">Demand</button>
             <button type="button" data-mv="airspace" aria-pressed="false">Airspace</button>
@@ -551,24 +545,22 @@ section:has(>#trade-auto),section:has(>#trade-terms),#tr-sec,section:has(>#trade
           <form class="mv-find" id="mv-find" autocomplete="off"><input id="mv-pc" maxlength="10" placeholder="Find a postcode" aria-label="Find a postcode on the map" enterkeyhint="search"><button class="btn sec" type="submit">Find</button></form>
         </div>
         <div class="mv-msg" id="mv-msg" role="status"></div>
-        <!-- TEAM MAPS (31 Dec 2026, Takhy Ndiaye Marrero): the Team view. Thermal pilots and regular pilots, side by side. -->
-        <div id="tm">
-          <div id="tm-msg" role="status"></div>
-          <div class="tm-grid">
-            <div><h3 class="tm-h" id="tm-h-thermal">Thermal pilots</h3><div class="tm-map" id="tm-thermal" role="region" aria-labelledby="tm-h-thermal"></div>
-              <div class="tm-n" id="tm-n-thermal">Loading&hellip;</div><div class="tm-sub" id="tm-sub-thermal"></div></div>
-            <div><h3 class="tm-h" id="tm-h-regular">Regular pilots</h3><div class="tm-map" id="tm-regular" role="region" aria-labelledby="tm-h-regular"></div>
-              <div class="tm-n" id="tm-n-regular">Loading&hellip;</div><div class="tm-sub" id="tm-sub-regular"></div></div>
-          </div>
-          <div class="tm-key" id="tm-key"></div>
-        </div>
         <div class="mv-grid" id="mv-grid">
           <div>
-            <div style="position:relative;">
+            <!-- TEAM MAPS (31 Dec 2026, Takhy Ndiaye Marrero): Regular pilots and Thermal pilots, each its own view in the row above. -->
+            <div id="tm">
+              <div id="tm-msg" role="status"></div>
+              <div id="tm-v-regular"><h3 class="tm-h" id="tm-h-regular">Regular pilots</h3><div class="tm-map" id="tm-regular" role="region" aria-labelledby="tm-h-regular"></div>
+                <div class="tm-n" id="tm-n-regular">Loading&hellip;</div><div class="tm-sub" id="tm-sub-regular"></div></div>
+              <div id="tm-v-thermal" class="mv-hide"><h3 class="tm-h" id="tm-h-thermal">Thermal pilots</h3><div class="tm-map" id="tm-thermal" role="region" aria-labelledby="tm-h-thermal"></div>
+                <div class="tm-n" id="tm-n-thermal">Loading&hellip;</div><div class="tm-sub" id="tm-sub-thermal"></div></div>
+              <div class="tm-key" id="tm-key"></div>
+            </div>
+            <div style="position:relative;" id="mv-one" class="mv-hide">
               <div id="covmap"></div>
               <div id="covcard" class="covcard" hidden></div>
             </div>
-            <div class="muted small" id="covkey" style="margin-top:8px;line-height:1.7;"></div>
+            <div class="muted small" id="covkey" hidden style="margin-top:8px;line-height:1.7;"></div>
             <div class="muted small mv-hide" id="mv-key" style="margin-top:8px;line-height:1.7;"></div>
           </div>
           <div class="mv-side">
@@ -1123,7 +1115,7 @@ async function loadHome(){
 let covMap=null, covLayer=null;   // the map is given a starting view before circles are added, or Leaflet cannot place them
 async function loadCovMap(keepView){
   if(typeof L==='undefined'){ $('covkey').textContent='The map could not load. Check your connection and press Refresh.'; tmFail('map'); mvAfterCov(keepView); return; }   // MAP VIEWS: lists still load
-  let r; try{ r=await api('/owner/coverage-map'); }catch(e){ if(!window._covFlyers) tmFail('data'); throw e; }   // TEAM MAPS: no answer at all
+  let r; try{ r=await api('/owner/coverage-map'); }catch(e){ if(!window._covFlyers){ tmFail('data'); mvAfterCov(keepView); } throw e; }   // TEAM MAPS: no answer at all
   if(!r.ok){ $('covkey').textContent='Could not load the map data.'; tmFail('data'); mvAfterCov(keepView); return; }   // MAP VIEWS
   const d=r.data; window._covFlyers=d.flyers||[]; const MI=1609.34, toCircle=m=>m/d.roadFactor*MI; tmDraw(d.roadFactor); d.flyers=window._covFlyers.filter(tmPlaced);   // TEAM MAPS; road miles -> straight-line metres, same as the quote page check
   const had=keepView===true&&!!covMap; if(!covMap){ covMap=L.map('covmap',{scrollWheelZoom:false}).setView([50.8225,-0.1372],9); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(covMap); }
@@ -1169,7 +1161,7 @@ async function loadCovMap(keepView){
   $('demandlist').innerHTML=da.length?`<div class="small" style="font-weight:700;color:var(--navy);margin-bottom:6px;">Where people want us next</div>
     <table style="width:100%;border-collapse:collapse;font-size:13px;">
       <tr class="muted small"><td style="padding:4px 0;">Area</td><td style="text-align:right;">Quote checks</td><td style="text-align:right;">Left email</td><td style="text-align:right;">Last</td></tr>
-      ${da.map((a,i)=>`<tr style="border-top:1px solid var(--line);cursor:pointer;" onclick="tmGo(${Number(a.lat)},${Number(a.lon)})" title="Show on both maps">
+      ${da.map((a,i)=>`<tr style="border-top:1px solid var(--line);cursor:pointer;" onclick="tmGo(${Number(a.lat)},${Number(a.lon)})" title="Show on map">
         <td style="padding:6px 0;"><b>${esc(a.area)}</b>${a.region&&a.region!==a.area?` <span class="muted small">${esc(a.region)}</span>`:''}</td>
         <td style="text-align:right;">${a.checks}</td><td style="text-align:right;">${a.emails}</td>
         <td style="text-align:right;" class="muted small">${a.last?esc(new Date(a.last).toLocaleDateString('en-GB',{day:'numeric',month:'short'})):''}</td></tr>`).join('')}
@@ -1206,20 +1198,21 @@ function showCovCard(f){
   $('covcard').hidden=false;
 }
 // ═══ MAP VIEWS START (18 Dec 2026, Takhy Ndiaye Marrero: upgraded pilot map) ═══
-// One view at a time above the map, remembered on this device: Team (two maps, thermal and regular pilots: see TEAM MAPS below), Weather (Met Office warnings by region, pilots inside one, flying weather for each live pilot), Demand (where quotes
+// One view at a time above the map, remembered on this device: Regular pilots and Thermal pilots (see TEAM MAPS below), Weather (Met Office warnings by region, pilots inside one, flying weather for each live pilot), Demand (where quotes
 // come from, and where to hire next), Airspace (approximate airport zones, booked jobs inside one) and Business (referral partners
 // and trade accounts). The postcode box works in every view. All data comes from the Worker (/owner/map-layer), never a third party.
-const MV_VIEWS=['team','weather','demand','airspace','business'], MV_KEY='rs_owner_mapview';
+const MV_VIEWS=['regular','thermal','weather','demand','airspace','business'], MV_KEY='rs_owner_mapview';
 const MV_LV={yellow:'#E5B800',amber:'#E07A1F',red:'#C62828'}, MV_B={go:'#1B7F4B',marginal:'#C98A00',nofly:'#B42318',none:'#8A94A0',over:'#8A94A0'};
 const MV_INS={ok:'#1B7F4B',soon:'#C98A00',bad:'#B42318'};
 const MV_BW={go:'Go',marginal:'Marginal',nofly:'No-fly',none:'No data',over:'Day over'};
-let mvView=(()=>{try{const v=localStorage.getItem(MV_KEY);return MV_VIEWS.includes(v)?v:'team';}catch(e){return 'team';}})();
+let mvView=(()=>{try{const v=localStorage.getItem(MV_KEY);return MV_VIEWS.includes(v)?v:'regular';}catch(e){return 'regular';}})();   // 'team' (one view until 31 Dec 2026) opens Regular pilots
+const mvPilots=()=>mvView==='regular'||mvView==='thermal';   // both ask the Worker for view=team
 let mvLayer=null, mvSeq=0, mvFindDot=null, mvCovOn=true; const mvData={};
 const mvDay=s=>{const d=new Date(String(s||'')+'T12:00:00Z');return isNaN(d)?'':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});};
 const mvAgo=s=>{const t=Date.parse(s||'');if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago';};
 function mvButtons(){document.querySelectorAll('#mv button[data-mv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mv===mvView)));}
-function mvSet(v){ if(!MV_VIEWS.includes(v)) v='team'; mvView=v; try{localStorage.setItem(MV_KEY,v);}catch(e){} mvButtons(); mvDraw(false,true); }
-// Coverage circles and pins (covLayer) are seen in Demand and hidden in Weather, Airspace and Business. Team has its own two maps.
+function mvSet(v){ if(!MV_VIEWS.includes(v)) v='regular'; mvView=v; try{localStorage.setItem(MV_KEY,v);}catch(e){} mvButtons(); mvDraw(false,true); }
+// Coverage circles and pins (covLayer) are seen in Demand and hidden in Weather, Airspace and Business. The pilot views have their own maps.
 function mvCov(on){ if(typeof covMap==='undefined'||!covMap||!covLayer) return; try{ const was=typeof covMap.hasLayer==='function'?covMap.hasLayer(covLayer):mvCovOn; if(on&&!was) covLayer.addTo(covMap); if(!on&&was) covLayer.remove(); mvCovOn=on; }catch(e){} }
 async function mvGet(view,force){
   const c=mvData[view]; if(!force&&c&&Date.now()-c._got<5*60e3) return c;
@@ -1229,18 +1222,19 @@ async function mvGet(view,force){
 }
 // Called at the end of loadCovMap (the coverage layer is rebuilt there, shown again, and its pilot pins listed in _covDots).
 function mvAfterCov(refresh){ try{ mvDraw(refresh===true); }catch(e){} }
+// What is on the page for this view: the pilot maps or the one map, and the list that goes with it.
+function mvPanes(team){ $('mv-team').classList.toggle('mv-hide',!team); $('mv-list').classList.toggle('mv-hide',team); $('mv-one').classList.toggle('mv-hide',team); $('mv-key').classList.toggle('mv-hide',team); $('mv-grid').classList.toggle('tm-on',team); }
 async function mvDraw(force,fit){
   mvButtons();
-  const seq=++mvSeq, team=mvView==='team';
-  $('mv-team').classList.toggle('mv-hide',!team); $('mv-list').classList.toggle('mv-hide',team);
-  $('covkey').classList.toggle('mv-hide',!team); $('mv-key').classList.toggle('mv-hide',team);
+  const seq=++mvSeq, team=mvPilots();
+  mvPanes(team);
   if($('covcard')) $('covcard').hidden=true;
   tmShow(team,fit);   // TEAM MAPS
   const map=typeof covMap!=='undefined'&&covMap;
   if(mvLayer){ try{mvLayer.remove();}catch(e){} mvLayer=null; }
   mvCov(team||mvView==='demand');
   if(!team){ $('mv-list').innerHTML='<div class="muted small">Loading&hellip;</div>'; $('mv-key').innerHTML=''; }
-  let d; try{ d=await mvGet(mvView,force); }catch(e){
+  let d; try{ d=await mvGet(team?'team':mvView,force); }catch(e){
     if(seq!==mvSeq) return;
     if(team){ $('mv-ins').innerHTML='<div class="muted small">Could not load the insurance list. Press Refresh to try again.</div>'; mvPaintTeam(null); }
     else $('mv-list').innerHTML='<div class="small" style="color:var(--bad);">Could not load this view. Press Refresh to try again.</div>';
@@ -1257,9 +1251,9 @@ const mvAdd=x=>{ if(mvLayer&&x) try{x.addTo(mvLayer);}catch(e){} return x; };
 const mvCircle=(lat,lon,o)=>typeof L!=='undefined'&&mvLayer?mvAdd(L.circle([lat,lon],o)):null;
 const mvDot=(lat,lon,o)=>typeof L!=='undefined'&&mvLayer?mvAdd(L.circleMarker([lat,lon],o)):null;
 // When the owner switches view, the map moves to show that view's layer (not on a refresh, so his own zoom is kept).
-function mvFit(layer){ try{ const b=layer&&layer.getBounds&&layer.getBounds(); if(b&&b.isValid()&&covMap) covMap.fitBounds(b,{padding:[20,20],maxZoom:10}); }catch(e){} }
+function mvFit(layer,glide){ try{ const b=layer&&layer.getBounds&&layer.getBounds(); if(b&&b.isValid()&&covMap) covMap.fitBounds(b,{padding:[20,20],maxZoom:10,...(glide===false?{animate:false}:{})}); }catch(e){} }
 function mvZoom(lat,lon,z){ try{ if(typeof covMap!=='undefined'&&covMap) covMap.setView([lat,lon],z||10); }catch(e){} }
-// Team: pilot pins coloured by insurance (green fine, amber ends within 30 days, red ended or no date). Rolling monthly cover is green.
+// Regular and Thermal pilots: the insurance list. Pins on the one map are coloured by insurance (green fine, amber ends within 30 days, red ended or no date). Rolling monthly cover is green.
 function mvPaintTeam(d){
   const by={}; ((d&&d.pilots)||[]).forEach(p=>{by[p.id]=p;});
   (window._covDots||[]).forEach(x=>{ const p=by[x.id]; try{ x.dot.setStyle({fillColor:p?MV_INS[p.ins]||'#8A94A0':(x.live?'#1B7F4B':'#8A94A0')}); if(p&&x.dot.setTooltipContent) x.dot.setTooltipContent(esc(x.name)+' · '+esc(p.insWhy)); }catch(e){} });
@@ -1313,7 +1307,7 @@ function mvDemand(d){
     ${hn.length?`<table class="mv-wx"><tr><th>Area</th><th>Quotes</th><th>Saved</th></tr>${hn.map(a=>`<tr><td><button class="mv-go" style="background:none;border:none;padding:0;font:inherit;font-weight:600;color:var(--navy);cursor:pointer;text-decoration:underline;" onclick="mvZoom(${Number(a.lat)},${Number(a.lon)},10)">${esc(a.area)}</button>${a.region&&a.region!==a.area?` <span class="muted">${esc(a.region)}</span>`:''}</td><td>${Number(a.n)}</td><td>${Number(a.saved)}</td></tr>`).join('')}</table>
       <div class="mv-note">Areas where no live pilot (or the home area) covers the middle of the area, ranked by quotes, with saved out of area quotes counting double.</div>`
       :'<div class="muted small">No quotes outside pilot coverage yet.</div>'}`;
-  $('mv-key').innerHTML='Heat spots: quotes by postcode district (bigger and redder = more). Circles: pilot coverage, as in Team.';
+  $('mv-key').innerHTML='Heat spots: quotes by postcode district (bigger and redder = more). Circles: pilot coverage.';
 }
 // Airspace: approximate airport and airfield zones, and booked jobs inside or near one.
 function mvAir(d){
@@ -1355,7 +1349,7 @@ async function mvFind(e){
 }
 document.querySelectorAll('#mv button[data-mv]').forEach(b=>b.addEventListener('click',()=>mvSet(b.dataset.mv)));
 if($('mv-find')) $('mv-find').addEventListener('submit',mvFind);
-// TEAM MAPS (31 Dec 2026, Takhy Ndiaye Marrero: two maps, one for thermal pilots and one for regular pilots, showing live and approved)
+// TEAM MAPS (31 Dec 2026, Takhy Ndiaye Marrero: two maps, one for regular pilots and one for thermal pilots, showing live and approved, each a tab in the row of views)
 // Live = the Worker says they can take jobs now (solid). Setting up = stage "5. Approved, setting up" and not live yet (pale, dashed).
 // Everyone else (applied, waiting, paused, switched off, turned down) is on neither map.
 // Regular: every live or setting up pilot, because thermal pilots do standard roof jobs too. Thermal: those approved for thermal flying as well.
@@ -1394,12 +1388,12 @@ function tmMap(kind){
   return t;
 }
 function tmSize(kind,fit){ const t=tmM[kind], el=$('tm-'+kind); if(!t) return; if(fit) t.fitted=false; if(!el.clientWidth||!el.clientHeight) return;
-  t.m.invalidateSize(false); if(!t.fitted&&t.layer){ t.fitted=true; const b=L.latLngBounds(TM_UK); tmPeople.filter(p=>p.placed).forEach(p=>b.extend([p.lat,p.lon])); t.m.fitBounds(b,{animate:false}); } }   // both maps show the same area, so the gaps compare
+  t.m.invalidateSize(false); if(!t.fitted&&t.layer){ t.fitted=true; const b=L.latLngBounds(TM_UK); tmPeople.filter(p=>p.placed).forEach(p=>b.extend([p.lat,p.lon])); t.m.fitBounds(b,{animate:false}); } }   // both maps open on the same area, so the gaps compare
 let tmBroken='';
 function tmMsg(){ $('tm').classList.toggle('tm-nomap',tmBroken==='map');
   $('tm-msg').textContent=tmBroken==='map'?'The maps could not load. Check your connection and press Refresh.'
     :tmBroken==='data'?(tmPeople.length?'Could not load the latest pilot data, so this is the last copy. Press Refresh to try again.':'Could not load the pilot data. Press Refresh to try again.')
-    :Object.values(tmM).some(t=>t.noTiles)?'The map background did not load. The pilots and circles are still in the right places.':''; }
+    :(tmM[mvView]||{}).noTiles?'The map background did not load. The pilots and circles are still in the right places.':''; }
 function tmFail(what){ tmBroken=what; if(!tmPeople.length) Object.keys(TM_KINDS).forEach(k=>{ $('tm-n-'+k).textContent=''; $('tm-sub-'+k).textContent=''; }); tmMsg(); }
 function tmDraw(factor){
   tmBroken=''; tmFactor=Number(factor)>0?Number(factor):1.3; tmPeople=tmSort();
@@ -1425,15 +1419,19 @@ const tmStatus=p=>p.st==='live'?'Live':'Approved, setting up';
 function tmPop(m,on,p){ const at=q=>m.latLngToContainerPoint([q.lat,q.lon]), c=at(p), near=[p,...on.filter(q=>q!==p&&at(q).distanceTo(c)<12)];
   L.popup({maxWidth:230,offset:[0,-4]}).setLatLng([p.lat,p.lon]).setContent(near.map(q=>`<div class="tm-who"><b>${esc(q.name)}</b>${esc(q.town)}<br>${tmStatus(q)}</div>`).join('')).openOn(m); }
 function tmShow(team,fit){
-  $('tm').classList.toggle('mv-hide',!team); $('mv-grid').classList.toggle('tm-on',team);
-  // The one map was hidden while Team was up: measure it again before the other view places it.
-  if(!team&&tmWas&&covMap){ try{ covMap.invalidateSize(false); }catch(e){} mvFit(covLayer); }
-  tmWas=team; Object.keys(tmM).forEach(k=>{ if(team) tmSize(k,fit); else tmM[k].m.closePopup(); });
+  $('tm').classList.toggle('mv-hide',!team); if(team) Object.keys(TM_KINDS).forEach(k=>$('tm-v-'+k).classList.toggle('mv-hide',k!==mvView));
+  // The one map was hidden while a pilot map was up: measure it again before the other view places it. No glide here, or a quick answer moves the map mid glide and it ends off centre.
+  if(!team&&tmWas&&covMap){ try{ covMap.invalidateSize(false); }catch(e){} mvFit(covLayer,false); }
+  // A pilot map is measured when it comes into view. A box left open on the one going away is closed.
+  tmWas=team; Object.keys(tmM).forEach(k=>{ if(k===mvView) tmSize(k,fit); else tmM[k].m.closePopup(); });
+  if(team){ tmKey(); tmMsg(); }
 }
-function tmGo(lat,lon){ if(!tmNum(lat)||!tmNum(lon)) return; Object.values(tmM).forEach(t=>t.m.setView([lat,lon],8,{animate:false})); $('tm').scrollIntoView({block:'nearest'}); }
+function tmGo(lat,lon){ if(!tmNum(lat)||!tmNum(lon)) return; if(tmM[mvView]) tmM[mvView].m.setView([lat,lon],8,{animate:false}); $('tm').scrollIntoView({block:'nearest'}); }
 function tmFind(p){ Object.values(tmM).forEach(t=>{ try{ if(t.find) t.find.remove(); t.find=L.circleMarker([p.lat,p.lon],{radius:7,color:'#16181D',weight:2.5,fillColor:'#FFFFFF',fillOpacity:1,interactive:false}).addTo(t.m); t.fitted=true; t.m.setView([p.lat,p.lon],8,{animate:false}); }catch(e){} }); }
 Object.keys(TM_KINDS).forEach(k=>$('tm-h-'+k).insertAdjacentHTML('afterbegin',tmShape(k,true,14)));
-$('tm-key').innerHTML=`<span>${tmShape('thermal',true,14)}${tmShape('regular',true,14)} Live, taking jobs now</span><span>${tmShape('thermal',false,14)}${tmShape('regular',false,14)} Approved, still setting up</span><span>Circle: how far they travel</span>`;
+function tmKey(){ $('tm-key').innerHTML=`<span>${tmShape(mvView,true,14)} Live, taking jobs now</span><span>${tmShape(mvView,false,14)} Approved, still setting up</span><span>Circle: how far they travel</span>`; }
+// Until the pilot data arrives the right view is already up, on Loading.
+mvPanes(mvPilots()); tmShow(mvPilots()); if(!mvPilots()) $('mv-list').innerHTML='<div class="muted small">Loading&hellip;</div>';
 mvButtons();
 // ═══ MAP VIEWS END ═══
 // System health: green, amber or red for each part the business depends on. Red ones also email info@ once a day.
