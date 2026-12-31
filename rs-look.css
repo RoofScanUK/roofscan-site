@@ -1,0 +1,218 @@
+/* RoofScan UK portal look, 30 Dec 2026. Asked for by Takhy Ndiaye Marrero ("Option B": neutral, one navy accent, small corners).
+   Load LAST in the head, after the page's own styles, with a ?v= tag. A page that does not link this file looks exactly as before.
+   [S] = shared by every portal later. [N] = needed now only by sales.html. No page's own ids in this file. */
+
+/* 1. TOKENS [S] */
+:root{
+  --rsl-page:#F6F7F8; --rsl-card:#FFFFFF; --rsl-menu:#F0F1F3; --rsl-sel:#F1F4F9; --rsl-tag:#EEF0F3;
+  --rsl-line:#E2E4E8; --rsl-divider:#ECEEF1; --rsl-edge:#7A828D;
+  --rsl-ink:#16181D; --rsl-body:#2B3038; --rsl-mute:#636A75;
+  --rsl-navy:#1C2B4A; --rsl-navy-h:#2A3D63;
+  --rsl-bad:#A92A22; --rsl-bad-bg:#FCEDEC; --rsl-warn:#7F5200; --rsl-warn-bg:#FAF0DA; --rsl-ok:#1F6B45; --rsl-ok-bg:#E6F3EB;
+  --rsl-r-card:8px; --rsl-r-btn:6px; --rsl-r-tag:4px;
+  --rsl-shadow:0 8px 24px rgba(22,24,29,.16); --rsl-scrim:rgba(22,24,29,.4);
+  /* sizes for a finger: any touch screen, and every window under 900px */
+  --rsl-ctl:44px; --rsl-callh:48px; --rsl-navi:44px; --rsl-row:60px; --rsl-row2:64px; --rsl-th:44px; --rsl-fold:48px;
+  --rsl-fs:15px; --rsl-fs-ctl:15px; --rsl-fs-form:16px; --rsl-fs-read:16px; --rsl-fs-table:14px; --rsl-fs-label:14px;
+  --rsl-ico:20px; --rsl-padx:16px;
+}
+/* sizes for a mouse on a laptop */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  :root{
+    --rsl-ctl:32px; --rsl-callh:38px; --rsl-navi:36px; --rsl-row:46px; --rsl-row2:56px; --rsl-th:36px; --rsl-fold:40px;
+    --rsl-fs:14px; --rsl-fs-ctl:14px; --rsl-fs-form:14px; --rsl-fs-read:15px; --rsl-fs-table:13px; --rsl-fs-label:13px;
+    --rsl-ico:16px; --rsl-padx:12px;
+  }
+}
+
+/* 2. THE rsa- NAMES TAKE THE NEW VALUES [S]. --rsa-line-2 stays the DARK edge. */
+:root{
+  --rsa-paper:var(--rsl-page); --rsa-card:var(--rsl-card); --rsa-line:var(--rsl-line); --rsa-line-2:var(--rsl-edge); --rsa-hover:var(--rsl-page);
+  --rsa-ink:var(--rsl-ink); --rsa-text:var(--rsl-body); --rsa-mute:var(--rsl-mute);
+  --rsa-navy:var(--rsl-navy); --rsa-navy-h:var(--rsl-navy-h); --rsa-navy-soft:var(--rsl-tag);
+  --rsa-ok:var(--rsl-ok); --rsa-ok-bg:var(--rsl-ok-bg); --rsa-warn:var(--rsl-warn); --rsa-warn-bg:var(--rsl-warn-bg);
+  --rsa-bad:var(--rsl-bad); --rsa-bad-bg:var(--rsl-bad-bg); --rsa-alert:var(--rsl-bad);
+  --rsa-r-card:var(--rsl-r-card); --rsa-r-btn:var(--rsl-r-btn); --rsa-r-pill:var(--rsl-r-tag);
+}
+
+/* 3. (No part 3. The sales page's short colour names --n, --bg, --g, --br and the rest are NOT set in this file.
+      They are set once, in sales.html's own first style block. theme.css uses the same names for other jobs, so a shared
+      file that set them on :root would recolour any other portal that links it. The numbers of the parts are left as they were.) */
+
+/* 4. EVERY CONTROL [S] */
+button,input,select,textarea{font-family:inherit;}
+input,select,textarea{accent-color:var(--rsl-navy);}
+::placeholder{color:var(--rsl-mute);opacity:1;}
+:where(a,button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--rsl-navy);outline-offset:2px;}
+
+/* 5. SIDE MENU, 900px and up [S]. Same strength as app-nav.css and loaded later, so these win; html.ph-on rules on a page still beat them. */
+@media (min-width:900px){
+  html.rs-nav-on .rs-appside{background:var(--rsl-menu);border-right-color:var(--rsl-line);padding:14px 10px 12px max(10px,env(safe-area-inset-left));}
+}
+#rs-appside .rs-as-mark{font-size:17px;color:var(--rsl-navy);padding:4px 8px 14px;}
+#rs-appside .rs-as-mark span{font-size:12px;color:var(--rsl-mute);letter-spacing:.04em;margin-left:4px;}
+#rs-appside .rs-as-gl{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--rsl-mute);padding:12px 8px 4px;}
+#rs-appside .rs-as-i{gap:10px;min-height:var(--rsl-navi);padding:0 8px;border:1px solid transparent;border-radius:var(--rsl-r-btn);color:var(--rsl-mute);font-size:var(--rsl-fs);font-weight:500;}
+#rs-appside .rs-as-i svg{width:var(--rsl-ico);height:var(--rsl-ico);stroke-width:1.6;color:inherit;}
+#rs-appside .rs-as-i:hover{background:var(--rsl-line);color:var(--rsl-ink);}
+#rs-appside .rs-as-i.on{background:var(--rsl-card);border-color:var(--rsl-line);color:var(--rsl-ink);font-weight:600;}
+#rs-appside .rs-as-i.on svg{color:inherit;stroke-width:1.8;}
+#rs-appside .rs-as-b{background:none;color:var(--rsl-bad);border-radius:0;padding:0 2px;font-size:13px;font-weight:650;}
+#rs-appside .rs-as-foot{border-top-color:var(--rsl-line);padding:10px 0 0 8px;font-size:13px;}
+#rs-appside .rs-as-av{width:28px;height:28px;background:var(--rsl-line);color:var(--rsl-navy);font-size:12px;font-weight:650;}
+#rs-appside .rs-as-who b{color:var(--rsl-ink);font-weight:600;}
+#rs-appside .rs-as-who small{color:var(--rsl-mute);font-size:12px;}
+#rs-appside .rs-as-out{width:var(--rsl-ctl);height:var(--rsl-ctl);border-radius:var(--rsl-r-btn);color:var(--rsl-mute);}
+#rs-appside .rs-as-out:hover{background:var(--rsl-line);color:var(--rsl-ink);}
+#rs-appside .rs-as-out svg{width:var(--rsl-ico);height:var(--rsl-ico);stroke-width:1.6;}
+
+/* 6. BOTTOM BAR AND MORE, under 900px [S] */
+@media (max-width:899.98px){
+  html.rs-nav-on .rs-appnav{background:var(--rsl-card);border-top-color:var(--rsl-line);}
+  html.rs-nav-on .rs-an-scrim{background:var(--rsl-scrim);}
+}
+#rs-appnav .rs-an-i{color:var(--rsl-mute);border-radius:var(--rsl-r-btn);}
+#rs-appnav svg{width:20px;height:20px;stroke-width:1.6;}
+#rs-appnav .rs-an-i.on{color:var(--rsl-navy);}
+#rs-appnav .rs-an-i.on svg{stroke-width:2;}
+#rs-appnav .rs-an-i.on .rs-an-l{font-weight:650;}
+#rs-appnav .rs-an-i:active,#rs-appnav .rs-an-m:active{background:var(--rsl-page);}
+#rs-appnav .rs-an-b{top:2px;left:calc(50% + 12px);min-width:0;height:16px;padding:0 2px;border-radius:0;background:var(--rsl-card);color:var(--rsl-bad);font-size:12px;font-weight:650;line-height:16px;box-shadow:none;}
+#rs-appnav .rs-an-sheet{border-color:var(--rsl-line);border-radius:var(--rsl-r-card);box-shadow:var(--rsl-shadow);}
+#rs-appnav .rs-an-handle{height:4px;border-radius:0;background:var(--rsl-line);}
+#rs-appnav .rs-an-m{border-radius:var(--rsl-r-btn);color:var(--rsl-ink);}
+#rs-appnav .rs-an-m svg{width:20px;height:20px;stroke-width:1.6;color:var(--rsl-mute);}
+#rs-appnav .rs-an-m.on{background:var(--rsl-sel);color:var(--rsl-navy);font-weight:600;}
+#rs-appnav .rs-an-m[data-k="logout"]{border-top-color:var(--rsl-line);border-radius:0;}
+
+/* 7. TYPE [S] */
+.rsa{font-size:var(--rsl-fs);}
+.rsa-cap,.rsa-kpi .rsa-cap{font-size:var(--rsl-fs-label);font-weight:600;letter-spacing:0;text-transform:none;}
+.rsa-small{font-size:13px;}
+.rsa-body{font-size:var(--rsl-fs);}
+.rsa-title{font-size:17px;letter-spacing:0;}
+.rsa-page-title{font-size:20px;font-weight:650;letter-spacing:0;}
+.rsa-num,.rsa-kpi .rsa-num{font-size:22px;line-height:1.2;font-weight:650;letter-spacing:0;}
+.rsa svg.rsa-icon,svg.rsa-icon.rsa-icon--sm{width:var(--rsl-ico);height:var(--rsl-ico);stroke-width:1.6;}
+
+/* 8. BUTTONS [S]. One rsa-btn--primary on a screen. */
+.rsa-btn{min-height:var(--rsl-ctl);padding:0 var(--rsl-padx);gap:6px;font-size:var(--rsl-fs-ctl);line-height:1.2;}
+.rsa-btn--sm{min-height:var(--rsl-ctl);padding:0 10px;font-size:var(--rsl-fs-ctl);}
+.rsa-btn--icon{width:var(--rsl-ctl);padding:0;}
+.rsa-btn--secondary{color:var(--rsl-ink);}
+.rsa-btn--quiet{min-height:var(--rsl-ctl);padding:0 8px;color:var(--rsl-mute);}
+.rsa-btn--quiet:hover{background:var(--rsl-page);color:var(--rsl-ink);}
+.rsa-btn.rsl-call{min-height:var(--rsl-callh);padding:0 18px;}
+.rsa-btn:disabled,.rsa-btn[aria-disabled="true"],.rsa-btn:disabled:hover{opacity:1;background:var(--rsl-tag);border-color:var(--rsl-edge);color:var(--rsl-mute);}   /* edge stays the 3 to 1 edge when switched off: 3.89 on a card */
+.rsa-iconbtn{width:var(--rsl-ctl);height:var(--rsl-ctl);border-radius:var(--rsl-r-btn);color:var(--rsl-mute);}
+.rsa-iconbtn:hover{color:var(--rsl-ink);}
+.rsa-iconbtn--boxed{border-color:var(--rsl-edge);}
+.rsa-back{min-height:var(--rsl-ctl);font-size:var(--rsl-fs-ctl);}
+.rsa-avatar{width:28px;height:28px;background:var(--rsl-line);font-size:12px;font-weight:650;}
+.rsa-dot{min-width:0;height:16px;padding:0 4px;border-radius:var(--rsl-r-tag);background:var(--rsl-bad-bg);color:var(--rsl-bad);font-size:12px;font-weight:650;line-height:16px;}
+.rsl-link{display:inline-flex;align-items:center;min-height:var(--rsl-ctl);padding:0;border:0;background:none;color:var(--rsl-navy);font-size:var(--rsl-fs-ctl);font-weight:600;text-decoration:none;cursor:pointer;}
+.rsl-link:hover{text-decoration:underline;text-underline-offset:3px;}
+
+/* 9. CARDS, TILES, FACTS [S] */
+.rsa-card--lg{padding:var(--rsa-s4);}
+.rsa-card--hero{background:var(--rsl-card);border:1px solid var(--rsl-line);color:var(--rsl-body);padding:var(--rsa-s4);}
+.rsa-card--hero .rsa-cap,.rsa-card--hero .rsa-small{color:var(--rsl-mute);}
+.rsa-card--hero .rsa-title{color:var(--rsl-ink);}
+.rsa-card--hero .rsa-btn--on-dark{background:var(--rsl-navy);color:#FFFFFF;}
+.rsa-kpi{border-radius:var(--rsl-r-card);padding:12px 14px;}
+.rsa-kpi .rsa-num{margin-top:2px;}
+.rsa-kv{grid-template-columns:92px minmax(0,1fr);gap:6px 12px;font-size:var(--rsl-fs-table);}
+.rsa-section-h{align-items:center;margin:20px 0 6px;}
+.rsa-section-h a,.rsa-section-h button{min-height:var(--rsl-ctl);font-size:13px;}
+
+/* 10. ROWS, TAGS, NOTICES, EMPTY [S] */
+.rsa-row{min-height:var(--rsl-row);padding:6px 14px;}
+.rsa-list>li+li>.rsa-row{border-top-color:var(--rsl-divider);}
+.rsa-row--sel,.rsa-row[aria-current="true"]{background:var(--rsl-sel);}
+.rsa-row__lead{width:28px;height:28px;border-radius:var(--rsl-r-btn);}
+.rsa-row__lead svg{width:16px;height:16px;}
+.rsa-row__title,.rsa-row__end b{font-size:var(--rsl-fs);}
+.rsa-row__sub,.rsa-row__end{font-size:13px;}
+.rsa-row__chev{color:var(--rsl-mute);width:16px;height:16px;}
+.rsa-badge,.rsa-badge--neutral{height:20px;padding:0 7px;font-weight:600;letter-spacing:0;background:var(--rsl-tag);color:var(--rsl-body);}
+.rsa-badge--info{background:var(--rsl-tag);color:var(--rsl-navy);}
+.rsa-badge--ok{background:var(--rsl-ok-bg);color:var(--rsl-ok);}
+.rsa-badge--warn{background:var(--rsl-warn-bg);color:var(--rsl-warn);}
+.rsa-badge--bad{background:var(--rsl-bad-bg);color:var(--rsl-bad);}
+.rsa-notice{padding:8px 12px;border-radius:var(--rsl-r-btn);color:var(--rsl-warn);font-size:var(--rsl-fs);}
+.rsa-notice--info{color:var(--rsl-navy);}
+.rsa-notice--bad{color:var(--rsl-bad);}
+.rsa-empty{text-align:left;padding:var(--rsa-s4);}
+.rsa-empty__icon{display:none;}
+.rsa-empty__text{font-size:var(--rsl-fs);margin:0 0 10px;max-width:none;}
+
+/* 11. STEPS, PROGRESS, CHOICES, FIELDS, SHEET [S] (sales.html uses only the fields; the rest is ready for the next portals) */
+.rsa-step__n{width:20px;height:20px;border:0;border-radius:var(--rsl-r-tag);background:var(--rsl-tag);color:var(--rsl-body);font-size:12px;font-weight:600;}
+.rsa-progress,.rsa-dots>i{background:var(--rsl-line);border-radius:0;}
+.rsa-progress>i{border-radius:0;}
+.rsa-seg{background:var(--rsl-tag);border-radius:var(--rsl-r-btn);}
+.rsa-seg>button,.rsa-seg>label{min-height:var(--rsl-ctl);border-radius:var(--rsl-r-tag);font-size:var(--rsl-fs-ctl);}
+.rsa-seg>.rsa-on,.rsa-seg>[aria-pressed="true"],.rsa-seg>[aria-selected="true"]{box-shadow:none;}
+.rsa-field>label,.rsa-label{font-size:var(--rsl-fs-label);margin-bottom:4px;}
+.rsa-input{min-height:var(--rsl-ctl);padding:0 10px;font-size:var(--rsl-fs-form);}
+textarea.rsa-input{padding:8px 10px;min-height:84px;}
+.rsa-input:focus{outline-offset:2px;}
+.rsa-hint{margin-top:4px;}
+.rsa-sheet__backdrop{background:var(--rsl-scrim);}
+.rsa-sheet__panel{border-radius:var(--rsl-r-card) var(--rsl-r-card) 0 0;font-size:var(--rsl-fs);box-shadow:var(--rsl-shadow);}
+.rsa-sheet__handle{height:4px;border-radius:0;background:var(--rsl-line);}
+@media (min-width:900px){.rsa-sheet__panel{border-radius:0;}}
+
+/* 12. NEW SMALL PARTS [S] */
+/* underlined tabs */
+.rsl-tabs{display:flex;gap:18px;overflow-x:auto;}
+.rsl-tabs>button{flex:none;min-height:var(--rsl-ctl);padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--rsl-mute);font-size:var(--rsl-fs-ctl);font-weight:500;white-space:nowrap;cursor:pointer;}
+.rsl-tabs>button:hover{color:var(--rsl-ink);}
+.rsl-tabs>button[aria-selected="true"],.rsl-tabs>button[aria-pressed="true"]{border-bottom-color:var(--rsl-navy);color:var(--rsl-ink);font-weight:600;}
+.rsl-tabs>button:focus-visible{outline-offset:-2px;}
+/* one-line table: header 36, rows 46 on a laptop */
+.rsl-box{background:var(--rsl-card);border:1px solid var(--rsl-line);border-radius:var(--rsl-r-card);overflow:hidden;}
+.rsl-table{width:100%;border-collapse:collapse;font-size:var(--rsl-fs-table);}
+.rsl-table th{height:var(--rsl-th);padding:0 12px;border-bottom:1px solid var(--rsl-line);background:var(--rsl-page);color:var(--rsl-mute);font-size:12px;font-weight:600;letter-spacing:0;text-align:left;text-transform:none;vertical-align:middle;white-space:nowrap;}
+.rsl-table td{height:var(--rsl-row);padding:0 12px;border-bottom:1px solid var(--rsl-divider);vertical-align:middle;}
+.rsl-table tbody tr:last-child td{border-bottom:0;}
+.rsl-table tr[data-lead]{cursor:pointer;}
+.rsl-table tr[data-lead]:hover td{background:var(--rsl-page);}
+/* a row that opens and closes */
+.rsl-fold{border-top:1px solid var(--rsl-divider);}
+.rsl-fold:first-child{border-top:0;}
+.rsl-fold>summary{display:flex;align-items:center;gap:10px;min-height:var(--rsl-fold);padding:6px 16px;color:var(--rsl-ink);font-size:var(--rsl-fs);cursor:pointer;list-style:none;}
+.rsl-fold>summary::-webkit-details-marker{display:none;}
+.rsl-fold>summary::after{content:"";flex:none;width:7px;height:7px;margin-left:auto;border-right:1.5px solid var(--rsl-mute);border-bottom:1.5px solid var(--rsl-mute);transform:rotate(-45deg);}
+.rsl-fold[open]>summary::after{transform:rotate(45deg);}
+.rsl-fold>summary:hover{background:var(--rsl-page);}
+.rsl-fold>summary:focus-visible{outline-offset:-2px;}
+.rsl-fold>div{padding:0 16px 14px;overflow-wrap:anywhere;}
+/* a rule that must stay in view */
+.rsl-rule{padding:8px 12px;border:1px solid var(--rsl-line);border-left:3px solid var(--rsl-navy);border-radius:var(--rsl-r-btn);background:var(--rsl-card);color:var(--rsl-body);font-size:var(--rsl-fs);}
+/* a small menu that drops from a button */
+.rsl-menuwrap{position:relative;}
+.rsl-menu{position:absolute;z-index:4;top:calc(100% + 4px);right:0;width:max-content;min-width:200px;max-width:min(320px,86vw);max-height:60vh;overflow:auto;padding:6px;border:1px solid var(--rsl-line);border-radius:var(--rsl-r-card);background:var(--rsl-card);box-shadow:var(--rsl-shadow);}
+.rsl-menu[hidden]{display:none;}
+.rsl-menu button,.rsl-menu>a{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--rsl-ctl);padding:0 10px;border:0;border-radius:var(--rsl-r-btn);background:none;color:var(--rsl-ink);font-size:var(--rsl-fs-ctl);text-align:left;text-decoration:none;cursor:pointer;}
+.rsl-menu button:hover,.rsl-menu>a:hover{background:var(--rsl-page);}
+.rsl-menu [aria-checked="true"]{background:var(--rsl-sel);color:var(--rsl-navy);font-weight:600;}
+
+/* 13. PARTS ADDED BY SCRIPTS WHILE THE PAGE RUNS [S]. Their styles land after this file, so each selector here is one step stronger. */
+html .rs-rf-btn{min-width:0;min-height:0;}
+html .rs-rf-btn svg{width:var(--rsl-ico);height:var(--rsl-ico);}
+html .rs-rf-note span{border-radius:var(--rsl-r-btn);background:var(--rsl-ink);font-size:14px;font-weight:500;box-shadow:var(--rsl-shadow);}
+html .rs-rf-note.rs-rf-bad span{background:var(--rsl-bad);}
+html .rs-rf-done{color:var(--rsl-mute);}
+html .rs-pn h3{font-size:var(--rsl-fs);}
+html .rs-pn .rsa-field{margin-top:12px;}
+html .rs-pn .rsa-field>label{font-size:var(--rsl-fs-label);margin-bottom:4px;}
+html .rs-pn textarea.rsa-input{min-height:84px;font-size:var(--rsl-fs-form);}
+html .rs-pn select.rsa-input{min-height:var(--rsl-ctl);height:var(--rsl-ctl);font-size:var(--rsl-fs-form);}
+html .rs-pn-foot .rsa-btn{min-width:0;min-height:var(--rsl-ctl);}
+html .rs-pn .rsa-btn--primary:not(:disabled){background:var(--rsl-card);border-color:var(--rsl-edge);color:var(--rsl-ink);}
+html .rs-pn .rsa-btn--primary:not(:disabled):hover{background:var(--rsl-page);}
+html .rs-pn-say{border-radius:var(--rsl-r-btn);font-size:var(--rsl-fs);font-weight:500;}
+html .rs-pn-text{font-size:var(--rsl-fs);}
+html .rs-pn-mine{margin-top:16px;padding-top:12px;}
+html .rs-pn-list li{border-top-color:var(--rsl-divider);}
