@@ -852,6 +852,7 @@ function pwNext(id, k){ pwOpenStep[id] = k; render(); const el = document.queryS
 function pwChoose(id){ const i = document.querySelector(`#job-${id} .dz input[type=file]`); if (i) i.click(); }
 function pwFinish(id, btn){
   if (!canMarkScan(id)) { const st = pwScanSteps((board.mine || []).find(x => x.id === id) || {}).find(s => !s.done && s.k !== 'finish'); notice('Finish the steps above first' + (st ? ': ' + st.title.toLowerCase() : '') + '.', 'amber'); if (st) pwNext(id, st.k); return; }
+  if (!btn) { pwJobChrome(); return; }   // pressed on the bar's old button, drawn before the job was ready: draw the press and hold one, never send
   completeScan(id, btn);
 }
 const mapsLink = a => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a || '');
@@ -896,6 +897,12 @@ function pwSegHtml(where){
   const b = (k, l) => `<button type="button" aria-pressed="${pwSeg[where] === k}" onclick="pwSeg.${where}='${k}';render()">${l}</button>`;
   return `<div class="rsa-seg pw-seg" role="group" aria-label="Scans or reports">${b('scan', 'Scans')}${b('report', 'Reports')}</div>`;
 }
+// The weather and airspace answers together: '' when there is no fresh answer for both, else 'ok', 'amber' or 'red' (the worse of the two).
+function flyState(st){
+  if (!st.checkedAt || Date.now() - st.checkedAt >= 6*3600e3) return '';
+  const a = [st.weather, st.airspace];
+  return a.includes('red') ? 'red' : (a.includes('amber') ? 'amber' : (a.every(x => x === 'ok') ? 'ok' : ''));
+}
 function pwRowJob(j){
   const st = get(LS.checks, {})[j.id] || {}, scan = j.scanMine || (j.redoMine && !j.reportMine);
   const pay = j.scanMine ? j.scanPay : j.reportPay;
@@ -907,7 +914,7 @@ function pwRowJob(j){
   else if (j.coverProofNeeded && j.scanMine && !j.coverProof) badge = '<span class="rsa-badge rsa-badge--warn">Cover proof needed</span>';
   else if (j.needsTime && j.scanMine) badge = '<span class="rsa-badge rsa-badge--warn">Pick a time</span>';
   else if (j.express) badge = '<span class="rsa-badge rsa-badge--warn">Express</span>';
-  else if (j.scanMine && st.weather === 'ok' && st.checkedAt && Date.now() - st.checkedAt < 6*3600e3) badge = '<span class="rsa-badge rsa-badge--ok">Safe to fly</span>';
+  else if (j.scanMine && flyState(st) === 'ok') badge = '<span class="rsa-badge rsa-badge--ok">Safe to fly</span>';
   return `<li><button type="button" class="rsa-row" onclick="pwJob('${esc(j.id)}')"><span class="rsa-row__lead${j.redoMine && !j.scanMine && !j.reportMine ? ' rsa-row__lead--warn' : ''}">${ic(scan ? 'drone' : 'reports')}</span>
     <span class="rsa-row__body"><span class="rsa-row__title">${esc(j.client)}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}${j.address ? ' · ' + esc(String(j.address).split(',')[0]) : ''}</span></span>
     <span class="rsa-row__end">${pay ? '<b>' + money(pay) + '</b>' : ''}${badge}</span><span class="rsa-row__chev">${ic('chev')}</span></button></li>`;
@@ -933,12 +940,12 @@ function pwToday(mineSorted, canScan, canRep, vis){
   const hero = canScan && nextScan ? nextScan : (canRep && nextRep ? nextRep : null);
   let h = '';
   if (hero) {
-    const st = get(LS.checks, {})[hero.id] || {}, fresh = st.checkedAt && Date.now() - st.checkedAt < 6*3600e3;
+    const fly = flyState(get(LS.checks, {})[hero.id] || {});
     const isScan = !!(hero.scanMine || hero.redoMine), p = ph(hero.id);
     let cap, badge;
     if (hero.redoMine && !hero.scanMine) { cap = 'Photos needed again'; badge = '<span class="rsa-badge rsa-badge--warn">Photos again</span>'; }
     else if (isScan) { cap = 'Next scan · ' + fmtWhen(hero);
-      badge = fresh && st.weather === 'ok' ? `<span class="rsa-badge rsa-badge--ok">${ic('check')}Safe to fly</span>` : (fresh && st.weather === 'red' ? '<span class="rsa-badge rsa-badge--bad">No-go</span>' : (fresh && st.weather === 'amber' ? '<span class="rsa-badge rsa-badge--warn">Marginal</span>' : '<span class="rsa-badge rsa-badge--neutral">Check weather</span>')); }
+      badge = fly === 'ok' ? `<span class="rsa-badge rsa-badge--ok">${ic('check')}Safe to fly</span>` : (fly === 'red' ? '<span class="rsa-badge rsa-badge--bad">No-go</span>' : (fly === 'amber' ? '<span class="rsa-badge rsa-badge--warn">Marginal</span>' : '<span class="rsa-badge rsa-badge--neutral">Check weather</span>')); }
     else { cap = 'Report to write' + (hero.date ? ' · flown ' + fmtDate(hero.date) : '');
       badge = hero.express ? '<span class="rsa-badge rsa-badge--warn">Express</span>' : (p.count ? `<span class="rsa-badge rsa-badge--info">${p.count} photo${p.count === 1 ? '' : 's'} ready</span>` : ''); }
     const main = isScan ? `<button type="button" class="rsa-btn rsa-btn--on-dark" onclick="pwJob('${esc(hero.id)}')">Start job</button>`
@@ -1069,8 +1076,10 @@ document.addEventListener('pointerdown', e => {
   };
   h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
 });
-// keyboard fallback: focus the slider and press Right Arrow (needs three presses so it is still deliberate)
-document.addEventListener('keydown', e => { const b = e.target.classList && e.target.classList.contains('slide') ? e.target : null; if (!b || e.key !== 'ArrowRight') return; b._k = (b._k||0)+1; if (b._k >= 3) { b._k = 0; claim(b.dataset.id, b.dataset.kind, b.dataset.both === '1'); } });
+// keyboard fallback: focus the slider and press Right Arrow (needs three presses so it is still deliberate).
+// The same locks as dragging it: not when switched off or already claimed. Holding the key down is one press, and leaving the slider starts the count again.
+document.addEventListener('keydown', e => { const b = e.target.classList && e.target.classList.contains('slide') ? e.target : null; if (!b || e.key !== 'ArrowRight' || e.repeat || sliding || b.classList.contains('dis') || b.classList.contains('done')) return; b._k = (b._k||0)+1; if (b._k >= 3) { b._k = 0; b.classList.add('done'); b.querySelector('.slide-t').textContent = 'Claimed'; claim(b.dataset.id, b.dataset.kind, b.dataset.both === '1'); } });
+document.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('slide')) e.target._k = 0; });
 // The drone picked for the job goes with the claim, so the Worker can check its cover covers the job's date.
 function claim(id, kind, both){ flashId = id; $('scans')._h = $('reports')._h = null;   // redraw the lists after, even if the claim fails (the slider resets)
   let droneId; if (kind === 'scan' && board) { const j = (board.scans || []).find(x => x.id === id); const d = j ? jobDrone(j) : null; if (d) droneId = d.id; } act({type:'claim', jobId:id, kind, both: !!both, droneId}); }
@@ -1220,7 +1229,7 @@ async function fillThermalWeather(id){
   if (!navigator.onLine) { if (msg) msg.textContent = 'You need signal for this. Fill them in by hand.'; return; }
   try {
     if (msg) msg.textContent = 'Getting the weather…';
-    const pos = await geocode(j.address);
+    const pos = await geocode(j.address); if (!pos) throw new Error('no position');
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+pos.lat+'&longitude='+pos.lon+'&current=temperature_2m,wind_speed_10m,cloud_cover&hourly=precipitation&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Europe/London');
     const w = await r.json(); if (!w.current) throw new Error('no weather');
     const now = Date.now(), h = w.hourly || { time:[], precipitation:[] };
@@ -1562,6 +1571,8 @@ function scanBtnHtml(id){
 }
 // Updates the button in place (the page is not drawn again while someone is typing).
 function pwScanBtn(id){
+  // the bar's Mark scan done changes with it (not while a finger is holding it down)
+  if (openJob === id && document.querySelector('#pw-actbar [onclick^="pwFinish"]') && !(window.RSBtn && RSBtn.holding && RSBtn.holding())) pwJobChrome();
   const sb = document.getElementById('scanbtn-'+id); if (!sb) return;
   const why = scanWhy(id);
   if (window.RSBtn) RSBtn.why(sb, why, HOLD_TIP);
@@ -1818,26 +1829,39 @@ function standDown(id){
 }
 
 // ── Weather + airspace (same rules as the staff app; wind judged against YOUR drone) ──
-const AERO = [['Gatwick Airport',51.1481,-0.1903],['Heathrow Airport',51.47,-0.4543],['Shoreham (Brighton City) Airport',50.8356,-0.2971],['Southampton Airport',50.9503,-1.3568],['Farnborough Airport',51.2757,-0.7764],['Biggin Hill Airport',51.3308,0.0325],['London City Airport',51.5053,0.0553],['Redhill Aerodrome',51.2064,-0.1467],['Goodwood Aerodrome',50.8564,-0.7589],['Lydd Airport',50.9558,0.9391],['Manston (Kent International) Airport',51.3444,1.3489],['Dunsfold Aerodrome',51.115,-0.5397],['Blackbushe Airport',51.3237,-0.8478],['Stansted Airport',51.886,0.2389],['Luton Airport',51.8747,-0.3683]];
+// Every UK aerodrome with a drone Flight Restriction Zone: NATS UK UAS Flight Restrictions Dataset, effective 2026-12-24 (159 aerodromes), plus Dunsfold and
+// Manston, which were already here and are not in that data. Name, latitude, longitude, and how many km out the check goes: 8, or further where
+// that aerodrome's zone or runway strips reach further. NATS issues new data every 28 days.
+const AERO = [['Aberdeen/Dyce Airport',57.2025,-2.19806,8],['Andrewsfield Aerodrome',51.895,0.44917,8],['Barkston Heath Aerodrome',52.96298,-0.56032,8],['Barra Aerodrome',57.02278,-7.44306,8],['Belfast Aldergrove Airport',54.6575,-6.21583,8],['Belfast/City Airport',54.61806,-5.8725,8],['Benbecula Aerodrome',57.48056,-7.36389,8],['Benson Aerodrome',51.61504,-1.09585,8],['Biggin Hill Airport',51.33083,0.0325,8],['Birmingham Airport',52.45611,-1.75056,8],['Blackbushe Airport',51.32389,-0.8475,8],['Blackpool Airport',53.77167,-3.02861,8],['Boscombe Aerodrome',51.15331,-1.75101,8],['Bournemouth Airport',50.78006,-1.84251,8],['Bristol Airport',51.38267,-2.7191,8],['Brize Norton Aerodrome',51.74999,-1.58295,8],['Caernarfon Aerodrome',53.10182,-4.33761,8],['Cambridge Airport',52.205,0.175,8],['Campbeltown Aerodrome',55.43762,-5.6881,8],['Cardiff Airport',51.3966,-3.34333,8],['Chalgrove Aerodrome',51.67451,-1.08525,8],['Chetwynd Aerodrome',52.81156,-2.40703,8],['Coll Airport',56.60207,-6.61774,8],['Colonsay Airport',56.05756,-6.24308,8],['Compton Abbas Aerodrome',50.96722,-2.15361,8],['Coningsby Aerodrome',53.09306,-0.16611,8],['Cosford Aerodrome',52.6405,-2.3052,8],['Cranfield Airport',52.07222,-0.61667,8],['Cranwell Aerodrome',53.02973,-0.49275,8],['Culdrose Aerodrome',50.0854,-5.25407,8],['Cumbernauld Aerodrome',55.97466,-3.97543,8],['Denham Aerodrome',51.58843,-0.51299,8],['Derby Aerodrome',52.85972,-1.6175,8],['Dundee Airport',56.4525,-3.02583,8],['Dunkeswell Aerodrome',50.86,-3.23472,8],['Dunsfold Aerodrome',51.115,-0.5397,8],['Duxford Aerodrome',52.09052,0.1315,8],['Earls Colne Aerodrome',51.91444,0.6825,8],['East Midlands Airport',52.83111,-1.32778,8],['Eday Aerodrome',59.19037,-2.77241,8],['Edinburgh Airport',55.95,-3.3725,8],['Elstree Aerodrome',51.65583,-0.32585,8],['Enniskillen/St Angelo Airport',54.39869,-7.65189,8],['Exeter Airport',50.73429,-3.41381,8],['Fair Isle Aerodrome',59.53473,-1.62851,8],['Fairford Aerodrome',51.68352,-1.79001,8],['Fairoaks Airport',51.34803,-0.55871,8],['Farnborough Airport',51.27528,-0.7775,8],['Fenland Aerodrome',52.73944,-0.02987,8],['Fleetlands Heliport',50.83528,-1.16944,8],['Gatwick Airport',51.14806,-0.19028,8],['Glasgow Airport',55.87172,-4.43366,8],['Gloucestershire Airport',51.89417,-2.16722,8],['Goodwood Aerodrome',50.85935,-0.75922,8],['Halton Aerodrome',51.79228,-0.73645,8],['Haverfordwest Airport',51.83331,-4.96085,8],['Hawarden Airport',53.17806,-2.97778,8],['Heathrow Airport',51.47758,-0.46135,8],['Honington Aerodrome',52.34333,0.78,8],['Humberside Airport',53.57343,-0.35146,8],['Inverness Airport',57.54249,-4.04754,8],['Islay Aerodrome',55.68333,-6.25972,8],['Isle of Man Airport',54.08333,-4.62333,8],['Kemble Aerodrome',51.66806,-2.05701,8],['Kenley Aerodrome',51.30596,-0.09344,8],['Kirknewton Aerodrome',55.87321,-3.39852,8],['Kirkwall Airport',58.95801,-2.90048,8],['Lakenheath Aerodrome',52.4094,0.56101,8],['Land\'s End Airport',50.1027,-5.67058,8],['Lashenden/Headcorn Aerodrome',51.15639,0.64444,8],['Lee-on-Solent Airport',50.81583,-1.20667,8],['Leeds Bradford Airport',53.86603,-1.66077,8],['Leeds East Airport',53.83447,-1.19548,9.5],['Leeming Aerodrome',54.2925,-1.53528,8],['Leicester Aerodrome',52.60778,-1.03194,8],['Lerwick/Tingwall Airport',60.19194,-1.24361,8],['Leuchars Aerodrome',56.37489,-2.85878,8],['Little Rissington Aerodrome',51.86709,-1.69419,8],['Liverpool Airport',53.33361,-2.84972,8],['London City Airport',51.50523,0.05518,8],['London Heliport',51.46993,-0.17954,8],['Londonderry/Eglinton Airport',55.04278,-7.16194,8],['Lossiemouth Aerodrome',57.70666,-3.33789,8],['Luton Airport',51.87463,-0.36844,8],['Lydd Airport',50.95618,0.93915,8],['Manchester Airport',53.35375,-2.27495,8.5],['Manchester Barton Aerodrome',53.47167,-2.38972,8],['Manston (Kent International) Airport',51.3444,1.3489,8],['Marham Aerodrome',52.64833,0.55056,8],['Merryfield Aerodrome',50.96314,-2.93881,8],['Middle Wallop Aerodrome',51.14098,-1.57267,8],['Mildenhall Aerodrome',52.36193,0.48641,8],['Mona Aerodrome',53.2593,-4.37401,8],['Netheravon Aerodrome',51.24809,-1.75484,8],['Netherthorpe Aerodrome',53.31693,-1.1962,8],['Newcastle Airport',55.03792,-1.68981,8],['Newquay Airport',50.44078,-4.99538,8],['Newtownards Aerodrome',54.58111,-5.69194,8],['North Ronaldsay Aerodrome',59.36757,-2.4347,8],['Northolt Aerodrome',51.55278,-0.41972,8],['Norwich Airport',52.67593,1.28266,8],['Nottingham Airport',52.92083,-1.08,8],['Oban Airport',56.46372,-5.39986,8],['Odiham Aerodrome',51.23419,-0.94281,8],['Old Buckenham Aerodrome',52.49757,1.05202,8],['Old Warden Aerodrome',52.08667,-0.31861,8],['Oxford Airport',51.83694,-1.32,8],['Papa Westray Aerodrome',59.35091,-2.90035,8],['Penzance Heliport',50.13039,-5.51396,8],['Perth/Scone Airport',56.44112,-3.37391,8],['Portland Heliport',50.56778,-2.44944,8],['Predannack Aerodrome',50.00203,-5.23177,8],['Prestwick Airport',55.50939,-4.59458,8],['Redhill Aerodrome',51.21359,-0.13867,8],['Retford/Gamston Airport',53.28056,-0.95139,8],['Rochester Airport',51.35186,0.50289,8],['Sanday Aerodrome',59.25017,-2.575,8],['Saxavord Aerodrome',60.81833,-0.77,8],['Scilly Isles/St Mary\'s Airport',49.91329,-6.29176,8],['Shawbury Aerodrome',52.79362,-2.66794,8],['Sherburn-in-Elmet Aerodrome',53.78424,-1.21768,8],['Shobdon Aerodrome',52.24167,-2.88111,8],['Shoreham (Brighton City) Airport',50.83556,-0.29722,8],['Sleap Aerodrome',52.83389,-2.77167,8],['Southampton Airport',50.95028,-1.35667,8],['Southend Airport',51.57028,0.69333,8],['St Athan Airport',51.40528,-3.43333,8],['Stansted Airport',51.885,0.235,8],['Stapleford Aerodrome',51.65251,0.15601,8],['Stornoway Aerodrome',58.2156,-6.33107,8],['Stronsay Aerodrome',59.15528,-2.64153,8],['Sumburgh Airport',59.88148,-1.29383,8],['Swansea Airport',51.60528,-4.06778,8],['Syerston Aerodrome',53.02333,-0.91167,8],['Tatenhill Aerodrome',52.81407,-1.76471,8],['Teesside International Airport',54.50917,-1.42944,8],['Ternhill Aerodrome',52.87316,-2.53219,8],['Thruxton Aerodrome',51.21121,-1.59698,8],['Tiree Aerodrome',56.49917,-6.86917,8],['Topcliffe Aerodrome',54.20563,-1.38163,8],['Tresco Heliport',49.94548,-6.3319,8],['Upavon Aerodrome',51.28621,-1.78104,8],['Valley Aerodrome',53.24817,-4.53533,8],['Waddington Aerodrome',53.16611,-0.52389,8],['Walney Aerodrome',54.1311,-3.26323,8],['Warton Aerodrome',53.74502,-2.88344,8],['Wattisham Aerodrome',52.12703,0.95541,8],['Wellesbourne Mountford Aerodrome',52.19221,-1.6144,8],['Welshpool Airport',52.62862,-3.15329,8],['West Wales/Aberporth Airport',52.11472,-4.55942,8],['Weston on the Green Aerodrome',51.87913,-1.21778,8],['Westray Aerodrome',59.35004,-2.94988,8],['White Waltham Aerodrome',51.50066,-0.77483,8],['Wick Aerodrome',58.45889,-3.09306,8],['Wickenby Aerodrome',53.31694,-0.3488,8],['Wittering Aerodrome',52.61306,-0.47591,8],['Wolverhampton/Halfpenny Green Airport',52.51738,-2.25955,8],['Woodvale Aerodrome',53.58172,-3.05753,8],['Wycombe Air Park/Booker',51.61173,-0.80823,8],['Yeovil/Westland Aerodrome',50.94005,-2.65885,8],['Yeovilton Aerodrome',51.00827,-2.64549,8]];
 function km(a,b,c,d){ const R=6371,r=Math.PI/180,dl=(c-a)*r,dn=(d-b)*r,x=Math.sin(dl/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dn/2)**2; return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)); }
+// The line shown when the address cannot be placed on the map: weather and airspace are then amber (not clear yet), never ok.
+const NO_PLACE = 'We could not find this address on the map, so the weather and airspace have not been checked. Do not fly yet. Contact RoofScan to confirm.';
+// Where the job is, or null when neither the postcode nor the town (in the UK) can be found.
 async function geocode(address){
   const pc = (String(address||'').toUpperCase().match(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/) || [])[0];
-  if (pc) { try { const r = await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc.replace(/\s/g,''))); const d = await r.json(); if (d.result) return { lat:d.result.latitude, lon:d.result.longitude }; } catch(e) {} }
+  if (pc) { try { const r = await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc.replace(/\s/g,''))); const d = await r.json(); if (d.result && Number.isFinite(d.result.latitude) && Number.isFinite(d.result.longitude)) return { lat:d.result.latitude, lon:d.result.longitude }; } catch(e) {} }
   const parts = String(address||'').split(','); const town = (parts.length>1 ? parts[parts.length-2] : parts[0]).trim();
   const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(town)+'&count=1&country=GB'); const d = await r.json();
-  if(!d.results || !d.results[0]) return { lat:50.8225, lon:-0.1372, guessed:true };
-  return { lat:d.results[0].latitude, lon:d.results[0].longitude };
+  const p = d.results && d.results[0];
+  if (!p || p.country_code !== 'GB' || !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)) return null;   // the lookup can answer with a town of the same name abroad
+  return { lat:p.latitude, lon:p.longitude };
 }
 async function runChecks(id){
   const j = board.mine.find(x => x.id === id); const c = get(LS.checks, {}); c[id] = c[id] || {};
   if (!navigator.onLine) { notice('You need signal to check weather and airspace. They stay locked until you do.', 'amber'); return; }
   try {
     const pos = await geocode(j.address);
+    if (!pos) {
+      c[id].weather = c[id].airspace = 'amber'; c[id].weatherMsg = NO_PLACE; c[id].airspaceMsg = ''; c[id].checkedAt = Date.now();
+      put(LS.checks, c); render();
+      api('/contractor/weather-check', 'POST', { jobId:id, verdict:'MARGINAL', summary: NO_PLACE }).catch(() => {});
+      return;
+    }
     // airspace
-    let near = null; AERO.forEach(a => { const d = km(pos.lat,pos.lon,a[1],a[2]); if(!near || d < near.d) near = {n:a[0], d}; });
+    let near = null; AERO.forEach(a => { const d = km(pos.lat,pos.lon,a[1],a[2]), hit = d <= a[3]; if(!near || (hit === near.hit ? d < near.d : hit)) near = {n:a[0], d, hit}; });
     const d1 = Math.round(near.d*10)/10;
     if (near.d <= 5) { c[id].airspace='red'; c[id].airspaceMsg = `Likely inside ${near.n}'s Flight Restriction Zone (${d1} km). Do not fly without ATC permission.`; }
-    else if (near.d <= 8) { c[id].airspace='amber'; c[id].airspaceMsg = `Close to ${near.n} (${d1} km). Check the NATS UAS Restrictions Map or DJI geo-zone layer before flying. Contact RoofScan to confirm.`; }
+    else if (near.hit) { c[id].airspace='amber'; c[id].airspaceMsg = `Close to ${near.n} (${d1} km). Check the NATS UAS Restrictions Map or DJI geo-zone layer before flying. Contact RoofScan to confirm.`; }
     else { c[id].airspace='ok'; c[id].airspaceMsg = `Nearest listed aerodrome is ${near.n}, ${d1} km away. Still check the DJI Fly geo-zone map on site.`; }
     // weather: next hours on the job date, judged against this drone's limit
     // With a booked start time, judge the hour before to two hours after it. Without one, judge daylight hours 07:00 to 19:00.
