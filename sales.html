@@ -410,18 +410,18 @@ html.ph-nologin button[data-dial],html.ph-nologin #ph-open,html.ph-nologin .bar 
   html.ph-on #rs-appside :is(.rs-as-mark,.rs-as-gl,.rs-as-av,.rs-as-who){display:none;} html.ph-on #rs-appside .rs-as-foot{padding:8px 0 0;justify-content:center;}
   html.ph-on #rs-appside .rs-as-l{flex:none;width:100%;font-size:12px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word;} html.ph-on #rs-appside .rs-as-b{position:absolute;top:2px;right:0;padding:0 5px;}
 }
-/* 30 Dec 2026: the follow-up date sat behind the Log the call column when the phone was open. While the phone leaves the leads table less
+/* 30 Dec 2026: the follow-up date sat behind the Log the call column, with the phone open or in a narrow window. While the leads table has less
    than its 960 px, each lead takes two lines instead: who, last call and interest, then next step, follow-up date and Save under them.
-   Only the layout changes: the same boxes stay on the page, so a call half filled in is kept when the phone opens or is hidden. */
-@media(min-width:1100px){html.ph-on .lt-box{container-type:inline-size;}}
-@container (max-width:959.98px){
-  html.ph-on table.lt{display:block;min-width:0;} html.ph-on table.lt :is(thead,tbody){display:block;} html.ph-on table.lt thead{position:sticky;top:0;z-index:3;}
-  html.ph-on table.lt :is(thead tr,tr.lt-r){display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr;}
-  html.ph-on table.lt :is(th,td){position:static;width:auto;box-shadow:none;} html.ph-on table.lt :is(th,td):first-child{grid-row:1 / span 2;}
-  html.ph-on table.lt :is(th,tr.lt-r>td):is(:nth-child(2),:nth-child(3),:nth-child(4)){border-bottom:0;}
-  html.ph-on table.lt tr.lt-more:not([hidden]),html.ph-on table.lt tr.lt-more>td{display:block;}
+   Only the layout changes: the same boxes stay on the page, so a call half filled in is kept when the phone opens or is hidden. It switches at 984, not 960, because the browser measures the list before its own scroll bar (up to 21 px on Windows) is taken off. */
+.lt-box{container-type:inline-size;}
+@container (max-width:983.98px){
+  html:root table.lt{display:block;min-width:0;} html:root table.lt :is(thead,tbody){display:block;} html:root table.lt thead{position:sticky;top:0;z-index:3;}
+  html:root table.lt :is(thead tr,tr.lt-r){display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr;}
+  html:root table.lt :is(th,td){position:static;width:auto;box-shadow:none;} html:root table.lt :is(th,td):first-child{grid-row:1 / span 2;}
+  html:root table.lt :is(th,tr.lt-r>td):is(:nth-child(2),:nth-child(3),:nth-child(4)){border-bottom:0;}
+  html:root table.lt tr.lt-more:not([hidden]),html:root table.lt tr.lt-more>td{display:block;}
 }
-@container (max-width:759.98px){html.ph-on .lt-more-in{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (max-width:759.98px){html:root .lt-more-in{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
 
 <style id="needed-fields">
@@ -470,7 +470,7 @@ table.lt td>.rq,table.lt td>div>.rq{margin:0 0 4px;} .lt-more-in label .rq{margi
     <section data-panel="script" class="hide"><div id="script" class="script"></div></section>
     <section data-panel="follow" class="hide"><div class="rsa-mt5" data-rs-notes="sales" style="max-width:640px"></div></section>
     <p class="foot">Contact details are for calling only: they stay on this page and in Airtable, never in spreadsheets, notes apps or your phone's contacts.
-      Sales Partner privacy notice: being written; until it is ready, see our <a href="privacy.html">privacy policy</a>.</p>
+      Read the <a href="sales-partner-privacy.html">Sales Partner privacy notice</a> and our <a href="privacy.html">privacy policy</a>.</p>
   </div>
 </div>
 
