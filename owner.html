@@ -67,6 +67,10 @@ tr:last-child td{border-bottom:none;}
 .ctr-line{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;}
 .ctr-line+.ctr-line{margin-top:10px;}
 .ctr-line:first-child{align-items:flex-start;}
+.up-row{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;}
+.up-top,.up-acts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;}
+.up-top .ctr-lbl{margin:0;}.up-top .btn{margin-left:auto;}.up-acts{margin-top:10px;align-items:flex-end;}
+.up-acts label{display:flex;flex-direction:column;gap:3px;}.up-why{flex:1 1 220px;}.up-why input{width:100%;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;}
 .ctr:last-child{border-bottom:none;}
 .ctr-main{flex:1 1 170px;min-width:0;}
 .ctr-status{flex:0 0 auto;margin-left:auto;text-align:left;}
@@ -184,7 +188,6 @@ details.ctr>summary:hover{background:#FAF8F2;}
 /* TEAM MAPS (31 Dec 2026): Regular pilots and Thermal pilots are two views in the row of buttons, each with its own map. */
 .tm-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:650;color:var(--ink,#16181D);line-height:1.3;}
 .tm-map{height:520px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#EEF0F2;position:relative;z-index:0;}
-.tm-map .leaflet-tile-pane{filter:grayscale(1);opacity:.45;}
 .tm-map .leaflet-popup-content-wrapper{border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.25);}
 .tm-map .leaflet-popup-content{margin:10px 26px 10px 12px;font-size:13px;line-height:1.45;}
 .tm-who+.tm-who{border-top:1px solid var(--line);margin-top:7px;padding-top:7px;}
@@ -790,6 +793,7 @@ function drawOverview(keepCtrs){
       <summary><span class="ctr-sum-name">${esc(ct.name)}</span><span class="ctr-sum-meta">${meta}</span><span>${pills.join(' ')}</span>${sumTodo}</summary>
       <div class="ctr-body">
       ${(ct.docs||[]).length?`<div class="ctr-line small" style="margin-bottom:6px;"><span class="ctr-lbl" style="align-self:center;margin:0;">Documents</span>${ct.docs.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:var(--navy);">${esc(d.label)}: ${esc(d.name)}</a>`).join(' · ')}</div>`:(flyer?'<div class="small" style="color:var(--bad);margin-bottom:6px;">No documents uploaded.</div>':'')}
+      ${(ct.uploads||[]).length?upHtml(ct):''}
       ${flyer&&ct.mainCheck?mainCheckHtml(ct):''}
       <div class="ctr-line">${flyer?(ct.coverType==='Pay as you fly'?'<div class="ctr-doc payf-doc"><div class="ctr-lbl">Insurance</div><span class="pill ok">Pay as you fly</span> <span class="muted small">Proof on each job</span></div>':(ct.rolling?rollDoc(ct):doc('Insurance',ct.insuranceExpiry,'insuranceExpiry')+rollTick(ct)))+doc('Operator ID',ct.operatorIdExpiry,'operatorIdExpiry'):'<span class="muted small" style="align-self:center;">No drone documents needed</span>'}
         ${flyer?`<div class="ctr-doc"><div class="ctr-lbl">Base postcode</div><input class="dt" id="bpc-${ct.id}" value="${esc(ct.basePostcode)}" placeholder="BN1 1AA" style="width:110px;text-transform:uppercase;" onchange="upd('${ct.id}',{basePostcode:this.value,travelRange:Number($('rng-${ct.id}').value)})" title="Where this flyer travels from"></div>
@@ -1375,7 +1379,7 @@ function tmSort(){
   return out;
 }
 // Shapes differ as well as colours: a diamond is a thermal pilot, a round dot is a regular pilot. Filled is live, hollow is setting up.
-function tmShape(kind,live,n){ const c=TM_KINDS[kind].col, a=`fill="${live?c:'#fff'}" stroke="${live?'#fff':c}" stroke-width="${live?1.5:2}"${live?'':' stroke-opacity=".6"'}`;
+function tmShape(kind,live,n){ const c=TM_KINDS[kind].col, a=`fill="${live?c:'#fff'}" stroke="${live?'#fff':c}" stroke-width="${live?1.5:2}"`;
   return `<svg width="${n}" height="${n}" viewBox="0 0 16 16" aria-hidden="true">${kind==='thermal'?`<path d="M8 1 15 8 8 15 1 8Z" ${a}/>`:`<circle cx="8" cy="8" r="5.8" ${a}/>`}</svg>`; }
 function tmMap(kind){
   if(tmM[kind]) return tmM[kind];
@@ -1400,7 +1404,7 @@ function tmDraw(factor){
   Object.keys(TM_KINDS).forEach(kind=>{
     const K=TM_KINDS[kind], all=tmPeople.filter(p=>kind==='regular'||p.thermal), on=all.filter(p=>p.placed), off=all.filter(p=>!p.placed), live=on.filter(p=>p.st==='live').length;
     try{ const t=tmMap(kind); if(t.layer) t.layer.remove(); t.layer=L.layerGroup().addTo(t.m);
-      on.forEach(p=>{ const lv=p.st==='live'; if(p.range>0) L.circle([p.lat,p.lon],{radius:p.range/tmFactor*1609.34,interactive:false,color:K.col,weight:lv?1.5:1,opacity:lv?.9:.55,dashArray:lv?null:'3 4',fillColor:K.col,fillOpacity:lv?.2:.06}).addTo(t.layer); });
+      on.forEach(p=>{ const lv=p.st==='live'; if(p.range>0) L.circle([p.lat,p.lon],{radius:p.range/tmFactor*1609.34,interactive:false,color:K.col,weight:lv?1.5:2,opacity:lv?.9:.65,dashArray:lv?null:'5 5',fillColor:K.col,fillOpacity:lv?.2:.06}).addTo(t.layer); });
       on.forEach(p=>{ const lv=p.st==='live', say=p.name+', '+p.town+', '+tmStatus(p);
         L.marker([p.lat,p.lon],{icon:L.divIcon({className:'tm-pin tm-'+p.st,iconSize:[28,28],html:tmShape(kind,lv,14)}),alt:say,title:p.name,zIndexOffset:lv?500:0}).on('click',()=>tmPop(t.m,on,p)).on('add',e=>e.target.getElement().setAttribute('aria-label',say)).addTo(t.layer); });
       tmSize(kind);
@@ -1758,6 +1762,32 @@ async function mergeCtr(keepId,sel){
   if(!r.ok){alert(r.data.error||'Could not combine.');sel.value='';return;}
   alert(`Combined. ${k.name} is now ${r.data.role}.`+(r.data.role==='Both'?' Check the new side (drone or writing details) before they take jobs of that kind.':''));
   load();
+}
+// INSURANCE SENT FROM THE APP (1 Jan 2027): the person cannot claim until one of these is approved. Approve needs the end date
+// printed on the certificate. It never approves the drone or signs anyone on. The Worker checks everything again.
+function upHtml(ct){
+  const day=v=>{const t=Date.parse(String(v||'').slice(0,10)+'T12:00:00Z');return isNaN(t)?'':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});};
+  return (ct.uploads||[]).map(u=>{const k=u.kind,id=ct.id+'-'+k,pi=k==='pi',files=(ct.docs||[]).filter(d=>d.label===(pi?'PI':'Insurance')),last=files[files.length-1];
+    const pill=u.wait?'<span class="pill warn">To check</span>':u.noDate?'<span class="pill warn">No end date</span>':u.status==='Not accepted'?'<span class="pill bad">Not accepted</span>':(u.inDate?'<span class="pill ok">Approved to '+esc(day(u.end)||'each flight')+'</span>':'<span class="pill bad">Ended '+esc(day(u.end))+'</span>');
+    const facts=[u.at?'Sent '+day(u.at):'',pi&&u.limit?'Limit on file £'+Number(u.limit).toLocaleString('en-GB'):'',u.wait&&u.inDate?'Their current cover still counts until '+day(u.end):'',!u.wait&&u.note?'Reason given: '+u.note:''].filter(Boolean).join(' · ');
+    const look=pi?'Check: their name, at least £50,000, covers written reports, end date.':'Check: their name, commercial use, at least £1m public liability, their drone, end date.';
+    return `<div class="up-row" id="up-${id}"><div class="up-top"><span class="ctr-lbl">${pi?'PI certificate':'Insurance upload'}</span>${pill}${last?`<a class="btn sec" href="${esc(last.url)}" target="_blank" rel="noopener">Open file</a>`:'<span class="muted small">No file on record</span>'}</div>
+      ${facts?`<div class="muted small">${esc(facts)}</div>`:''}
+      ${u.wait||u.noDate?`<div class="muted small">${look}</div><div class="up-acts">${u.payf?'':`<label class="small">${u.rolling?'Next renewal date':'End date on the certificate'}<input class="dt" type="date" id="upe-${id}" value=""></label>`}<button class="btn" onclick="rsRun(this,()=>upDecide('${ct.id}','${k}','approve','${esc(u.at)}'))">Approve ${pi?'PI':'insurance'}</button></div>
+      <div class="up-acts"><label class="small up-why">If not, why? They see this<input type="text" id="upr-${id}" maxlength="300" placeholder="For example: this policy covers hobby flying only"></label><button class="btn sec" onclick="rsRun(this,()=>upDecide('${ct.id}','${k}','refuse','${esc(u.at)}'))">Not accepted</button></div>`:''}</div>`;}).join('');
+}
+async function upDecide(id,kind,decision,at){
+  const v=x=>{const e=$(x+'-'+id+'-'+kind);return e?String(e.value||'').trim():'';}, ct=(data.contractors||[]).find(c=>c.id===id)||{}, u=(ct.uploads||[]).find(x=>x.kind===kind)||{}, pi=kind==='pi';
+  const end=v('upe'), reason=v('upr');
+  if(decision==='approve'&&!u.payf&&!end){alert('Put in the end date printed on the certificate first.');return null;}
+  if(decision==='refuse'&&reason.length<3){alert('Write the reason first. They see it in the app.');return null;}
+  if(decision==='approve'&&!confirm('Approve '+(ct.name||'this person')+"'s "+(pi?'PI certificate':'drone insurance')+(end?' to '+new Date(end+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'')+'? '+(!ct.active?'They are not signed on yet, so they still cannot claim.':pi?'They can then claim reports.':(ct.approved?'They can then claim scans.':'Their drone is not approved yet, so they still cannot claim until you approve that too.'))+' They get an email to say it is approved.'))return null;
+  const r=await api('/owner/insurance-decision','POST',{id,kind,decision,at,end,reason});
+  if(!r.ok){alert(r.data.error||'Could not save.');if(r.status===409)load();return null;}
+  if(r.data.mailed==='no address')alert('Saved. There is no working email address for them, so the approval email was not sent.');
+  if(r.data.mailed==='unsure')alert('Saved. The connection dropped while the approval email was going, so it may not have arrived. It will not be sent again.');
+  if((r.data.left||[]).length)alert('Saved. They still cannot claim because of: '+r.data.left.join(', ')+'.');
+  load();return true;
 }
 async function upd(id,change){const r=await api('/owner/contractor','POST',Object.assign({id},change));if(!r.ok){alert(r.data.error||'Could not save.');return;}
   // Cal.com refuses "seats" (several bookings in one slot) while the event's location is "In Person (Attendee's Address)".
@@ -2118,6 +2148,7 @@ function ndTeamWhen(r,ct){
   const due=ends.filter(x=>ndDayNo(x[0])).sort((a,b)=>ndDayNo(a[0])-ndDayNo(b[0])).map(x=>{const w=ndDue(x[0],x[1]+(ndDayNo(x[0])<ndToday()?' ran out':' runs out'),'Runs out');if(ndDayNo(x[0])<=ndToday())w.lock=x[1]==='Insurance'?'the insurance runs out today or has run out':'the Operator ID runs out today or has run out';return w;})[0];
   if(has(/^Insurance expired/)&&!(due&&due.lock))return Object.assign({},due||ND_NONE,{lvl:'late',text:due?due.text:'Insurance ran out, no date',lock:'the insurance has run out'});
   if(due)return due;
+  { const u=textDate(/^(Insurance upload|PI certificate) to check/);if(u)since.push([u,'Certificate sent in']); }
   const mc=ct&&ct.mainCheck;
   if(mc&&mc.at&&has(/Check their documents|^Documents do not match|^Your sign-on needed|pass every check|^Claude to chase first/))since.push([mc.at,'Documents checked']);
   if(ct)(ct.otherDrones||[]).filter(d=>!d.approved).forEach(d=>{if(d.coverChecked?(d.coverStatus==='pending'&&d.checkedAt&&has(/^Drone cover/)):has(/^Extra drone/)){const t=d.coverChecked?d.checkedAt:ndIso(ndDroneAt(d));if(t)since.push([t,d.coverChecked?'Drone cover checked':'Extra drone sent in']);}});
@@ -2159,18 +2190,19 @@ function ndTeamFrom(needs,ct){const t=ndToday(),a=needs.map(x=>ndTeamWhen({you:[
 const ndCheckTitle=x=>/^Check their documents/.test(x)?'documents and drone check':/^Claude to chase first/.test(x)?'documents to put right':ndDates(x);
 function ndClaudeSays(ct,needs){const x=needs[0]||'', miss=ndMissList(ct,needs).miss;
   if(/^Claude to chase first: /.test(x))return 'Waiting on them: '+x.slice(23);
+  if(/^(Insurance upload|PI certificate) /.test(x))return /no end date/.test(x)?'Waiting for the end date to be filled in':'Checking the certificate. They cannot claim until it is approved';
   if(/^Insurance expire/.test(x))return 'Waiting on them for new insurance'; if(/^Monthly cover check missed/.test(x))return 'Waiting on them to confirm their monthly cover'; if(/^Operator ID expire/.test(x))return 'Waiting on them for a new Operator ID';
   if(/^No insurance date/.test(x))return 'Checking the insurance date'; if(/Operator ID/.test(x))return 'Checking the Operator ID'; if(/^No base postcode/.test(x))return 'Waiting on them for a base postcode';
   if(miss.length)return 'Waiting on them: '+miss[0]+(miss.length>1?', and '+(miss.length-1)+' more':'');
   return /^Extra drone/.test(x)?'Checking their insurance covers this drone':/^Drone cover/.test(x)?'Checking the cover for this drone':'Checking their documents';}
 // Opens the person's row in Team at the part that needs doing, not at the top.
-const ndSpotOf=t=>/^(Insurance expire|No insurance date|Monthly cover check)/.test(t)?'ins':/^(Operator ID|No Operator ID)/.test(t)?'op':/^No base postcode/.test(t)?'base':/^(Extra drone|Drone cover)/.test(t)?'drones':/Make both/.test(t)?'both':/^(Documents do not match|Your sign-on needed|You took this drone off)/.test(t)?'check':'docs';
+const ndSpotOf=t=>/^(Insurance upload|PI certificate) /.test(t)?'upload':/^(Insurance expire|No insurance date|Monthly cover check)/.test(t)?'ins':/^(Operator ID|No Operator ID)/.test(t)?'op':/^No base postcode/.test(t)?'base':/^(Extra drone|Drone cover)/.test(t)?'drones':/Make both/.test(t)?'both':/^(Documents do not match|Your sign-on needed|You took this drone off)/.test(t)?'check':'docs';
 function ndGoto(id,spot){
   ndClose();openCtr(id);
   const row=document.querySelector('details.ctr[data-id="'+CSS.escape(id)+'"]');if(!row)return;
   const fold=row.closest('#ctrs-others');if(fold)fold.open=true;
   const lbl=t=>{const x=[...row.querySelectorAll('.ctr-lbl')].find(e=>e.textContent.trim()===t);return x&&x.parentElement;}, inp=t=>{const x=row.querySelector('input[title="'+t+'"]');return x&&x.closest('.ctr-doc');};
-  const el={ins:()=>inp('Insurance expiry'),op:()=>inp('Operator ID expiry'),base:()=>{const x=row.querySelector('#bpc-'+CSS.escape(id));return x&&x.closest('.ctr-doc');},drones:()=>lbl('Other drones'),check:()=>lbl('Main drone check'),
+  const el={upload:()=>row.querySelector('.up-row'),ins:()=>inp('Insurance expiry'),op:()=>inp('Operator ID expiry'),base:()=>{const x=row.querySelector('#bpc-'+CSS.escape(id));return x&&x.closest('.ctr-doc');},drones:()=>lbl('Other drones'),check:()=>lbl('Main drone check'),
     both:()=>{const x=[...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='Make both');return x&&x.parentElement;},docs:()=>null}[spot]()||row.querySelector('.ctr-body').firstElementChild;
   if(!el)return;
   const dt=spot==='check'&&el.querySelector('details');if(dt)dt.open=true;
@@ -2450,7 +2482,7 @@ function ndStaff(a){
   return {body:ndKv([['Firm',a.agency],['Branch',a.branch],['Email',a.email],['Code',a.code],['Signed up',ndWhen(a.created)]]),
     acts:[{k:'go',main:true,icon:'tick',label:'Approve',fn:()=>partnerApprove('agent',a.id,false)},...ndContact(a.phone,a.email)]};
 }
-const ND_SPOT={docs:'Check documents in Team',ins:'Fix insurance in Team',op:'Fix Operator ID in Team',base:'Add base postcode in Team',drones:'Check the drone in Team',both:'Go to Make both in Team',check:'See the check in Team'};
+const ND_SPOT={upload:'Check the certificate in Team',docs:'Check documents in Team',ins:'Fix insurance in Team',op:'Fix Operator ID in Team',base:'Add base postcode in Team',drones:'Check the drone in Team',both:'Go to Make both in Team',check:'See the check in Team'};
 function ndTeam(r){
   const ct=ndCtr(r.id), spot=ndSpotOf(r.you[0]||r.docs[0]||''), j=r.job;
   return {body:(r.role?ndKv([['Role',r.role]]):'')+(j?`<div class="rsa-notice rsa-notice--bad rsa-mt4">${ndIcon('warn')}<div><b>Job at risk.</b> They have a job ${esc(ndIn(ndDayNo(j.date)-ndToday()))}, ${esc(ndWhen(j.date))}${j.client?', for '+esc(j.client):''}.</div></div>`:'')+

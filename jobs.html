@@ -257,6 +257,22 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
 /* edges of fields and outline buttons: 3 to 1 against every background here */
 #rs #pw-main input:not([type=checkbox]):not([type=radio]):not([type=range]),#rs #pw-main select,#rs #pw-main textarea,#rs #pw-main .btn.ghost,#rs #pw-main .card.mine .btn:not(.warn),#rs #pw-main .rsa-btn--secondary,#rs #push-box button.rsn-g{border-color:var(--pg-field) !important;}
 #rs #pw-main input:focus,#rs #pw-main select:focus,#rs #pw-main textarea:focus{border-color:var(--pg-ink) !important;}
+/* Details needed before claiming (1 Jan 2027) */
+#need-ov{--pg-panel:#fff;--pg-edge:#D9DDE4;--pg-field:#7C8798;--pg-ink:#1F2B4D;position:fixed;inset:0;z-index:200;background:rgba(17,28,51,.6);padding:16px;overflow:auto;}
+#rs .need-box{max-width:520px;margin:6vh auto;padding:18px;background:#fff;color:#16202E;border:1px solid #D9DDE4;border-radius:8px;outline:0 !important;box-shadow:none;}
+#rs .need-box h2{font-size:18px;line-height:1.3;margin:0 0 2px;}
+.need-row{border-top:1px solid #E3E6EB;padding:12px 0;}
+.need-top{display:flex;gap:10px;align-items:center;justify-content:space-between;}
+.need-top b{font-size:15px;}.need-row p{margin:4px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere;}
+.need-up{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;}
+.need-up label{cursor:pointer;position:relative;}.need-up input[type=file]{position:absolute;opacity:0;width:1px;height:1px;}
+.need-up label:focus-within{outline:3px solid #B8860B;outline-offset:2px;}
+.need-msg{font-size:14px;margin:10px 0 0;color:#9A1F1F;}
+.need-foot{border-top:1px solid #E3E6EB;padding-top:12px;font-size:13.5px;}
+.pw-need{margin-top:10px;font-size:13.5px;line-height:1.45;display:flex;gap:10px;align-items:center;justify-content:space-between;}
+#limited{max-width:560px;margin:0 auto;padding:20px 16px 48px;}
+#limited .rsa-card{margin-bottom:14px;}
+body.pw-limited .rs-appnav,body.pw-limited .rs-appside{display:none !important;}
 </style>
 </head>
 <body>
@@ -289,6 +305,7 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
   <p style="margin:8px 0 16px;">Check your signal and try again.</p>
   <button class="btn" style="min-height:44px;padding:12px 22px;" onclick="this.disabled=true;refresh(false).then(()=>{this.disabled=false;})">Try again</button>
 </div>
+<div id="limited" class="rsa" style="display:none;"></div>
 <div id="app" style="display:none;">
   <!-- Portal redesign phase 2 (10 Dec 2026, approved by Takhy Ndiaye Marrero): one screen at a time. Today, My jobs, a job's
        own step screen, Find work, Pay, then Drones and documents, Calendar, Notifications and Profile (More and the avatar).
@@ -304,6 +321,7 @@ span.rsa-row__sub{display:block;} span.rsa-row__title{display:-webkit-box;} span
         <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" onclick="sendAgree(this)">I agree</button><button class="btn ghost" onclick="$('agree-ov').style.display='none'">Not now</button><a class="btn ghost" href="contractor-agreement.html" target="_blank" rel="noopener" style="text-decoration:none;">Open in a new tab</a></div>
       </div>
     </div>
+    <div id="need-ov" class="rsa" role="dialog" aria-modal="true" aria-labelledby="need-title" style="display:none;" onclick="if(event.target===this)needClose()"><div class="need-box" id="need-box" tabindex="-1"></div></div>
     <div id="notices" style="position:sticky;top:0;z-index:50;"></div>
     <header class="rsa-head pw-head" id="pw-head">
       <button type="button" class="rsa-back pw-backbtn" id="pw-back" hidden onclick="pwBack()"><span class="pw-ico" data-i="back"></span><span id="pw-back-l">My jobs</span></button>
@@ -410,7 +428,7 @@ function renderNotices(){
 // ── API with auth ──
 // _saves goes up when a change to a job starts saving and again when it ends, so a board read before it is thrown away.
 let _saves = 0, _saving = 0;
-const SAVE_PATH = /^\/contractor\/(claim|complete|standdown|report-pass|photo-redo|set-time|drone-save|agree|cover-proof|monthly-cover)$/;
+const SAVE_PATH = /^\/contractor\/(claim|complete|standdown|report-pass|photo-redo|set-time|drone-save|agree|cover-proof|monthly-cover|insurance-upload)$/;
 async function api(path, method, body, opt){
   if (method !== 'POST' || !SAVE_PATH.test(path)) return apiCall(path, method, body, opt);
   _saves++; _saving++; try { return await apiCall(path, method, body, opt); } finally { _saves++; _saving--; }
@@ -447,7 +465,7 @@ async function verifyCode(){
 function showLogin(msg){
   // One front door: everyone signs in at login.html. (Add ?code=1 to this page to use a personal code for testing.)
   if(!new URLSearchParams(location.search).has('code')){ location.href = 'login.html'; return; }
-  $('app').style.display='none'; $('login').style.display='block'; document.body.classList.remove('pw-on', 'rsa-has-actionbar');
+  $('app').style.display='none'; $('limited').style.display='none'; $('login').style.display='block'; document.body.classList.remove('pw-on', 'rsa-has-actionbar');
   const e = $('login-err'); if(msg){ e.textContent = msg; e.style.display='block'; } else e.style.display='none';
 }
 async function doLogin(){
@@ -489,6 +507,7 @@ async function actSend(a, ui){
   await refresh(false);
 }
 function handleFail(a, r){
+  if (r.data && Array.isArray(r.data.needsDetails) && a.type === 'claim') { needOpen(a.jobId, a.kind, r.data.needsDetails, false); return; }
   if (r.data && r.data.needsAgreement) { $('agree-ov').style.display = 'block'; }
   if (r.data && r.data.needsPayouts) { setTimeout(() => window.scrollTo({top:0, behavior:'smooth'}), 100); }
   notice((r.data.error || 'That did not go through.') + ' [' + r.status + ']', r.data.locked || r.data.gone ? 'red' : 'amber');
@@ -716,9 +735,10 @@ function render(quiet){
   // BUTTONS (22 Dec 2026): never redraw under a finger that is holding a button down; draw once it is let go.
   if (window.RSBtn && RSBtn.holding && RSBtn.holding()) { clearTimeout(render._later); render._later = setTimeout(() => render(quiet), RSBtn.hold + 150); return false; }
   // The board refreshes itself every 2 minutes. Redrawing while someone is pasting a link would knock the cursor out of the box, so wait.
+  if (board.limited) { needLimited(); return true; }
   const ae = document.activeElement;
   if (ae && /^(plink|rlink|bank|tc|redo)-/.test(ae.id || '')) return;
-  $('login').style.display='none'; $('app').style.display='block'; document.body.classList.add('pw-on');
+  $('login').style.display='none'; $('limited').style.display='none'; document.body.classList.remove('pw-limited'); $('app').style.display='block'; document.body.classList.add('pw-on');
   const m = board.me;
   $('who').textContent = m.name; $('who-sub').textContent = m.role;
   const q = queue().length, last = get(LS.synced, 0), off = !navigator.onLine;
@@ -744,7 +764,7 @@ function render(quiet){
   const bankBanner = m.payoutsReady === false ? `<div class="banner b-amber"><strong>${m.payoutsStarted ? 'Finish setting up your payouts.' : 'Set up your payouts so we can pay you.'}</strong> You add your bank details on Stripe's secure page (we never see them). You need to do this before claiming jobs. Pay goes into your bank on the 5th of each month.
     <div style="margin-top:8px;"><button class="btn" onclick="setupPayouts(this)">${m.payoutsStarted ? 'Continue payout setup' : 'Set up payouts'}</button></div></div>` : '';
   // Today: a red or amber row at the top only when there is something to do. Pay keeps the payout set-up too.
-  $('lock-box').innerHTML = agreeBanner + bankBanner + ((m.role !== 'Report Writer' && !m.scansAllowed) ? `<div class="banner b-red"><strong>Scans are switched off.</strong> ${esc(m.scansBlockedReason)}</div>` : '') +
+  $('lock-box').innerHTML = agreeBanner + bankBanner + needBanner(m) +
     notes.map(n => `<div class="banner b-amber" style="display:flex;gap:10px;align-items:flex-start;"><span style="flex:1;"><strong>Booking change.</strong> ${esc(n.msg)}</span><button class="btn ghost" style="padding:4px 10px;" onclick="seenNotice('${esc(n.at)}')">OK</button></div>`).join('');
   $('pw-paysetup').innerHTML = bankBanner ? '<div id="pw-paybank">' + bankBanner + '</div>' : '';
   if (myPayHtml && $('mypay') && !$('mypay').innerHTML) $('mypay').innerHTML = myPayHtml;
@@ -782,6 +802,7 @@ function render(quiet){
   if (pwArrive && PW_LIT[pwArrive] !== undefined) { const k = pwArrive; pwArrive = ''; if (k === 'find') pwSeg.find = /reports-wrap/.test(location.hash) ? 'report' : pwSeg.find; show(k); }
   if (flashId) { const id = flashId; flashId = null; if (document.getElementById('job-'+id)) pwJob(id); }
   hashJob();
+  needDraw();
   return true;
 }
 // A notification can open this page at one job (jobs.html#job-<id>): open that job's screen once it is on the page.
@@ -1026,7 +1047,8 @@ function goJob(id){ pwJob(id); }
 function poolCard(j, kind){
   const pay = kind === 'scan' ? j.scanPay : j.reportPay;
   const parts = (kind === 'scan' ? j.scanParts : j.reportParts) || {};
-  const locked = kind === 'scan' && !board.me.scansAllowed;
+  const need = (j.needs || []).length ? j.needs : null;   // details to sort first: the slider stays live and opens the panel
+  const locked = kind === 'scan' && !board.me.scansAllowed && !need;
   // What makes up the pay, so a flyer can see why a job pays what it does (only their own pay is ever sent).
   const bits = [];
   if (parts.mileage) bits.push(money(parts.mileage) + ' mileage' + (j.miles != null ? ' (' + j.miles + ' mi)' : ''));
@@ -1045,9 +1067,9 @@ function poolCard(j, kind){
   const badge = j.express ? '<span class="rsa-badge rsa-badge--warn">Express</span>' : (prio ? '<span class="rsa-badge rsa-badge--ok">Yours first</span>' : (kind === 'scan' && j.outsideRange ? '<span class="rsa-badge rsa-badge--info">Outside area</span>' : (j.thermal ? '<span class="rsa-badge rsa-badge--info">Thermal</span>' : '')));
   return `<div class="card pool" id="pool-${esc(key)}"><button type="button" class="rsa-row pw-prow" aria-expanded="${open}" onclick="pwPool('${esc(key)}')"><span class="rsa-row__lead">${ic(kind === 'scan' ? 'drone' : 'reports')}</span>
     <span class="rsa-row__body"><span class="rsa-row__title">${esc(j.area)} · ${esc(j.propertyType)||'Property'}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}${kind === 'scan' && j.miles != null ? ' · ' + esc(j.miles) + ' mi' : ''}</span></span>
-    <span class="rsa-row__end"><b>${money(pay)}</b>${badge}</span><span class="rsa-row__chev">${ic('chev')}</span></button>
+    <span class="rsa-row__end"><b>${money(pay)}</b>${need ? needBadge(need) : badge}</span><span class="rsa-row__chev">${ic('chev')}</span></button>
   <div class="pw-pbody${open ? '' : ' pw-off'}"${open ? '' : ' inert'}><div><span class="tag ${kind==='scan'?'t-scan':'t-rep'}">${kind}</span>${exp}${tradeTags(j)}</div>${bits.length?`<div class="jm" style="color:var(--g);">${bits.join(' · ')}</div>`:''}${pairNote}
-  ${kind === 'scan' && !locked ? dronePicker(j) : ''}${prio}<div class="acts"><div class="slide${locked?' dis':''}" data-id="${j.id}" data-kind="${kind}" tabindex="0" role="button" aria-label="Slide right to claim this ${kind}"><div class="slide-t">${locked?'Scans switched off':(prio?'Slide to write it yourself':'Slide to claim '+(pair?'this one only':kind))}</div><div class="slide-h">&rarr;</div></div>${prio?`<button class="btn ghost" onclick="passReport('${j.id}')">Pass to another writer</button>`:`<button class="btn ghost" onclick="passJob('${j.id}')">Not for me</button>`}</div>${bothSlide}</div></div>`;
+  ${kind === 'scan' && !locked && !need ? dronePicker(j) : ''}${prio}${need ? `<div class="banner b-amber pw-need"><span>${esc(needLine(need))}</span><button type="button" class="btn ghost" onclick="needOpen('${esc(j.id)}','${kind}')">See what</button></div>` : ''}<div class="acts"><div class="slide${locked?' dis':''}" data-id="${j.id}" data-kind="${kind}" tabindex="0" role="button" aria-label="Slide right to claim this ${kind}"><div class="slide-t">${locked?'Scans switched off':(prio?'Slide to write it yourself':'Slide to claim '+(pair?'this one only':kind))}</div><div class="slide-h">&rarr;</div></div>${prio?`<button class="btn ghost" onclick="passReport('${j.id}')">Pass to another writer</button>`:`<button class="btn ghost" onclick="passJob('${j.id}')">Not for me</button>`}</div>${bothSlide}</div></div>`;
 }
 function coverCard(j){
   const m = n => '£' + (n >= 1000000 ? (Math.round(n/100000)/10) + 'm' : Number(n||0).toLocaleString('en-GB'));
@@ -1081,7 +1103,10 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('keydown', e => { const b = e.target.classList && e.target.classList.contains('slide') ? e.target : null; if (!b || e.key !== 'ArrowRight' || e.repeat || sliding || b.classList.contains('dis') || b.classList.contains('done')) return; b._k = (b._k||0)+1; if (b._k >= 3) { b._k = 0; b.classList.add('done'); b.querySelector('.slide-t').textContent = 'Claimed'; claim(b.dataset.id, b.dataset.kind, b.dataset.both === '1'); } });
 document.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('slide')) e.target._k = 0; });
 // The drone picked for the job goes with the claim, so the Worker can check its cover covers the job's date.
-function claim(id, kind, both){ flashId = id; $('scans')._h = $('reports')._h = null;   // redraw the lists after, even if the claim fails (the slider resets)
+function claim(id, kind, both){ $('scans')._h = $('reports')._h = null;   // redraw the lists after, even if the claim fails (the slider resets)
+  { const list = (board && (kind === 'scan' ? board.scans : board.reports)) || [], j = list.find(x => x.id === id), o = both && j ? list.find(x => x.id === j.pairedId) : null, need = [].concat((j && j.needs) || [], (o && o.needs) || []);
+    if (need.length) { needOpen(id, kind); render(); refresh(false, { quiet: true }); return; } }   // nothing is sent or saved for later: they cannot claim it yet
+  flashId = id;
   let droneId; if (kind === 'scan' && board) { const j = (board.scans || []).find(x => x.id === id); const d = j ? jobDrone(j) : null; if (d) droneId = d.id; } act({type:'claim', jobId:id, kind, both: !!both, droneId}); }
 
 function mineCard(j){
@@ -1438,6 +1463,93 @@ async function uploadCover(id, file){
     else notice((r.data && r.data.error) || 'The upload did not go through. Try again.', 'amber');
   } catch(e) { if (e.message !== 'auth') notice('The upload did not go through. Check your signal and try again.', 'amber'); }
   coverBusy[id] = false; render();
+}
+// ════════ Details needed before claiming (1 Jan 2027) ════════
+// The Worker decides who can claim. This only explains what is missing, with the insurance upload in the same place.
+// needFor = the job the panel is open for. fromBoard: the board itself listed what is missing, so when it stops, it is approved.
+let needFor = null, needBusy = '', needMsg = '';
+const NEED_BADGE = { missing:['warn','Missing'], waiting:['info','Being checked'], refused:['bad','Not accepted'], expired:['bad','Expired'], short:['warn','Ends too soon'], starts:['info','Not started'], monthly:['warn','Check due'], us:['info','With us'], email:['warn','Missing'] };
+const needWaits = n => n.every(x => x.state === 'waiting' || x.state === 'us' || x.state === 'starts');
+const needTag = st => { const b = NEED_BADGE[st] || NEED_BADGE.missing; return `<span class="rsa-badge rsa-badge--${b[0]}">${b[1]}</span>`; };
+const needBadge = n => n.some(x => x.state === 'refused') ? needTag('refused') : (needWaits(n) ? needTag('waiting') : '<span class="rsa-badge rsa-badge--warn">Details needed</span>');
+const needLine = n => needWaits(n) ? "You can't claim this yet. We're still checking your details." : "You can't claim this yet. We need some details from you first.";
+function needBanner(m){
+  const d = m.details || {}, all = [].concat(d.scan || [], d.report || []), only = (d.scan || []).length && !(d.scan || []).some(x => x.key !== 'monthly');
+  const old = (m.role !== 'Report Writer' && !m.scansAllowed) ? `<div class="banner b-red"><strong>Scans are switched off.</strong> ${esc(m.scansBlockedReason)}</div>` : '';
+  if (!all.length) return old;
+  const what = (d.scan || []).length && (d.report || []).length ? 'jobs' : ((d.scan || []).length ? 'scans' : 'reports'), rest = only ? d.report || [] : all;
+  return (only ? old : '') + (rest.length ? `<div class="banner ${needWaits(rest) ? 'b-amber' : 'b-red'} pw-need"><span><strong>You can't claim ${only ? 'reports' : what} yet.</strong> ${esc(rest.map(x => x.title).filter((t, i, a) => a.indexOf(t) === i).join(', '))}.</span><button type="button" class="btn ghost" onclick="needOpen('','all')">See what</button></div>` : '');
+}
+function needOpen(id, kind, items, fromBoard){
+  needFor = { id, kind, items: items || [], at: Date.now(), fromBoard: fromBoard !== false && !items }; needMsg = '';
+  needDraw(); const b = $('need-box'); if (b && $('need-ov').style.display === 'block') { try { b.focus({ preventScroll: true }); } catch(e) {} }
+}
+function needClose(){ if (needBusy) return; needFor = null; needMsg = ''; needDraw(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && needFor) needClose(); });
+// One line per item, with the upload under it when there is something to send.
+function needRow(x){
+  const up = x.upload && x.state !== 'starts', busy = needBusy === x.upload, sent = x.state === 'waiting';
+  return `<div class="need-row" data-need="${esc(x.key)}" data-state="${esc(x.state)}"><div class="need-top"><b>${esc(x.title)}</b>${needTag(x.state)}</div><p>${esc(x.text)}${sent && needFor && needFor.id ? " You can't claim this job until it's approved, and someone else may take it first." : ''}</p>
+    ${up ? `<div class="need-up"><label class="btn ${sent ? 'ghost' : ''}">${busy ? 'Sending…' : (sent ? 'Send a different file' : 'Upload certificate')}<input type="file" id="need-f-${esc(x.upload)}" accept="image/*,application/pdf,.pdf,.heic" ${needBusy ? 'disabled' : ''} onchange="needUpload('${esc(x.upload)}',this.files[0]);this.value=''"></label>${sent ? '' : '<span class="muted" style="font-size:12.5px;">Photo or PDF, up to 5 MB.</span>'}</div>` : ''}</div>`;
+}
+function needDraw(){
+  const ov = $('need-ov'), box = $('need-box'); if (!ov) return;
+  if (!needFor || !board) { ov.style.display = 'none'; box._h = ''; box.innerHTML = ''; return; }
+  const all = needFor.kind === 'all', d = (board.me && board.me.details) || {}, err = needMsg ? `<div class="need-msg" role="alert">${esc(needMsg)}</div>` : '';
+  const list = all ? null : ((needFor.kind === 'scan' ? board.scans : board.reports) || []), j = all ? null : list.find(x => x.id === needFor.id);
+  const pairJob = j && j.pairedId && needFor.kind === 'scan' ? list.find(x => x.id === j.pairedId) : null;
+  let items = needFor.items, title = 'Before you can claim this job', sub = '', foot = '';
+  if (all) { items = [].concat(d.scan || [], d.report || []).filter((x, i, a) => a.findIndex(y => y.key === x.key) === i); title = 'Before you can claim jobs'; needFor.fromBoard = true; }
+  else if (j) {
+    const pay = needFor.kind === 'scan' ? j.scanPay : j.reportPay; sub = [j.area, j.propertyType || 'Property', fmtWhen(j), money(pay)].filter(Boolean).join(' · ');
+    const now = (j.needs || []).length ? j.needs : ((pairJob && pairJob.needs) || []);
+    if (now.length) { items = needFor.items = now; needFor.fromBoard = true; } else if (needFor.fromBoard) items = [];
+  } else if ((board.mine || []).some(x => x.id === needFor.id && !x.pending)) { needFor = null; return needDraw(); }
+  const gone = !all && !j && get(LS.synced, 0) > needFor.at && !needBusy;
+  let body;
+  if (gone) { title = 'This job has gone'; body = `<div class="need-row"><p>Someone else has taken it. ${needWaits(items) && items.length ? 'We are still checking your details, so you will be ready for the next one.' : 'Add your details now and you will be ready for the next one.'}</p></div>${items.length && !needWaits(items) ? items.map(needRow).join('') : ''}`; }
+  else if (!items.length) { title = all ? 'You are ready to claim' : 'Approved'; body = `<div class="need-row" data-state="approved"><div class="need-top"><b>${all ? 'Everything is checked' : 'Your details are approved'}</b><span class="rsa-badge rsa-badge--ok">Approved</span></div><p>${all ? 'You can claim jobs now.' : 'You can claim this job now. It goes to whoever claims first.'}</p></div>`; }
+  else { body = items.map(needRow).join(''); foot = '<div class="need-foot muted">You can only claim once we have checked and approved it. Jobs are not held for anyone.</div>'; }
+  const html = `<h2 id="need-title">${esc(title)}</h2>${sub ? `<div class="muted" style="font-size:13.5px;margin-bottom:12px;">${esc(sub)}</div>` : '<div style="height:10px;"></div>'}${body}${err}${foot}<div style="margin-top:14px;"><button type="button" class="btn ${items.length || gone ? 'ghost' : ''}" onclick="${!items.length && !all && !gone ? `needGo('${esc(needFor.kind)}','${esc(needFor.id)}')` : 'needClose()'}" ${needBusy ? 'disabled' : ''}>${!items.length && !all && !gone ? 'Go to the job' : 'Close'}</button></div>`;
+  if (box._h !== html) { box.innerHTML = html; box._h = html; }
+  ov.style.display = 'block';
+}
+function needGo(kind, id){ needClose(); pwOpenPool = ''; pwFind(kind, id); }
+// The saved copy of the board shows "being checked" straight away, before the next refresh.
+function needSent(kind, at){
+  const fix = l => (l || []).forEach(x => { if (x.upload === kind) { x.state = 'waiting'; x.at = at; x.text = "Sent. We're checking it."; } });
+  (board.scans || []).concat(board.reports || []).forEach(j => fix(j.needs)); if (board.me && board.me.details) { fix(board.me.details.scan); fix(board.me.details.report); } fix(board.limited ? board.details : []);
+  if (needFor) fix(needFor.items); put(LS.board, board);
+}
+async function needUpload(kind, file){
+  if (!file || needBusy) return;
+  const say = m => { needMsg = m; if (board && board.limited) needLimited(); else needDraw(); };
+  let type = coverType(file), blob = file, name = file.name || 'certificate';
+  if (!type) return say('Upload a photo (JPG, PNG, WEBP or HEIC) or a PDF of your certificate.');
+  needBusy = kind; say('');   // from here a second tap does nothing
+  try {
+    if (/^image\/(jpeg|png|webp)$/.test(type) && file.size > 1500000) { try { const s = await shrinkPhoto(file); blob = s.blob; name = s.name; if (blob !== file) type = 'image/jpeg'; } catch(e) {} }
+    let bad = '';
+    if (!blob.size) bad = 'That file is empty. Choose it again.';
+    else if (blob.size > COVER_MAX) bad = 'That file is too big. Keep it under 5 MB (a screenshot of the certificate is fine).';
+    else if (!navigator.onLine) bad = 'You are offline, so nothing was sent. Try again when you have signal.';
+    if (bad) { needBusy = ''; return say(bad); }
+    const r = await api('/contractor/insurance-upload', 'POST', { kind, contentType:type, filename:name, data: await coverB64(blob) });
+    needBusy = '';
+    if (r.ok) { needSent(kind, r.data.at); say(''); refresh(false, { quiet: true }); }
+    else say((r.data && r.data.error) || 'The upload did not go through. Nothing was sent. Please try again.');
+  } catch(e) { needBusy = ''; if (e.message !== 'auth') say('The upload did not go through. Check your signal and send it again.'); }
+}
+// Limited view: somebody we have not signed on yet (off unless switched on in the Worker). Their details and short summaries only.
+function needLimited(){
+  const el = $('limited'), m = board.me || {}; needFor = null; needDraw();
+  $('login').style.display = 'none'; $('app').style.display = 'none'; el.style.display = 'block'; document.body.classList.remove('pw-on', 'rsa-has-actionbar'); document.body.classList.add('pw-limited');
+  const row = j => `<li><div class="rsa-row" style="cursor:default;"><span class="rsa-row__lead">${ic(/^scan/.test(j.id) ? 'drone' : 'reports')}</span><span class="rsa-row__body"><span class="rsa-row__title">${esc(j.area)} · ${esc(j.propertyType) || 'Property'}</span><span class="rsa-row__sub">${esc(fmtWhen(j))}${j.miles != null ? ' · ' + esc(j.miles) + ' mi' : ''}</span></span><span class="rsa-row__end"><b>${money(j.pay)}</b></span></div></li>`;
+  const jobs = [].concat(board.scans || [], board.reports || []);
+  const html = `<h1 class="rsa-title">Hi ${esc(String(m.name || '').split(/\s+/)[0] || 'there')}</h1><div class="rsa-card rsa-mt3"><div class="rsa-cap" style="margin-bottom:8px;">What is left</div>${(board.details || []).map(needRow).join('')}${needMsg ? `<div class="need-msg" role="alert">${esc(needMsg)}</div>` : ''}</div>
+    <div class="rsa-cap" style="margin:16px 0 8px;">Open jobs you could do</div>${jobs.length ? `<ul class="rsa-list">${jobs.map(row).join('')}</ul>` : '<div class="rsa-card"><div class="rsa-small">Nothing open right now.</div></div>'}
+    <div style="display:flex;gap:8px;margin-top:16px;"><button type="button" class="btn" onclick="refresh(true)">Refresh</button><button type="button" class="btn ghost" onclick="logout()">Log out</button></div>`;
+  if (el._h !== html) { el.innerHTML = html; el._h = html; }
 }
 // A scan job, step by step: weather check, pre-flight checks, arrive and fly, shot list, upload photos, extras found,
 // then Mark scan done. Only the current step is open (tap any step to open it, or "All steps" for the long view).
@@ -1905,6 +2017,8 @@ setInterval(() => { if (navigator.onLine && !busy) refresh(false, { quiet: true 
 
 function boot(){
   if (!localStorage.getItem(LS.tok)) { showLogin(); return; }
+  let kind = ''; try { kind = JSON.parse(atob(localStorage.getItem(LS.tok).split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).email.slice(0, 2); } catch(e) {}
+  if (board && !!board.limited !== (kind === 'a:')) { board = null; localStorage.removeItem(LS.board); }   // signed on since, or the other way round
   if (board) render();
   refresh(false);
 }
@@ -1915,7 +2029,7 @@ $('code').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); })
 // Things that live only on this page, which a full reload would lose. Links, notes, ticks and counts are saved on the phone as they are typed.
 function pwUnsaved(){
   return droneFormFor !== null || sliding || _saving > 0 || !!$('sd-modal') || Object.keys(ftState).length > 0 ||
-    Object.values(PH).some(p => p.busy || p.sortBusy || p.queue.length || p.failed.length) || Object.values(coverBusy).some(Boolean);
+    Object.values(PH).some(p => p.busy || p.sortBusy || p.queue.length || p.failed.length) || Object.values(coverBusy).some(Boolean) || !!needBusy;
 }
 window.RS_REFRESH = {
   ready: () => !!board && $('app').style.display === 'block',
