@@ -71,6 +71,13 @@ footer{text-align:center;margin-top:36px;font-size:13px;color:var(--muted);}
 footer a{color:var(--navy);}
 [hidden]{display:none !important;}
 .hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;}
+/* optional logo */
+#logo-field input[type=file]{padding:10px;font-size:15px;background:var(--white);}
+.logo-look{display:flex;align-items:center;gap:12px;margin-top:10px;}
+.logo-look span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;min-height:64px;}
+.logo-look img{max-width:100%;max-height:72px;display:block;}
+.logo-look button{flex:none;min-height:44px;padding:8px 12px;background:none;border:0;color:var(--navy);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;}
+.logo-warn{background:#FFF7E8;border:1px solid #EBD9B0;border-radius:4px;padding:9px 11px;font-size:13.5px;color:#6A5314;margin-top:8px;}
 </style>
 <link rel="stylesheet" href="public.css">
 </head>
@@ -93,6 +100,10 @@ footer a{color:var(--navy);}
       <div class="field"><label for="t-companyNumber">Company number <span class="opt">(optional)</span></label><input type="text" id="t-companyNumber" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="From Companies House, e.g. 01234567"><div class="ferr" id="t-companyNumber-err"></div></div>
       <div class="field"><label for="t-areas">Areas you work in <span class="opt">(optional)</span></label><input type="text" id="t-areas" maxlength="300" placeholder="Towns, counties or postcodes"></div>
       <div class="field"><label for="t-about">What would you use the reports for? <span class="opt">(optional)</span></label><textarea id="t-about" maxlength="600" placeholder="e.g. before we price a job, about 3 roofs a month"></textarea></div>
+      <div class="field" id="logo-field" hidden><label for="t-logo">Your logo <span class="opt">(optional)</span></label>
+        <input type="file" id="t-logo" accept="image/png,image/jpeg" aria-describedby="t-logo-hint"><p class="hint" id="t-logo-hint">PNG or JPG, up to 2 MB. Your reports can come in your own branding. You see a preview in the trade portal and approve it before any report uses it.</p>
+        <div class="logo-look" id="t-logo-look" hidden><span><img id="t-logo-img" alt="Your logo"></span><button type="button" id="t-logo-x">Remove</button></div>
+        <div id="t-logo-warn" aria-live="polite"></div><div class="ferr" id="t-logo-err" role="alert"></div></div>
       <div class="section-label">Your details</div>
       <div class="field"><label for="t-contact">Your full name</label><input type="text" id="t-contact" autocomplete="name" maxlength="120" required><div class="ferr" id="t-contact-err"></div></div>
       <div class="row2">
@@ -113,10 +124,12 @@ footer a{color:var(--navy);}
     <div class="check" aria-hidden="true">&#10003;</div>
     <h2 id="success-title">Thanks, we have your details</h2>
     <p class="muted" style="margin-top:8px;">We check each new firm before its account opens. We will email you at <b id="success-mail" style="overflow-wrap:anywhere;"></b> when yours is ready, with how to sign in and book.</p>
+    <p class="muted" id="success-logo" style="margin-top:8px;" role="status" hidden></p>
     <p class="muted" style="margin-top:8px;">Need a roof looked at sooner? Email <a href="mailto:info@roofscanuk.co.uk" style="color:var(--navy);">info@roofscanuk.co.uk</a> or call <a href="tel:03308226201" style="color:var(--navy);">0330 822 6201</a>.</p>
   </section>
   <footer>Already have an account? <a href="trade-portal.html">Open the trade portal</a><br>Questions? <a href="mailto:info@roofscanuk.co.uk">info@roofscanuk.co.uk</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a></footer>
 </main>
+<script src="rs-cobrand.js?v=20270102"></script>
 <script>
 (function(){
 var API_BASE = 'https://roofscan-api.tiny-voice-ac40.workers.dev', TIMEOUT_MS = 20000;
@@ -144,13 +157,38 @@ function validate(){
   return !first;
 }
 IDS.forEach(function(f){ ['input','change'].forEach(function(ev){ $('t-' + f).addEventListener(ev, function(){ setErr(f, ''); }); }); });
+// Optional logo (1 Jan 2027). It goes up after the sign-up has been saved, so a bad file or a slow signal can never lose the sign-up.
+var LOGO = null, pick = 0, logoErr = function(m){ var e = $('t-logo-err'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; };
+function logoClear(){ LOGO = null; $('t-logo').value = ''; $('t-logo-look').hidden = true; $('t-logo-warn').innerHTML = ''; }
+if (window.RSCobrand) {
+  $('logo-field').hidden = false;
+  $('t-logo-x').addEventListener('click', function(){ pick++; logoClear(); logoErr(''); $('t-logo').focus(); });
+  $('t-logo').addEventListener('change', function(){
+    var f = this.files && this.files[0], n = ++pick; logoErr(''); LOGO = null; $('t-logo-look').hidden = true; $('t-logo-warn').innerHTML = ''; if (!f) return;
+    RSCobrand.readFile(f).then(function(r){
+      if (n !== pick) return;
+      if (r.error) { logoClear(); logoErr(r.error + ' You can also leave this out and add it later.'); return; }
+      LOGO = r; $('t-logo-img').src = 'data:image/png;base64,' + r.pic.b64; $('t-logo-look').hidden = false;
+      RSCobrand.warnings(r.pic).forEach(function(w){ var d = document.createElement('div'); d.className = 'logo-warn'; d.textContent = w; $('t-logo-warn').appendChild(d); });
+    });
+  });
+}
+function logoSend(token){
+  var el = $('success-logo'), no = 'Your logo did not upload, but your sign-up is saved. You can add your logo in the trade portal once your account is open.'; el.hidden = false;
+  if (!token) { el.textContent = no; return; }
+  el.textContent = 'Uploading your logo. Please keep this page open.';
+  var ctl = ('AbortController' in window) ? new AbortController() : null, timer = setTimeout(function(){ if (ctl) ctl.abort(); el.textContent = no; }, 90000);
+  fetch(API_BASE + '/trade-signup-logo', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: token, filename: LOGO.name, data: LOGO.b64 }), signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ clearTimeout(timer); el.textContent = r.ok ? 'We have your logo too. You can see a preview and approve it in the trade portal once your account is open.' : no; })
+    .catch(function(){ clearTimeout(timer); el.textContent = no; });
+}
 var busy = false, btn = $('submit-btn'), errEl = $('form-error');
 function fail(msg, f){ if (f && IDS.indexOf(f) >= 0) { setErr(f, msg); try { $('t-' + f).focus(); } catch(e) {} } else { errEl.textContent = msg; errEl.style.display = 'block'; } busy = false; btn.disabled = false; btn.textContent = 'Send'; }
 $('ts-form').addEventListener('submit', function(e){
   e.preventDefault(); if (busy) return; errEl.style.display = 'none'; if (!validate()) return;
   busy = true; btn.disabled = true; btn.textContent = 'Sending…';
   var body = { company: v('company'), type: v('type'), companyNumber: v('companyNumber'), areas: v('areas'), about: v('about'), contact: v('contact'), email: v('email'), phone: v('phone'), website: $('t-website').value, termsAccepted: $('t-terms').checked === true };
-  if (REP) body.repCode = REP;
+  if (REP) body.repCode = REP; if (LOGO) body.logo = true;
   var ctl = ('AbortController' in window) ? new AbortController() : null, timer = setTimeout(function(){ if (ctl) ctl.abort(); }, TIMEOUT_MS);
   fetch(API_BASE + '/trade-signup', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
     .then(function(r){ return r.text().then(function(t){ var d = null; try { d = JSON.parse(t); } catch(_) {} return { status: r.status, ok: r.ok, data: d || {} }; }); })
@@ -158,7 +196,7 @@ $('ts-form').addEventListener('submit', function(e){
       clearTimeout(timer);
       if (r.status === 429) return fail('Too many tries from here just now. Please wait a while and try again, or email info@roofscanuk.co.uk.');
       if (!r.ok || !r.data.ok) return fail(r.data.error && r.status !== 500 && r.status !== 404 ? String(r.data.error) : 'Something went wrong on our side and your details were not saved. Please try again, or email info@roofscanuk.co.uk.', r.data.field);
-      $('success-mail').textContent = body.email; $('form-card').hidden = true; $('points').hidden = true; $('lede').hidden = true; $('success-block').hidden = false;
+      $('success-mail').textContent = body.email; $('form-card').hidden = true; $('points').hidden = true; $('lede').hidden = true; $('success-block').hidden = false; if (LOGO) logoSend(r.data.logoToken);
       try { $('success-block').focus({ preventScroll: true }); window.scrollTo(0, 0); } catch(e) {}
     }).catch(function(){ clearTimeout(timer); fail('We could not reach our system just now, so we do not know if your details arrived. Please check your connection and try again in a minute, or email info@roofscanuk.co.uk.'); });
 });

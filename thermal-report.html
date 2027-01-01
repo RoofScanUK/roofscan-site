@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <title>Thermal report | RoofScan UK</title>
 <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-<script src="rs-annotate.js"></script>
-<script src="rs-cobrand.js"></script>
+<script src="rs-annotate.js?v=20270102"></script>
+<script src="rs-cobrand.js?v=20270102"></script>
 <style>
 :root{--n:#1C2B4A;--g:#B8945F;--bg:#FBFAF7;--br:#DEDACE;--mu:#6B6F76;--gr:#2F6B4F;--gbg:#EAF2EC;--am:#9A6A1C;--abg:#F7EFDD;--rd:#9B2C2C;--rbg:#F6E6E4;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -485,7 +485,7 @@ async function aiSummary(){
   var facts = 'Overall result: ' + ($('overall').value || 'not chosen') + '\nRoof type: ' + ($('roofType').value || 'not given') + '\nConditions: ' + c.verdict + '. ' + c.list.filter(function(x){ return x[0] !== 'ok'; }).map(function(x){ return x[1]; }).join(' ')
     + '\nFindings:\n' + (findings.length ? findings.map(function(f, i){ return 'T' + (i + 1) + ' | ' + f.location + ' | ' + f.pattern + ' | ' + f.priority + ' | ' + f.desc; }).join('\n') : 'None.');
   if(tType() !== 'house') facts = 'Building type: ' + T_TYPES[tType()].label + '\n' + facts;
-  var prompt = 'You write the client summary for a UK drone thermal roof survey report. Write 3 to 5 plain-English sentences for ' + (tType() === 'house' ? 'a homeowner' : 'the owner or manager of the building') + '. Say what was scanned, what was found and what to do next. Thermal images show surface temperature only: never say a leak or moisture is confirmed; use "consistent with" and recommend confirming on site with a moisture meter by a roofer. If conditions were limited, say so briefly. No dashes, no headings, no bullet points, British spelling. Use only these facts:\n\n' + facts;
+  var prompt = 'You write the client summary for a UK drone thermal roof survey report. Write 3 to 5 plain-English sentences for ' + (tType() === 'house' ? 'a homeowner' : 'the owner or manager of the building') + '. Say what was scanned, what was found and what to do next. Thermal images show surface temperature only: never say a leak or moisture is confirmed; use "consistent with" and recommend confirming on site with a moisture meter' + (COBRAND && COBRAND.roofer ? ' (write "Have the marked area checked", and never tell the reader to ask a roofer or a roofing contractor)' : ' by a roofer') + '. If conditions were limited, say so briefly. No dashes, no headings, no bullet points, British spelling. Use only these facts:\n\n' + facts;
   try {
     var r = await api('/ai-proxy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'haiku', max_tokens: 500, messages: [{ role: 'user', content: prompt }] }) });
     var j = await r.json();
@@ -577,7 +577,7 @@ async function aiSort(){
 }
 
 // ── Word document ──
-async function imgFor(name, maxW, marks){
+async function imgFor(name, maxW, marks, pinColor){
   if(!name) return null;
   var b = BLOBS[name] || await fetchPhoto(name); if(!b) return null;
   var url = URL.createObjectURL(b);
@@ -588,7 +588,7 @@ async function imgFor(name, maxW, marks){
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
     var data;
     if(marks && window.RSAnnot && ((marks.circles && marks.circles.length) || (marks.pins && marks.pins.length))){
-      var bk = await RSAnnot.bake(c.toDataURL('image/jpeg', 0.9).split(',')[1], marks);
+      var bk = await RSAnnot.bake(c.toDataURL('image/jpeg', 0.9).split(',')[1], marks, 'image/jpeg', pinColor ? { pinColor: pinColor } : null);
       var bin = atob(bk.b64); data = new Uint8Array(bin.length); for(var q = 0; q < bin.length; q++) data[q] = bin.charCodeAt(q);
     } else {
       var blob = await new Promise(function(ok){ c.toBlob(ok, 'image/jpeg', 0.85); });
@@ -623,12 +623,36 @@ async function openThermalMap(){
     onAi: function(){ return RSAnnot.aiPins(aiAsk, b64, 'image/jpeg', items.map(function(it){ return { n: it.n, label: it.label }; }), true).then(function(p){ return { pins: p }; }); },
     onDone: function(m){ mapPins = m.pins.filter(function(p){ return idOf[p.n]; }).map(function(p){ return { id: idOf[p.n], x: p.x, y: p.y }; }); msg.textContent = mapPins.length + ' of ' + findings.length + ' finding(s) pinned. The map replaces the plain overview in the report.'; saveSoon(); } });
 }
+// Stops a firm branded report whose typed or AI wording names RoofScan.
+function firmWords(){
+  RSCobrand.checkWords([['Summary', $('summary').value], ['Next steps', $('nextSteps').value], ['Areas not scanned', $('notSeen').value], ['Thermal images captured by', $('flyer').value], ['Camera', $('camera').value], ['Report writer', JOBINFO && JOBINFO.writer]]
+    .concat(findings.map(function(f, i){ return ['Finding T' + (i + 1), [f.location, f.desc, f.action, f.verify].join(' ')]; })));
+}
+// Roofing contractors and builders (1 Jan 2027, Takhy Ndiaye Marrero): their report never tells the reader to ask a roofing contractor
+// to check the marked area. It says "Have the marked area checked" instead. Only a firm with the roofer flag; typed wording is changed in the report, not in the form.
+function ownCheck(text){
+  return String(text == null ? '' : text).replace(/(^|[^A-Za-z])((?:please )?)(?:ask|get|have) (?:a|an|the|your) (?:(?:qualified|competent|local|suitable|reputable) )?(?:roofing contractor|roofing company|roofing firm|roofer) (?:to )?(?:check|inspect|confirm|look at|test) ((?:(?:the|any|each|all|both) )?(?:marked areas?|areas? marked(?: Investigate)?))(?![A-Za-z])/gi,
+    function(m, before, please, area){ return before + (please ? please + 'have ' : (/^[agh]/.test(m.slice(before.length)) ? 'have ' : 'Have ')) + area + ' checked'; });
+}
+var BUILT_FOR = null;   // the firm the last report was built for, or null
 async function buildDoc(){
-  var D = docx, NAVY = '1C2B4A', BLUE = '1B4F8A', MID = '2E75B6', LIGHT = 'D6E4F2', DARK = '1A1A2E', GREY = 'F5F7FA', RED = 'C0392B', AMBER = 'E67E22', GREEN = '27AE60';
+  if(COBRAND_P && !(await RSCobrand.wait(COBRAND_P))) RSCobrand.showNote($('banner'), { note: RSCobrand.NOT_CHECKED });
+  // FIRM = the trade firm whose branding the report carries (see rs-cobrand.js), or null for the report exactly as before.
+  var FIRM = (COBRAND && typeof RSCobrand !== 'undefined') ? COBRAND : null;
+  BUILT_FOR = FIRM; if(!FIRM) return buildDocFor(null);
+  firmWords();
+  // A firm's logo must never stop a report: make it in RoofScan branding instead and tell the writer.
+  try { return await buildDocFor(FIRM); }
+  catch(e){ console.error('Firm branding failed', e); BUILT_FOR = null; var b = await buildDocFor(null); RSCobrand.showNote($('banner'), { note: RSCobrand.NOT_ADDED }); window.alert(RSCobrand.NOT_ADDED); return b; }
+}
+async function buildDocFor(FIRM){
+  var FG = FIRM ? RSCobrand.palette(FIRM) : null, INFO = FIRM ? RSCobrand.GREYS.mid : '2E75B6';   // INFO: "For information", never the firm's own colour
+  var D = docx, NAVY = '1C2B4A', BLUE = FIRM ? FG.dark : '1B4F8A', MID = FIRM ? FG.mid : '2E75B6', LIGHT = FIRM ? FG.light : 'D6E4F2', DARK = FIRM ? FG.text : '1A1A2E', GREY = FIRM ? FG.tint : 'F5F7FA', SOFT = FIRM ? FG.muted : '6B7A8D', RED = 'C0392B', AMBER = 'E67E22', GREEN = '27AE60';
   var W = 11906 - 2268;
   var NB = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, NBS = { top: NB, bottom: NB, left: NB, right: NB };
   var CB = { style: D.BorderStyle.SINGLE, size: 3, color: LIGHT }, AB = { top: CB, bottom: CB, left: CB, right: CB };
-  function t(text, o){ return new D.TextRun(Object.assign({ text: String(text == null ? '' : text), font: 'Arial', size: 19, color: DARK }, o || {})); }
+  var OWN = !!(FIRM && FIRM.roofer), BY = OWN ? '' : ' by a roofing contractor';
+  function t(text, o){ return new D.TextRun(Object.assign({ text: OWN ? ownCheck(text) : String(text == null ? '' : text), font: 'Arial', size: 19, color: DARK }, o || {})); }
   function p(text, o, po){ return new D.Paragraph(Object.assign({ spacing: { before: 60, after: 100 }, children: [t(text, o)] }, po || {})); }
   function h1(text){ return new D.Paragraph({ spacing: { before: 320, after: 120 }, children: [t(text, { bold: true, size: 28, color: BLUE })] }); }
   function h2(text){ return new D.Paragraph({ spacing: { before: 220, after: 80 }, children: [t(text, { bold: true, size: 22, color: MID })] }); }
@@ -638,7 +662,7 @@ async function buildDoc(){
     return new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [a, b], rows: rows.filter(function(r){ return r[1] !== '' && r[1] != null; }).map(function(r){
       return new D.TableRow({ children: [cell([p(r[0], { bold: true, color: MID, size: 18 }, { spacing: { before: 0, after: 0 } })], a, GREY), cell([p(r[1], {}, { spacing: { before: 0, after: 0 } })], b)] }); }) });
   }
-  function prColor(x){ return x === 'Investigate' ? RED : (x === 'Monitor' ? AMBER : MID); }
+  function prColor(x){ return x === 'Investigate' ? RED : (x === 'Monitor' ? AMBER : INFO); }
   var c = conditions(), F = {}; FIELDS.forEach(function(id){ F[id] = $(id).value; });
   // The writer who holds the claim, with their qualification only once RoofScan has recorded it (Report Credential in Airtable).
   var wj = (typeof JOBINFO !== 'undefined' && JOBINFO) || {};
@@ -646,16 +670,16 @@ async function buildDoc(){
   var dateTxt = F.date ? new Date(F.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   var logo = null; try { var lr = await fetch('icons/roofscanuk-logo.png'); if(lr.ok) logo = new Uint8Array(await lr.arrayBuffer()); } catch(e) {}
 
-  // Co-branded report: the trade firm's logo and name, and "Drone inspection and report by RoofScan UK", above everything.
-  if(COBRAND_P){ try { await Promise.race([COBRAND_P, new Promise(function(r){ setTimeout(r, 12000); })]); } catch(e) {} }
-  // Cover
-  var cover = (COBRAND && typeof RSCobrand !== 'undefined') ? RSCobrand.docxBlock(D, COBRAND, W) : [];
-  cover.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [W], rows: [new D.TableRow({ height: { value: 6200, rule: 'atLeast' }, children: [new D.TableCell({ borders: NBS, shading: { fill: NAVY, type: D.ShadingType.CLEAR }, verticalAlign: D.VerticalAlign.CENTER, margins: { top: 500, bottom: 500, left: 700, right: 700 }, children: [
+  // Cover: the trade firm's logo and name and the report title replace the RoofScan banner in a firm branded report.
+  var coverSub = 'Drone thermal imaging survey' + (tType() !== 'house' ? ': ' + T_TYPES[tType()].label.toLowerCase() : '');
+  var cover = FIRM ? RSCobrand.docxBlock(D, FIRM, 'Thermal Leak Scan Report', coverSub) : [];
+  if(!FIRM) cover.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [W], rows: [new D.TableRow({ height: { value: 6200, rule: 'atLeast' }, children: [new D.TableCell({ borders: NBS, shading: { fill: NAVY, type: D.ShadingType.CLEAR }, verticalAlign: D.VerticalAlign.CENTER, margins: { top: 500, bottom: 500, left: 700, right: 700 }, children: [
     logo ? new D.Paragraph({ children: [new D.ImageRun({ data: logo, transformation: { width: 96, height: 96 }, type: 'png' })] }) : p(''),
     new D.Paragraph({ spacing: { before: 300, after: 80 }, children: [t('ROOFSCAN UK', { bold: true, size: 20, color: 'C9A84C' })] }),
     new D.Paragraph({ spacing: { before: 0, after: 120 }, children: [t('Thermal Leak Scan Report', { bold: true, size: 52, color: 'FFFFFF' })] }),
-    new D.Paragraph({ children: [t('Drone thermal imaging survey' + (tType() !== 'house' ? ': ' + T_TYPES[tType()].label.toLowerCase() : ''), { size: 22, color: 'B0C8E8', italics: true })] })
+    new D.Paragraph({ children: [t(coverSub, { size: 22, color: 'B0C8E8', italics: true })] })
   ] })] })] }));
+  if(FIRM && FIRM.placeholder) cover.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: 200, after: 0 }, children: [t('SAMPLE REPORT: the property, client, figures and findings are made up, and the images are drawn. This is not a real job.', { size: 18, bold: true, color: '9B2C2C' })] }));
   cover.push(new D.Paragraph({ spacing: { before: 300, after: 0 }, children: [] }));
   cover.push(kv([['Property', $('address').value], ['Client', $('client').value], ['Survey date', dateTxt], ['Reference', F.ref], ['Roof type', F.roofType]].concat(tType() !== 'house' ? [['Building type', T_TYPES[tType()].label]] : []).concat([['Thermal images captured by', $('flyer').value]]).concat(writerTxt ? [['Report prepared by', writerTxt]] : [])));
   cover.push(new D.Paragraph({ pageBreakBefore: true, children: [] }));
@@ -665,7 +689,7 @@ async function buildDoc(){
   var inv = findings.filter(function(f){ return f.priority === 'Investigate'; }).length, mon = findings.filter(function(f){ return f.priority === 'Monitor'; }).length, inf = findings.length - inv - mon;
   var cw = Math.floor(W / 3);
   function stat(n, l, fill){ return new D.TableCell({ borders: NBS, shading: { fill: fill, type: D.ShadingType.CLEAR }, width: { size: cw, type: D.WidthType.DXA }, margins: { top: 150, bottom: 150, left: 150, right: 150 }, children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t(n, { bold: true, size: 44, color: 'FFFFFF' })] }), new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t(l, { bold: true, size: 18, color: 'FFFFFF' })] })] }); }
-  body.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [cw, cw, W - 2 * cw], rows: [new D.TableRow({ children: [stat(inv, 'Investigate', RED), stat(mon, 'Monitor', AMBER), stat(inf, 'For information', MID)] })] }));
+  body.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [cw, cw, W - 2 * cw], rows: [new D.TableRow({ children: [stat(inv, 'Investigate', RED), stat(mon, 'Monitor', AMBER), stat(inf, 'For information', INFO)] })] }));
   body.push(new D.Paragraph({ spacing: { before: 200, after: 60 }, children: [t('Overall result:  ', { bold: true, color: MID }), t(F.overall, { bold: true })] }));
   body.push(new D.Paragraph({ spacing: { before: 0, after: 120 }, children: [t('Survey conditions:  ', { bold: true, color: MID }), t(c.verdict, { bold: true, color: c.verdict === 'Limited' ? RED : (c.verdict === 'Suitable' ? GREEN : AMBER) })] }));
   if(tType() !== 'house') body.push(p('This survey covers the roof of the ' + T_TYPES[tType()].label.toLowerCase() + ' at the address above. Flat membrane and sheeted roofs on larger buildings can hold water a long way from where it gets in, so every finding below is a place to check, not a confirmed leak.'));
@@ -692,7 +716,7 @@ async function buildDoc(){
   body.push(h1('Findings'));
   var mapNo = {}; findings.forEach(function(f, i){ mapNo[f.id] = 'T' + (i + 1); });
   var mp = mapPins.filter(function(m){ return mapNo[m.id]; });
-  var ov = await imgFor(overview, 560, mp.length ? { pins: mp.map(function(m){ return { n: mapNo[m.id], x: m.x, y: m.y }; }) } : null);
+  var ov = await imgFor(overview, 560, mp.length ? { pins: mp.map(function(m){ return { n: mapNo[m.id], x: m.x, y: m.y }; }) } : null, FIRM ? FG.mid : '');
   if(ov && mp.length){ body.push(h2('Roof map')); body.push(p('Each pin shows where a finding (T1, T2 and so on) is on the roof.')); }
   else if(ov){ body.push(h2('Whole-roof thermal overview')); }
   if(ov) body.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.ImageRun({ data: ov.data, transformation: { width: ov.w, height: ov.h }, type: 'jpg' })] }));
@@ -705,7 +729,7 @@ async function buildDoc(){
       var iw = Math.floor(W / 2);
       body.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [iw, W - iw], rows: [
         new D.TableRow({ children: [ti, vi].map(function(im, k){ return new D.TableCell({ borders: NBS, width: { size: k ? W - iw : iw, type: D.WidthType.DXA }, margins: { top: 40, bottom: 40, left: 60, right: 60 }, children: [im ? new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.ImageRun({ data: im.data, transformation: { width: im.w, height: im.h }, type: 'jpg' })] }) : p('')] }); }) }),
-        new D.TableRow({ children: ['Thermal image', vi ? 'Visual photo, same area' : ''].map(function(l, k){ return new D.TableCell({ borders: NBS, width: { size: k ? W - iw : iw, type: D.WidthType.DXA }, children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t(l, { size: 16, italics: true, color: '6B7A8D' })] })] }); }) })
+        new D.TableRow({ children: ['Thermal image', vi ? 'Visual photo, same area' : ''].map(function(l, k){ return new D.TableCell({ borders: NBS, width: { size: k ? W - iw : iw, type: D.WidthType.DXA }, children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t(l, { size: 16, italics: true, color: SOFT })] })] }); }) })
       ] }));
     }
     body.push(new D.Paragraph({ spacing: { before: 80, after: 0 }, children: [] }));
@@ -721,7 +745,7 @@ async function buildDoc(){
   // Limitations
   body.push(new D.Paragraph({ pageBreakBefore: true, children: [] }));
   body.push(h1('How to read this report'));
-  [['Investigate', 'A pattern worth confirming on site soon, usually with a moisture meter or a small inspection opening by a roofing contractor.'],
+  [['Investigate', 'A pattern worth confirming on site soon, usually with a moisture meter or a small inspection opening' + BY + '.'],
    ['Monitor', 'A pattern that may be minor or seasonal. Worth looking at again, or checking if you see signs inside.'],
    ['For information', 'Noted for completeness. No action is suggested on its own.']].forEach(function(r){ body.push(new D.Paragraph({ spacing: { before: 40, after: 60 }, children: [t(r[0] + ':  ', { bold: true, color: prColor(r[0]) }), t(r[1])] })); });
   body.push(h2('Evidence levels'));
@@ -731,17 +755,23 @@ async function buildDoc(){
    ['Level 3', 'Cause confirmed, for example when the roof has been opened up and the source found.']].forEach(function(r){ body.push(new D.Paragraph({ spacing: { before: 40, after: 60 }, children: [t(r[0] + ':  ', { bold: true, color: MID }), t(r[1])] })); });
   body.push(h1('Limitations'));
   if(F.notSeen && F.notSeen.trim()) body.push(new D.Paragraph({ bullet: { level: 0 }, spacing: { before: 20, after: 60 }, children: [t('Areas not scanned or hidden: ' + F.notSeen.trim())] }));
+  if(FIRM) body.push(new D.Paragraph({ bullet: { level: 0 }, spacing: { before: 20, after: 60 }, children: [t(RSCobrand.madeFor(FIRM))] }));
   ['This survey was carried out by drone from the air. No one accessed the roof, and no part of the roof or building was opened up or tested.',
    'Thermal imaging records surface temperature only. It does not detect water directly. Warmer or cooler areas can be caused by moisture, missing or wet insulation, air leakage, changes in roof build-up, materials with different surface finishes, reflections, or equipment on or under the roof.',
-   'Every pattern described as "consistent with" a cause should be confirmed on site, for example with a moisture meter or a small test cut by a roofing contractor, before any repair is priced or carried out.',
+   'Every pattern described as "consistent with" a cause should be confirmed on site, for example with a moisture meter or a small test cut' + BY + ', before any repair is priced or carried out.',
    'Results depend on the weather before and during the survey. A defect that was not producing a temperature difference at the time (for example after a dull day, in wind, or with no heating on inside) may not show.',
    'Temperatures shown are approximate and depend on the emissivity setting and viewing angle.',
    'This report is not a structural survey and does not confirm the age, remaining life or compliance of the roof.'].forEach(function(x){ body.push(new D.Paragraph({ bullet: { level: 0 }, spacing: { before: 20, after: 60 }, children: [t(x)] })); });
-  body.push(p('Report reference ' + F.ref + '. Prepared by ' + (writerTxt ? writerTxt + ' for RoofScan UK' : 'RoofScan UK') + ' and checked by RoofScan UK before issue.', { size: 17, italics: true, color: '6B7A8D' }, { spacing: { before: 240, after: 0 } }));
+  body.push(p('Report reference ' + F.ref + (FIRM ? (writerTxt ? '. Prepared by ' + writerTxt + ' and checked before issue.' : '. Checked before issue.') : '. Prepared by ' + (writerTxt ? writerTxt + ' for RoofScan UK' : 'RoofScan UK') + ' and checked by RoofScan UK before issue.'), { size: 17, italics: true, color: SOFT }, { spacing: { before: 240, after: 0 } }));
 
-  var doc = new D.Document({ styles: { default: { document: { run: { font: 'Arial' } } } }, sections: [{
-    properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
-    footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t('RoofScan UK  |  Thermal Leak Scan Report  |  ' + F.ref + '  |  Page ', { size: 15, color: '8899AA' }), new D.TextRun({ children: [D.PageNumber.CURRENT], font: 'Arial', size: 15, color: '8899AA' })] })].concat((COBRAND && typeof RSCobrand !== 'undefined') ? RSCobrand.footerParas(D, COBRAND) : []) }) },
+  if(FIRM) body = body.concat(RSCobrand.askBlock(D, FIRM, W));
+  var headRight = (FIRM && FIRM.placeholder ? 'SAMPLE REPORT  |  ' : '') + 'Thermal Leak Scan Report  |  ' + F.ref;
+  var firmFoot = function(){ return new D.Footer({ children: [new D.Paragraph({ border: { top: { style: D.BorderStyle.SINGLE, size: 4, color: FG.light, space: 1 } }, spacing: { before: 80, after: 0 }, tabStops: [{ type: D.TabStopType.RIGHT, position: W }], children: [t([$('client').value, dateTxt].filter(Boolean).join('  |  '), { size: 16, color: FG.num }),
+    new D.TextRun({ children: [new D.Tab(), 'Page ', D.PageNumber.CURRENT, ' of ', D.PageNumber.TOTAL_PAGES], font: 'Arial', size: 16, color: RSCobrand.GREYS.num })] })].concat(RSCobrand.footerParas(D, FIRM)) }); };
+  var doc = new D.Document({ ...(FIRM ? { title: RSCobrand.docTitle(FIRM, 'Thermal Leak Scan Report'), creator: '', lastModifiedBy: '' } : {}), styles: { default: { document: { run: { font: 'Arial' } } } }, sections: [{
+    properties: FIRM ? { titlePage: true, page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1134, left: 1134, right: 1134, header: 420 } } } : { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
+    ...(FIRM ? { headers: { first: new D.Header({ children: [RSCobrand.headerPara(D, FIRM, headRight, W, true)] }), default: new D.Header({ children: [RSCobrand.headerPara(D, FIRM, headRight, W)] }) } } : {}),
+    footers: FIRM ? { first: firmFoot(), default: firmFoot() } : { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [t('RoofScan UK  |  Thermal Leak Scan Report  |  ' + F.ref + '  |  Page ', { size: 15, color: '8899AA' }), new D.TextRun({ children: [D.PageNumber.CURRENT], font: 'Arial', size: 15, color: '8899AA' })] })] }) },
     children: cover.concat(body) }] });
   return D.Packer.toBlob(doc);
 }
@@ -749,7 +779,7 @@ async function downloadPreview(){
   try {
     $('sendMsg').textContent = 'Building preview…';
     var blob = await buildDoc(), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'Thermal_' + ($('ref').value || 'report') + '_PREVIEW.docx'; a.click();
+    a.href = URL.createObjectURL(blob); a.download = BUILT_FOR ? RSCobrand.fileName(BUILT_FOR, 'Thermal_Report', [$('address').value, $('ref').value, 'PREVIEW']) : 'Thermal_' + ($('ref').value || 'report') + '_PREVIEW.docx'; a.click();
     $('sendMsg').textContent = 'Preview downloaded. It has not been sent.';
   } catch(e){ $('sendMsg').textContent = 'Could not build the preview: ' + e.message; }
 }
@@ -761,7 +791,7 @@ async function sendReport(){
     clearTimeout(saveTimer); await save();
     var blob = await buildDoc();
     $('sendMsg').textContent = 'Sending…';
-    var r = await api('/contractor/report-submit?kind=thermal&jobId=' + encodeURIComponent(JOB) + '&ref=' + encodeURIComponent($('ref').value), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+    var r = await api('/contractor/report-submit?kind=thermal&jobId=' + encodeURIComponent(JOB) + '&ref=' + encodeURIComponent($('ref').value) + (BUILT_FOR ? '&name=' + encodeURIComponent(RSCobrand.fileName(BUILT_FOR, 'Thermal_Report', [$('address').value, $('ref').value])) : ''), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
     var j = await r.json().catch(function(){ return {}; });
     if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     ready = false;

@@ -19,7 +19,7 @@
     return (Array.isArray(list) ? list : []).filter(function(p){ return p && p.n != null; }).map(function(p){ return { n: String(p.n).slice(0, 6), x: clamp(p.x, 0, 1), y: clamp(p.y, 0, 1) }; });
   }
 
-  function drawMarks(ctx, w, h, circles, pins, scale){
+  function drawMarks(ctx, w, h, circles, pins, scale, pinFill){
     scale = scale || 1;
     var s = Math.min(w, h);
     (circles || []).forEach(function(c){
@@ -30,7 +30,7 @@
     });
     (pins || []).forEach(function(p){
       var r = Math.max(13, Math.round(s / 34)) * scale, x = p.x * w, y = p.y * h;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = NAVY; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = pinFill || NAVY; ctx.fill();
       ctx.lineWidth = Math.max(2, r / 6); ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
       ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = 'bold ' + Math.round(r * (String(p.n).length > 2 ? 0.75 : 1)) + 'px Arial, sans-serif';
@@ -40,6 +40,7 @@
 
   // Returns { b64, w, h } of a JPEG copy with the marks drawn on. With no marks, returns the photo unchanged.
   // opts.thick (report quality build, 22 Dec 2026): circles drawn twice as thick, for Repair required photos in the report.
+  // opts.pinColor ('RRGGBB', firm branded reports, 1 Jan 2027): the colour of the roof map pins. Without it they are navy as before.
   async function bake(b64, marks, mime, opts){
     marks = marks || {};
     var circles = cleanCircles(marks.circles), pins = cleanPins(marks.pins);
@@ -47,7 +48,7 @@
     var im = await loadImg(dataUrl(b64, mime));
     var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
     var ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0);
-    drawMarks(ctx, c.width, c.height, circles, pins, (opts && opts.thick && !pins.length) ? 2 : 1);
+    drawMarks(ctx, c.width, c.height, circles, pins, (opts && opts.thick && !pins.length) ? 2 : 1, opts && /^[0-9A-F]{6}$/i.test(opts.pinColor || '') ? '#' + opts.pinColor : '');
     return { b64: c.toDataURL('image/jpeg', 0.88).split(',')[1], w: c.width, h: c.height };
   }
 

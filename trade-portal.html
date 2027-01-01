@@ -81,6 +81,10 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 #ref-detail-title:focus{outline:none;}
 .rsa-section-h button{min-height:44px;}
 #file-wrap input{max-width:100%;font-size:15px;min-height:44px;}
+#logo-ask-book{margin-bottom:12px;} #brand-look-h:focus{outline:none;}
+/* logo preview: the two pages side by side on a wide screen, one above the other on a phone */
+#brand-look .tp-warn{background:#FFF7E8;border:1px solid #E3C98C;color:#5C4710;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.45;margin:0 0 10px;}
+#brand-pages{margin-top:12px;} @media (max-width:899.98px){#brand-pages .rsc-pages{max-width:340px;margin:0 auto;}}
 /* trade add-ons: a count for each one, with its price (26 Dec 2026) */
 .tp-adds{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--rsa-line);}
 .tp-adds li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rsa-line);}
@@ -124,7 +128,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 /* ── 2. Which things on THIS page belong to which group ── */
 #scr-home .rsa-kpi:first-child,#scr-home .rsa-section-h,#home-jobs,#jobs-card,.tp-step[data-step="1"],#adds,.tp-step[data-step="3"]{--pg-band:var(--firm-band);--pg-panel:var(--firm-panel);--pg-edge:var(--firm-edge);--pg-key:var(--firm-key);--pg-ico:var(--i-home-firm);}
 #scr-home .rsa-kpi:nth-child(n+2),#rate-card,#terms-card,#price-box{--pg-band:var(--money-band);--pg-panel:var(--money-panel);--pg-edge:var(--money-edge);--pg-key:var(--money-key);--pg-ico:var(--i-money-money);}
-.tp-side>.rsa-card:nth-child(2),#brand-card>.rsa-split>.rsa-card--lg,#embed-card,.tp-step[data-step="2"]>div:nth-child(2),#extras{--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-doc-say);}
+.tp-side>.rsa-card:nth-child(2),#brand-card>.rsa-split>.rsa-card--lg,#embed-card,#logo-ask,#logo-ask-book,.tp-step[data-step="2"]>div:nth-child(2),#extras{--pg-band:var(--say-band);--pg-panel:var(--say-panel);--pg-edge:var(--say-edge);--pg-key:var(--say-key);--pg-ico:var(--i-doc-say);}
 .tp-step[data-step="2"]>div:nth-child(1){--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-cal-log);}
 .tp-step[data-step="2"]>.tp-row2,.tp-step[data-step="2"]>.rsa-field{--pg-band:var(--log-band);--pg-panel:var(--log-panel);--pg-edge:var(--log-edge);--pg-key:var(--log-key);--pg-ico:var(--i-log-log);}
 .tp-side>.rsa-card:nth-child(3),#brand-card .rsa-stack>.rsa-card,[data-rs-notes]{--pg-band:var(--help-band);--pg-panel:var(--help-panel);--pg-edge:var(--help-edge);--pg-key:var(--help-key);--pg-ico:var(--i-help-help);}
@@ -164,6 +168,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 @media (max-width:349.98px),(min-width:899.98px) and (max-width:939.98px){#brand-card .rsa-card>h3:first-child{padding-left:8px;padding-right:4px;gap:7px;}}
 </style>
 <script src="app-nav.js" data-page="trade" defer></script>
+<script src="rs-cobrand.js?v=20270102" defer></script>
 </head>
 <body class="rsa">
 
@@ -192,6 +197,7 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
         <div class="rsa-stack">
           <div class="ok" id="home-ok" role="status"></div><div class="err" id="home-err" role="alert"></div>
           <button type="button" class="rsa-btn rsa-btn--primary rsa-btn--block" id="home-book" onclick="tradeShow('book')"><span class="tp-i" data-i="book"></span>Book an inspection</button>
+          <div class="rsa-card hide" id="logo-ask"></div>
           <div class="rsa-kpis">
             <div class="rsa-kpi"><div class="rsa-cap">This month</div><div class="rsa-num" id="t-count">0</div></div>
             <div class="rsa-kpi"><div class="rsa-cap">So far</div><div class="rsa-num" id="t-total">£0</div></div>
@@ -281,7 +287,8 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
 
           <div class="rsa-stack tp-step" data-step="3" hidden>
             <div class="rsa-card"><dl class="rsa-kv" id="summary"></dl></div>
-            <p class="tp-note">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a findings list to share with roofers. <span id="pay-note">The price is added to this month's invoice.</span></p>
+            <div class="rsa-card hide" id="logo-ask-book"></div>
+            <p class="tp-note">The pilot photographs the whole roof by drone. You get a written report with photos, condition ratings and a findings list. <span id="pay-note">The price is added to this month's invoice.</span></p>
           </div>
         </div>
 
@@ -313,18 +320,27 @@ html:not(.rs-nav-on) .tp-price{padding-bottom:calc(10px + env(safe-area-inset-bo
       <div class="rsa-split rsa-split--side rsa-mt5">
         <div class="rsa-card rsa-card--lg">
           <h3 class="rsa-title">Your logo on your reports</h3>
-          <p class="tp-legal rsa-mt2">Add your logo and we put your firm's name and logo at the top of every report you book from then on. The line "Drone inspection and report by RoofScan UK" stays on each report. See <a href="terms.html#trade-reports">section 13 of our terms</a>.</p>
+          <p class="tp-legal rsa-mt2">Add your logo and check the preview. Once you approve it, your reports come in your branding, with your logo on every page and your name and contact details at the end. Small "Powered by RoofScan" wording and our logo stay at the bottom of each page. See <a href="terms.html#trade-reports">section 13 of our terms</a>.</p>
           <p class="rsa-body rsa-ink rsa-mt3" id="brand-state" style="font-weight:600;overflow-wrap:anywhere;"></p>
+          <div class="rsa-mt4 hide" id="brand-look">
+            <h4 class="rsa-label" id="brand-look-h" tabindex="-1" style="margin:0 0 8px;">Check how your logo looks</h4>
+            <div id="brand-warn"></div>
+            <p class="tp-legal" id="brand-look-p"></p>
+            <div id="brand-pages"></div>
+            <div class="rsa-btnrow rsa-mt4"><button type="button" class="rsa-btn rsa-btn--primary hide" id="brand-yes" onclick="brandApprove()">Approve and use on my reports</button><button type="button" class="rsa-btn rsa-btn--quiet hide" id="brand-hide" onclick="lookClose()">Close preview</button></div>
+          </div>
           <div class="rsa-field rsa-mt4" id="file-wrap">
-            <label for="brand-file">Add my logo to my reports (PNG or JPG, up to 2 MB)</label>
+            <label for="brand-file" id="brand-file-l">Your logo (PNG or JPG, up to 2 MB)</label>
             <input type="file" id="brand-file" accept="image/png,image/jpeg">
           </div>
           <div class="rsa-btnrow rsa-mt4">
             <button type="button" class="rsa-btn rsa-btn--primary" id="brand-up" onclick="brandUpload()">Upload logo</button>
             <button type="button" class="rsa-btn rsa-btn--secondary hide" id="brand-toggle" onclick="brandToggle()"></button>
+            <button type="button" class="rsa-btn rsa-btn--secondary hide" id="brand-see" onclick="brandLook('current')">See a preview</button>
           </div>
           <div class="err rsa-mt3" id="brand-err" role="alert"></div>
           <div class="ok rsa-mt3" id="brand-ok" role="status"></div>
+          <button type="button" class="rsa-btn rsa-btn--secondary rsa-mt3 hide" id="brand-back" onclick="brandFrom = ''; $('brand-back').classList.add('hide'); tradeShow('book')">Back to my booking</button>
         </div>
         <div class="rsa-stack">
           <div class="rsa-card">
@@ -426,6 +442,7 @@ function tradeShow(k){
   document.body.classList.toggle('tp-book', k === 'book');
   document.body.classList.toggle('rsa-has-actionbar', k === 'book');
   if (k === 'book') { if (!stepNow) tradeStep(1); else tradeStep(stepNow); }
+  if (k === 'account') brandOpen(); else if (k === 'home') { brandFrom = ''; $('brand-back').classList.add('hide'); }
   barRoom();
   try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch(e) { window.scrollTo(0, 0); }
   if (window.RSAppNav) RSAppNav.active(k);
@@ -644,15 +661,68 @@ function embedCopy(id){
   try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(el.value).then(done, function(){ el.select(); try { document.execCommand('copy'); done(); } catch(e) { if (m) m.textContent = 'Select the text and copy it.'; } }); return; } } catch(e) {}
   el.select(); try { document.execCommand('copy'); done(); } catch(e) { if (m) m.textContent = 'Select the text and copy it.'; }
 }
-// Logo on reports (9 Dec 2026, terms section 13). The Worker saves it to this firm's own trade account only.
-var brandState = null;
+// Logo on reports (9 Dec 2026, terms section 13; preview and approve 1 Jan 2027). The Worker keeps it on this firm's own trade account only.
+// A new logo waits until the firm has seen the preview and pressed Approve. Reports keep the old approved logo until then.
+var brandState = null, brandFrom = '', brandSkip = false, lookFor = '', lookId = '';
 function brandShow(c){
   brandState = c || { on:false, hasLogo:false, logoName:'' };
-  var st = $('brand-state'), tg = $('brand-toggle');
-  st.textContent = brandState.on ? 'On: your logo' + (brandState.logoName ? ' (' + brandState.logoName + ')' : '') + ' goes on your reports.' : (brandState.hasLogo ? 'Off: your reports carry RoofScan UK branding only. Your logo is saved.' : 'Off: no logo uploaded yet.');
+  var S = brandState, P = S.pending, st = $('brand-state'), tg = $('brand-toggle'), nm = S.logoName ? ' (' + S.logoName + ')' : '';
+  st.textContent = S.on ? 'On: your logo' + nm + ' goes on your reports.' + (P ? ' Your new logo is waiting for you to approve it.' : '')
+    : P ? 'Waiting: check the preview and approve your logo. Until then your reports carry RoofScan UK branding.'
+    : S.hasLogo ? 'Off: your reports carry RoofScan UK branding only. Your logo is saved.' : 'Off: no logo uploaded yet.';
   $('home-brand').textContent = st.textContent;
-  tg.classList.toggle('hide', !brandState.hasLogo);
-  tg.textContent = brandState.on ? 'Turn off' : 'Turn on';
+  tg.classList.toggle('hide', !S.hasLogo); tg.textContent = S.on ? 'Turn off' : 'Turn on';
+  $('brand-file-l').textContent = P ? 'Use a different file (PNG or JPG, up to 2 MB)' : S.hasLogo ? 'Replace your logo (PNG or JPG, up to 2 MB)' : 'Your logo (PNG or JPG, up to 2 MB)';
+  $('brand-up').className = 'rsa-btn rsa-btn--' + (P || S.hasLogo ? 'secondary' : 'primary');
+  $('brand-see').classList.toggle('hide', !S.hasLogo || !!P || lookFor === 'current');
+  if (lookFor === 'pending' && (!P || P.id !== lookId)) lookClose();
+  brandAsk(); if (cur === 'account') brandOpen();
+}
+// The question on Home and on the last booking step. It goes once there is an approved logo or the firm has said No thanks.
+function brandAsk(){
+  var S = brandState || {}, P = S.pending, ask = !S.hasLogo && !S.noThanks && !brandSkip && !P;
+  [['logo-ask', 'home'], ['logo-ask-book', 'book']].forEach(function(x){
+    var el = $(x[0]), h = '';
+    if (P) h = '<div class="rsa-cap">Your logo is waiting</div><p class="rsa-small rsa-mt2">' + (S.hasLogo ? 'Your reports keep your current logo until you approve the new one.' : 'Check how it looks, then approve it. Reports do not use it until you do.') + '</p><div class="rsa-btnrow rsa-mt3"><button type="button" class="rsa-btn rsa-btn--secondary" onclick="brandGo(\'' + x[1] + '\')">See the preview</button></div>';
+    else if (ask) h = '<div class="rsa-cap">Put your logo on your reports</div><p class="rsa-small rsa-mt2">Your reports can come in your own branding, with your logo on every page. You see a preview first.</p><div class="rsa-btnrow rsa-mt3"><button type="button" class="rsa-btn rsa-btn--secondary" onclick="brandGo(\'' + x[1] + '\')">Add my logo</button><button type="button" class="rsa-btn rsa-btn--quiet" onclick="brandNo()">No thanks</button></div>';
+    if (el.innerHTML !== h && el._h !== h) el.innerHTML = h; el._h = h; el.classList.toggle('hide', !h);
+  });
+}
+function brandGo(from){ brandFrom = from; tradeShow('account'); $('brand-back').classList.toggle('hide', from !== 'book'); if (!(brandState && brandState.pending)) { try { $('brand-file').focus(); } catch(e) {} } }
+async function brandNo(){
+  brandSkip = true; brandAsk();   // gone at once; remembered on the account so it is not asked again on another phone
+  var r = await brandPost('/trade-logo-skip', { email: email }); if (r.ok && r.data.cobrand) brandShow(r.data.cobrand);
+}
+function brandOpen(){ if (brandState && brandState.pending && !lookFor) brandLook('pending'); }
+function lookClose(){ lookFor = ''; lookId = ''; $('brand-look').classList.add('hide'); $('brand-pages').innerHTML = ''; $('brand-warn').innerHTML = ''; $('brand-yes').classList.add('hide'); $('brand-see').classList.toggle('hide', !(brandState && brandState.hasLogo) || !!(brandState && brandState.pending)); }
+async function brandLib(){ for (var i = 0; i < 40 && !window.RSCobrand; i++) await new Promise(function(r){ setTimeout(r, 250); }); return window.RSCobrand || null; }
+// which: 'pending' (with Approve) or 'current' (just a look). Shows what the Worker has saved, never just what was picked on this device.
+async function brandLook(which){
+  lookFor = which; lookId = '';
+  $('brand-look').classList.remove('hide'); $('brand-see').classList.add('hide'); $('brand-yes').classList.add('hide'); $('brand-hide').classList.toggle('hide', which !== 'current');
+  $('brand-look-h').textContent = which === 'current' ? 'How your reports look' : 'Check how your logo looks';
+  $('brand-warn').innerHTML = ''; $('brand-pages').innerHTML = ''; $('brand-look-p').textContent = 'Loading the preview…';
+  var lib = null, r = null;
+  try { var got = await Promise.all([brandLib(), get('/trade-logo-image?email=' + encodeURIComponent(email))]); lib = got[0]; r = got[1]; } catch(e) {}
+  if (lookFor !== which) return;
+  if (r && r.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
+  var L = r && r.ok ? r.data[which] : null, pic = lib && L && L.data ? await lib.redraw(L.data) : null;
+  if (lookFor !== which) return;
+  if (!pic || pic.blank) { $('brand-look-p').textContent = L && lib ? 'We could not open that logo. Please upload it again, or try a different file.' : 'The preview did not load. Please refresh this page and try again.'; return; }
+  lookId = L.id;
+  $('brand-look-p').textContent = which === 'current' ? 'The cover and one inside page, with your logo and details.' : 'This is the cover and one inside page of a report. If you are happy with it, press Approve. If not, upload a different file.';
+  lib.warnings(pic).forEach(function(w){ var d = document.createElement('p'); d.className = 'tp-warn'; d.textContent = w; $('brand-warn').appendChild(d); });
+  lib.preview($('brand-pages'), lib.brand(lib.cleanName(r.data.company), pic, { phone: lib.cleanName(r.data.phone), email: lib.cleanName(r.data.email) }));
+  $('brand-yes').classList.toggle('hide', which !== 'pending');
+}
+async function brandApprove(){
+  var b = $('brand-yes'); if (b.disabled || !lookId) return; brandMsg('', ''); b.disabled = true; b.textContent = 'Saving…';
+  var r = await brandPost('/trade-logo-approve', { email: email, id: lookId });
+  b.disabled = false; b.textContent = 'Approve and use on my reports';
+  if (r.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
+  if (!r.ok) { brandMsg(r.data.error || 'That did not save. Please try again.'); return; }
+  lookClose(); brandShow(r.data.cobrand); brandMsg('', 'Approved. Your reports will now come in your branding.');
+  try { $('brand-ok').scrollIntoView({ block: 'nearest' }); } catch(e) {}
 }
 function brandMsg(err, ok){ $('brand-err').textContent = err || ''; $('brand-ok').textContent = ok || ''; $('brand-err').style.display = err ? 'block' : ''; $('brand-ok').style.display = ok ? 'block' : ''; }
 async function brandPost(path, body){
@@ -666,18 +736,18 @@ async function brandPost(path, body){
 }
 async function brandUpload(){
   brandMsg('', '');
-  var f = $('brand-file').files && $('brand-file').files[0];
-  if (!f) { brandMsg('Choose your logo file first.'); return; }
-  if (!/^image\/(png|jpeg)$/.test(f.type)) { brandMsg('Please choose a PNG or JPG image.'); return; }
-  if (f.size > 2 * 1024 * 1024) { brandMsg('That logo is too big. Please keep it under 2 MB.'); return; }
-  var b = $('brand-up'); b.disabled = true; b.textContent = 'Uploading…';
+  var b = $('brand-up'); if (b.disabled) return; b.disabled = true; b.textContent = 'Uploading…';
   try {
-    var data = await new Promise(function(ok, no){ var rd = new FileReader(); rd.onload = function(){ ok(String(rd.result).split(',')[1] || ''); }; rd.onerror = no; rd.readAsDataURL(f); });
-    var r = await brandPost('/trade-logo', { email: email, contentType: f.type, filename: f.name, data: data });
+    var lib = await brandLib(); if (!lib) { brandMsg('This page did not load fully. Please refresh it and try again.'); return; }
+    var f = await lib.readFile($('brand-file').files && $('brand-file').files[0]);
+    if (f.error) { brandMsg(f.error); return; }
+    var r = await brandPost('/trade-logo', { email: email, contentType: f.type, filename: f.name, data: f.b64 });
     if (r.status === 401) { showGate('Please sign in again', 'For security, sign-ins expire. It only takes a moment.'); return; }
     if (!r.ok) { brandMsg(r.data.error || 'The logo did not upload. Please try again.'); return; }
-    $('brand-file').value = ''; brandShow(r.data.cobrand); brandMsg('', 'Logo saved. Your reports will now carry your logo.');
-  } catch(e) { brandMsg('That file could not be read. Please try a PNG or JPG.'); }
+    $('brand-file').value = ''; lookClose(); brandShow(r.data.cobrand);
+    if (!r.data.cobrand || !r.data.cobrand.pending) { brandMsg('', 'Logo saved.'); return; }
+    try { $('brand-look-h').focus({ preventScroll: true }); $('brand-look').scrollIntoView({ block: 'start' }); } catch(e) {}
+  } catch(e) { brandMsg('That file could not be read. Please try another one.'); }
   finally { b.disabled = false; b.textContent = 'Upload logo'; }
 }
 async function brandToggle(){

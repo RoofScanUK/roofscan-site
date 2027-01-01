@@ -16,9 +16,9 @@
 <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 <script src="airtable-api.js"></script>
 <script src="photo-sort.js"></script>
-<script src="rs-annotate.js?v=20261222q"></script>
+<script src="rs-annotate.js?v=20270102"></script>
 <script src="rs-qr.js?v=20261222q"></script>
-<script src="rs-cobrand.js"></script>
+<script src="rs-cobrand.js?v=20270102"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#FBFAF7;color:#1A1A2E;min-height:100vh;}
@@ -1546,7 +1546,7 @@ async function generateSummaries(){
   var covering=document.getElementById("covering").value||(RS_BTYPE==="house"?"slate/tile":"");
   var roofAge=document.getElementById("roofAge").value||"unknown age";
   var obsText=obs.map(function(o){return"- "+o.ref+" "+o.title+": ["+o.status+"] "+o.observation+" | Priority: "+o.priority;}).join("\n");
-  var prompt="You are a senior drone roof inspection specialist writing the executive summary for a professional UK drone roof inspection report. This is a diagnostic report, not a repair quote or proposal: RoofScan inspects and reports, a separate contractor (if the client chooses one) does any repair work. Keep that boundary firm in your wording.\n\n"
+  var prompt="You are a senior drone roof inspection specialist writing the executive summary for a professional UK drone roof inspection report. This is a diagnostic report, not a repair quote or proposal: "+(RS_COBRAND?"the inspection company":"RoofScan")+" inspects and reports, a separate contractor (if the client chooses one) does any repair work. Keep that boundary firm in your wording.\n\n"
     +"Judgment rules to apply:\n"
     +"- Describe only what the observations support. Never invent damage, causes, or a source for an issue that wasn't recorded: if something is genuinely unclear from the aerial imagery, say so rather than guessing.\n"
     +"- This is aerial/drone imagery, not a ground or attic inspection. If findings suggest something a physical inspection would confirm better (e.g. suspected but unconfirmed water ingress, anything only checkable from inside the loft), say that plainly instead of overstating certainty.\n"
@@ -1663,9 +1663,9 @@ function saveNewAgency(){
 }
 // Reads the selected agency from the dropdown.
 // 9 Dec 2026 (Takhy Ndiaye Marrero, terms section 13): the old full white-label (every "RoofScan UK" swapped for the
-// agency and the RoofScan logo dropped) is gone. A firm picked here now CO-BRANDS the report the same way as a trade
-// account in Airtable: its name and logo at the top, "Drone inspection and report by RoofScan UK" on the cover and in
-// the footer, RoofScan UK kept everywhere else. Its colour still tints the report. whiteLabel is therefore always false.
+// agency and the RoofScan logo dropped) is gone. 1 Jan 2027: a firm picked here brands the report the same way as a trade
+// account in Airtable (its name and logo, neutral greys, "Powered by RoofScan" at the bottom of each page; see
+// rs-cobrand.js). Its picked colour is no longer used. whiteLabel is always false.
 // When the job's trade account co-brands it automatically (RS_COBRAND), that wins and the list is locked.
 function getWhiteLabelInfo(){
   var none = {whiteLabel:false, brandName:'', brandColor:null, brandLogo:null, agency:null};
@@ -1726,7 +1726,7 @@ function rsFrontClear(){ rsFrontSet(null); }
 // Roof map: which edge of the overview photo is the front of the property. A labelled arrow is drawn there in the report.
 function rsMapFrontRestore(v){ var el = document.getElementById('rsMapFront'); if(el) el.value = /^(top|bottom|left|right)$/.test(v || '') ? v : ''; }
 var RS_FRONT_WORDS = { bottom: 'bottom', top: 'top', left: 'left-hand', right: 'right-hand' };
-function rsDrawFront(src, side){
+function rsDrawFront(src, side, fill){
   return new Promise(function(res){
     if(!src || !src.b64 || !RS_FRONT_WORDS[side]){ res(src); return; }
     var im = new Image();
@@ -1739,7 +1739,7 @@ function rsDrawFront(src, side){
         var cy = side === 'top' ? pad + bh / 2 : (side === 'bottom' ? c.height - pad - bh / 2 : c.height / 2);
         var x0 = cx - bw / 2, y0 = cy - bh / 2;
         g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(x0 - 3, y0 - 3, bw + 6, bh + 6);
-        g.fillStyle = '#1C2B4A'; g.fillRect(x0, y0, bw, bh);
+        g.fillStyle = fill ? '#' + fill : '#1C2B4A'; g.fillRect(x0, y0, bw, bh);
         g.fillStyle = '#FFFFFF'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(txt, x0 + pad, cy);
         var ax = x0 + pad * 2 + tw + aw / 2, ay = cy, r = aw / 2; g.beginPath();
         var dir = { bottom: [0, 1], top: [0, -1], left: [-1, 0], right: [1, 0] }[side], px = -dir[1], py = dir[0];
@@ -1763,17 +1763,19 @@ var RS_VERIFY_BASE = 'https://roofscanuk.co.uk/verify.html?ref=';
 function rsVerifyUrl(ref){ var r = String(ref || '').trim().toUpperCase(); if(!/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(r) || /^RSU-(XXXX|SAMPLE)$/.test(r)) return ''; return RS_VERIFY_BASE + encodeURIComponent(r); }
 // HOW TO READ THIS REPORT box (page 2, under the contents). DRAFT wording: Takhy Ndiaye Marrero to approve before go live.
 function rsHowToRead(d){
+  var only = d.cobrand ? 'This is an inspection report only. It gives no repair specification or costs.'
+    : 'We inspect and report only. We do not carry out repairs, so the report gives no repair specification or costs.';
   if(d.repairAreas) return [
     'This is a repair check from a drone. Only the repaired areas listed were looked at; the rest of the roof was not inspected and the report says nothing about it.',
     'Each area is rated Repair required (red: a defect was seen), Monitor (amber: something to keep an eye on), Satisfactory (green: no defect seen) or Not inspected (grey: it could not be seen; the reason is given).',
     'Before and after photos sit side by side for each area in section 2.',
-    'We inspect and report only. We do not carry out repairs, so the report gives no repair specification or costs.'];
+    only];
   return [
     'This is a visual drone inspection of the roof on the flight date shown on the cover. It is not a full building survey, and nobody went onto the roof.',
     'Each part of the roof is rated Repair required (red: a defect was seen), Monitor (amber: something to keep an eye on), Satisfactory (green: no defect seen) or Not inspected (grey: it could not be seen or checked; the reason is given).',
     'The RoofScore, out of 100, sums up the rated items only. Not inspected items are left out, and the score says how many items it is based on.',
-    'Start with the Executive Summary. Section 2 has a photo and a note for each item, and section 4 is a list of the findings you can share with roofers.',
-    'We inspect and report only. We do not carry out repairs, so the report gives no repair specification or costs.'];
+    'Start with the Executive Summary. Section 2 has a photo and a note for each item, and section 4 is a list of the findings' + (d.cobrand && d.cobrand.roofer ? '.' : ' you can share with roofers.'),
+    only];
 }
 function collectReportData(){
   var conds=["Poor","Fair","Moderate","Good","Excellent"];
@@ -2022,7 +2024,7 @@ async function generateReport(){
     await rsUpgradePhotos();
     obs=collectObsFinal();
     msg.textContent="Building your Word document…";
-    if(RS_COBRAND_P){ msg.textContent="Adding the trade firm's logo…"; try{ await Promise.race([RS_COBRAND_P, new Promise(function(r){ setTimeout(r, 12000); })]); }catch(e){} }
+    if(RS_COBRAND_P){ msg.textContent="Adding the trade firm's logo…"; if(!(await RSCobrand.wait(RS_COBRAND_P))) RSCobrand.showNote(document.getElementById(CT_MODE?'ct-banner':'job-picker-section'),{note:RSCobrand.NOT_CHECKED}); }
     var d=collectReportData();
     d.cover=bpCoverHi;
     d.front=rsFront;
@@ -2032,21 +2034,30 @@ async function generateReport(){
     if(!d.qr) d.verifyUrl='';
     d.cobrand=RS_COBRAND;
     if(!d.cobrand && d.brandAgency && typeof RSCobrand!=='undefined'){ try{ d.cobrand=await RSCobrand.fromAgency(d.brandAgency); }catch(e){ d.cobrand=null; } }
+    if(d.cobrand) RSCobrand.checkWords([["Summary",d.summary],["Key risks",d.keyRisks],["Maintenance",d.maintenance],["Areas not visible",d.notSeen],["RoofScore sentence",d.rsAiLine],["Reason for the overall condition",d.conditionReason],
+      ["Inspector",d.inspector],["Report writer",d.writer],["Measurements",d.meas&&d.meas.measured&&d.meas.measured.method],["Inspection conditions",[d.cond.weather,d.cond.drone,d.cond.extent].join(" ")]]
+      .concat(obs.map(function(o){ return ["Ref "+o.ref,[o.title,o.observation,o.reason,o.zone].join(" ")]; })));
     msg.textContent="Adding the circles and roof map…";
     for(var oi=0;oi<obs.length;oi++){
       var ob=obs[oi];
       if(ob.photoB64 && rsHasMarks(ob.marks)){ try{ var bk=await RSAnnot.bake(ob.photoB64,ob.marks,ob.photoMime,{thick:ob.status==='Repair required'}); if(bk){ ob.photoB64=bk.b64; ob.photoMime='image/jpeg'; } }catch(e){ console.warn('Could not draw circles', e); } }
     }
-    try{ d.roofMap=await rsRoofMapForDoc(obs,d.cover); if(d.roofMap&&d.mapFront){ var fm=await rsDrawFront(d.roofMap,d.mapFront); d.roofMap.b64=fm.b64; } }catch(e){ d.roofMap=null; console.warn('Roof map skipped', e); }
+    try{ d.roofMap=await rsRoofMapForDoc(obs,d.cover,d.cobrand); if(d.roofMap&&d.mapFront){ var fm=await rsDrawFront(d.roofMap,d.mapFront,d.cobrand?RSCobrand.palette(d.cobrand).dark:''); d.roofMap.b64=fm.b64; } }catch(e){ d.roofMap=null; console.warn('Roof map skipped', e); }
     d.storm=rsStormCollect();
     msg.textContent="Building your Word document…";
-    var doc=buildDoc(d,obs);
-    var blob=await docx.Packer.toBlob(doc);
+    var blob;
+    try{ blob=await docx.Packer.toBlob(buildDoc(d,obs)); }
+    catch(e){
+      // A firm's logo must never stop a report: make it in RoofScan branding instead and tell the writer.
+      if(!d.cobrand) throw e;
+      console.error('Firm branding failed', e); d.cobrand=null; blob=await docx.Packer.toBlob(buildDoc(d,obs));
+      RSCobrand.showNote(document.getElementById(CT_MODE?'ct-banner':'job-picker-section'),{note:RSCobrand.NOT_ADDED}); window.alert(RSCobrand.NOT_ADDED);
+    }
     // Kept flat (no subfolder trick): the "/" in the filename only created a real subfolder in
     // Chrome/Edge; Firefox/Safari silently stripped it and saved flat with no warning, which the
     // council flagged as a silent-failure risk not worth the convenience. Address + job ref in the
     // filename itself is enough to find things without depending on browser-specific behaviour.
-    var filename="RoofScan_"+d.address.replace(/[^a-zA-Z0-9]/g,"_").substring(0,30)+"_"+d.reportRef+".docx";
+    var filename=d.cobrand?RSCobrand.fileName(d.cobrand,"Roof_Report",[d.address,d.reportRef]):"RoofScan_"+d.address.replace(/[^a-zA-Z0-9]/g,"_").substring(0,30)+"_"+d.reportRef+".docx";
     if(CT_MODE){
       // Report writers don't download anything or write to Airtable: the finished report goes straight to RoofScan for checking.
       msg.className="status-msg";msg.textContent="Report built. Sending it to RoofScan…";
@@ -2072,7 +2083,7 @@ async function generateReport(){
         var uploadData;
         try{
           var safeName = filename.replace(/[^a-zA-Z0-9_\-.]/g,'_');
-          var uploadRes = await fetch(WORKER_BASE + '/upload-report?filename=' + encodeURIComponent(safeName), {
+          var uploadRes = await fetch(WORKER_BASE + '/upload-report?filename=' + encodeURIComponent(safeName) + (d.cobrand ? '&name=' + encodeURIComponent(safeName) : ''), {
             method:'POST',
             headers:{ 'Authorization':'Bearer '+getStaffKey(), 'Content-Type':'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
             body: blob
@@ -2115,22 +2126,28 @@ async function generateReport(){
 
 function buildDoc(d,obs){
   var D=docx;
-  // 9 Dec 2026: full white-label is switched off for good (terms section 13: RoofScan UK stays on every report).
-  // Branding is co-branding only (d.cobrand, see rs-cobrand.js). The whiteLabel branches below are kept but never run.
+  // The old white-label is switched off for good: its branches below are kept but never run.
+  // 1 Jan 2027 (Takhy Ndiaye Marrero): FIRM is the trade firm whose branding the report carries (d.cobrand, see rs-cobrand.js).
+  // With a firm, RoofScan is named only in the footer. Without one the report is exactly as before.
+  var FIRM=(d.cobrand && typeof RSCobrand!=='undefined') ? d.cobrand : null, FG=FIRM?RSCobrand.palette(FIRM):null;
+  // Roofing contractors and main contractors: section 4 is not worded as a list to share with other roofers (1 Jan 2027).
+  var ROOFER=!!(FIRM&&FIRM.roofer);
   d.whiteLabel=false;
   // White-label: when a trade/agency job has a brand name set (see getWhiteLabelInfo), every
   // "RoofScan UK" mention in the document is swapped for it, and the RoofScan logo is dropped
   // from the cover page rather than showing alongside someone else's name.
   var BRAND = (d.whiteLabel && d.brandName) ? d.brandName : "RoofScan UK";
-  var BRAND_UPPER = BRAND.toUpperCase();
+  var BRAND_UPPER = FIRM ? (FIRM.name||"") : BRAND.toUpperCase();
   var WHITE="FFFFFF",RED="C0392B",AMBER="E67E22",GREEN="27AE60",LIGHT_GREY="CCCCCC";
-  var DARK="1A1A2E", GREY_BG="F5F7FA";
+  var DARK=FIRM?FG.text:"1A1A2E", GREY_BG=FIRM?FG.tint:"F5F7FA", TINT=FIRM?FG.tint:"F4F7FB", MUTED=FIRM?FG.muted:"44546A", SOFT=FIRM?FG.sub:"B0C8E8";
   // Agency colour palette: the agency's picked colour becomes BLUE_MID (the vibrant accent
   // RoofScan's palette uses for headings/highlights), with BLUE (darker, for header bars) and
   // BLUE_LIGHT (near-white, for section tints) derived from it: same three-tone relationship
   // as RoofScan's own default palette below, just built from one colour instead of hand-picked.
   var BLUE, BLUE_MID, BLUE_LIGHT;
-  if(d.brandColor){
+  if(FIRM){
+    BLUE=FG.dark; BLUE_MID=FG.mid; BLUE_LIGHT=FG.light;
+  } else if(d.brandColor){
     BLUE_MID = d.brandColor.replace('#','');
     BLUE = hexShade(BLUE_MID, -0.35);
     BLUE_LIGHT = hexShade(BLUE_MID, 0.85);
@@ -2166,10 +2183,10 @@ function buildDoc(d,obs){
 
   function strans(num,title,sub){
     sub=sub||"";
-    var extraPara=sub?[new D.Paragraph({alignment:D.AlignmentType.LEFT,children:[new D.TextRun({text:sub,font:"Arial",size:22,color:"B0C8E8",italics:true})]})]:[];
-    var t1=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({height:{value:7000,rule:"exact"},children:[new D.TableCell({borders:NBS,shading:{fill:BLUE,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,margins:{top:400,bottom:400,left:700,right:700},children:[new D.Paragraph({alignment:D.AlignmentType.LEFT,spacing:{before:0,after:100},children:[new D.TextRun({text:num,font:"Arial",size:120,bold:true,color:"3A6FA8"})]}),new D.Paragraph({alignment:D.AlignmentType.LEFT,spacing:{before:0,after:sub?100:0},children:[new D.TextRun({text:title,font:"Arial",size:52,bold:true,color:WHITE})]})].concat(extraPara)})]})]});
-    var t2=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,shading:{fill:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:160,bottom:160,left:700,right:700},children:[new D.Paragraph({alignment:D.AlignmentType.LEFT,children:[new D.TextRun({text:BRAND_UPPER+"  |  Drone Roof Inspection Report",font:"Arial",size:17,color:BLUE,bold:true})]})]})]})]});
-    return[t1,t2,pb()];
+    var extraPara=sub?[new D.Paragraph({alignment:D.AlignmentType.LEFT,children:[new D.TextRun({text:sub,font:"Arial",size:22,color:SOFT,italics:true})]})]:[];
+    var t1=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({height:{value:7000,rule:"exact"},children:[new D.TableCell({borders:NBS,shading:{fill:BLUE,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,margins:{top:400,bottom:400,left:700,right:700},children:[new D.Paragraph({alignment:D.AlignmentType.LEFT,spacing:{before:0,after:100},children:[new D.TextRun({text:num,font:"Arial",size:120,bold:true,color:FIRM?FG.num:"3A6FA8"})]}),new D.Paragraph({alignment:D.AlignmentType.LEFT,spacing:{before:0,after:sub?100:0},children:[new D.TextRun({text:title,font:"Arial",size:52,bold:true,color:WHITE})]})].concat(extraPara)})]})]});
+    var t2=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,shading:{fill:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:160,bottom:160,left:700,right:700},children:[new D.Paragraph({alignment:D.AlignmentType.LEFT,children:[new D.TextRun({text:(BRAND_UPPER?BRAND_UPPER+"  |  ":"")+"Drone Roof Inspection Report",font:"Arial",size:17,color:BLUE,bold:true})]})]})]})]});
+    return[t1,FIRM?RSCobrand.sectionBand(D,FIRM,CONTENT_W,d.repairAreas?"Repair Check Report":"Drone Roof Inspection Report"):t2,pb()];
   }
 
   var LCW=1600,TCW=CONTENT_W-LCW-800;
@@ -2197,14 +2214,15 @@ function buildDoc(d,obs){
   var imgPh=null;
   // REPORT QUALITY (22 Dec 2026): the cover shows the FRONT OVERVIEW photo (required), so the reader can see it is the right building.
   var coverPic=(d.front&&d.front.b64)?d.front:d.cover;
+  var coverMax=FIRM?RSCobrand.coverPhotoMax(FIRM,{address:d.address+d.postcode,sample:d.sample,credits:d.sampleCredits,repair:d.repairAreas}):300;
   if(coverPic && coverPic.b64){
-    var cwPx=Math.floor(CONTENT_W/15)-20, chPx=300, ar=(coverPic.w&&coverPic.h)?coverPic.w/coverPic.h:4/3;
+    var cwPx=Math.floor(CONTENT_W/15)-20, chPx=coverMax, ar=(coverPic.w&&coverPic.h)?coverPic.w/coverPic.h:4/3;
     var iw=cwPx, ih=Math.round(cwPx/ar); if(ih>chPx){ ih=chPx; iw=Math.round(chPx*ar); }
     var coverCap=(d.front&&d.front.b64)?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:d.sample?"Front of the property (example photo)":"Front of the property, photographed on the flight date",font:"Arial",size:16,italics:true,color:"5F6E80"})]})]:[];
     imgPh=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:80,right:80},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.ImageRun({data:b64u(coverPic.b64),transformation:{width:iw,height:ih},type:"jpg"})]})].concat(coverCap)})]})]});
   } else if(d.coverNote){
     // Used for the public sample report only: shows where the overview photo goes, without a photo.
-    imgPh=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({height:{value:4200,rule:"atLeast"},children:[new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:d.coverNote,font:"Arial",size:18,color:"9AA5B1",italics:true})]})]})]})]});
+    imgPh=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({height:{value:FIRM?Math.min(4200,coverMax*15):4200,rule:"atLeast"},children:[new D.TableCell({borders:AB,shading:{fill:GREY_BG,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:d.coverNote,font:"Arial",size:18,color:"9AA5B1",italics:true})]})]})]})]});
   }
   var cBar=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:NBS,shading:{fill:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:180,bottom:180,left:500,right:500},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:"www.roofscanuk.co.uk",font:"Arial",size:18,color:BLUE,bold:true}),new D.TextRun({text:"   |   ",font:"Arial",size:18,color:BLUE_MID}),new D.TextRun({text:"0330 822 6201",font:"Arial",size:18,color:BLUE}),new D.TextRun({text:"   |   ",font:"Arial",size:18,color:BLUE_MID}),new D.TextRun({text:"info@roofscanuk.co.uk",font:"Arial",size:18,color:BLUE})]})]})]})]});
   var cw=Math.floor(CONTENT_W/3)-20;
@@ -2214,7 +2232,7 @@ function buildDoc(d,obs){
   var condNote=d.conditionOverride?("Set by the report writer instead of following the RoofScore band"+(d.conditionBand?" ("+d.conditionBand+")":"")+". Reason: "+(d.conditionReason||"not given")+(/[.!?]$/.test(d.conditionReason||"")?"":"."))
     :(d.condition?"Follows the RoofScore band.":(+d.redCount+ +d.amberCount+ +d.greenCount&&!d.repairAreas?"Not rated: only extra items were rated. They are not part of the RoofScore, so there is no overall condition.":"Not rated: no items were rated, so there is no overall condition."));
   var ccw=Math.floor(CONTENT_W/5);
-  var condT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ccw,ccw,ccw,ccw,ccw],rows:[new D.TableRow({children:conds.map(function(c){var act=c===d.condition;return new D.TableCell({borders:AB,shading:{fill:act?BLUE:BLUE_LIGHT,type:D.ShadingType.CLEAR},width:{size:ccw,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:80,right:80},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:c,font:"Arial",size:18,bold:act,color:act?WHITE:BLUE})]})]});})})]}); 
+  var condT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[ccw,ccw,ccw,ccw,ccw],rows:[new D.TableRow({children:conds.map(function(c){var act=c===d.condition;return new D.TableCell({borders:AB,shading:{fill:act?(FIRM?RSCobrand.GREYS.dark:BLUE):(FIRM?RSCobrand.GREYS.light:BLUE_LIGHT),type:D.ShadingType.CLEAR},width:{size:ccw,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:80,right:80},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:c,font:"Arial",size:18,bold:act,color:act?WHITE:(FIRM?RSCobrand.GREYS.dark:BLUE)})]})]});})})]}); 
 
   function obsBl(o){
     if(o.repair) return repairBl(o);
@@ -2257,7 +2275,7 @@ function buildDoc(d,obs){
   function hc(t,w){return new D.TableCell({borders:AB,shading:{fill:BLUE,type:D.ShadingType.CLEAR},width:{size:w,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:140,right:120},children:[new D.Paragraph({children:[new D.TextRun({text:t,font:"Arial",size:17,bold:true,color:WHITE})]})]});}
   // Not inspected items show why, plus the writer's note if there is one.
   function sumText(o){ if(o.status!=="Not inspected") return o.observation||""; return "Not inspected"+(o.reason?": "+o.reason:"")+(o.observation?(/[.!?]$/.test(o.reason||"")?" ":". ")+o.observation:""); }
-  var sRows=obs.map(function(o,i){var sc=statusColor(o.status);var bg=i%2===0?GREY_BG:WHITE;return new D.TableRow({children:[new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cr,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:140,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.ref,font:"Arial",size:17,bold:true,color:BLUE_MID})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cz,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.zone||"—",font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:ce,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.title,font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:co,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:sumText(o),font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cp,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.priority||(o.status==="Not inspected"?"N/A":""),font:"Arial",size:17,bold:true,color:sc})]})]})]});});
+  var sRows=obs.map(function(o,i){var sc=statusColor(o.status);var bg=i%2===0?GREY_BG:WHITE;return new D.TableRow({children:[new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cr,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:140,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.ref,font:"Arial",size:17,bold:true,color:BLUE_MID})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cz,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.zone||(FIRM?"-":"—"),font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:ce,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.title,font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:co,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:sumText(o),font:"Arial",size:17,color:DARK})]})]}),new D.TableCell({borders:AB,shading:{fill:bg,type:D.ShadingType.CLEAR},width:{size:cp,type:D.WidthType.DXA},margins:{top:80,bottom:80,left:120,right:80},children:[new D.Paragraph({children:[new D.TextRun({text:o.priority||(o.status==="Not inspected"?"N/A":""),font:"Arial",size:17,bold:true,color:sc})]})]})]});});
   var sT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[cr,cz,ce,co,cp],rows:[new D.TableRow({children:[hc("Ref",cr),hc("Zone",cz),hc("Element",ce),hc("Observation Summary",co),hc("Priority",cp)]}),].concat(sRows)});
 
   var ch=obs.filter(function(o){return o.ref.indexOf("2.1")===0;});
@@ -2281,37 +2299,38 @@ function buildDoc(d,obs){
   // Drive, which turned out to be a stale/different document. Executive Summary sits before the
   // numbered sections with no divider page of its own; numbering then runs 1.0 About This Report,
   // 2.0 Observations, 3.0 Terms & Disclaimer, 4.0 Findings list to share with roofers (last). Renamed 22 Dec 2026 (report quality).
-  var RSX = rsExtraDoc(D, { CONTENT_W:CONTENT_W, AB:AB, BLUE:BLUE, BLUE_MID:BLUE_MID, DARK:DARK, GREY_BG:GREY_BG, h1:h1, h2:h2, bod:bod, bl:bl, sp:sp, pb:pb, lv:lv, b64u:b64u }, d, obs);
-  var preparedByLine = d.whiteLabel ? (d.inspector+" - RoofScan UK, on behalf of "+BRAND) : (d.inspector+" - RoofScan UK");
+  var RSX = rsExtraDoc(D, { MUTED:MUTED, CONTENT_W:CONTENT_W, AB:AB, BLUE:BLUE, BLUE_MID:BLUE_MID, DARK:DARK, GREY_BG:GREY_BG, h1:h1, h2:h2, bod:bod, bl:bl, sp:sp, pb:pb, lv:lv, b64u:b64u }, d, obs);
+  var preparedByLine = d.whiteLabel ? (d.inspector+" - RoofScan UK, on behalf of "+BRAND) : (d.inspector+(FIRM?"":" - RoofScan UK"));
   // When a contractor writer prepared the report, the flyer is the inspector and the writer gets their own line,
   // with their qualification only if RoofScan has recorded one (Report Credential, filled in after seeing the certificate).
-  var writerLine = d.writer ? (d.writer + (d.writerCredential ? ", " + d.writerCredential : "") + " - RoofScan UK") : "";
+  var writerLine = d.writer ? (d.writer + (d.writerCredential ? ", " + d.writerCredential : "") + (FIRM?"":" - RoofScan UK")) : "";
   var byLine = function(label, text){ return new D.Paragraph({spacing:{before:60,after:60},children:[new D.TextRun({text:label+":  ",font:"Arial",size:19,bold:true,color:BLUE_MID}),new D.TextRun({text:text,font:"Arial",size:19,color:DARK})]}); };
   var byLines = writerLine
-    ? [byLine("Inspected By", preparedByLine), byLine("Report Prepared By", writerLine), byLine("Checked By", "RoofScan UK")]
+    ? [byLine("Inspected By", preparedByLine), byLine("Report Prepared By", writerLine)].concat(FIRM?[]:[byLine("Checked By", "RoofScan UK")])
     : [byLine("Prepared By", preparedByLine)];
-  // Co-branded report: the trade firm's logo and name, and "Drone inspection and report by RoofScan UK", above everything.
-  var cobrandTop=(d.cobrand && typeof RSCobrand!=='undefined') ? RSCobrand.docxBlock(D,d.cobrand,CONTENT_W) : [];
+  // Firm branded report: the trade firm's logo and name and the report title replace the RoofScan banner.
+  var coverTop=FIRM ? RSCobrand.docxBlock(D,FIRM,d.repairAreas?"Repair Check Report":"Drone Roof Inspection Report") : [hBar];
   // How to read this report (page 2): a boxed list under the contents.
-  var howT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},left:{style:D.BorderStyle.SINGLE,size:16,color:BLUE},right:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},shading:{fill:"F4F7FB",type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:120,bottom:120,left:220,right:200},
+  var howT=new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},left:{style:D.BorderStyle.SINGLE,size:16,color:BLUE},right:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},shading:{fill:TINT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:120,bottom:120,left:220,right:200},
     children:[new D.Paragraph({spacing:{before:0,after:80},children:[new D.TextRun({text:"How to read this report",font:"Arial",size:22,bold:true,color:BLUE})]})].concat(rsHowToRead(d).map(function(l){ return new D.Paragraph({indent:{left:300,hanging:220},spacing:{before:20,after:60},children:[new D.TextRun({text:"\u2022  "+l,font:"Arial",size:18,color:DARK})]}); }))})]})]});
   // Sample report only: the label says "example photos" only when there are some.
   var smpPics=!!(d.front||d.cover||obs.some(function(o){return o.photoB64;}));
-  var children=cobrandTop.concat([
-    hBar,...(d.sample?[sp(160,0),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[new D.TextRun({text:smpPics?"SAMPLE REPORT: the property, client and findings are made up, and the photos are example photos from free photo libraries. This is not a RoofScan job.":"SAMPLE REPORT: the property, client, figures and findings are made up. This is not a RoofScan job. Grey boxes show where the drone photos go in a real report.",font:"Arial",size:18,bold:true,color:"9B2C2C"})]})].concat(d.sampleCredits?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:String(d.sampleCredits).slice(0,600),font:"Arial",size:14,color:"5F6E80"})]})]:[]):[]),sp(300,200),infoT,...(d.repairAreas?[sp(160,60),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:60},children:[new D.TextRun({text:RS_REPAIR_SCOPE,font:"Arial",size:20,bold:true,color:BLUE})]})]:[]),sp(200,160),glT,sp(200,200),imgPh||sp(0,0),imgPh?sp(200,160):sp(0,0),cBar,pb(),
+  var notReal=FIRM?"This is not a real job.":"This is not a RoofScan job.";
+  var children=coverTop.concat([
+    ...(d.sample?[sp(160,0),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[new D.TextRun({text:smpPics?"SAMPLE REPORT: the property, client and findings are made up, and the photos are example photos from free photo libraries. "+notReal:"SAMPLE REPORT: the property, client, figures and findings are made up. "+notReal+" Grey boxes show where the drone photos go in a real report.",font:"Arial",size:18,bold:true,color:"9B2C2C"})]})].concat(d.sampleCredits?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:String(d.sampleCredits).slice(0,600),font:"Arial",size:14,color:"5F6E80"})]})]:[]):[]),sp(300,200),infoT,...(d.repairAreas?[sp(160,60),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:60},children:[new D.TextRun({text:RS_REPAIR_SCOPE,font:"Arial",size:20,bold:true,color:BLUE})]})]:[]),sp(200,160),glT,sp(200,200),imgPh||sp(0,0),...(FIRM?[]:[imgPh?sp(200,160):sp(0,0),cBar]),pb(),
     new D.Paragraph({spacing:{before:0,after:80},children:[new D.TextRun({text:"Contents",font:"Arial",size:36,bold:true,color:BLUE})]}),
     bl(),sp(100,100),
     // A fixed contents list: the client gets a PDF, and a Word "table of contents" field stays blank in a PDF
     // (only Word fills it in, when the file is opened). Section 2 lists only the 2.x sections that are printed.
     ...[["Executive Summary",0]].concat(RSX.storm?[["Storm summary",0]]:[]).concat([["1.0  About This Report",0],["1.1  Scope",1],["1.2  Limitations",1],["1.3  Traffic-Light System",1],["1.4  Measurements",1],["1.5  Extent and conditions of the inspection",1],
       [d.repairAreas?"2.0  Repaired Areas":"2.0  Observations",0]]).concat(RSX.map?[["Roof Map",1]]:[]).concat(rsDocContents(d,obs)).concat([
-      ["3.0  Terms, Limitations & Disclaimer",0],["4.0  Findings list to share with roofers",0]]).concat(RSX.glossary?[["5.0  Glossary",0]]:[]).concat(d.roofscore?[["Appendix: How the RoofScore works",0]]:[]).map(function(c){
+      ["3.0  Terms, Limitations & Disclaimer",0],[ROOFER?"4.0  Findings list":"4.0  Findings list to share with roofers",0]]).concat(RSX.glossary?[["5.0  Glossary",0]]:[]).concat(d.roofscore?[["Appendix: How the RoofScore works",0]]:[]).map(function(c){
         return new D.Paragraph({spacing:{before:c[1]?20:140,after:c[1]?20:40},indent:{left:c[1]?480:0},children:[new D.TextRun({text:c[0],font:"Arial",size:c[1]?19:22,bold:!c[1],color:c[1]?DARK:BLUE})]});
       }),sp(160,60),howT,pb(),
     h1("Executive Summary"),bl(),sp(120,80),
-    h2("Condition Dashboard"),sp(60,100),dashT,...(parseInt(d.niCount)>0?[bod(d.niCount+" item"+(d.niCount==="1"?"":"s")+" Not inspected. Each one is listed in section 2 with the reason"+(d.repairAreas?".":", and "+(d.niCount==="1"?"it is":"they are")+" left out of the RoofScore."),{size:17,color:"44546A"})]:[]),sp(160,80),
+    h2("Condition Dashboard"),sp(60,100),dashT,...(parseInt(d.niCount)>0?[bod(d.niCount+" item"+(d.niCount==="1"?"":"s")+" Not inspected. Each one is listed in section 2 with the reason"+(d.repairAreas?".":", and "+(d.niCount==="1"?"it is":"they are")+" left out of the RoofScore."),{size:17,color:MUTED})]:[]),sp(160,80),
     ...(d.repairAreas?[h2("Scope of this check"),bod(RS_REPAIR_SCOPE,{bold:true}),sp(160,80)]:[
-    h2("Overall Roof Condition"),sp(60,80),condT,bod(condNote,{size:17,italics:!d.conditionOverride,color:"44546A"}),sp(120,80),
+    h2("Overall Roof Condition"),sp(60,80),condT,bod(condNote,{size:17,italics:!d.conditionOverride,color:MUTED}),sp(120,80),
     h2("RoofScore"),sp(60,100),rsTable(d),...rsAfterScore(d),sp(160,80)]),
     h2("Summary of Findings"),bod(d.summary),sp(80,80)
   ].concat(
@@ -2340,6 +2359,7 @@ function buildDoc(d,obs){
     bod("Materials are identified from imagery only. If any material may contain asbestos, a competent person should test it before work starts."),
     ...(d.sheeted?[bod(RS_ASBESTOS_LINE,{bold:true})]:[]),
     bod("Very small defects may not be visible at drone distance. Weather, light and viewing angle affect what can be seen."),
+    ...(FIRM?[bod(RSCobrand.madeFor(FIRM))]:[]),
     ...(d.notSeen?[sp(60,40),bod("Areas not visible: "+d.notSeen+" These areas were not inspected and no comment is made on their condition.")]:[]),
     sp(80,80),h2("1.3  Traffic-Light System"),
     new D.Paragraph({spacing:{before:80,after:40},children:[new D.TextRun({text:"Repair Required  -  ",font:"Arial",size:19,bold:true,color:RED}),new D.TextRun({text:"A defect requiring remedial action.",font:"Arial",size:19,color:DARK})]}),
@@ -2365,13 +2385,13 @@ function buildDoc(d,obs){
     h2("3.2  Scope Limitations"),bod("This is a visual-only drone inspection and is not a full structural survey."),
     bod("This report describes condition only. It contains no repair specification and no costs. The significance of any defect, and the right repair, should be judged by a suitably qualified person."),sp(80,80),
     h2("3.3  Drone Operations"),bod("All drone operations are conducted in compliance with UK CAA regulations."),
-    sp(160,80),tl(),sp(80,80),
-    new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? (BRAND+"  |  Produced by RoofScan UK  |  www.roofscanuk.co.uk") : "RoofScan UK  |  www.roofscanuk.co.uk",font:"Arial",size:17,color:"6B7A8D"})]}),pb()],
-    strans("4.0","Findings list","A list of the findings to share with roofers"),
-    [h1("4.0  Findings list to share with roofers"),bl(),sp(80,60),
-    bod("The table below lists every observation, so you can share the same list with roofers. Obtain written quotations from suitably qualified contractors before any works commence."),
+    ...(FIRM?[]:[sp(160,80),tl(),sp(80,80),
+    new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? (BRAND+"  |  Produced by RoofScan UK  |  www.roofscanuk.co.uk") : "RoofScan UK  |  www.roofscanuk.co.uk",font:"Arial",size:17,color:"6B7A8D"})]})]),pb()],
+    strans("4.0","Findings list",ROOFER?"":"A list of the findings to share with roofers"),
+    [h1(ROOFER?"4.0  Findings list":"4.0  Findings list to share with roofers"),bl(),sp(80,60),
+    bod(ROOFER?"The table below lists every observation in this report. Ask for a written quotation before any works commence.":"The table below lists every observation, so you can share the same list with roofers. Obtain written quotations from suitably qualified contractors before any works commence."),
     sp(120,80),sT,sp(160,80),tl(),sp(80,80),
-    new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? ("End of findings list  -  "+BRAND+" - produced by RoofScan UK") : "End of findings list  -  RoofScan UK",font:"Arial",size:17,color:"6B7A8D",italics:true})]})].concat(RSX.glossary || []).concat(rsScoreAppendix(d))
+    new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text: d.whiteLabel ? ("End of findings list  -  "+BRAND+" - produced by RoofScan UK") : (FIRM?"End of findings list":"End of findings list  -  RoofScan UK"),font:"Arial",size:17,color:FIRM?MUTED:"6B7A8D",italics:true})]})].concat(RSX.glossary || []).concat(rsScoreAppendix(d)).concat(FIRM?RSCobrand.askBlock(D,FIRM,CONTENT_W):[])
   )));
 
 
@@ -2425,7 +2445,7 @@ function buildDoc(d,obs){
         new D.TextRun({text:m.reason?m.reason:"No reason recorded.",font:"Arial",size:18,color:DARK})]}));
     });
     out.push(sp(80,40));
-    out.push(new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},left:{style:D.BorderStyle.SINGLE,size:16,color:BLUE_MID},right:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},shading:{fill:"F4F7FB",type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:200,right:200},children:rows})]})]}));
+    out.push(new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[CONTENT_W],rows:[new D.TableRow({children:[new D.TableCell({borders:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT},left:{style:D.BorderStyle.SINGLE,size:16,color:BLUE_MID},right:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT}},shading:{fill:TINT,type:D.ShadingType.CLEAR},width:{size:CONTENT_W,type:D.WidthType.DXA},margins:{top:100,bottom:100,left:200,right:200},children:rows})]})]}));
     return out;
   }
   // Short appendix note on how the RoofScore is worked out (same weights and points as calculateRoofScore).
@@ -2445,8 +2465,8 @@ function buildDoc(d,obs){
       return new D.Paragraph({children:[new D.TextRun({text:(d.basis&&d.basis.ni&&!d.basis.x)?"RoofScore not calculated: every item was Not inspected":"RoofScore not calculated",font:"Arial",size:18,color:"6B7A8D",italics:true})]});
     }
     var score=d.roofscore;
-    var scoreCol=BLUE_MID;
-    var bgCol=BLUE_LIGHT;
+    var scoreCol=FIRM?RSCobrand.GREYS.mid:BLUE_MID;   // never the firm's own colour: a green or red score would read as a rating
+    var bgCol=FIRM?RSCobrand.GREYS.light:BLUE_LIGHT;
     var cells=d.rsCells||[
       {label:"Chimneys & leadwork",val:d.rsChimneys},
       {label:"Roof coverings",val:d.rsCoverings},
@@ -2467,7 +2487,7 @@ function buildDoc(d,obs){
             new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:String(score),font:"Arial",size:96,bold:true,color:scoreCol})]}),
             new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:"/100",font:"Arial",size:22,color:scoreCol})]}),
             new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:d.rsDesc||"",font:"Arial",size:18,bold:true,color:scoreCol})]}),
-          ].concat(d.basis&&d.basis.x?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:rsBasisText(d.basis,score),font:"Arial",size:16,color:"44546A"})]})]:[])
+          ].concat(d.basis&&d.basis.x?[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:60,after:0},children:[new D.TextRun({text:rsBasisText(d.basis,score),font:"Arial",size:16,color:MUTED})]})]:[])
         }),
         new D.TableCell({
           width:{size:Math.floor(CONTENT_W*0.7),type:D.WidthType.DXA},
@@ -2479,7 +2499,7 @@ function buildDoc(d,obs){
               spacing:{before:60,after:60},
               children:[
                 new D.TextRun({text:cell.label+": ",font:"Arial",size:19,bold:true,color:"333333"}),
-                new D.TextRun({text:(cell.val||"—")+(v&&cell.val!=="—"?"/100":""),font:"Arial",size:19,bold:false,color:BLUE_MID}),
+                new D.TextRun({text:(FIRM&&(!cell.val||cell.val==="—")?"-":(cell.val||"—"))+(v&&cell.val!=="—"?"/100":""),font:"Arial",size:19,bold:false,color:BLUE_MID}),
               ]
             });
           })
@@ -2520,17 +2540,21 @@ function buildDoc(d,obs){
     return new D.Table({width:{size:CONTENT_W,type:D.WidthType.DXA},columnWidths:[260,zoneCol,statusCol],borders:{top:{style:D.BorderStyle.NONE},bottom:{style:D.BorderStyle.NONE},left:{style:D.BorderStyle.NONE},right:{style:D.BorderStyle.NONE},insideH:{style:D.BorderStyle.SINGLE,size:2,color:LIGHT_GREY},insideV:{style:D.BorderStyle.NONE}},rows:rows});
   }
 
+  // Firm branded report: the firm's logo is at the top of every page (the cover has it large, so its top line has only the title).
+  var RTITLE=d.repairAreas?"Repair Check Report":"Drone Roof Inspection Report";
+  var headRight=(d.sample?(smpPics?"SAMPLE REPORT (example photos)  |  ":"SAMPLE REPORT  |  "):"")+RTITLE+"  |  "+d.reportRef;
   return new D.Document({
+    ...(FIRM?{title:RSCobrand.docTitle(FIRM,RTITLE),creator:"",lastModifiedBy:""}:{}),
     styles:{default:{document:{run:{font:"Arial",size:19,color:DARK}}},paragraphStyles:[
       {id:"Heading1",name:"Heading 1",basedOn:"Normal",next:"Normal",quickFormat:true,run:{size:28,bold:true,font:"Arial",color:BLUE},paragraph:{spacing:{before:360,after:120},outlineLevel:0}},
       {id:"Heading2",name:"Heading 2",basedOn:"Normal",next:"Normal",quickFormat:true,run:{size:22,bold:true,font:"Arial",color:BLUE_MID},paragraph:{spacing:{before:240,after:80},outlineLevel:1}}
     ]},
     sections:[{
-      properties:{page:{size:{width:PAGE_W,height:PAGE_H},margin:{top:MARGIN,right:MARGIN,bottom:MARGIN+400,left:MARGIN}}},
-      headers:{default:new D.Header({children:[new D.Paragraph({spacing:{before:0,after:80},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:18,bold:true,color:BLUE}),new D.TextRun({children:[new D.Tab(),(d.sample?(smpPics?"SAMPLE REPORT (example photos)  |  ":"SAMPLE REPORT  |  "):"")+"Drone Roof Inspection Report  |  "+d.reportRef],font:"Arial",size:17,color:"999999"})]}),new D.Paragraph({border:{bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},children:[]})]})},
-      footers:{default:new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({children:[new D.Tab(),"Page "],font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})].concat(d.verifyUrl&&d.qr?[
+      properties:{...(FIRM?{titlePage:true}:{}),page:{size:{width:PAGE_W,height:PAGE_H},margin:{top:FIRM?1300:MARGIN,right:MARGIN,bottom:MARGIN+400,left:MARGIN,...(FIRM?{header:420}:{})}}},
+      headers:FIRM?{first:new D.Header({children:[RSCobrand.headerPara(D,FIRM,headRight,CONTENT_W,true)]}),default:new D.Header({children:[RSCobrand.headerPara(D,FIRM,headRight,CONTENT_W)]})}:{default:new D.Header({children:[new D.Paragraph({spacing:{before:0,after:80},tabStops:[{type:D.TabStopType.RIGHT,position:D.TabStopPosition.MAX}],children:[new D.TextRun({text:BRAND_UPPER,font:"Arial",size:18,bold:true,color:BLUE}),new D.TextRun({children:[new D.Tab(),(d.sample?(smpPics?"SAMPLE REPORT (example photos)  |  ":"SAMPLE REPORT  |  "):"")+"Drone Roof Inspection Report  |  "+d.reportRef],font:"Arial",size:17,color:"999999"})]}),new D.Paragraph({border:{bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},children:[]})]})},
+      footers:(function(f){ return FIRM?{first:f(),default:f()}:{default:f()}; })(function(){ return new D.Footer({children:[new D.Paragraph({border:{top:{style:D.BorderStyle.SINGLE,size:4,color:BLUE_LIGHT,space:1}},spacing:{before:80,after:0},tabStops:[{type:D.TabStopType.RIGHT,position:FIRM?CONTENT_W:D.TabStopPosition.MAX}],children:[new D.TextRun({text:d.client+"  |  "+d.inspDate,font:"Arial",size:16,color:"AAAAAA"}),new D.TextRun({children:[new D.Tab(),"Page "],font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.CURRENT],font:"Arial",size:16,color:"888888"}),new D.TextRun({text:" of ",font:"Arial",size:16,color:"888888"}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:"Arial",size:16,color:"888888"})]})].concat(d.verifyUrl&&d.qr&&!FIRM?[
         // VERIFY (22 Dec 2026): QR code drawn on this device (rs-qr.js), no outside service. It opens verify.html for this reference only.
-        new D.Paragraph({spacing:{before:40,after:0},children:[new D.ImageRun({data:b64u(d.qr),transformation:{width:40,height:40},type:"png"}),new D.TextRun({text:"   Check this report is genuine: "+d.verifyUrl.replace(/^https:\/\//,""),font:"Arial",size:14,color:"888888"})]})]:[]).concat(d.cobrand && typeof RSCobrand!=='undefined' ? RSCobrand.footerParas(D,d.cobrand) : [])})},
+        new D.Paragraph({spacing:{before:40,after:0},children:[new D.ImageRun({data:b64u(d.qr),transformation:{width:40,height:40},type:"png"}),new D.TextRun({text:"   Check this report is genuine: "+d.verifyUrl.replace(/^https:\/\//,""),font:"Arial",size:14,color:"888888"})]})]:[]).concat(FIRM?RSCobrand.footerParas(D,FIRM):[])}); }),
       children:children
     }]
   });
@@ -4304,7 +4328,7 @@ async function ctSubmit(blob, d, filename){
   var msg = document.getElementById('statusMsg');
   try{ clearTimeout(ctSaveTimer); await ctSaveDraft(); }catch(e){}
   try{
-    var r = await ctApi('/contractor/report-submit?jobId=' + encodeURIComponent(CT_JOB) + '&ref=' + encodeURIComponent(d.reportRef || '') + '&score=' + encodeURIComponent(_currentRoofScore || 0),
+    var r = await ctApi('/contractor/report-submit?jobId=' + encodeURIComponent(CT_JOB) + '&ref=' + encodeURIComponent(d.reportRef || '') + '&score=' + encodeURIComponent(_currentRoofScore || 0) + (d.cobrand ? '&name=' + encodeURIComponent(filename) : ''),
       { method:'POST', headers:{ 'Content-Type':'application/octet-stream' }, body: blob });
     var j = await r.json().catch(function(){ return {}; });
     if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
@@ -4417,12 +4441,12 @@ function rsMapStatus(){
   el.textContent = placed ? ('Roof map: ' + placed + ' of ' + items.length + ' finding(s) pinned. It goes in the report before section 2.') : 'No roof map yet (optional). Press the button and let the AI place the pins, then drag any that are off.';
 }
 // Builds the pinned overview for the report: { b64, w, h, rows:[{n, o}] } or null.
-async function rsRoofMapForDoc(obs, cover){
+async function rsRoofMapForDoc(obs, cover, firm){
   var items = rsMapItems(obs), byRef = {}; items.forEach(function(it){ byRef[it.ref] = it; });
   var pins = rsRoofMap.pins.filter(function(p){ return byRef[p.ref]; });
   if(!pins.length) return null;
   var src = (cover && cover.b64) ? cover : (rsMapPhoto() || null); if(!src) return null;
-  var bk = await RSAnnot.bake(src.b64, { pins: pins.map(function(p){ return { n: byRef[p.ref].n, x: p.x, y: p.y }; }) }, src.mime);
+  var bk = await RSAnnot.bake(src.b64, { pins: pins.map(function(p){ return { n: byRef[p.ref].n, x: p.x, y: p.y }; }) }, src.mime, firm ? { pinColor: RSCobrand.palette(firm).mid } : null);
   if(!bk) return null;
   var pinned = {}; pins.forEach(function(p){ pinned[p.ref] = 1; });
   return { b64: bk.b64, w: bk.w, h: bk.h, rows: items.filter(function(it){ return pinned[it.ref]; }).map(function(it){ return { n: it.n, o: it.o }; }) };
@@ -4552,12 +4576,12 @@ function rsExtraDoc(D, H, d, obs){
       H.sp(60, 40), H.lv('Property', d.address + (d.postcode ? ' - ' + d.postcode : '')), H.lv('Inspection date', d.inspDate),
       H.lv('Photos taken', times ? times + ' (the time saved by the drone in each photo)' : 'Capture times were not available from these photos'),
       H.lv('Date of the storm', sd || 'Not given'), H.lv('Weather event', d.storm.event || 'Not given')]
-      .concat((d.storm.warnings || []).length > 1 ? [H.bod('Other Met Office wind warnings for this area in the 14 days before the inspection: ' + d.storm.warnings.slice(1).map(rsStormLine).join('; ') + '.', { size: 17, color: '44546A' })] : [])
+      .concat((d.storm.warnings || []).length > 1 ? [H.bod('Other Met Office wind warnings for this area in the 14 days before the inspection: ' + d.storm.warnings.slice(1).map(rsStormLine).join('; ') + '.', { size: 17, color: H.MUTED })] : [])
       .concat([H.sp(120, 60), H.h2('Damage observed')])
       .concat(found.length ? [new D.Table({ width: { size: CW, type: D.WidthType.DXA }, columnWidths: [c1, c2, c3, c4, c5], rows: rows })]
                            : [H.bod('No damage was observed on the parts of the roof the drone could see.')])
-      .concat([H.sp(120, 60), H.bod('Full photos and details of each item are in section 2. A drone inspection is visual only: no one went onto the roof, and areas the drone could not see are listed in section 1.2. Comparing these findings with earlier photos of the roof, if you have any, is the clearest way to show what changed after the storm.', { size: 17, color: '44546A' }),
-        H.bod('Prepared by RoofScan UK, an independent drone inspection company. We do not carry out roof repairs.', { size: 17, color: '44546A', italics: true }), H.pb()]);
+      .concat([H.sp(120, 60), H.bod('Full photos and details of each item are in section 2. A drone inspection is visual only: no one went onto the roof, and areas the drone could not see are listed in section 1.2. Comparing these findings with earlier photos of the roof, if you have any, is the clearest way to show what changed after the storm.', { size: 17, color: H.MUTED }),
+        H.bod(d.cobrand ? RSCobrand.madeFor(d.cobrand) : 'Prepared by RoofScan UK, an independent drone inspection company. We do not carry out roof repairs.', { size: 17, color: H.MUTED, italics: true }), H.pb()]);
   }
   // Roof map
   if(d.roofMap){
